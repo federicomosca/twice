@@ -250,6 +250,8 @@ export type Item = {
   stage: TemaStage | null
   /** Free-text artifact tag. */
   crm_artifact: CrmArtifact | null
+  /** Component to promote through stages; listed in Pipeline once Done. */
+  to_release: boolean
   /** 1 = top, 2 = default, 3 = lowest — diamond icons in UI. */
   priority: ItemPriority
   /** Lesson / provenance link to another item. */

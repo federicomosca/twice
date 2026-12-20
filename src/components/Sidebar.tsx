@@ -272,6 +272,7 @@ function ProjectBranch({
           className="ghost tiny"
           title="New tema"
           aria-label="New tema"
+          data-tour="new-tema"
           onClick={() => onCreateTema(project.id)}
         >
           <IconPlus className="kind-icon" />
@@ -709,6 +710,7 @@ export function Sidebar({
             onClick={() => onSelect({ kind: 'settings' })}
             title={t('nav.settings')}
             aria-label={t('nav.settings')}
+          data-tour="nav-settings"
           >
             <IconSettings />
           </button>
@@ -730,6 +732,7 @@ export function Sidebar({
           disabled={!showTimeNav}
           title={t('nav.time')}
           aria-label={t('nav.time')}
+          data-tour="nav-time"
         >
           <IconTimeline />
         </button>
@@ -742,6 +745,7 @@ export function Sidebar({
           disabled={!workspaceSettings.nav_pipeline}
           title={t('nav.pipeline')}
           aria-label={t('nav.pipeline')}
+          data-tour="nav-pipeline"
         >
           <IconPipeline />
         </button>
@@ -754,6 +758,7 @@ export function Sidebar({
           disabled={!workspaceSettings.nav_calendar}
           title={t('nav.calendar')}
           aria-label={t('nav.calendar')}
+          data-tour="nav-calendar"
         >
           <IconCalendar />
         </button>
@@ -776,6 +781,7 @@ export function Sidebar({
               ? `${t('nav.learn')}, ${lessonsCount}`
               : t('nav.learn')
           }
+          data-tour="nav-learn"
         >
           <IconBook />
         </button>
@@ -789,6 +795,7 @@ export function Sidebar({
           }
           title={t('nav.sal')}
           aria-label={t('nav.sal')}
+          data-tour="nav-sal"
         >
           <IconSal />
         </button>
@@ -803,6 +810,7 @@ export function Sidebar({
           disabled={!onOpenNotes}
           title={t('nav.notes')}
           aria-label={t('nav.notes')}
+          data-tour="nav-notes"
         >
           <IconPenLine />
         </button>
@@ -828,6 +836,7 @@ export function Sidebar({
           onClick={() => onSelect({ kind: 'projects' })}
           title={t('nav.projects')}
           aria-label={t('nav.projects')}
+          data-tour="nav-projects"
         >
           <IconProject />
         </button>
@@ -837,6 +846,7 @@ export function Sidebar({
           onClick={() => onSelect({ kind: 'schematic' })}
           title={t('nav.pickup')}
           aria-label={t('nav.pickup')}
+          data-tour="nav-pickup"
         >
           <IconPickup />
         </button>

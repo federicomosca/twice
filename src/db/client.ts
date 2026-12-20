@@ -226,6 +226,8 @@ function migrateSchema(database: Database): void {
   ensureEndDateColumns(database)
   // relaxTemplateDimensionChecks rebuilds temi without priority; restore it.
   ensureTemaPriorityColumn(database)
+  // Last: earlier items-table rebuilds copy explicit columns and would drop it.
+  ensureItemToReleaseColumn(database)
 }
 
 /**
@@ -1486,6 +1488,18 @@ function migrateItemPriorityColumn(database: Database): void {
 }
 
 /** Classify notes as daily vs knowledge (knowledge = flag within Notes). */
+/** Items flagged as components to promote Dev → UAT → Production (Pipeline). */
+function ensureItemToReleaseColumn(database: Database): void {
+  // A fresh vault runs the legacy items rebuild above, which drops `stage`.
+  if (!tableHasColumn(database, 'items', 'stage')) {
+    database.run('ALTER TABLE items ADD COLUMN stage TEXT')
+  }
+  if (tableHasColumn(database, 'items', 'to_release')) return
+  database.run(
+    'ALTER TABLE items ADD COLUMN to_release INTEGER NOT NULL DEFAULT 0',
+  )
+}
+
 function ensureNoteKindColumn(database: Database): void {
   if (!tableHasColumn(database, 'notes', 'kind')) {
     database.run(

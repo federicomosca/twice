@@ -12,6 +12,7 @@ function itemFrontmatter(item: {
   status: string
   priority: number | string
   crm_artifact: string | null
+  to_release?: boolean
   start_at: string | null
   end_at: string | null
   start_date: string | null
@@ -27,6 +28,7 @@ function itemFrontmatter(item: {
     `priority: ${item.priority}`,
   ]
   if (item.crm_artifact) lines.push(`crm_artifact: ${item.crm_artifact}`)
+  if (item.to_release) lines.push('to_release: true')
   lines.push(
     `start: ${item.start_at ?? ''}`,
     `end: ${item.end_at ?? ''}`,

@@ -72,6 +72,9 @@ export function seedDatabase(db: Database): void {
     start_date?: string | null
     end_date?: string | null
     due_at?: string | null
+    stage?: string | null
+    crm_artifact?: string | null
+    to_release?: boolean
   }
 
   const items: ItemRow[] = [
@@ -121,6 +124,9 @@ export function seedDatabase(db: Database): void {
       at: day('2026-11-21', '10:00:00'),
       updated: day('2026-11-28', '17:00:00'),
       end_date: '2026-11-28',
+      stage: 'collaudo',
+      crm_artifact: 'plugin',
+      to_release: true,
     },
     {
       id: 'itm-uat-env',
@@ -166,6 +172,9 @@ export function seedDatabase(db: Database): void {
       at: day('2026-10-16', '10:00:00'),
       updated: day('2026-10-20', '16:00:00'),
       end_date: '2026-10-20',
+      stage: 'sviluppo',
+      crm_artifact: 'web_resource',
+      to_release: true,
     },
     {
       id: 'itm-retry',
@@ -192,10 +201,12 @@ export function seedDatabase(db: Database): void {
   const stmt = db.prepare(
     `INSERT INTO items (
       id, project_id, tema_id, title, body, status,
-      priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at
+      priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at,
+      stage, crm_artifact, to_release
     ) VALUES (
       $id, $project_id, $tema_id, $title, $body, $status,
-      $priority, NULL, $start_at, NULL, $start_date, $end_date, $due_at, $created_at, $updated_at
+      $priority, NULL, $start_at, NULL, $start_date, $end_date, $due_at, $created_at, $updated_at,
+      $stage, $crm_artifact, $to_release
     )`,
   )
 
@@ -214,6 +225,9 @@ export function seedDatabase(db: Database): void {
       $due_at: item.due_at ?? null,
       $created_at: item.at,
       $updated_at: item.updated ?? item.at,
+      $stage: item.stage ?? null,
+      $crm_artifact: item.crm_artifact ?? null,
+      $to_release: item.to_release ? 1 : 0,
     })
   }
   stmt.free()
