@@ -411,6 +411,7 @@ function mapItem(r: Record<string, SqlValue>): Item {
     item_type: parseItemType(r.item_type),
     stage: mapStage(r.stage),
     crm_artifact: parseCrmArtifact(r.crm_artifact),
+    to_release: Number(r.to_release ?? 0) === 1,
     priority: intToPriority(Number(r.priority)),
     source_item_id: r.source_item_id == null ? null : String(r.source_item_id),
     start_at: r.start_at == null ? null : String(r.start_at),
@@ -831,6 +832,7 @@ export function createItem(input: {
   item_type?: ItemType | null
   stage?: TemaStage | null
   crm_artifact?: CrmArtifact | null
+  to_release?: boolean
   priority?: ItemPriority
   source_item_id?: string | null
   due_at?: string | null
@@ -866,10 +868,10 @@ export function createItem(input: {
   db.run(
     `INSERT INTO items (
       id, project_id, tema_id, title, body, status,
-      item_type, stage, crm_artifact, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at
+      item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at
     ) VALUES (
       :id, :project_id, :tema_id, :title, :body, :status,
-      :item_type, :stage, :crm_artifact, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :created_at, :updated_at
+      :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :created_at, :updated_at
     )`,
     {
       ':id': id,
@@ -881,6 +883,7 @@ export function createItem(input: {
       ':item_type': itemType,
       ':stage': stage,
       ':crm_artifact': input.crm_artifact ?? null,
+      ':to_release': input.to_release ? 1 : 0,
       ':priority': priorityToInt(priority),
       ':source_item_id': input.source_item_id ?? null,
       ':start_at': created_at,
@@ -904,6 +907,7 @@ export function updateItem(
       | 'item_type'
       | 'stage'
       | 'crm_artifact'
+      | 'to_release'
       | 'priority'
       | 'tema_id'
       | 'end_at'
@@ -952,6 +956,7 @@ export function updateItem(
       item_type = :item_type,
       stage = :stage,
       crm_artifact = :crm_artifact,
+      to_release = :to_release,
       priority = :priority,
       tema_id = :tema_id,
       end_at = :end_at,
@@ -968,6 +973,7 @@ export function updateItem(
       ':item_type': next.item_type,
       ':stage': next.stage,
       ':crm_artifact': next.crm_artifact,
+      ':to_release': next.to_release ? 1 : 0,
       ':priority': priorityToInt(next.priority),
       ':tema_id': next.tema_id,
       ':end_at': next.end_at,

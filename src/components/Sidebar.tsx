@@ -745,6 +745,7 @@ export function Sidebar({
           disabled={!workspaceSettings.nav_pipeline}
           title={t('nav.pipeline')}
           aria-label={t('nav.pipeline')}
+          data-tour="nav-pipeline"
         >
           <IconPipeline />
         </button>

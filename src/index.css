@@ -5591,3 +5591,43 @@ kbd {
 .tour-spacer {
   flex: 1;
 }
+
+.item-to-release-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Pipeline: components waiting to be promoted */
+.pipeline-tema-group {
+  margin-bottom: 0.7rem;
+}
+
+.pipeline-tema-title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.pipeline-comp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pipeline-comp {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+}
+
+.pipeline-comp .pipeline-comp-open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.pipeline-comp-artifact {
+  margin-left: 0.4rem;
+}

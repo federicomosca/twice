@@ -1,88 +1,131 @@
 import type { Item, Tema, TreeAccount, TreeProject } from '../db/types'
-import { getWorkspaceEntityConfig } from '../db/queries'
-import { compareTemi, sortItems } from '../lib/itemSort'
-import { isOpenItemStatus, isTemaListPriorityActive } from '../lib/itemStatus'
-import { isBuiltinStage, optionLabel } from '../lib/projectConfig'
-import { IconTema } from './KindIcons'
-import { TemaTypeTag } from './ItemTypeTag'
-import { ListPriorityMark } from './PriorityMark'
+import { getWorkspaceEntityConfig, updateItem } from '../db/queries'
+import { optionLabel } from '../lib/projectConfig'
+import { IconItem, IconTema } from './KindIcons'
 
 type Props = {
   tree: TreeAccount[]
   unassignedProjects?: TreeProject[]
   onOpenTema: (id: string) => void
+  onOpenItem: (id: string) => void
+  /** Called after a component is promoted so the tree reloads. */
+  onChanged: () => void
   onBack: () => void
 }
 
-type PipelineCol =
-  | { kind: 'builtin'; stage: 'sviluppo' | 'collaudo' | 'produzione' }
-  | { kind: 'custom' }
+type ColumnKey = 'sviluppo' | 'collaudo' | 'custom'
 
-const COLUMNS: PipelineCol[] = [
-  { kind: 'builtin', stage: 'sviluppo' },
-  { kind: 'builtin', stage: 'collaudo' },
-  { kind: 'builtin', stage: 'produzione' },
-  { kind: 'custom' },
-]
+const COLUMNS: ColumnKey[] = ['sviluppo', 'collaudo', 'custom']
 
-type PipelineTema = Tema & {
+/** Where a promoted component goes next (custom stages are changed by hand). */
+const NEXT_STAGE: Record<string, 'collaudo' | 'produzione'> = {
+  sviluppo: 'collaudo',
+  collaudo: 'produzione',
+}
+
+type Group = {
+  key: string
+  temaId: string | null
+  title: string
+  context: string
   items: Item[]
-  projectName: string
-  accountName: string
-  openCount: number
-  openItems: Item[]
 }
 
-function pushTemiForProject(
-  out: PipelineTema[],
-  project: TreeProject,
-  accountName: string,
-  match: (tema: Tema) => boolean,
-) {
-  for (const tema of project.temi) {
-    if (!match(tema)) continue
-    const openItems = sortItems(
-      tema.items.filter((item) => isOpenItemStatus(item.status)),
-      (item) => item.stage ?? tema.stage,
-    )
-    out.push({
-      ...tema,
-      projectName: project.name,
-      accountName,
-      openCount: openItems.length,
-      openItems,
-    })
-  }
+type Collected = {
+  columns: Record<ColumnKey, Group[]>
+  inProduction: number
 }
 
-function collectTemi(
+function columnOf(item: Item): ColumnKey {
+  if (!item.stage || item.stage === 'sviluppo') return 'sviluppo'
+  if (item.stage === 'collaudo') return 'collaudo'
+  return 'custom'
+}
+
+/** Done + flagged items that have not reached production, grouped by Tema. */
+function collect(
   tree: TreeAccount[],
   unassigned: TreeProject[],
-  match: (tema: Tema) => boolean,
-): PipelineTema[] {
-  const out: PipelineTema[] = []
-  for (const account of tree) {
-    for (const project of account.projects) {
-      pushTemiForProject(out, project, account.name, match)
+): Collected {
+  const columns: Record<ColumnKey, Group[]> = {
+    sviluppo: [],
+    collaudo: [],
+    custom: [],
+  }
+  let inProduction = 0
+
+  const add = (
+    col: ColumnKey,
+    temaId: string | null,
+    title: string,
+    context: string,
+    item: Item,
+  ) => {
+    const key = `${temaId ?? `loose:${item.project_id}`}`
+    let group = columns[col].find((g) => g.key === key)
+    if (!group) {
+      group = { key, temaId, title, context, items: [] }
+      columns[col].push(group)
     }
+    group.items.push(item)
   }
-  for (const project of unassigned) {
-    pushTemiForProject(out, project, '', match)
+
+  const visit = (project: TreeProject, accountName: string) => {
+    const context = accountName ? `${accountName} · ${project.name}` : project.name
+    const take = (item: Item, tema: Tema | null) => {
+      if (item.status !== 'done' || !item.to_release) return
+      if (item.stage === 'produzione') {
+        inProduction += 1
+        return
+      }
+      add(
+        columnOf(item),
+        tema?.id ?? null,
+        tema?.title ?? 'Quick Items',
+        context,
+        item,
+      )
+    }
+    for (const tema of project.temi) {
+      for (const item of tema.items) take(item, tema)
+    }
+    for (const item of project.looseItems) take(item, null)
   }
-  return out.sort(compareTemi)
+
+  for (const account of tree) {
+    for (const project of account.projects) visit(project, account.name)
+  }
+  for (const project of unassigned) visit(project, '')
+  return { columns, inProduction }
 }
 
 export function PipelineView({
   tree,
   unassignedProjects = [],
   onOpenTema,
+  onOpenItem,
+  onChanged,
   onBack,
 }: Props) {
   const stages = getWorkspaceEntityConfig().stages
-  const columnLabel = (stage: string, fallback: string) => {
+  const stageLabel = (stage: string) => {
     const opt = stages.find((s) => s.id === stage)
-    return opt ? optionLabel(opt, stage) : fallback
+    return opt ? optionLabel(opt, stage) : stage
   }
+  const { columns, inProduction } = collect(tree, unassignedProjects)
+  const total = COLUMNS.reduce(
+    (n, c) => n + columns[c].reduce((m, g) => m + g.items.length, 0),
+    0,
+  )
+
+  const promote = (item: Item) => {
+    const next = NEXT_STAGE[item.stage ?? 'sviluppo']
+    if (!next) return
+    // Status stays Done: only the stage moves.
+    updateItem(item.id, { stage: next })
+    onChanged()
+  }
+
   return (
     <div className="pane pipeline-pane">
       <header className="pane-header">
@@ -92,76 +135,88 @@ export function PipelineView({
           </button>
           <h1>Pipeline</h1>
           <p className="muted small">
-            Temi by stage · {columnLabel('sviluppo', 'Sviluppo')} →{' '}
-            {columnLabel('collaudo', 'Collaudo')} →{' '}
-            {columnLabel('produzione', 'Produzione')} → Custom — change stage on
-            the Tema page
+            Finished components still to promote · {stageLabel('sviluppo')} →{' '}
+            {stageLabel('collaudo')} → {stageLabel('produzione')}
+            {inProduction > 0 ? ` · ${inProduction} already in production` : ''}
           </p>
         </div>
       </header>
 
+      {total === 0 ? (
+        <p className="muted empty-hint">
+          Nothing to promote. Mark an Item as <strong>To release</strong> and set
+          it to Done: it will show up here until it reaches production.
+        </p>
+      ) : null}
+
       <div className="pipeline-board">
         {COLUMNS.map((col) => {
-          const key = col.kind === 'builtin' ? col.stage : 'custom'
-          const temi =
-            col.kind === 'builtin'
-              ? collectTemi(
-                  tree,
-                  unassignedProjects,
-                  (t) => t.stage === col.stage,
-                )
-              : collectTemi(
-                  tree,
-                  unassignedProjects,
-                  (t) => Boolean(t.stage) && !isBuiltinStage(t.stage),
-                )
-          const heading =
-            col.kind === 'builtin'
-              ? columnLabel(col.stage, col.stage)
-              : 'Custom'
+          const groups = columns[col]
+          const count = groups.reduce((n, g) => n + g.items.length, 0)
+          const heading = col === 'custom' ? 'Custom' : stageLabel(col)
           return (
-            <section
-              key={key}
-              className="pipeline-col"
-              data-stage={key}
-            >
+            <section key={col} className="pipeline-col" data-stage={col}>
               <header>
                 <h2>{heading}</h2>
-                <span className="muted small">{temi.length}</span>
+                <span className="muted small">{count}</span>
               </header>
               <ul>
-                {temi.map((tema) => (
-                  <li key={`${key}:${tema.id}`}>
-                    <button type="button" onClick={() => onOpenTema(tema.id)}>
-                      <IconTema className="kind-icon" />
-                      <span className="pipeline-item-text">
-                        <strong>
-                          <TemaTypeTag type={tema.tema_type} />
-                          <ListPriorityMark
-                            priority={tema.priority}
-                            enabled={getWorkspaceEntityConfig().tema_priority}
-                            active={isTemaListPriorityActive(tema.items)}
-                          />
-                          {tema.title}
-                          {col.kind === 'custom' && tema.stage ? (
-                            <span className="pipeline-custom-stage">
-                              {tema.stage}
-                            </span>
-                          ) : null}
-                        </strong>
-                        <span className="muted small">
-                          {tema.accountName} · {tema.projectName}
-                        </span>
-                        <span className="muted small">
-                          {tema.openCount}{' '}
-                          {tema.openCount === 1 ? 'open item' : 'open items'}
-                        </span>
-                      </span>
-                    </button>
+                {groups.map((group) => (
+                  <li key={`${col}:${group.key}`} className="pipeline-tema-group">
+                    <div className="pipeline-tema-title">
+                      {group.temaId ? (
+                        <button
+                          type="button"
+                          className="linkish"
+                          onClick={() => onOpenTema(group.temaId!)}
+                        >
+                          <IconTema className="kind-icon" /> {group.title}
+                        </button>
+                      ) : (
+                        <span>{group.title}</span>
+                      )}
+                      <span className="muted small"> {group.context}</span>
+                    </div>
+                    <ul className="pipeline-comp-list">
+                      {group.items.map((item) => {
+                        const next = NEXT_STAGE[item.stage ?? 'sviluppo']
+                        return (
+                          <li key={item.id} className="pipeline-comp">
+                            <button
+                              type="button"
+                              className="linkish pipeline-comp-open"
+                              onClick={() => onOpenItem(item.id)}
+                            >
+                              <IconItem className="kind-icon" /> {item.title}
+                              {item.crm_artifact ? (
+                                <span className="muted small pipeline-comp-artifact">
+                                  {item.crm_artifact}
+                                </span>
+                              ) : null}
+                              {col === 'custom' && item.stage ? (
+                                <span className="pipeline-custom-stage">
+                                  {item.stage}
+                                </span>
+                              ) : null}
+                            </button>
+                            {next ? (
+                              <button
+                                type="button"
+                                className="ghost tiny"
+                                title={`Move to ${stageLabel(next)}`}
+                                onClick={() => promote(item)}
+                              >
+                                → {stageLabel(next)}
+                              </button>
+                            ) : null}
+                          </li>
+                        )
+                      })}
+                    </ul>
                   </li>
                 ))}
-                {temi.length === 0 && (
-                  <li className="empty-hint">No temi ready</li>
+                {groups.length === 0 && (
+                  <li className="empty-hint">Nothing waiting</li>
                 )}
               </ul>
             </section>

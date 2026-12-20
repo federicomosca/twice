@@ -53,6 +53,13 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     bodyKey: 'tutorial.temi.body',
   },
   {
+    id: 'pipeline',
+    nav: { kind: 'pipeline' },
+    target: 'nav-pipeline',
+    titleKey: 'tutorial.pipeline.title',
+    bodyKey: 'tutorial.pipeline.body',
+  },
+  {
     id: 'sal',
     nav: { kind: 'sals' },
     target: 'nav-sal',

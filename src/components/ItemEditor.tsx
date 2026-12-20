@@ -286,6 +286,26 @@ export function ItemEditor({
           </div>
         </div>
 
+        <div className="prop-row item-to-release-row">
+          <label className="prop-key" htmlFor={`item-to-release-${item.id}`}>
+            to release
+          </label>
+          <div className="prop-val">
+            <label className="item-to-release-check">
+              <input
+                id={`item-to-release-${item.id}`}
+                type="checkbox"
+                checked={item.to_release}
+                onChange={(e) => onChange({ to_release: e.target.checked })}
+              />
+              <span className="muted small">
+                A component to promote Dev → UAT → Production. Once Done it
+                appears in Pipeline.
+              </span>
+            </label>
+          </div>
+        </div>
+
         {showArtifact ? (
           <div className="prop-row item-crm-artifact-row">
             <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>

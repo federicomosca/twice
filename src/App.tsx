@@ -789,8 +789,14 @@ const handleRenameWorkspace = useCallback(
   useEffect(() => {
     if (tutorialStep == null || !ready || locked) return
     const nav = TUTORIAL_STEPS[tutorialStep]?.nav
-    if (nav) replaceNav(nav)
-  }, [tutorialStep, ready, locked, replaceNav])
+    if (!nav) return
+    // Pipeline can be switched off per vault: stay on Home instead of a blank page.
+    if (nav.kind === 'pipeline' && !workspaceSettings.nav_pipeline) {
+      replaceNav({ kind: 'home' })
+      return
+    }
+    replaceNav(nav)
+  }, [tutorialStep, ready, locked, replaceNav, workspaceSettings.nav_pipeline])
 
   const closeTutorial = useCallback(
     (finished: boolean) => {
@@ -1480,6 +1486,8 @@ const handleRenameWorkspace = useCallback(
             unassignedProjects={unassignedProjects}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
+            onOpenItem={(id) => navigate({ kind: 'item', id })}
+            onChanged={refresh}
           />
         )}
 

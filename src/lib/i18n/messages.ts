@@ -114,6 +114,9 @@ const EN = {
   'tutorial.temi.title': 'Temi and Items',
   'tutorial.temi.body':
     'A Tema is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Tema.',
+  'tutorial.pipeline.title': 'Pipeline: what still has to move',
+  'tutorial.pipeline.body':
+    'Not every finished Item is a component of the software. Tick To release on the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Tema, until you promote them from Dev to UAT to Production — then they disappear.',
   'tutorial.sal.title': 'SAL: the overview of all projects',
   'tutorial.sal.body':
     'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good (Alt+S).',
