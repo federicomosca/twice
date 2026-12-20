@@ -187,12 +187,17 @@ export function PipelineView({
                               className="linkish pipeline-comp-open"
                               onClick={() => onOpenItem(item.id)}
                             >
-                              <IconItem className="kind-icon" /> {item.title}
-                              {item.crm_artifact ? (
-                                <span className="muted small pipeline-comp-artifact">
-                                  {item.crm_artifact}
+                              <IconItem className="kind-icon" />
+                              <span className="pipeline-comp-text">
+                                <span className="pipeline-comp-title">
+                                  {item.title}
                                 </span>
-                              ) : null}
+                                {item.crm_artifact ? (
+                                  <span className="muted small">
+                                    {item.crm_artifact}
+                                  </span>
+                                ) : null}
+                              </span>
                               {col === 'custom' && item.stage ? (
                                 <span className="pipeline-custom-stage">
                                   {item.stage}
@@ -202,7 +207,7 @@ export function PipelineView({
                             {next ? (
                               <button
                                 type="button"
-                                className="ghost tiny"
+                                className="pipeline-promote"
                                 title={`Move to ${stageLabel(next)}`}
                                 onClick={() => promote(item)}
                               >
