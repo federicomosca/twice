@@ -39,6 +39,7 @@ import { PropertiesEditorView } from './components/PropertiesEditorView'
 import type { WorkspaceEntityConfig } from './lib/workspaceEntityConfig'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
+import { TutorialOverlay } from './components/TutorialOverlay'
 import { TimelineView } from './components/TimelineView'
 import {
   isWorkspaceEncrypted,
@@ -73,6 +74,12 @@ import {
   saveLastSeenWhatsNewVersion,
   type WhatsNewPayload,
 } from './lib/whatsNewPrefs'
+import {
+  loadTutorialPref,
+  saveTutorialPref,
+  TUTORIAL_START_EVENT,
+} from './lib/tutorialPref'
+import { TUTORIAL_STEPS } from './lib/tutorialSteps'
 import { useCloseBehavior } from './hooks/useCloseBehavior'
 import { useUpdateAvailable } from './hooks/useUpdateAvailable'
 import { loadCloseBehaviorPref } from './lib/closeBehaviorPref'
@@ -311,6 +318,10 @@ export default function App() {
   const [updatePromptOpen, setUpdatePromptOpen] = useState(false)
   /** Transient post-update notes — never pushed onto nav history. */
   const [whatsNew, setWhatsNew] = useState<WhatsNewPayload | null>(null)
+  /** Guided tour: current step index, or null when closed. */
+  const [tutorialStep, setTutorialStep] = useState<number | null>(null)
+  /** True on a fresh install: tour wins over What’s new on that first launch. */
+  const tutorialFirstRunRef = useRef(false)
   /** First open of the day: office arrival prompt (Calendar markers only). */
   const [officeArrivalOpen, setOfficeArrivalOpen] = useState(false)
   const officeArrivalSkippedRef = useRef(false)
@@ -723,6 +734,10 @@ const handleRenameWorkspace = useCallback(
         selectionRef.current = start
         setSelection(start)
         setLocked(false)
+        if (result.freshDesktopSeed && loadTutorialPref() == null) {
+          tutorialFirstRunRef.current = true
+          setTutorialStep(0)
+        }
         setReady(true)
         syncTimerTaskbarOverlay()
         if (
@@ -750,6 +765,11 @@ const handleRenameWorkspace = useCallback(
     void (async () => {
       const version = await resolveRunningAppVersion()
       if (cancelled) return
+      if (tutorialFirstRunRef.current) {
+        // First install: no "what changed" — the tour is the welcome.
+        saveLastSeenWhatsNewVersion(version)
+        return
+      }
       const payload = buildWhatsNewPayload(version)
       if (!cancelled && payload) setWhatsNew(payload)
     })()
@@ -757,6 +777,29 @@ const handleRenameWorkspace = useCallback(
       cancelled = true
     }
   }, [ready])
+
+  // Replay from Settings (or anywhere) via window event.
+  useEffect(() => {
+    const onStart = () => setTutorialStep(0)
+    window.addEventListener(TUTORIAL_START_EVENT, onStart)
+    return () => window.removeEventListener(TUTORIAL_START_EVENT, onStart)
+  }, [])
+
+  // Show the page that belongs to the current tour step (no history entries).
+  useEffect(() => {
+    if (tutorialStep == null || !ready || locked) return
+    const nav = TUTORIAL_STEPS[tutorialStep]?.nav
+    if (nav) replaceNav(nav)
+  }, [tutorialStep, ready, locked, replaceNav])
+
+  const closeTutorial = useCallback(
+    (finished: boolean) => {
+      saveTutorialPref(finished ? 'done' : 'skipped')
+      setTutorialStep(null)
+      replaceNav({ kind: 'home' })
+    },
+    [replaceNav],
+  )
 
   // Idle nudge: 23m without an active timer → taskbar flashes 5× (no toast).
   useEffect(() => {
@@ -2179,6 +2222,14 @@ const handleRenameWorkspace = useCallback(
           onClose={() => setImportExportOpen(false)}
         />
       )}
+
+      {tutorialStep != null && ready && !locked ? (
+        <TutorialOverlay
+          step={tutorialStep}
+          onStep={setTutorialStep}
+          onClose={closeTutorial}
+        />
+      ) : null}
 
       {officeArrivalOpen && ready && !locked ? (
         <OfficeArrivalDialog

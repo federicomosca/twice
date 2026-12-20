@@ -89,6 +89,52 @@ const EN = {
   'settings.officeArrival': 'Office arrival prompt',
   'settings.officeArrivalHint':
     'Off by default. When on, first open of a weekday asks for office arrival time (Calendar markers only).',
+  'settings.replayTutorial': 'Guided tour',
+  'settings.replayTutorialHint':
+    'Walk through the main pages again, using your current vault as the example.',
+  'settings.replayTutorialButton': 'Replay tutorial',
+  'tutorial.next': 'Next',
+  'tutorial.prev': 'Back',
+  'tutorial.skip': 'Skip tour',
+  'tutorial.done': 'Done',
+  'tutorial.step': 'Step',
+  'tutorial.welcome.title': 'Welcome to TWICE',
+  'tutorial.welcome.body':
+    'A short tour of a normal working day: open the app, see what is pending, work with a timer, take notes, prepare the SAL. The demo vault is only an example — nothing here changes your data.',
+  'tutorial.arrival.title': 'Start with your arrival time',
+  'tutorial.arrival.body':
+    'Each morning the app can ask when you clocked in. Knowing it, you also know when your day ends: arriving at 8:15 with 8 hours plus a 1-hour break means leaving at 17:15.',
+  'tutorial.arrival.toggle': 'Ask for my arrival time on the first open of each weekday',
+  'tutorial.pickup.title': 'Pickup: your starting page',
+  'tutorial.pickup.body':
+    'Everything still open, sorted by priority — the most important at the top. This is where you land after opening the app (Alt+P).',
+  'tutorial.containers.title': 'Everything lives in containers',
+  'tutorial.containers.body':
+    'An Item is the only real content. Everything else is a container: a Tema holds Items, a Project holds Temi, an Account (the customer) holds Projects, and the Vault holds it all. One Vault is usually enough; create more only if you want fully separate spaces.',
+  'tutorial.temi.title': 'Temi and Items',
+  'tutorial.temi.body':
+    'A Tema is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Tema.',
+  'tutorial.sal.title': 'SAL: the overview of all projects',
+  'tutorial.sal.body':
+    'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good (Alt+S).',
+  'tutorial.salMemo.title': 'SAL as your memo',
+  'tutorial.salMemo.body':
+    'Before meeting your manager, review the SAL page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Temi and Items.',
+  'tutorial.time.title': 'Track time on every activity',
+  'tutorial.time.body':
+    'Start a timer on what you are doing. The Time dashboard then shows how long each project took (Alt+T).',
+  'tutorial.calendar.title': 'Calendar',
+  'tutorial.calendar.body':
+    'Due dates, planned activities and your arrival markers, on a plain calendar (Alt+C).',
+  'tutorial.notes.title': 'Notes, always ready',
+  'tutorial.notes.body':
+    'Press Alt+N and type straight away: it lands in the daily note. Later you can keep it, move it into an Item, or mark it as Knowledge to tell lasting notes from quick ones.',
+  'tutorial.learn.title': 'Learn: your personal wiki',
+  'tutorial.learn.body':
+    'Whatever you learn while working goes here. From an Item, make it a lesson: the link remembers why the lesson exists — the problem you hit and solved.',
+  'tutorial.finish.title': 'You are ready',
+  'tutorial.finish.body':
+    'Open the app, check Pickup, Calendar and SAL, work with a timer, keep notes and lessons. You can replay this tour anytime from Settings.',
   'settings.timeTracking': 'Time tracking UI',
   'settings.timeTrackingHint':
     'Moved to Vault settings — each vault controls Time tracking and additional nav.',

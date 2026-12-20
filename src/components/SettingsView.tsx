@@ -37,6 +37,7 @@ import { useOfficeArrivalPrompt } from '../hooks/useOfficeArrivalPrompt'
 import { useOpenOnCreate } from '../hooks/useOpenOnCreate'
 import { useSpellcheck } from '../hooks/useSpellcheck'
 import { useWorkspaceMode } from '../hooks/useWorkspaceMode'
+import { requestTutorialStart } from '../lib/tutorialPref'
 import {
   loadExportAllEncryptPref,
   saveExportAllEncryptPref,
@@ -402,6 +403,14 @@ export function SettingsView({
                 ] as const
               }
             />
+          </div>
+
+          <div className="settings-block workspaces-settings-card">
+            <h2>{t('settings.replayTutorial')}</h2>
+            <p className="muted small">{t('settings.replayTutorialHint')}</p>
+            <button type="button" onClick={requestTutorialStart}>
+              {t('settings.replayTutorialButton')}
+            </button>
           </div>
 
           <div className="settings-block workspaces-settings-card">
