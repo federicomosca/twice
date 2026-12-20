@@ -23,6 +23,34 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.0',
+    date: '2026-12-20',
+    summary:
+      'Guided tour, Pipeline for components to release, new soft look.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Guided tour on first launch: a short walk through Pickup, Pipeline, SAL, Time, Calendar, Notes and Learn on the demo vault. Replay it anytime from Settings.',
+      },
+      {
+        kind: 'feature',
+        text: 'Items have a To release flag. Done items marked To release show up in Pipeline, grouped by Tema, until they reach production.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Pipeline now lists components, not Temi: Sviluppo and Collaudo columns (plus Custom) with a one-click promote to the next stage.',
+      },
+      {
+        kind: 'improvement',
+        text: 'New look: Inter font, floating sidebar with rounded tiles, soft cards and refreshed light and dark themes.',
+      },
+      {
+        kind: 'fix',
+        text: 'Version number is consistent across the app, installer and updater.',
+      },
+    ],
+  },
+  {
     version: '1.2.3',
     date: '2026-12-18',
     summary:

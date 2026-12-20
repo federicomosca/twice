@@ -6,6 +6,16 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.0 — 2026-12-20
+
+Guided tour, Pipeline for components to release, new soft look.
+
+- **New** Guided tour on first launch: a short walk through Pickup, Pipeline, SAL, Time, Calendar, Notes and Learn on the demo vault. Replay it anytime from Settings.
+- **New** Items have a To release flag. Done items marked To release show up in Pipeline, grouped by Tema, until they reach production.
+- **Improved** Pipeline now lists components, not Temi: Sviluppo and Collaudo columns (plus Custom) with a one-click promote to the next stage.
+- **Improved** New look: Inter font, floating sidebar with rounded tiles, soft cards and refreshed light and dark themes.
+- **Fixed** Version number is consistent across the app, installer and updater.
+
 ## 1.2.3 — 2026-12-18
 
 Link names, markdown lists on Enter, Tema status colors, in-progress first, datetime due, product name TWICE, fixed Properties columns, shared Tema/Item time log.
