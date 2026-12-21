@@ -6367,7 +6367,7 @@ button.shell-timer-chip {
   border-bottom: 0;
 }
 
-.settings-panel .workspaces-settings-card:only-child > .workspaces-settings-sub {
+.settings-panel section.workspaces-settings-card:only-of-type > .workspaces-settings-sub {
   display: none;
 }
 
@@ -6414,7 +6414,7 @@ button.shell-timer-chip {
   font-weight: 600;
 }
 
-.settings-panel .settings-block:only-child > h2 {
+.settings-panel div.settings-block:only-of-type > h2 {
   display: none;
 }
 
@@ -6436,4 +6436,344 @@ button.shell-timer-chip {
   padding: 0.75rem 0;
   border-top: 1px solid var(--line);
   background: var(--paper);
+}
+
+/* Collapsed pill, idle: the time is the last element, give it room on the right */
+.shell-timer.pill .shell-timer-time.muted:last-child {
+  margin-right: 0.6rem;
+}
+
+/* “Keep core features only”: the four core tiles share the whole console */
+.sidebar-nav-grid.core-only {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.sidebar-nav-grid.core-only .side-icon-btn {
+  aspect-ratio: 5 / 3;
+}
+
+/* Home "How it works": numbered flow */
+.home-flow {
+  counter-reset: flow;
+}
+
+.home-flow li {
+  position: relative;
+  padding-left: 1.9rem;
+}
+
+.home-flow li::before {
+  counter-increment: flow;
+  content: counter(flow);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Accounts and Projects lists — grouped by account */
+.acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 48rem;
+}
+
+.acc-card {
+  padding: 0.85rem 1rem 0.9rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--c);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.acc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.acc-card-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acc-badge {
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--c);
+}
+
+.acc-badge .kind-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.acc-badge.small {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9px;
+}
+
+.acc-badge.small .kind-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.acc-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+}
+
+.acc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 0 0 auto;
+}
+
+.acc-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.acc-time .kind-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.acc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.acc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper-2);
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.acc-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.acc-chip:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--c) 14%, var(--paper-2));
+}
+
+.acc-empty {
+  margin: 0.6rem 0 0;
+}
+
+.prj-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  max-width: 48rem;
+}
+
+.prj-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 2px solid var(--c, var(--line));
+}
+
+.prj-group-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.prj-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.prj-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prj-row:hover {
+  background: var(--paper-2);
+}
+
+.prj-row-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--ink);
+}
+
+.prj-row-icon.hot {
+  color: #d9822b;
+}
+
+.prj-row-icon.hot .kind-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.prj-row-icon .kind-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.prj-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.prj-row-stat {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.prj-row-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 4.75rem;
+  justify-content: flex-end;
+}
+
+.prj-row-time .kind-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+/* ProjectView — same language as the Accounts / Projects lists */
+.project-pane {
+  --c: var(--accent);
+}
+
+.project-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.2rem 0 1rem;
+}
+
+.project-stat {
+  min-width: 5.5rem;
+  padding: 0.55rem 0.9rem 0.6rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.project-stat b {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-stat span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.project-pane .meta-row-edit {
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.project-pane .moc-section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.project-pane .moc-section > .section-head {
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 2px solid var(--c);
+}
+
+.project-pane .moc-section > .section-head h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.project-pane .moc-list {
+  gap: 0.35rem;
+}
+
+.project-pane .moc-tema-row .moc-cluster {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0.55rem 0.7rem;
+}
+
+.project-pane .moc-tema-row .moc-cluster:hover {
+  background: var(--paper-2);
+}
+
+.project-pane .moc-items {
+  margin-top: 0.15rem;
+  margin-bottom: 0.4rem;
 }

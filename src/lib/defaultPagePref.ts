@@ -2,6 +2,8 @@ import type { NavSelection } from '../db/types'
 
 /** Top-level pages that can open on app start (no entity id required). */
 export type DefaultPageKind =
+  /** Reopen the last page visited (see lastPagePref). */
+  | 'last'
   | 'home'
   | 'schematic'
   | 'pipeline'
@@ -18,6 +20,7 @@ export type DefaultPageKind =
 const KEY = 'twice.defaultPage.v1'
 
 const ALLOWED = new Set<DefaultPageKind>([
+  'last',
   'home',
   'schematic',
   'pipeline',
@@ -57,5 +60,5 @@ export function saveDefaultPagePref(page: DefaultPageKind): void {
 export function defaultPageSelection(
   page: DefaultPageKind = loadDefaultPagePref(),
 ): NavSelection {
-  return { kind: page }
+  return { kind: page === 'last' ? 'schematic' : page }
 }

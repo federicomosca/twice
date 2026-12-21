@@ -3,7 +3,6 @@ import type { WorkspaceSettings } from '../db/types'
 import type { WorkspaceMode } from '../lib/workspaceModePref'
 import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
-import type { MessageKey } from '../lib/i18n'
 import {
   IconExport,
   IconImport,
@@ -56,8 +55,10 @@ type ProjectDraft = {
 }
 
 type CustomDraft = {
-  custom_stage: boolean
-  custom_type: boolean
+  tema_custom_stage: boolean
+  tema_custom_type: boolean
+  item_custom_stage: boolean
+  item_custom_type: boolean
 }
 
 type TemaDraft = {
@@ -71,14 +72,53 @@ type FeatureRow =
       key: 'show_time_tracking' | 'accounts_enabled'
       pairedNav: 'nav_time' | 'nav_accounts'
       label: string
-      hintKey: MessageKey
+      hint: string
     }
   | {
       kind: 'nav'
       key: 'nav_pipeline' | 'nav_learn' | 'nav_calendar'
       label: string
-      hintKey: MessageKey
+      hint: string
     }
+
+/** One label + short caption on the left, On / Off on the right. */
+function ToggleRow({
+  label,
+  hint,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  value: boolean
+  disabled?: boolean
+  onChange: (on: boolean) => void
+}) {
+  const { t } = useI18n()
+  return (
+    <div className="workspaces-nav-toggle-row">
+      <div className="workspaces-nav-toggle-copy">
+        <span className="workspaces-nav-toggle-label">{label}</span>
+        {hint ? (
+          <span className="muted small workspaces-nav-toggle-hint">{hint}</span>
+        ) : null}
+      </div>
+      <SettingsChipGroup
+        label={label}
+        value={value}
+        disabled={disabled}
+        onChange={onChange}
+        options={
+          [
+            { value: true, label: t('common.on') },
+            { value: false, label: t('common.off') },
+          ] as const
+        }
+      />
+    </div>
+  )
+}
 
 /**
  * Settings for the active vault — features, nav, and Project / Tema
@@ -125,27 +165,37 @@ export function WorkspaceSettingsView({
     tema_due_dates: entity.tema_due_dates,
     tema_priority: entity.tema_priority,
   }
-
   const savedCustom: CustomDraft = {
-    custom_stage: entity.custom_stage,
-    custom_type: entity.custom_type,
+    tema_custom_stage: entity.tema_custom_stage,
+    tema_custom_type: entity.tema_custom_type,
+    item_custom_stage: entity.item_custom_stage,
+    item_custom_type: entity.item_custom_type,
   }
+  const savedCore = { core_only: entity.core_only }
+
+  const core = useSectionDraft(savedCore)
   const custom = useSectionDraft(savedCustom)
   const auto = useAutoBackupDraft()
   const nav = useSectionDraft(savedNav)
   const project = useSectionDraft(savedProject)
   const tema = useSectionDraft(savedTema)
 
-  const entityDirty = project.dirty || tema.dirty || custom.dirty
+  const entityDirty = project.dirty || tema.dirty || custom.dirty || core.dirty
   const pageDirty = nav.dirty || entityDirty || auto.dirty
   const savePage = () => {
     if (nav.dirty) nav.save((d) => onChange(d))
     if (entityDirty) {
-      // One patch for Project + Tema + Custom: separate saves would overwrite each other.
-      const patch = { ...project.draft, ...tema.draft, ...custom.draft }
+      // One patch for every entity section: separate saves would overwrite each other.
+      const patch = {
+        ...project.draft,
+        ...tema.draft,
+        ...custom.draft,
+        ...core.draft,
+      }
       if (project.dirty) project.save(() => {})
       if (tema.dirty) tema.save(() => {})
       if (custom.dirty) custom.save(() => {})
+      if (core.dirty) core.save(() => {})
       onChangeEntityConfig(patch)
     }
     if (auto.dirty) auto.save()
@@ -155,8 +205,11 @@ export function WorkspaceSettingsView({
     project.cancel()
     tema.cancel()
     custom.cancel()
+    core.cancel()
     auto.cancel()
   }
+
+  const coreOnly = core.draft.core_only
 
   /** Order: Time tracking, Pipeline, Learn, Accounts, Calendar. */
   const featureRows: FeatureRow[] = [
@@ -165,47 +218,81 @@ export function WorkspaceSettingsView({
       key: 'show_time_tracking',
       pairedNav: 'nav_time',
       label: t('workspaces.timeTracking'),
-      hintKey: 'workspaces.nav.timeHint',
+      hint: 'Timer and the Time page.',
     },
     {
       kind: 'nav',
       key: 'nav_pipeline',
       label: t('workspaces.nav.pipeline'),
-      hintKey: 'workspaces.nav.pipelineHint',
+      hint: 'Finished components waiting for release.',
     },
     {
       kind: 'nav',
       key: 'nav_learn',
       label: t('workspaces.nav.learn'),
-      hintKey: 'workspaces.nav.learnHint',
+      hint: 'Lessons and books you learnt.',
     },
     {
       kind: 'paired',
       key: 'accounts_enabled',
       pairedNav: 'nav_accounts',
       label: t('workspaces.accounts'),
-      hintKey: 'workspaces.nav.accountsHint',
+      hint: 'Group projects by client.',
     },
     {
       kind: 'nav',
       key: 'nav_calendar',
       label: t('workspaces.nav.calendar'),
-      hintKey: 'workspaces.nav.calendarHint',
+      hint: 'Calendar of Temi and items.',
     },
   ]
 
   const projectToggles: Array<{
     key: 'project_urls' | 'project_local_paths' | 'project_documents'
     label: string
+    hint: string
   }> = [
-    { key: 'project_urls', label: t('workspaces.entity.projectUrls') },
+    {
+      key: 'project_urls',
+      label: t('workspaces.entity.projectUrls'),
+      hint: 'Web links on the project page.',
+    },
     {
       key: 'project_local_paths',
       label: t('workspaces.entity.projectLocalPaths'),
+      hint: 'Folders on this PC.',
     },
     {
       key: 'project_documents',
       label: t('workspaces.entity.projectDocuments'),
+      hint: 'Files attached to the project.',
+    },
+  ]
+
+  const customToggles: Array<{
+    key: keyof CustomDraft
+    label: string
+    hint: string
+  }> = [
+    {
+      key: 'tema_custom_stage',
+      label: 'Tema · custom stage',
+      hint: 'Free-text stage on Temi.',
+    },
+    {
+      key: 'tema_custom_type',
+      label: 'Tema · custom type',
+      hint: 'Free-text type on Temi.',
+    },
+    {
+      key: 'item_custom_stage',
+      label: 'Item · custom stage',
+      hint: 'Free-text stage on items.',
+    },
+    {
+      key: 'item_custom_type',
+      label: 'Item · custom type',
+      hint: 'Free-text type on items.',
     },
   ]
 
@@ -227,38 +314,44 @@ export function WorkspaceSettingsView({
         sections={[
           {
             id: 'features',
-            label: t('workspaces.navAdditional'),
-            dirty: nav.dirty,
+            label: 'Features',
+            dirty: nav.dirty || core.dirty,
             content: (
               <>
-              {multi && onOpenWorkspaces ? (
-                <SettingsSectionCard
-                  title={t('workspaces.manageVaults')}
-                  showActions={false}
-                >
-                  <button
-                    type="button"
-                    className="ghost"
-                    disabled={busy}
-                    onClick={onOpenWorkspaces}
+                {multi && onOpenWorkspaces ? (
+                  <SettingsSectionCard
+                    title={t('workspaces.manageVaults')}
+                    showActions={false}
                   >
-                    {t('workspaces.manageVaults')}
-                  </button>
-                </SettingsSectionCard>
-              ) : null}
-              <SettingsSectionCard
-                title={t('workspaces.navAdditional')}
-                showActions={false}
-              >
-                {featureRows.map((row) => (
-                  <div key={String(row.key)} className="workspaces-nav-toggle-row">
-                    <div className="workspaces-nav-toggle-copy">
-                      <span className="workspaces-nav-toggle-label">{row.label}</span>
-                    </div>
-                    <SettingsChipGroup
-                      label={row.label}
-                      value={Boolean(nav.draft[row.key])}
+                    <button
+                      type="button"
+                      className="ghost"
                       disabled={busy}
+                      onClick={onOpenWorkspaces}
+                    >
+                      {t('workspaces.manageVaults')}
+                    </button>
+                  </SettingsSectionCard>
+                ) : null}
+                <SettingsSectionCard
+                  title="Features"
+                  showActions={false}
+                  hideHeading
+                >
+                  <ToggleRow
+                    label="Keep core features only"
+                    hint="Hide Time, Pipeline, Calendar, Learn and Accounts."
+                    value={coreOnly}
+                    disabled={busy}
+                    onChange={(on) => core.setDraft({ core_only: on })}
+                  />
+                  {featureRows.map((row) => (
+                    <ToggleRow
+                      key={String(row.key)}
+                      label={row.label}
+                      hint={row.hint}
+                      value={Boolean(nav.draft[row.key])}
+                      disabled={busy || coreOnly}
                       onChange={(on) => {
                         if (row.kind === 'paired') {
                           nav.setDraft({
@@ -270,136 +363,84 @@ export function WorkspaceSettingsView({
                         }
                         nav.setDraft({ ...nav.draft, [row.key]: on })
                       }}
-                      options={
-                        [
-                          { value: true, label: t('common.on') },
-                          { value: false, label: t('common.off') },
-                        ] as const
-                      }
                     />
-                  </div>
-                ))}
-              </SettingsSectionCard>
+                  ))}
+                </SettingsSectionCard>
               </>
             ),
           },
           {
             id: 'project',
-            label: t('workspaces.entity.project'),
+            label: 'Project',
             dirty: project.dirty,
             content: (
-              <>
               <SettingsSectionCard
                 title={t('workspaces.entity.project')}
                 showActions={false}
+                hideHeading
               >
                 {projectToggles.map((row) => (
-                  <div key={row.key} className="workspaces-nav-toggle-row">
-                    <div className="workspaces-nav-toggle-copy">
-                      <span className="workspaces-nav-toggle-label">{row.label}</span>
-                    </div>
-                    <SettingsChipGroup
-                      label={row.label}
-                      value={Boolean(project.draft[row.key])}
-                      disabled={busy}
-                      onChange={(on) =>
-                        project.setDraft({ ...project.draft, [row.key]: on })
-                      }
-                      options={
-                        [
-                          { value: true, label: t('common.on') },
-                          { value: false, label: t('common.off') },
-                        ] as const
-                      }
-                    />
-                  </div>
+                  <ToggleRow
+                    key={row.key}
+                    label={row.label}
+                    hint={row.hint}
+                    value={Boolean(project.draft[row.key])}
+                    disabled={busy}
+                    onChange={(on) =>
+                      project.setDraft({ ...project.draft, [row.key]: on })
+                    }
+                  />
                 ))}
               </SettingsSectionCard>
-              </>
             ),
           },
           {
             id: 'tema',
-            label: t('workspaces.entity.tema'),
+            label: 'Tema & item',
             dirty: tema.dirty || custom.dirty,
             content: (
               <>
-              <SettingsSectionCard
-                title={t('workspaces.entity.tema')}
-                showActions={false}
-              >
-                <div className="workspaces-nav-toggle-row">
-                  <div className="workspaces-nav-toggle-copy">
-                    <span className="workspaces-nav-toggle-label">
-                      {t('workspaces.entity.dueDates')}
-                    </span>
-                  </div>
-                  <SettingsChipGroup
+                <SettingsSectionCard
+                  title={t('workspaces.entity.tema')}
+                  showActions={false}
+                  hideHeading
+                >
+                  <ToggleRow
                     label={t('workspaces.entity.dueDates')}
+                    hint="Start and due dates, shown in Calendar."
                     value={tema.draft.tema_due_dates}
                     disabled={busy}
                     onChange={(on) =>
                       tema.setDraft({ ...tema.draft, tema_due_dates: on })
                     }
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
                   />
-                </div>
-                <div className="workspaces-nav-toggle-row">
-                  <div className="workspaces-nav-toggle-copy">
-                    <span className="workspaces-nav-toggle-label">
-                      {t('workspaces.entity.priority')}
-                    </span>
-                  </div>
-                  <SettingsChipGroup
+                  <ToggleRow
                     label={t('workspaces.entity.priority')}
+                    hint="Priority on Temi, inherited by new items."
                     value={tema.draft.tema_priority}
                     disabled={busy}
                     onChange={(on) =>
                       tema.setDraft({ ...tema.draft, tema_priority: on })
                     }
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
                   />
-                </div>
-              </SettingsSectionCard>
-              <SettingsSectionCard
-                title={t('workspaces.entity.customFields')}
-                showActions={false}
-              >
-                {(
-                  [
-                    ['custom_stage', t('workspaces.entity.customStage')],
-                    ['custom_type', t('workspaces.entity.customType')],
-                  ] as const
-                ).map(([key, label]) => (
-                  <div key={key} className="workspaces-nav-toggle-row">
-                    <div className="workspaces-nav-toggle-copy">
-                      <span className="workspaces-nav-toggle-label">{label}</span>
-                    </div>
-                    <SettingsChipGroup
-                      label={label}
-                      value={custom.draft[key]}
+                </SettingsSectionCard>
+                <SettingsSectionCard
+                  title="Custom stage & type"
+                  showActions={false}
+                >
+                  {customToggles.map((row) => (
+                    <ToggleRow
+                      key={row.key}
+                      label={row.label}
+                      hint={row.hint}
+                      value={custom.draft[row.key]}
                       disabled={busy}
-                      onChange={(on) => custom.setDraft({ ...custom.draft, [key]: on })}
-                      options={
-                        [
-                          { value: true, label: t('common.on') },
-                          { value: false, label: t('common.off') },
-                        ] as const
+                      onChange={(on) =>
+                        custom.setDraft({ ...custom.draft, [row.key]: on })
                       }
                     />
-                  </div>
-                ))}
-              </SettingsSectionCard>
+                  ))}
+                </SettingsSectionCard>
               </>
             ),
           },
@@ -408,36 +449,55 @@ export function WorkspaceSettingsView({
             label: t('settings.data'),
             content: (
               <>
-              <SettingsSectionCard
-                title={t('nav.importExport')}
-                showActions={false}
-              >
-                <div className="workspaces-io-actions">
-                  {onExport ? (
-                    <button
-                      type="button"
-                      className="ghost"
-                      disabled={busy}
-                      onClick={onExport}
-                    >
-                      <IconExport className="kind-icon" />
-                      {t('workspaces.export')}
-                    </button>
-                  ) : null}
-                  {onImport ? (
-                    <button
-                      type="button"
-                      className="ghost"
-                      disabled={busy}
-                      onClick={onImport}
-                    >
-                      <IconImport className="kind-icon" />
-                      {t('workspaces.import')}
-                    </button>
-                  ) : null}
-                </div>
-              </SettingsSectionCard>
-              {onSettingsRestored && onFlash ? (
+                <SettingsSectionCard
+                  title={t('nav.importExport')}
+                  showActions={false}
+                >
+                  <div className="workspaces-io-actions">
+                    {onExport ? (
+                      <button
+                        type="button"
+                        className="ghost"
+                        disabled={busy}
+                        onClick={onExport}
+                      >
+                        <IconExport className="kind-icon" />
+                        {t('workspaces.export')}
+                      </button>
+                    ) : null}
+                    {onImport ? (
+                      <button
+                        type="button"
+                        className="ghost"
+                        disabled={busy}
+                        onClick={onImport}
+                      >
+                        <IconImport className="kind-icon" />
+                        {t('workspaces.import')}
+                      </button>
+                    ) : null}
+                  </div>
+                </SettingsSectionCard>
+                <SettingsSectionCard
+                  title={t('settings.encrypt')}
+                  showActions={false}
+                  hideHeading
+                >
+                  <VaultEncryptSection
+                    workspaceName={workspaceName}
+                    busy={busy}
+                    onEncryptionChange={onEncryptionChange}
+                  />
+                </SettingsSectionCard>
+              </>
+            ),
+          },
+          {
+            id: 'backup',
+            label: 'Backup',
+            dirty: auto.dirty,
+            content:
+              onSettingsRestored && onFlash ? (
                 <>
                   <VaultSettingsBackupSection
                     busy={busy}
@@ -450,28 +510,7 @@ export function WorkspaceSettingsView({
                     controller={auto}
                   />
                 </>
-              ) : null}
-              </>
-            ),
-          },
-          {
-            id: 'security',
-            label: t('settings.encrypt'),
-            content: (
-              <>
-              <SettingsSectionCard
-                title={t('settings.encrypt')}
-                showActions={false}
-                hideHeading
-              >
-                <VaultEncryptSection
-                  workspaceName={workspaceName}
-                  busy={busy}
-                  onEncryptionChange={onEncryptionChange}
-                />
-              </SettingsSectionCard>
-              </>
-            ),
+              ) : null,
           },
         ]}
       />

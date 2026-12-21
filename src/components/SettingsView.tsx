@@ -36,7 +36,6 @@ import { useOfficeArrivalPrompt } from '../hooks/useOfficeArrivalPrompt'
 import { useOpenOnCreate } from '../hooks/useOpenOnCreate'
 import { useSpellcheck } from '../hooks/useSpellcheck'
 import { useWorkspaceMode } from '../hooks/useWorkspaceMode'
-import { requestTutorialStart } from '../lib/tutorialPref'
 import {
   loadExportAllEncryptPref,
   saveExportAllEncryptPref,
@@ -357,6 +356,7 @@ export function SettingsView({
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.workspaceMode')}</h2>
+                  <p className="muted small">{t('settings.workspaceModeHint')}</p>
                   <SettingsChipGroup
                     label={t('settings.workspaceMode')}
                     value={workspaceMode}
@@ -377,6 +377,7 @@ export function SettingsView({
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.openOnCreate')}</h2>
+                  <p className="muted small">{t('settings.openOnCreateHint')}</p>
                   <SettingsChipGroup
                     label={t('settings.openOnCreate')}
                     value={openOnCreate}
@@ -397,12 +398,6 @@ export function SettingsView({
                     }
                   />
                 </div>
-                <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.replayTutorial')}</h2>
-                  <button type="button" onClick={requestTutorialStart}>
-                    {t('settings.replayTutorialButton')}
-                  </button>
-                </div>
                 </>
               ),
             },
@@ -412,7 +407,7 @@ export function SettingsView({
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.appearance')}</h2>
+                  <h2>{t('settings.theme')}</h2>
                   <div
                     className="settings-chips"
                     role="radiogroup"
@@ -486,6 +481,7 @@ export function SettingsView({
                 <>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.idleFlash')}</h2>
+                  <p className="muted small">{t('settings.idleFlashHint')}</p>
                   <SettingsChipGroup
                     label={t('settings.idleFlash')}
                     value={idleTaskbarFlash}
@@ -500,6 +496,7 @@ export function SettingsView({
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.officeArrival')}</h2>
+                  <p className="muted small">{t('settings.officeArrivalHint')}</p>
                   <SettingsChipGroup
                     label={t('settings.officeArrival')}
                     value={officeArrivalPrompt}
