@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.1 — 2026-12-21
+
+Item status colors fixed, release-pending icon, no type chips in lists.
+
+- **Fixed** Items under a Tema keep their own status color (red to do, blue in progress, orange suspended, grey done) instead of the Tema color.
+- **New** Done items marked To release show a white icon until they reach production, then grey.
+- **Improved** Item type chips are gone from lists; the type is shown and edited on the Item page.
+
 ## 1.4.0 — 2026-12-20
 
 Guided tour, Pipeline for components to release, new soft look.

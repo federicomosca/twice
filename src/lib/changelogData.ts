@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.1',
+    date: '2026-12-21',
+    summary: 'Item status colors fixed, release-pending icon, no type chips in lists.',
+    items: [
+      {
+        kind: 'fix',
+        text: 'Items under a Tema keep their own status color (red to do, blue in progress, orange suspended, grey done) instead of the Tema color.',
+      },
+      {
+        kind: 'feature',
+        text: 'Done items marked To release show a white icon until they reach production, then grey.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item type chips are gone from lists; the type is shown and edited on the Item page.',
+      },
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-20',
     summary:
