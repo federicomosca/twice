@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.9',
+    date: '2026-12-21',
+    summary: 'Compact promote button in Pipeline.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'In Pipeline the promote button is now just an arrow, leaving more room for item titles. Hover it to see the next stage.',
+      },
+    ],
+  },
+  {
     version: '1.4.8',
     date: '2026-12-21',
     summary: 'Timer dot visible on the pinned taskbar icon.',
