@@ -791,21 +791,7 @@ fn set_timer_taskbar_overlay(app: AppHandle, state: String) -> Result<(), String
     };
     #[cfg(windows)]
     {
-        use tauri::image::Image;
-        let icon = match state.trim() {
-            "running" => Image::from_bytes(include_bytes!("../icons/timer-running.png"))
-                .map_err(|e| format!("timer running icon: {e}"))?,
-            "paused" => Image::from_bytes(include_bytes!("../icons/timer-paused.png"))
-                .map_err(|e| format!("timer paused icon: {e}"))?,
-            _ => match app.default_window_icon() {
-                Some(icon) => icon.clone(),
-                None => return Ok(()),
-            },
-        };
-        window
-            .set_icon(icon)
-            .map_err(|e| format!("set_icon: {e}"))?;
-        return Ok(());
+        return set_taskbar_icon(&window, state.trim());
     }
     #[cfg(not(windows))]
     {
@@ -832,6 +818,93 @@ fn flash_taskbar_icon(app: AppHandle, times: Option<u32>) -> Result<(), String> 
         let _ = (window, count);
         Ok(())
     }
+}
+
+/// Set both window icons. Tauri only sets the small one, while the taskbar asks
+/// for the big one first.
+#[cfg(windows)]
+fn set_taskbar_icon(window: &tauri::WebviewWindow, state: &str) -> Result<(), String> {
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    const WM_SETICON: u32 = 0x0080;
+    const ICON_SMALL: usize = 0;
+    const ICON_BIG: usize = 1;
+    const ICON_VERSION: u32 = 0x0003_0000;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn CreateIconFromResourceEx(
+            bits: *const u8,
+            len: u32,
+            is_icon: i32,
+            version: u32,
+            width: i32,
+            height: i32,
+            flags: u32,
+        ) -> isize;
+        fn SendMessageW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
+    }
+
+    /// Windows keeps using a handle after WM_SETICON, so each icon is created
+    /// once and kept for the life of the process.
+    static ICONS: Mutex<Option<HashMap<(&'static str, i32), isize>>> = Mutex::new(None);
+
+    // Taskbar icons are 24px at 100% scaling.
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let size = if scale <= 1.0 {
+        24
+    } else if scale <= 1.5 {
+        36
+    } else {
+        48
+    };
+    macro_rules! png {
+        ($name:literal) => {
+            match size {
+                24 => &include_bytes!(concat!("../icons/taskbar/", $name, "-24.png"))[..],
+                36 => &include_bytes!(concat!("../icons/taskbar/", $name, "-36.png"))[..],
+                _ => &include_bytes!(concat!("../icons/taskbar/", $name, "-48.png"))[..],
+            }
+        };
+    }
+    let (key, bytes) = match state {
+        "running" => ("running", png!("running")),
+        "paused" => ("paused", png!("paused")),
+        _ => ("idle", png!("idle")),
+    };
+
+    let hwnd = window.hwnd().map_err(|e| format!("hwnd: {e}"))?.0 as isize;
+    let icon = {
+        let mut guard = ICONS.lock().map_err(|e| format!("icon cache: {e}"))?;
+        let icons = guard.get_or_insert_with(HashMap::new);
+        match icons.get(&(key, size)) {
+            Some(icon) => *icon,
+            None => {
+                let icon = unsafe {
+                    CreateIconFromResourceEx(
+                        bytes.as_ptr(),
+                        bytes.len() as u32,
+                        1,
+                        ICON_VERSION,
+                        size,
+                        size,
+                        0,
+                    )
+                };
+                if icon == 0 {
+                    return Err(format!("create icon: {}", std::io::Error::last_os_error()));
+                }
+                icons.insert((key, size), icon);
+                icon
+            }
+        }
+    };
+    unsafe {
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL, icon);
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG, icon);
+    }
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -937,6 +1010,13 @@ pub fn run() {
                         "WARN",
                         "Tray icon skipped — no default window icon",
                     );
+                }
+            }
+
+            #[cfg(windows)]
+            if let Some(window) = app.get_webview_window("main") {
+                if let Err(e) = set_taskbar_icon(&window, "none") {
+                    append_log_for_app(app.handle(), "WARN", &format!("taskbar icon: {e}"));
                 }
             }
 

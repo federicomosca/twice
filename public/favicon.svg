@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="57" fill="none" stroke="#3a9a70" stroke-width="11"/><circle cx="64" cy="64" r="36" fill="none" stroke="#3a9a70" stroke-width="11"/><circle cx="64" cy="64" r="17" fill="#3a9a70"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="twice-rings" cx="64" cy="64" r="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0.3" stop-color="#3a9a70" />
+      <stop offset="1" stop-color="#92d0b3" />
+    </radialGradient>
+    <radialGradient id="twice-ball" cx="0.36" cy="0.32" r="0.72">
+      <stop offset="0" stop-color="#b5f5d8" />
+      <stop offset="0.35" stop-color="#45ad80" />
+      <stop offset="1" stop-color="#22593f" />
+    </radialGradient>
+  </defs>
+  <g fill="none" stroke="url(#twice-rings)" stroke-width="11">
+    <circle cx="64" cy="64" r="57" />
+    <circle cx="64" cy="64" r="36" />
+  </g>
+  <circle cx="64" cy="64" r="20" fill="url(#twice-ball)" />
+</svg>

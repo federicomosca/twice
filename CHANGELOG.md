@@ -6,6 +6,13 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.7 — 2026-12-21
+
+Logo with a sphere and fading rings, sharper taskbar icon.
+
+- **Improved** Logo and app icon: a sphere at the center, with rings that fade to light green and stay visible on white.
+- **Fixed** The window now sets its large icon too, so the taskbar can show the current logo and the timer dot.
+
 ## 1.4.6 — 2026-12-21
 
 New lessons directly in Learn, new logo, neon outline on Tema and Item, timer dot on the taskbar icon.
