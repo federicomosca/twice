@@ -5,6 +5,8 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    # Manual run: builds the version written in tauri.conf.json and creates
+    # the tag v<version> itself (no local `git push` of a tag needed).
 
 permissions:
   contents: write
@@ -14,6 +16,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve release tag from tauri.conf.json
+        id: rel
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          TAG="v${VERSION}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$TAG" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${VERSION} (expected ${TAG}). Bump the version files or push the right tag."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -57,8 +71,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }}
-          releaseName: TWICE ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.6' }}
+          tagName: ${{ steps.rel.outputs.tag }}
+          releaseName: TWICE ${{ steps.rel.outputs.tag }}
           releaseBody: |
             Windows desktop release of TWICE.
 
@@ -76,13 +90,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          REL_TAG: ${{ steps.rel.outputs.tag }}
         run: |
           set -euo pipefail
           if [ -z "${TAURI_SIGNING_PRIVATE_KEY}" ]; then
             echo "No signing key — skip updater/latest.json publish"
             exit 0
           fi
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${REL_TAG}"
           # Workspace-relative path: Windows Git Bash /tmp ≠ Node's D:\tmp
           UPD_DIR=".ci-mtco-upd"
           mkdir -p "$UPD_DIR"
@@ -101,7 +116,7 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const { execSync } = require('child_process');
-          const tag = process.env.GITHUB_REF_NAME;
+          const tag = process.env.REL_TAG;
           const repo = process.env.GITHUB_REPOSITORY;
           const j = JSON.parse(fs.readFileSync(process.env.UPD_JSON, 'utf8'));
           const release = JSON.parse(execSync(
