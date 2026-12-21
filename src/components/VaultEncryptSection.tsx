@@ -86,12 +86,6 @@ export function VaultEncryptSection({
       <h3 className="workspaces-settings-sub" id="vault-encrypt-title">
         {t('settings.encrypt')}
       </h3>
-      <p className="muted small">{t('workspaces.encryptHint')}</p>
-      <p className="muted small" style={{ marginTop: '0.75rem' }}>
-        {encrypted
-          ? 'On — this vault stored as ciphertext; Export needs the same password to Import.'
-          : 'Off — this vault stored as plaintext dump.'}
-      </p>
       <SettingsChipGroup
         label={t('settings.encrypt')}
         value={encrypted}

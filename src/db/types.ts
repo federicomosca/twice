@@ -65,7 +65,7 @@ export type Project = {
    * for Markdown export / older dumps.
    */
   gitlab_url: string | null
-  /** Federico “Hot” flag for schematic focus / sidebar Hot group. */
+  /** “Hot” flag for schematic focus / sidebar Hot group. */
   hot: boolean
   /** Manual order among Hot projects (Pickup blocks + sidebar Hot tree). */
   hot_sort_order: number

@@ -27,8 +27,8 @@ const zipDefault =
   '/cursor/stores/self/uploads/struttura-sanitized.zip'
 const zipPath = process.argv[2] || zipDefault
 const outPath =
-  process.env.MTCO_SEED_OUT || path.join(os.tmpdir(), 'mtco-local-seed.b64')
-const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mtco-vault-'))
+  process.env.TWICE_SEED_OUT || path.join(os.tmpdir(), 'twice-local-seed.b64')
+const extractDir = fs.mkdtempSync(path.join(os.tmpdir(), 'twice-vault-'))
 
 if (!fs.existsSync(zipPath)) {
   console.error('Zip not found:', zipPath)

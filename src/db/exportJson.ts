@@ -9,7 +9,7 @@ export type WorkspaceExport = {
   activity_events: Array<Record<string, unknown>>
 }
 
-/** Export plaintext `.b64` or encrypted `.mtcoenc.json` depending on vault crypto. */
+/** Export plaintext `.b64` or encrypted `.twiceenc.json` depending on vault crypto. */
 export async function exportWorkspaceDumpAsync(): Promise<{
   filename: string
   content: string

@@ -27,7 +27,7 @@ function serializeUnknown(err: unknown): string {
   }
 }
 
-/** Append a line to `%APPDATA%\\com.federicomosca.mtco\\mtco.log` on desktop. */
+/** Append a line to `%APPDATA%\\it.dogs.twice\\twice.log` on desktop. */
 export async function appendCrashLog(
   level: string,
   message: string,

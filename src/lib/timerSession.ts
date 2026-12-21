@@ -1,6 +1,6 @@
 import type { TimeSubject, TimeSubjectKind } from '../db/timeAndActivity'
 
-const STORAGE_KEY = 'mtco.timerSession.v1'
+const STORAGE_KEY = 'twice.timerSession.v1'
 
 export type TimerSessionStatus = 'running' | 'paused'
 

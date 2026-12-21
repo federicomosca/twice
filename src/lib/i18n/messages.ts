@@ -286,6 +286,11 @@ const EN = {
     'Edit labels for the fixed stages, types, statuses, and priorities. Manage artifact tags (add, rename, remove). Logical names stay fixed. Custom stage/type text lives on each Tema and Item. Save or Cancel before leaving.',
   'workspaces.entity.logicalName': 'Logical name',
   'workspaces.entity.label': 'Label',
+  'workspaces.entity.customFields': 'Custom stage & type',
+  'workspaces.entity.customFieldsHint':
+    'Show the free-text Custom option next to stage and type on Temi and items. Values already set stay visible.',
+  'workspaces.entity.customStage': 'Custom stage',
+  'workspaces.entity.customType': 'Custom type',
   'workspaces.entity.dueDates': 'Due dates',
   'workspaces.entity.priority': 'Priority',
   'workspaces.entity.stages': 'Stages',

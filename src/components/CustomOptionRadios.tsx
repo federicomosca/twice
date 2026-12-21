@@ -8,6 +8,8 @@ type Props = {
   options: LabeledOption[]
   onChange: (next: string | null) => void
   iconFor?: (id: string) => ReactNode
+  /** Offer the free-text Custom option (default true). A stored custom value stays visible. */
+  allowCustom?: boolean
 }
 
 /** Builtin radios plus Custom (free text stored as the field value). */
@@ -17,6 +19,7 @@ export function CustomOptionRadios({
   options,
   onChange,
   iconFor,
+  allowCustom = true,
 }: Props) {
   const ids = options.map((o) => o.id)
   const valueIsCustom = Boolean(value && !ids.includes(value))
@@ -73,6 +76,7 @@ export function CustomOptionRadios({
           {optionLabel(opt, opt.id)}
         </label>
       ))}
+      {allowCustom || valueIsCustom ? (
       <label className="check item-type-option custom-option">
         <input
           type="radio"
@@ -104,6 +108,7 @@ export function CustomOptionRadios({
           onClick={(e) => e.stopPropagation()}
         />
       </label>
+      ) : null}
     </>
   )
 }

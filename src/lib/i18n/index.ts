@@ -12,7 +12,7 @@ export {
   translate,
 } from './messages'
 
-export const LANGUAGE_CHANGE_EVENT = 'mtco-language-change'
+export const LANGUAGE_CHANGE_EVENT = 'twice-language-change'
 
 let cached: AppLanguage | null = null
 

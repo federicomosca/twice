@@ -1,11 +1,11 @@
 import { CHANGELOG, type ChangelogEntry } from './changelogData'
 import { compareSemver, normalizeVersion } from './semver'
 
-const LAST_SEEN_KEY = 'mtco.whatsNew.lastSeenVersion'
+const LAST_SEEN_KEY = 'twice.whatsNew.lastSeenVersion'
 /** Set just before downloadAndInstall so the relaunch knows the prior build. */
-const PENDING_FROM_KEY = 'mtco.whatsNew.pendingFrom'
-/** Dev/screenshot: `mtco.whatsNew.demo=1` forces the page. */
-export const WHATS_NEW_DEMO_KEY = 'mtco.whatsNew.demo'
+const PENDING_FROM_KEY = 'twice.whatsNew.pendingFrom'
+/** Dev/screenshot: `twice.whatsNew.demo=1` forces the page. */
+export const WHATS_NEW_DEMO_KEY = 'twice.whatsNew.demo'
 
 export type WhatsNewPayload = {
   currentVersion: string

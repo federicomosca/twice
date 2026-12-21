@@ -11,9 +11,10 @@ import {
 } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { SettingsChipGroup } from './SettingsChips'
-import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+import { SettingsPageActions, SettingsSectionCard, SettingsSections, useSectionDraft } from './settingsSection'
 import {
   AutoBackupSection,
+  useAutoBackupDraft,
   VaultSettingsBackupSection,
 } from './VaultBackupSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
@@ -52,6 +53,11 @@ type ProjectDraft = {
   project_urls: boolean
   project_local_paths: boolean
   project_documents: boolean
+}
+
+type CustomDraft = {
+  custom_stage: boolean
+  custom_type: boolean
 }
 
 type TemaDraft = {
@@ -120,9 +126,37 @@ export function WorkspaceSettingsView({
     tema_priority: entity.tema_priority,
   }
 
+  const savedCustom: CustomDraft = {
+    custom_stage: entity.custom_stage,
+    custom_type: entity.custom_type,
+  }
+  const custom = useSectionDraft(savedCustom)
+  const auto = useAutoBackupDraft()
   const nav = useSectionDraft(savedNav)
   const project = useSectionDraft(savedProject)
   const tema = useSectionDraft(savedTema)
+
+  const entityDirty = project.dirty || tema.dirty || custom.dirty
+  const pageDirty = nav.dirty || entityDirty || auto.dirty
+  const savePage = () => {
+    if (nav.dirty) nav.save((d) => onChange(d))
+    if (entityDirty) {
+      // One patch for Project + Tema + Custom: separate saves would overwrite each other.
+      const patch = { ...project.draft, ...tema.draft, ...custom.draft }
+      if (project.dirty) project.save(() => {})
+      if (tema.dirty) tema.save(() => {})
+      if (custom.dirty) custom.save(() => {})
+      onChangeEntityConfig(patch)
+    }
+    if (auto.dirty) auto.save()
+  }
+  const cancelPage = () => {
+    nav.cancel()
+    project.cancel()
+    tema.cancel()
+    custom.cancel()
+    auto.cancel()
+  }
 
   /** Order: Time tracking, Pipeline, Learn, Accounts, Calendar. */
   const featureRows: FeatureRow[] = [
@@ -189,207 +223,264 @@ export function WorkspaceSettingsView({
         </div>
       </header>
 
-      <p className="muted small workspaces-lead">
-        {t('workspaces.active')}:{' '}
-        <strong>{workspaceName || t('nav.workspace')}</strong>
-        . {t('workspaces.settingsHint')}
-      </p>
-
-      {multi && onOpenWorkspaces ? (
-        <SettingsSectionCard
-          title={t('workspaces.manageVaults')}
-          hint={t('workspaces.manageVaultsHint')}
-          showActions={false}
-        >
-          <button
-            type="button"
-            className="ghost"
-            disabled={busy}
-            onClick={onOpenWorkspaces}
-          >
-            {t('workspaces.manageVaults')}
-          </button>
-        </SettingsSectionCard>
-      ) : null}
-
-      <SettingsSectionCard
-        title={t('workspaces.navAdditional')}
-        hint={t('workspaces.navAdditionalHint')}
-        dirty={nav.dirty}
+      <SettingsSections
+        sections={[
+          {
+            id: 'features',
+            label: t('workspaces.navAdditional'),
+            dirty: nav.dirty,
+            content: (
+              <>
+              {multi && onOpenWorkspaces ? (
+                <SettingsSectionCard
+                  title={t('workspaces.manageVaults')}
+                  showActions={false}
+                >
+                  <button
+                    type="button"
+                    className="ghost"
+                    disabled={busy}
+                    onClick={onOpenWorkspaces}
+                  >
+                    {t('workspaces.manageVaults')}
+                  </button>
+                </SettingsSectionCard>
+              ) : null}
+              <SettingsSectionCard
+                title={t('workspaces.navAdditional')}
+                showActions={false}
+              >
+                {featureRows.map((row) => (
+                  <div key={String(row.key)} className="workspaces-nav-toggle-row">
+                    <div className="workspaces-nav-toggle-copy">
+                      <span className="workspaces-nav-toggle-label">{row.label}</span>
+                    </div>
+                    <SettingsChipGroup
+                      label={row.label}
+                      value={Boolean(nav.draft[row.key])}
+                      disabled={busy}
+                      onChange={(on) => {
+                        if (row.kind === 'paired') {
+                          nav.setDraft({
+                            ...nav.draft,
+                            [row.key]: on,
+                            [row.pairedNav]: on,
+                          })
+                          return
+                        }
+                        nav.setDraft({ ...nav.draft, [row.key]: on })
+                      }}
+                      options={
+                        [
+                          { value: true, label: t('common.on') },
+                          { value: false, label: t('common.off') },
+                        ] as const
+                      }
+                    />
+                  </div>
+                ))}
+              </SettingsSectionCard>
+              </>
+            ),
+          },
+          {
+            id: 'project',
+            label: t('workspaces.entity.project'),
+            dirty: project.dirty,
+            content: (
+              <>
+              <SettingsSectionCard
+                title={t('workspaces.entity.project')}
+                showActions={false}
+              >
+                {projectToggles.map((row) => (
+                  <div key={row.key} className="workspaces-nav-toggle-row">
+                    <div className="workspaces-nav-toggle-copy">
+                      <span className="workspaces-nav-toggle-label">{row.label}</span>
+                    </div>
+                    <SettingsChipGroup
+                      label={row.label}
+                      value={Boolean(project.draft[row.key])}
+                      disabled={busy}
+                      onChange={(on) =>
+                        project.setDraft({ ...project.draft, [row.key]: on })
+                      }
+                      options={
+                        [
+                          { value: true, label: t('common.on') },
+                          { value: false, label: t('common.off') },
+                        ] as const
+                      }
+                    />
+                  </div>
+                ))}
+              </SettingsSectionCard>
+              </>
+            ),
+          },
+          {
+            id: 'tema',
+            label: t('workspaces.entity.tema'),
+            dirty: tema.dirty || custom.dirty,
+            content: (
+              <>
+              <SettingsSectionCard
+                title={t('workspaces.entity.tema')}
+                showActions={false}
+              >
+                <div className="workspaces-nav-toggle-row">
+                  <div className="workspaces-nav-toggle-copy">
+                    <span className="workspaces-nav-toggle-label">
+                      {t('workspaces.entity.dueDates')}
+                    </span>
+                  </div>
+                  <SettingsChipGroup
+                    label={t('workspaces.entity.dueDates')}
+                    value={tema.draft.tema_due_dates}
+                    disabled={busy}
+                    onChange={(on) =>
+                      tema.setDraft({ ...tema.draft, tema_due_dates: on })
+                    }
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                <div className="workspaces-nav-toggle-row">
+                  <div className="workspaces-nav-toggle-copy">
+                    <span className="workspaces-nav-toggle-label">
+                      {t('workspaces.entity.priority')}
+                    </span>
+                  </div>
+                  <SettingsChipGroup
+                    label={t('workspaces.entity.priority')}
+                    value={tema.draft.tema_priority}
+                    disabled={busy}
+                    onChange={(on) =>
+                      tema.setDraft({ ...tema.draft, tema_priority: on })
+                    }
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+              </SettingsSectionCard>
+              <SettingsSectionCard
+                title={t('workspaces.entity.customFields')}
+                showActions={false}
+              >
+                {(
+                  [
+                    ['custom_stage', t('workspaces.entity.customStage')],
+                    ['custom_type', t('workspaces.entity.customType')],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key} className="workspaces-nav-toggle-row">
+                    <div className="workspaces-nav-toggle-copy">
+                      <span className="workspaces-nav-toggle-label">{label}</span>
+                    </div>
+                    <SettingsChipGroup
+                      label={label}
+                      value={custom.draft[key]}
+                      disabled={busy}
+                      onChange={(on) => custom.setDraft({ ...custom.draft, [key]: on })}
+                      options={
+                        [
+                          { value: true, label: t('common.on') },
+                          { value: false, label: t('common.off') },
+                        ] as const
+                      }
+                    />
+                  </div>
+                ))}
+              </SettingsSectionCard>
+              </>
+            ),
+          },
+          {
+            id: 'data',
+            label: t('settings.data'),
+            content: (
+              <>
+              <SettingsSectionCard
+                title={t('nav.importExport')}
+                showActions={false}
+              >
+                <div className="workspaces-io-actions">
+                  {onExport ? (
+                    <button
+                      type="button"
+                      className="ghost"
+                      disabled={busy}
+                      onClick={onExport}
+                    >
+                      <IconExport className="kind-icon" />
+                      {t('workspaces.export')}
+                    </button>
+                  ) : null}
+                  {onImport ? (
+                    <button
+                      type="button"
+                      className="ghost"
+                      disabled={busy}
+                      onClick={onImport}
+                    >
+                      <IconImport className="kind-icon" />
+                      {t('workspaces.import')}
+                    </button>
+                  ) : null}
+                </div>
+              </SettingsSectionCard>
+              {onSettingsRestored && onFlash ? (
+                <>
+                  <VaultSettingsBackupSection
+                    busy={busy}
+                    onSettingsRestored={onSettingsRestored}
+                    onFlash={onFlash}
+                  />
+                  <AutoBackupSection
+                    busy={busy}
+                    onFlash={onFlash}
+                    controller={auto}
+                  />
+                </>
+              ) : null}
+              </>
+            ),
+          },
+          {
+            id: 'security',
+            label: t('settings.encrypt'),
+            content: (
+              <>
+              <SettingsSectionCard
+                title={t('settings.encrypt')}
+                showActions={false}
+                hideHeading
+              >
+                <VaultEncryptSection
+                  workspaceName={workspaceName}
+                  busy={busy}
+                  onEncryptionChange={onEncryptionChange}
+                />
+              </SettingsSectionCard>
+              </>
+            ),
+          },
+        ]}
+      />
+      <SettingsPageActions
+        dirty={pageDirty}
         busy={busy}
-        onSave={() => nav.save((d) => onChange(d))}
-        onCancel={nav.cancel}
-      >
-        {featureRows.map((row) => (
-          <div key={String(row.key)} className="workspaces-nav-toggle-row">
-            <div className="workspaces-nav-toggle-copy">
-              <span className="workspaces-nav-toggle-label">{row.label}</span>
-              <span className="muted small workspaces-nav-toggle-hint">
-                {t(row.hintKey)}
-              </span>
-            </div>
-            <SettingsChipGroup
-              label={row.label}
-              value={Boolean(nav.draft[row.key])}
-              disabled={busy}
-              onChange={(on) => {
-                if (row.kind === 'paired') {
-                  nav.setDraft({
-                    ...nav.draft,
-                    [row.key]: on,
-                    [row.pairedNav]: on,
-                  })
-                  return
-                }
-                nav.setDraft({ ...nav.draft, [row.key]: on })
-              }}
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-          </div>
-        ))}
-      </SettingsSectionCard>
-
-      <SettingsSectionCard
-        title={t('workspaces.entity.project')}
-        hint={t('workspaces.entity.projectHint')}
-        dirty={project.dirty}
-        busy={busy}
-        onSave={() => project.save((d) => onChangeEntityConfig(d))}
-        onCancel={project.cancel}
-      >
-        {projectToggles.map((row) => (
-          <div key={row.key} className="workspaces-nav-toggle-row">
-            <div className="workspaces-nav-toggle-copy">
-              <span className="workspaces-nav-toggle-label">{row.label}</span>
-            </div>
-            <SettingsChipGroup
-              label={row.label}
-              value={Boolean(project.draft[row.key])}
-              disabled={busy}
-              onChange={(on) =>
-                project.setDraft({ ...project.draft, [row.key]: on })
-              }
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-          </div>
-        ))}
-      </SettingsSectionCard>
-
-      <SettingsSectionCard
-        title={t('workspaces.entity.tema')}
-        hint={t('workspaces.entity.temaHint')}
-        dirty={tema.dirty}
-        busy={busy}
-        onSave={() => tema.save((d) => onChangeEntityConfig(d))}
-        onCancel={tema.cancel}
-      >
-        <div className="workspaces-nav-toggle-row">
-          <div className="workspaces-nav-toggle-copy">
-            <span className="workspaces-nav-toggle-label">
-              {t('workspaces.entity.dueDates')}
-            </span>
-          </div>
-          <SettingsChipGroup
-            label={t('workspaces.entity.dueDates')}
-            value={tema.draft.tema_due_dates}
-            disabled={busy}
-            onChange={(on) =>
-              tema.setDraft({ ...tema.draft, tema_due_dates: on })
-            }
-            options={
-              [
-                { value: true, label: t('common.on') },
-                { value: false, label: t('common.off') },
-              ] as const
-            }
-          />
-        </div>
-        <div className="workspaces-nav-toggle-row">
-          <div className="workspaces-nav-toggle-copy">
-            <span className="workspaces-nav-toggle-label">
-              {t('workspaces.entity.priority')}
-            </span>
-          </div>
-          <SettingsChipGroup
-            label={t('workspaces.entity.priority')}
-            value={tema.draft.tema_priority}
-            disabled={busy}
-            onChange={(on) =>
-              tema.setDraft({ ...tema.draft, tema_priority: on })
-            }
-            options={
-              [
-                { value: true, label: t('common.on') },
-                { value: false, label: t('common.off') },
-              ] as const
-            }
-          />
-        </div>
-      </SettingsSectionCard>
-
-      <SettingsSectionCard
-        title={t('settings.encrypt')}
-        showActions={false}
-        hideHeading
-      >
-        <VaultEncryptSection
-          workspaceName={workspaceName}
-          busy={busy}
-          onEncryptionChange={onEncryptionChange}
-        />
-      </SettingsSectionCard>
-
-      <SettingsSectionCard
-        title={t('nav.importExport')}
-        hint={t('workspaces.importExportHint')}
-        showActions={false}
-      >
-        <div className="workspaces-io-actions">
-          {onExport ? (
-            <button
-              type="button"
-              className="ghost"
-              disabled={busy}
-              onClick={onExport}
-            >
-              <IconExport className="kind-icon" />
-              {t('workspaces.export')}
-            </button>
-          ) : null}
-          {onImport ? (
-            <button
-              type="button"
-              className="ghost"
-              disabled={busy}
-              onClick={onImport}
-            >
-              <IconImport className="kind-icon" />
-              {t('workspaces.import')}
-            </button>
-          ) : null}
-        </div>
-      </SettingsSectionCard>
-
-      {onSettingsRestored && onFlash ? (
-        <>
-          <VaultSettingsBackupSection
-            busy={busy}
-            onSettingsRestored={onSettingsRestored}
-            onFlash={onFlash}
-          />
-          <AutoBackupSection busy={busy} onFlash={onFlash} />
-        </>
-      ) : null}
+        onSave={savePage}
+        onCancel={cancelPage}
+      />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { getAnyRunningTimer } from '../db/timeAndActivity'
 import { isDesktopApp } from '../db/desktopStore'
+import { isDraftRunning } from './draftTimer'
 
 /** Hidden idle window: flash taskbar after this long with no active tracking. */
 export const IDLE_TRACKING_MS = 23 * 60 * 1000
@@ -73,7 +74,7 @@ export function startIdleTrackingNudge(
   const tick = () => {
     if (stopped) return
     try {
-      if (getAnyRunningTimer()) {
+      if (getAnyRunningTimer() || isDraftRunning()) {
         markActivity()
         return
       }
@@ -92,7 +93,7 @@ export function startIdleTrackingNudge(
   /** Call when the user starts / resumes / pauses / stops a timer. */
   const onTrackingEvent = () => {
     try {
-      if (getAnyRunningTimer()) {
+      if (getAnyRunningTimer() || isDraftRunning()) {
         markActivity()
         return
       }
@@ -106,7 +107,7 @@ export function startIdleTrackingNudge(
   timer = window.setInterval(tick, checkIntervalMs)
 
   const onTrackingEventListener = () => onTrackingEvent()
-  window.addEventListener('mtco:timer-activity', onTrackingEventListener)
+  window.addEventListener('twice:timer-activity', onTrackingEventListener)
 
   return () => {
     stopped = true
@@ -114,12 +115,12 @@ export function startIdleTrackingNudge(
       window.clearInterval(timer)
       timer = null
     }
-    window.removeEventListener('mtco:timer-activity', onTrackingEventListener)
+    window.removeEventListener('twice:timer-activity', onTrackingEventListener)
   }
 }
 
 /** Notify the idle monitor that timer start/pause/resume/stop happened. */
 export function signalTimerActivity(): void {
   if (typeof window === 'undefined') return
-  window.dispatchEvent(new Event('mtco:timer-activity'))
+  window.dispatchEvent(new Event('twice:timer-activity'))
 }

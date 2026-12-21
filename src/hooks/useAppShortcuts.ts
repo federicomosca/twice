@@ -61,7 +61,7 @@ function resolveTemaId(selection: NavSelection): string | null {
 }
 
 /**
- * Shortcuts aligned with Federico’s Obsidian vault:
+ * Shortcuts aligned with an Obsidian vault:
  * Alt+K tema, Alt+I item, Alt+P Pickup, Alt+A account,
  * Alt+S today’s SAL, Alt+L Learn, Alt+N Notes (Daily Note),
  * Alt+C Calendar (Tema due dates), Alt+T Time,

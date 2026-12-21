@@ -55,10 +55,10 @@ fn hide_main_window_inner(app: &AppHandle) {
     }
 }
 
-const DB_DUMP_FILE: &str = "mtco.sqlite.v5.b64";
+const DB_DUMP_FILE: &str = "twice.sqlite.v5.b64";
 const WORKSPACES_DIR: &str = "workspaces";
 const DEFAULT_WORKSPACE_ID: &str = "default";
-const LOG_FILE: &str = "mtco.log";
+const LOG_FILE: &str = "twice.log";
 const MAX_LOG_BYTES: u64 = 2 * 1024 * 1024;
 
 static LOG_PATH: Mutex<Option<PathBuf>> = Mutex::new(None);
@@ -96,7 +96,7 @@ fn sanitize_workspace_id(workspace_id: &str) -> String {
     }
 }
 
-/// Per-workspace dump: `%APPDATA%\…\workspaces\<id>\mtco.sqlite.v5.b64`
+/// Per-workspace dump: `%APPDATA%\…\workspaces\<id>\twice.sqlite.v5.b64`
 fn workspace_dump_path(app: &AppHandle, workspace_id: &str) -> Result<PathBuf, String> {
     let id = sanitize_workspace_id(workspace_id);
     let dir = app_data_dir(app)?.join(WORKSPACES_DIR).join(id);
@@ -138,7 +138,7 @@ fn trim_log_if_huge(path: &PathBuf) {
         return;
     }
     let start = data.len() - keep;
-    let mut trimmed = b"--- mtco.log truncated ---\n".to_vec();
+    let mut trimmed = b"--- twice.log truncated ---\n".to_vec();
     trimmed.extend_from_slice(&data[start..]);
     let _ = fs::write(path, trimmed);
 }
@@ -276,7 +276,7 @@ fn sanitize_export_filename(filename: &str) -> String {
         .take(180)
         .collect();
     if safe.is_empty() || safe == "." || safe == ".." {
-        "mtco-export.b64".to_string()
+        "twice-export.b64".to_string()
     } else {
         safe
     }
@@ -311,7 +311,7 @@ fn save_export_file(app: AppHandle, filename: String, content: String) -> Result
 
 /// Write a vault backup and keep only the newest `keep` copies of that vault.
 /// `folder` empty → `<app data>/backups/<workspace>`. Returns the absolute path written.
-/// Copies are matched by `prefix` + a `.b64` / `.mtcoenc.json` extension, so other
+/// Copies are matched by `prefix` + a `.b64` / `.twiceenc.json` (or the older `.mtcoenc.json`) extension, so other
 /// files in a user-chosen folder are never touched.
 #[tauri::command]
 fn save_backup_file(
@@ -347,7 +347,10 @@ fn save_backup_file(
         .filter(|entry| entry.path().is_file())
         .filter_map(|entry| entry.file_name().into_string().ok())
         .filter(|n| {
-            n.starts_with(&prefix) && (n.ends_with(".b64") || n.ends_with(".mtcoenc.json"))
+            n.starts_with(&prefix)
+                && (n.ends_with(".b64")
+                    || n.ends_with(".twiceenc.json")
+                    || n.ends_with(".mtcoenc.json"))
         })
         .collect();
     // Names carry a sortable timestamp: newest first.
@@ -604,7 +607,7 @@ fn open_with_default_app(path: &Path) -> Result<(), String> {
 
 fn sanitize_document_filename(filename: &str) -> String {
     let safe = sanitize_export_filename(filename);
-    if safe == "mtco-export.b64" {
+    if safe == "twice-export.b64" || safe == "mtco-export.b64" {
         "document".to_string()
     } else {
         safe
@@ -986,8 +989,88 @@ fn flash_taskbar_tray(window: &tauri::WebviewWindow, count: u32) -> Result<(), S
     Ok(())
 }
 
+/// Copy a folder tree. `strict` stops at the first error; otherwise files that
+/// cannot be copied (e.g. locked by a running app) are skipped.
+#[cfg(windows)]
+fn copy_dir_all(src: &std::path::Path, dst: &std::path::Path, strict: bool) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        let result = if entry.file_type()?.is_dir() {
+            copy_dir_all(&from, &to, strict)
+        } else {
+            fs::copy(&from, &to).map(|_| ())
+        };
+        if let Err(e) = result {
+            if strict {
+                return Err(e);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The app identifier changed from `com.federicomosca.mtco` to `it.dogs.twice`,
+/// which moves the data folders. Copy (never move) the old ones once, before the
+/// window opens: vault files in %APPDATA% and the webview profile (workspace
+/// registry, preferences) in %LOCALAPPDATA%. The old folders stay as a backup.
+#[cfg(windows)]
+fn migrate_legacy_identifier_data() {
+    const OLD: &str = "com.federicomosca.mtco";
+    const NEW: &str = "it.dogs.twice";
+    for (var, strict) in [("APPDATA", true), ("LOCALAPPDATA", false)] {
+        let Some(base) = std::env::var_os(var).map(PathBuf::from) else {
+            continue;
+        };
+        let (old, new) = (base.join(OLD), base.join(NEW));
+        if !old.is_dir() || new.exists() {
+            continue;
+        }
+        // Copy next to the target and rename at the end, so a failed copy never
+        // leaves a half-filled data folder that would be taken as the real one.
+        let tmp = base.join(format!("{NEW}.migrating"));
+        let _ = fs::remove_dir_all(&tmp);
+        if copy_dir_all(&old, &tmp, strict).is_ok() {
+            let _ = fs::rename(&tmp, &new);
+        } else {
+            let _ = fs::remove_dir_all(&tmp);
+        }
+    }
+}
+
+/// The vault dump files used to be called `mtco.sqlite.v5.b64`.
+#[cfg(windows)]
+fn rename_legacy_dump_files() {
+    let Some(base) = std::env::var_os("APPDATA").map(PathBuf::from) else {
+        return;
+    };
+    let root = base.join("it.dogs.twice");
+    let mut dirs = vec![root.clone()];
+    if let Ok(entries) = fs::read_dir(root.join(WORKSPACES_DIR)) {
+        for entry in entries.flatten() {
+            if entry.path().is_dir() {
+                dirs.push(entry.path());
+            }
+        }
+    }
+    for dir in dirs {
+        let old = dir.join("mtco.sqlite.v5.b64");
+        let new = dir.join(DB_DUMP_FILE);
+        if old.is_file() && !new.exists() {
+            let _ = fs::rename(&old, &new);
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(windows)]
+    {
+        migrate_legacy_identifier_data();
+        rename_legacy_dump_files();
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())
@@ -1141,7 +1224,7 @@ pub fn run() {
                     }
                     if let Some(webview) = app.get_webview_window("main") {
                         let _ = webview.eval(
-                            "window.dispatchEvent(new CustomEvent('mtco-close-requested'));",
+                            "window.dispatchEvent(new CustomEvent('twice-close-requested'));",
                         );
                     }
                 }

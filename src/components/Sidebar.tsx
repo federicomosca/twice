@@ -45,9 +45,11 @@ import {
   IconPropertiesEditor,
 } from './KindIcons'
 import { BrandMark } from './BrandMark'
+import { ShellTimer } from './ShellTimer'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
 import {
+  isTemaComplete,
   isTemaListPriorityActive,
   itemVisualStatus,
   temaStatusRowClass,
@@ -93,6 +95,9 @@ type Props = {
   onCreateWorkspace?: () => void
   onToggleCollapse?: () => void
   workspaceBusy?: boolean
+  /** Refresh the app after the shell timer changes data. */
+  onTimerChanged?: () => void
+  onFlash?: (message: string, openPath?: string) => void
 }
 
 const WORKSPACE_PICK_NEW = '__new__'
@@ -101,7 +106,7 @@ type DragPayload =
   | { kind: 'tema'; id: string }
   | { kind: 'item'; id: string }
 
-const DND_MIME = 'application/x-mtco-tree'
+const DND_MIME = 'application/x-twice-tree'
 
 function itemIconClass(status: string): string {
   if (status === 'done_pending') return 'kind-icon item-icon done_pending'
@@ -225,6 +230,17 @@ function ProjectBranch({
     () => [...project.temi].sort(compareTemiInProject),
     [project.temi],
   )
+  // Finished work leaves the sidebar (still reachable from the Project page,
+  // Pickup, search…). The Tema / item being viewed stays until you move away.
+  const visibleTemi = sortedTemi.filter(
+    (tema) =>
+      !isTemaComplete(tema.items) ||
+      isSel('tema', tema.id) ||
+      tema.items.some((item) => isSel('item', item.id)),
+  )
+  const visibleLooseItems = project.looseItems.filter(
+    (item) => item.status !== 'done' || isSel('item', item.id),
+  )
   return (
     <div className="tree-project">
       <div
@@ -270,7 +286,7 @@ function ProjectBranch({
 
       {projectOpen && (
         <div className="tree-children level-1">
-          {sortedTemi.map((tema) => {
+          {visibleTemi.map((tema) => {
             const temaOpen = expanded(tema.id)
             const temaDrop = dropTarget === `tema:${tema.id}`
             return (
@@ -376,9 +392,9 @@ function ProjectBranch({
                 <IconPlus className="kind-icon" />
               </button>
             </div>
-            {project.looseItems.length > 0 ? (
+            {visibleLooseItems.length > 0 ? (
               <div className="tree-children level-2">
-                {project.looseItems.map((item) => (
+                {visibleLooseItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -431,6 +447,8 @@ export function Sidebar({
   onSwitchWorkspace,
   onCreateWorkspace,
   onToggleCollapse,
+  onTimerChanged,
+  onFlash,
   workspaceBusy = false,
 }: Props) {
   const { t } = useI18n()
@@ -697,6 +715,19 @@ export function Sidebar({
           </button>
         </div>
       </div>
+
+      {workspaceSettings.show_time_tracking ? (
+        <div className="sidebar-timer">
+          <ShellTimer
+            variant="row"
+            handlesConflicts
+            onChanged={onTimerChanged}
+            onFlash={onFlash}
+            onOpenItem={(id) => onSelect({ kind: 'item', id })}
+            onOpenTema={(id) => onSelect({ kind: 'tema', id })}
+          />
+        </div>
+      ) : null}
 
       <div className="sidebar-nav-grid" role="navigation" aria-label="Primary">
         {/*

@@ -200,6 +200,7 @@ import {
 } from './hooks/useAppShortcuts'
 import { useTheme } from './hooks/useTheme'
 import { IconSidebarToggle } from './components/KindIcons'
+import { ShellTimer } from './components/ShellTimer'
 import { useBoolPref } from './hooks/useBoolPref'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
@@ -756,7 +757,7 @@ const handleRenameWorkspace = useCallback(
         if (
           result.freshDesktopSeed &&
           isDesktopApp() &&
-          localStorage.getItem('mtco.desktop.importHintDismissed') !== '1'
+          localStorage.getItem('twice.desktop.importHintDismissed') !== '1'
         ) {
           setImportHint(true)
         }
@@ -999,7 +1000,7 @@ const handleRenameWorkspace = useCallback(
       )
       if (isDesktopApp()) {
         setImportHint(false)
-        localStorage.setItem('mtco.desktop.importHintDismissed', '1')
+        localStorage.setItem('twice.desktop.importHintDismissed', '1')
       }
       const bits = [
         isDesktopApp()
@@ -1365,7 +1366,20 @@ const handleRenameWorkspace = useCallback(
           <IconSidebarToggle />
         </button>
       ) : null}
+      {sidebarCollapsed && workspaceSettings.show_time_tracking ? (
+        <div className="shell-timer-pill-wrap">
+          <ShellTimer
+            variant="pill"
+            onChanged={refresh}
+            onFlash={showFlash}
+            onOpenItem={(id) => navigate({ kind: 'item', id })}
+            onOpenTema={(id) => navigate({ kind: 'tema', id })}
+          />
+        </div>
+      ) : null}
       <Sidebar
+        onTimerChanged={refresh}
+        onFlash={showFlash}
         onToggleCollapse={() => setSidebarCollapsed(true)}
         tree={tree}
         unassignedProjects={unassignedProjects}
@@ -1453,7 +1467,7 @@ const handleRenameWorkspace = useCallback(
           <HomeView
             importHint={importHint}
             onDismissImportHint={() => {
-              localStorage.setItem('mtco.desktop.importHintDismissed', '1')
+              localStorage.setItem('twice.desktop.importHintDismissed', '1')
               setImportHint(false)
             }}
             onOpenUpdates={() => navigate({ kind: 'updates' })}

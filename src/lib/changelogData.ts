@@ -23,6 +23,41 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.6.0',
+    date: '2026-12-21',
+    summary: 'Always-visible time tracker, cleaner sidebar, restyled settings and the TWICE rename.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Time tracker always visible: a row under the logo (a pill at the top when the sidebar is collapsed) starts a free timer without choosing an item. Pause and resume; save it on any item from the row itself or when you stop. Timers started from an item or Tema show up there too.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The sidebar hides finished work: a Tema whose items are all Done and Done Quick Items leave it (still reachable from the Project page, Pickup, Pipeline, Calendar and search). The Tema or item you are viewing stays until you move away.',
+      },
+      {
+        kind: 'improvement',
+        text: 'A Tema with no items is shown grey, like a finished one, and stays in the sidebar.',
+      },
+      {
+        kind: 'feature',
+        text: 'Vault settings: Custom stage and Custom type can be switched off, hiding the free-text option on Temi and items. Values already set stay visible.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Settings, Vault settings and Properties are reorganised: an index on the left shows one section at a time, descriptions and captions are gone, and each page has a single Cancel / Save pair.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The collapse-sidebar button gets a soft glow when the sidebar is closed, and the logo button is round.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The app is now called TWICE everywhere: new application identifier (it.dogs.twice), file names and storage keys. Your data and preferences are migrated automatically on first start; the previous folder is left untouched as a copy. Old exports and backups can still be imported.',
+      },
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2026-12-21',
     summary: 'Item relations, grouped time log, release component, Pickup cleanup and backups.',
@@ -460,7 +495,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'improvement',
-        text: 'Vault settings button uses Federico’s vault icon (currentColor).',
+        text: 'Vault settings button has a new vault icon (currentColor).',
       },
       {
         kind: 'improvement',
@@ -816,7 +851,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'improvement',
-        text: 'Auto-updater and docs point at federicomosca/measure-twice (ex mtco).',
+        text: 'Auto-updater and docs point at the renamed GitHub repository (ex mtco).',
       },
       {
         kind: 'improvement',

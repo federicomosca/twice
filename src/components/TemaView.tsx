@@ -190,6 +190,7 @@ export function TemaView({
               name={`tema-stage-${tema.id}`}
               value={tema.stage}
               options={stageOpts}
+              allowCustom={entity.custom_stage}
               onChange={(stage) => onChange({ stage })}
             />
           </div>
@@ -206,6 +207,7 @@ export function TemaView({
                 name={`tema-type-${tema.id}`}
                 value={tema.tema_type === 'mixed' ? null : tema.tema_type}
                 options={typeOpts}
+                allowCustom={entity.custom_type}
                 onChange={(tema_type) => onChange({ tema_type })}
                 iconFor={(id) => <TemaTypeIcon type={id} />}
               />

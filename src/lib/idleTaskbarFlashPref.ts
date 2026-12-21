@@ -1,3 +1,3 @@
 import { boolPref } from './boolPref'
 
-export const idleTaskbarFlashPref = boolPref('mtco.idleTaskbarFlash.v1', true)
+export const idleTaskbarFlashPref = boolPref('twice.idleTaskbarFlash.v1', true)

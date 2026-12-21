@@ -34,7 +34,7 @@ function monthAbbr(monthIndex: number): string {
   let lang: 'en' | 'it' = 'en'
   try {
     // Lazy import avoided — read pref key directly to keep formatDate free of cycles.
-    const raw = localStorage.getItem('mtco.language.v1')
+    const raw = localStorage.getItem('twice.language.v1')
     if (raw === 'en') lang = 'en'
     else if (raw === 'it') lang = 'it'
   } catch {

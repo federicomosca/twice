@@ -102,3 +102,83 @@ export function SettingsSectionCard({
     </section>
   )
 }
+
+/**
+ * One Cancel / Save pair for a whole settings page (sticks to the bottom of
+ * the pane). Sections only edit drafts; this applies or discards all of them.
+ */
+export function SettingsPageActions({
+  dirty,
+  busy,
+  onSave,
+  onCancel,
+}: {
+  dirty: boolean
+  busy?: boolean
+  onSave: () => void
+  onCancel: () => void
+}) {
+  const { t } = useI18n()
+  return (
+    <div className="settings-page-actions">
+      <button type="button" className="ghost" disabled={!dirty || busy} onClick={onCancel}>
+        {t('common.cancel')}
+      </button>
+      <button type="button" disabled={!dirty || busy} onClick={onSave}>
+        {t('common.save')}
+      </button>
+    </div>
+  )
+}
+
+export type SettingsSectionDef = {
+  id: string
+  label: string
+  /** Unsaved changes in this section: shown as a dot in the index. */
+  dirty?: boolean
+  content: ReactNode
+}
+
+/**
+ * Index on the left, one section at a time on the right. Drafts live in the
+ * parent, so switching section never loses unsaved edits (the index marks them).
+ */
+export function SettingsSections({
+  sections,
+  initialId,
+}: {
+  sections: SettingsSectionDef[]
+  initialId?: string
+}) {
+  const [activeId, setActiveId] = useState(initialId ?? sections[0]?.id ?? '')
+  const active = sections.find((s) => s.id === activeId) ?? sections[0]
+  if (!active) return null
+  return (
+    <div className="settings-sections">
+      <nav className="settings-sections-nav" aria-label="Sections">
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className={s.id === active.id ? 'on' : ''}
+            aria-current={s.id === active.id ? 'page' : undefined}
+            onClick={() => setActiveId(s.id)}
+          >
+            <span>{s.label}</span>
+            {s.dirty ? (
+              <span
+                className="settings-sections-dot"
+                role="img"
+                aria-label="Unsaved changes"
+              />
+            ) : null}
+          </button>
+        ))}
+      </nav>
+      <div className="settings-panel" key={active.id}>
+        <h2 className="settings-panel-title">{active.label}</h2>
+        {active.content}
+      </div>
+    </div>
+  )
+}

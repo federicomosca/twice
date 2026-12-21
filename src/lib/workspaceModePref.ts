@@ -1,6 +1,6 @@
 export type WorkspaceMode = 'single' | 'multi'
 
-const KEY = 'mtco.workspaceMode.v1'
+const KEY = 'twice.workspaceMode.v1'
 
 /**
  * Workspace mode: single (mono, default) or multi.

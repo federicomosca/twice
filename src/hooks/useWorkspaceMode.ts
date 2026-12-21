@@ -5,7 +5,7 @@ import {
   type WorkspaceMode,
 } from '../lib/workspaceModePref'
 
-const EVENT = 'mtco-workspace-mode-change'
+const EVENT = 'twice-workspace-mode-change'
 
 export function useWorkspaceMode(): {
   workspaceMode: WorkspaceMode

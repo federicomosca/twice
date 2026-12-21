@@ -30,6 +30,10 @@ export type WorkspaceEntityConfig = {
   tema_due_dates: boolean
   /** Show Tema priority; new items inherit it (still editable). */
   tema_priority: boolean
+  /** Offer the free-text “Custom” stage on Temi and items. */
+  custom_stage: boolean
+  /** Offer the free-text “Custom” type on Temi and items. */
+  custom_type: boolean
   /** Project page: URLs section. */
   project_urls: boolean
   /** Project page: Local paths section. */
@@ -53,6 +57,8 @@ export function defaultWorkspaceEntityConfig(): WorkspaceEntityConfig {
     artifact_tags: [],
     tema_due_dates: true,
     tema_priority: true,
+    custom_stage: true,
+    custom_type: true,
     project_urls: true,
     project_local_paths: true,
     project_documents: true,
@@ -163,6 +169,8 @@ export function parseWorkspaceEntityConfig(
     artifact_tags,
     tema_due_dates: asBool(obj.tema_due_dates, fallback.tema_due_dates),
     tema_priority: asBool(obj.tema_priority, fallback.tema_priority),
+    custom_stage: asBool(obj.custom_stage, fallback.custom_stage),
+    custom_type: asBool(obj.custom_type, fallback.custom_type),
     project_urls: asBool(obj.project_urls, fallback.project_urls),
     project_local_paths: asBool(
       obj.project_local_paths,
@@ -242,6 +250,8 @@ export function entityConfigFromLegacyProjectConfig(
     artifact_tags: parsed.artifacts.map((a) => a.id).filter(Boolean),
     tema_due_dates: true,
     tema_priority: parsed.dimensions.priority,
+    custom_stage: true,
+    custom_type: true,
     project_urls: true,
     project_local_paths: true,
     project_documents: true,

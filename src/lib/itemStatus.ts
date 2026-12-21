@@ -65,9 +65,13 @@ export function temaListStatus(
   return null
 }
 
+/** A Tema with no items yet is shown grey, like a finished one ("to fill in"). */
+export const TEMA_EMPTY_STATUS_CLASS = 'tema-status-empty'
+
 export function temaStatusRowClass(
   items: Array<{ status: string }>,
 ): string {
+  if (items.length === 0) return TEMA_EMPTY_STATUS_CLASS
   const status = temaListStatus(items)
   return status ? `tema-status-${status}` : ''
 }
@@ -75,6 +79,7 @@ export function temaStatusRowClass(
 export function temaStatusIconClass(
   items: Array<{ status: string }>,
 ): string {
+  if (items.length === 0) return 'kind-icon item-icon done'
   const status = temaListStatus(items)
   return status ? `kind-icon item-icon ${status}` : 'kind-icon'
 }

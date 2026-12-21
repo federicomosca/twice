@@ -5,7 +5,7 @@ import {
   type DefaultPageKind,
 } from '../lib/defaultPagePref'
 
-const EVENT = 'mtco-default-page-change'
+const EVENT = 'twice-default-page-change'
 
 export function useDefaultPage(): {
   defaultPage: DefaultPageKind

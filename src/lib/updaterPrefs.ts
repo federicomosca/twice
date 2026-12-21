@@ -1,6 +1,6 @@
-const STARTUP_KEY = 'mtco.updater.checkOnStartup'
+const STARTUP_KEY = 'twice.updater.checkOnStartup'
 /** Legacy key — cleared on load so old PATs are not left in localStorage. */
-const TOKEN_KEY = 'mtco.updater.githubToken'
+const TOKEN_KEY = 'twice.updater.githubToken'
 
 export function loadCheckOnStartup(): boolean {
   try {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TWICE",
-  "version": "1.5.0",
-  "identifier": "com.federicomosca.mtco",
+  "version": "1.6.0",
+  "identifier": "it.dogs.twice",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:5173",

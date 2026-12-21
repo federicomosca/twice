@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { WorkspaceSettings } from '../db/types'
 import {
   optionLabel,
@@ -14,7 +14,11 @@ import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconPropertiesEditor, IconTrash } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
-import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+import {
+  SettingsPageActions,
+  SettingsSectionCard,
+  useSectionDraft,
+} from './settingsSection'
 
 type EntityRow = {
   logicalName: string
@@ -102,13 +106,11 @@ function rowsToLabeled(
 
 function ArtifactTagTable({
   title,
-  hint,
   rows,
   onChange,
   disabled,
 }: {
   title: string
-  hint: string
   rows: ArtifactTagEdit[]
   onChange: (next: ArtifactTagEdit[]) => void
   disabled?: boolean
@@ -128,7 +130,6 @@ function ArtifactTagTable({
           {t('workspaces.entity.addTag')}
         </button>
       </div>
-      <p className="muted small">{hint}</p>
       {rows.length === 0 ? (
         <p className="muted small">{t('workspaces.entity.noTags')}</p>
       ) : (
@@ -244,6 +245,7 @@ export function PropertiesEditorView({
     priorities: entity.priorities,
     artifact_tags: listArtifactTags().map((t) => ({ origin: t, label: t })),
   }
+  const [tab, setTab] = useState<'stages' | 'types' | 'statuses' | 'priority' | 'tags'>('stages')
   const props = useSectionDraft(saved)
 
   return (
@@ -260,15 +262,125 @@ export function PropertiesEditorView({
         </div>
       </header>
 
-      <p className="muted small workspaces-lead">
-        {t('workspaces.entity.propertiesEditorHint')}
-      </p>
-
       <SettingsSectionCard
         title={t('workspaces.entity.propertiesEditor')}
+        hideHeading
+        showActions={false}
+      >
+        <div className="properties-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'stages'}
+            className={tab === 'stages' ? 'on' : ''}
+            onClick={() => setTab('stages')}
+          >
+            {t('workspaces.entity.stages')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'types'}
+            className={tab === 'types' ? 'on' : ''}
+            onClick={() => setTab('types')}
+          >
+            {t('workspaces.entity.types')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'statuses'}
+            className={tab === 'statuses' ? 'on' : ''}
+            onClick={() => setTab('statuses')}
+          >
+            {t('workspaces.entity.statuses')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'priority'}
+            className={tab === 'priority' ? 'on' : ''}
+            onClick={() => setTab('priority')}
+          >
+            {t('workspaces.entity.priority')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'tags'}
+            className={tab === 'tags' ? 'on' : ''}
+            onClick={() => setTab('tags')}
+          >
+            {t('workspaces.entity.artifactTags')}
+          </button>
+        </div>
+        {tab === 'stages' ? (
+          <EntityOptionTable
+            title={t('workspaces.entity.stages')}
+            rows={labeledToRows(props.draft.stages)}
+            disabled={busy}
+            onChange={(rows) =>
+              props.setDraft({
+                ...props.draft,
+                stages: rowsToLabeled(rows, props.draft.stages),
+              })
+            }
+          />
+        ) : null}
+        {tab === 'types' ? (
+          <EntityOptionTable
+            title={t('workspaces.entity.types')}
+            rows={labeledToRows(props.draft.item_types)}
+            disabled={busy}
+            onChange={(rows) =>
+              props.setDraft({
+                ...props.draft,
+                item_types: rowsToLabeled(rows, props.draft.item_types),
+              })
+            }
+          />
+        ) : null}
+        {tab === 'statuses' ? (
+          <EntityOptionTable
+            title={t('workspaces.entity.statuses')}
+            rows={labeledToRows(props.draft.statuses)}
+            disabled={busy}
+            onChange={(rows) =>
+              props.setDraft({
+                ...props.draft,
+                statuses: rowsToLabeled(rows, props.draft.statuses),
+              })
+            }
+          />
+        ) : null}
+        {tab === 'priority' ? (
+          <EntityOptionTable
+            title={t('workspaces.entity.priority')}
+            rows={prioritiesToRows(props.draft.priorities)}
+            disabled={busy}
+            onChange={(rows) =>
+              props.setDraft({
+                ...props.draft,
+                priorities: rowsToPriorities(rows, props.draft.priorities),
+              })
+            }
+          />
+        ) : null}
+        {tab === 'tags' ? (
+          <ArtifactTagTable
+            title={t('workspaces.entity.artifactTags')}
+            rows={props.draft.artifact_tags}
+            disabled={busy}
+            onChange={(artifact_tags) =>
+              props.setDraft({ ...props.draft, artifact_tags })
+            }
+          />
+        ) : null}
+      </SettingsSectionCard>
+
+      <SettingsPageActions
         dirty={props.dirty}
         busy={busy}
-        hideHeading
         onSave={() =>
           props.save((d) => {
             applyArtifactTagCatalog(d.artifact_tags)
@@ -281,61 +393,7 @@ export function PropertiesEditorView({
           })
         }
         onCancel={props.cancel}
-      >
-        <EntityOptionTable
-          title={t('workspaces.entity.stages')}
-          rows={labeledToRows(props.draft.stages)}
-          disabled={busy}
-          onChange={(rows) =>
-            props.setDraft({
-              ...props.draft,
-              stages: rowsToLabeled(rows, props.draft.stages),
-            })
-          }
-        />
-        <EntityOptionTable
-          title={t('workspaces.entity.types')}
-          rows={labeledToRows(props.draft.item_types)}
-          disabled={busy}
-          onChange={(rows) =>
-            props.setDraft({
-              ...props.draft,
-              item_types: rowsToLabeled(rows, props.draft.item_types),
-            })
-          }
-        />
-        <EntityOptionTable
-          title={t('workspaces.entity.statuses')}
-          rows={labeledToRows(props.draft.statuses)}
-          disabled={busy}
-          onChange={(rows) =>
-            props.setDraft({
-              ...props.draft,
-              statuses: rowsToLabeled(rows, props.draft.statuses),
-            })
-          }
-        />
-        <EntityOptionTable
-          title={t('workspaces.entity.priority')}
-          rows={prioritiesToRows(props.draft.priorities)}
-          disabled={busy}
-          onChange={(rows) =>
-            props.setDraft({
-              ...props.draft,
-              priorities: rowsToPriorities(rows, props.draft.priorities),
-            })
-          }
-        />
-        <ArtifactTagTable
-          title={t('workspaces.entity.artifactTags')}
-          hint={t('workspaces.entity.artifactTagsHint')}
-          rows={props.draft.artifact_tags}
-          disabled={busy}
-          onChange={(artifact_tags) =>
-            props.setDraft({ ...props.draft, artifact_tags })
-          }
-        />
-      </SettingsSectionCard>
+      />
     </div>
   )
 }

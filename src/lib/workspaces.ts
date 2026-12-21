@@ -1,10 +1,10 @@
 import { v4 as uuid } from 'uuid'
 
 /** Registry of local workspaces (vaults). App-level; not inside any vault DB. */
-export const WORKSPACE_REGISTRY_KEY = 'mtco.workspaces.v1'
+export const WORKSPACE_REGISTRY_KEY = 'twice.workspaces.v1'
 
 /** Legacy single-vault localStorage key (pre-multi-workspace). */
-export const LEGACY_STORAGE_KEY = 'mtco.sqlite.v5'
+export const LEGACY_STORAGE_KEY = 'twice.sqlite.v5'
 
 export const DEFAULT_WORKSPACE_ID = 'default'
 export const DEFAULT_WORKSPACE_NAME = 'Vault'
@@ -23,7 +23,7 @@ export type WorkspaceRegistry = {
 
 /** Browser localStorage key for one workspace vault dump. */
 export function vaultStorageKey(workspaceId: string): string {
-  return `mtco.vault.${workspaceId}.sqlite.v5`
+  return `twice.vault.${workspaceId}.sqlite.v5`
 }
 
 function nowIso(): string {

@@ -85,7 +85,6 @@ export function VaultSettingsBackupSection({
   return (
     <SettingsSectionCard
       title="Vault settings backup"
-      hint="Save the navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates to a file, and restore them later or in another vault. Items, projects and time are not included. The file is plain JSON, even when Encrypt data is on."
       showActions={false}
     >
       <div className="workspaces-io-actions">
@@ -160,22 +159,11 @@ function savedAutoDraft(): AutoDraft {
   }
 }
 
-/** Automatic vault backup (desktop only): Save / Cancel like the other cards. */
-export function AutoBackupSection({
-  busy,
-  onFlash,
-}: {
-  busy?: boolean
-  onFlash: (message: string, openPath?: string) => void
-}) {
-  const { t } = useI18n()
-  const desktop = isDesktopApp()
+/** Draft of the automatic backup settings; the page's Save / Cancel drives it. */
+export function useAutoBackupDraft() {
   const [saved, setSaved] = useState<AutoDraft>(() => savedAutoDraft())
   const draft = useSectionDraft(saved)
   const [info, setInfo] = useState(() => loadAutoBackupPref())
-  const [running, setRunning] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
   const save = () =>
     draft.save((d) => {
       const next = saveAutoBackupPref({
@@ -187,6 +175,24 @@ export function AutoBackupSection({
       setSaved(savedAutoDraft())
       setInfo(next)
     })
+  return { draft, info, setInfo, save, dirty: draft.dirty, cancel: draft.cancel }
+}
+
+/** Automatic vault backup (desktop only). */
+export function AutoBackupSection({
+  busy,
+  onFlash,
+  controller,
+}: {
+  busy?: boolean
+  onFlash: (message: string, openPath?: string) => void
+  controller: ReturnType<typeof useAutoBackupDraft>
+}) {
+  const { t } = useI18n()
+  const desktop = isDesktopApp()
+  const { draft, info, setInfo } = controller
+  const [running, setRunning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const backupNow = async () => {
     setRunning(true)
@@ -218,11 +224,7 @@ export function AutoBackupSection({
   return (
     <SettingsSectionCard
       title="Automatic backup"
-      hint="Saves a copy of this vault when the app starts and while it is open, once the chosen period has passed. An encrypted vault is saved encrypted."
-      dirty={draft.dirty}
-      busy={busy}
-      onSave={save}
-      onCancel={draft.cancel}
+      showActions={false}
     >
       <div className="vault-backup">
         <label className="vault-backup-row">

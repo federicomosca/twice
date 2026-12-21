@@ -1,7 +1,7 @@
-const KEY = 'mtco.tutorial.v1'
+const KEY = 'twice.tutorial.v1'
 
 /** Fired to (re)start the guided tour from anywhere (e.g. Settings). */
-export const TUTORIAL_START_EVENT = 'mtco-tutorial-start'
+export const TUTORIAL_START_EVENT = 'twice-tutorial-start'
 
 export type TutorialPref = 'done' | 'skipped'
 

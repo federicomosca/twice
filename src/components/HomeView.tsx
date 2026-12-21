@@ -133,11 +133,9 @@ export function HomeView({
           <p className="muted small">
             To restore your trial data: open Vite in the same browser → Export
             (downloads <code>.b64</code>) → here use <strong>Import</strong>. Or
-            paste the dump as{' '}
-            <code>
-              %APPDATA%\com.federicomosca.mtco\workspaces\default\mtco.sqlite.v5.b64
-            </code>{' '}
-            (legacy root dump still loads once) and restart.
+            copy the dump to{' '}
+            <code>workspaces\default\twice.sqlite.v5.b64</code> inside the
+            data folder shown in Settings → Data, and restart.
           </p>
           {onDismissImportHint ? (
             <button
