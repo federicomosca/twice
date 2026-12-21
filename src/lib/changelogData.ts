@@ -23,6 +23,21 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.7',
+    date: '2026-12-21',
+    summary: 'Logo with a sphere and fading rings, sharper taskbar icon.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Logo and app icon: a sphere at the center, with rings that fade to light green and stay visible on white.',
+      },
+      {
+        kind: 'fix',
+        text: 'The window now sets its large icon too, so the taskbar can show the current logo and the timer dot.',
+      },
+    ],
+  },
+  {
     version: '1.4.6',
     date: '2026-12-21',
     summary: 'New lessons directly in Learn, new logo, neon outline on Tema and Item, timer dot on the taskbar icon.',
