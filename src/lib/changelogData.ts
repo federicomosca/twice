@@ -23,6 +23,29 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.2',
+    date: '2026-12-21',
+    summary: 'Collapsible sidebar and time log, SAL Think label from vault stages, leaner code.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'The sidebar can be collapsed and reopened with the tab on its edge.',
+      },
+      {
+        kind: 'feature',
+        text: 'The time log on Tema and Item pages can be collapsed (closed by default).',
+      },
+      {
+        kind: 'fix',
+        text: 'The SAL Think phase is no longer hard-coded: it appears only when the vault defines a think stage and uses its label.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Internal cleanup: unused code removed and duplicate preference handling unified.',
+      },
+    ],
+  },
+  {
     version: '1.4.1',
     date: '2026-12-21',
     summary: 'Item status colors fixed, release-pending icon, no type chips in lists.',
