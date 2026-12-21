@@ -5324,6 +5324,43 @@ kbd {
   flex: none;
 }
 
+/* Sidebar footer: time of the last live copy */
+.live-copy-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.live-copy-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4f8f6e;
+}
+
+.live-copy-line.waiting .live-copy-dot {
+  background: #c9a227;
+}
+
+.live-copy-line.failed {
+  color: var(--priority);
+}
+
+.live-copy-line.failed .live-copy-dot {
+  background: var(--priority);
+}
+
 .flash-toast {
   position: fixed;
   bottom: 0.85rem;

@@ -92,6 +92,16 @@ export function subscribePersistError(listener: () => void): () => void {
   return () => persistErrorListeners.delete(listener)
 }
 
+const vaultSavedListeners = new Set<(workspaceId: string) => void>()
+
+/** Called after each save that reached the disk. */
+export function subscribeVaultSaved(
+  listener: (workspaceId: string) => void,
+): () => void {
+  vaultSavedListeners.add(listener)
+  return () => vaultSavedListeners.delete(listener)
+}
+
 export type OpenDatabaseResult = {
   /** Desktop had no AppData dump — fictional demo seed was created. */
   freshDesktopSeed: boolean
@@ -2091,7 +2101,10 @@ function queuePersist(
 ): void {
   persistChain = persistChain
     .then(async () => writeVaultDump(workspaceId, await buildPayload()))
-    .then(() => setPersistError(null))
+    .then(() => {
+      setPersistError(null)
+      for (const listener of vaultSavedListeners) listener(workspaceId)
+    })
     .catch((err) => {
       console.error('TWICE: vault persist failed', err)
       setPersistError(errorDetail(err))

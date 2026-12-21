@@ -161,6 +161,51 @@ export async function saveBackupFile(input: {
   }
 }
 
+export type LiveCopyTarget = {
+  workspaceId: string
+  folder: string
+  /** File name without extension. */
+  stem: string
+}
+
+/** Copy the saved vault file to `folder`, replacing the previous live copy. */
+export async function saveLiveCopy(
+  target: LiveCopyTarget,
+): Promise<{ path: string; bytes: number }> {
+  try {
+    return await invokeDesktop('save_live_copy', {
+      ...target,
+      workspaceId: workspaceFolderName(target.workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('save_live_copy', err)
+    throw new Error(errorDetail(err))
+  }
+}
+
+/** Make sure the copy is written on quit if it has not been by then. */
+export async function queueLiveCopy(target: LiveCopyTarget): Promise<void> {
+  try {
+    await invokeDesktop('queue_live_copy', {
+      ...target,
+      workspaceId: workspaceFolderName(target.workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('queue_live_copy', err)
+  }
+}
+
+/** Forget a queued live copy. The file already written stays. */
+export async function cancelLiveCopy(workspaceId: string): Promise<void> {
+  try {
+    await invokeDesktop('cancel_live_copy', {
+      workspaceId: workspaceFolderName(workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('cancel_live_copy', err)
+  }
+}
+
 /** Normalize a pasted local path before shell/Explorer open. */
 export function normalizeLocalPath(raw: string): string {
   let s = raw.trim()

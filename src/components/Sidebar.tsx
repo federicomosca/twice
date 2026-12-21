@@ -45,6 +45,7 @@ import {
   IconPropertiesEditor,
 } from './KindIcons'
 import { BrandMark } from './BrandMark'
+import { LiveCopyIndicator } from './LiveCopyIndicator'
 import { ShellTimer } from './ShellTimer'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
@@ -965,6 +966,9 @@ export function Sidebar({
               Archive
             </button>
           </nav>
+      <LiveCopyIndicator
+        onOpen={() => onSelect({ kind: 'workspace-settings' })}
+      />
     </aside>
   )
 }
