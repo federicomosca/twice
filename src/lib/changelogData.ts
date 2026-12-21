@@ -25,8 +25,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.4.4',
     date: '2026-12-21',
-    summary: 'Books in Learn; sidebar toggle next to the logo.',
+    summary: 'Books in Learn, new logo, sidebar toggle next to the logo.',
     items: [
+      {
+        kind: 'improvement',
+        text: 'New logo and app icon: dots that slow down until one stays still.',
+      },
       {
         kind: 'feature',
         text: 'Learn has Books: thematic groups of lessons. Create a Book, then pick it from a lesson.',

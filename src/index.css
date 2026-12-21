@@ -295,11 +295,9 @@ a {
 }
 
 .brand-logo {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.6rem;
+  height: 0.8rem;
   flex: 0 0 auto;
-  border-radius: 0.28rem;
-  object-fit: cover;
   display: block;
 }
 
