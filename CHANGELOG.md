@@ -6,6 +6,15 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.6 — 2026-12-21
+
+New lessons directly in Learn, new logo, neon outline on Tema and Item, timer dot on the taskbar icon.
+
+- **New** Learn: create a lesson with New lesson, or with + inside a Book.
+- **Improved** New logo and app icon: a dot inside two concentric rings, on a transparent background.
+- **Improved** Tema and Item pages have a thin neon outline instead of the solid colored bar.
+- **Improved** While tracking time the taskbar icon shows a simple dot at the top right: red when recording, orange when paused.
+
 ## 1.4.5 — 2026-12-21
 
 Window title bar in app colors, thin neon accents on the dark theme.
