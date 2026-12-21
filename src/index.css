@@ -5807,10 +5807,13 @@ body.has-titlebar .app-shell { padding-top: 4px; }
   --neon-hot: #e26a5c;
 }
 [data-theme='dark'] .brand {
-  border-bottom-color: color-mix(in srgb, var(--neon) 55%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--neon) 60%, transparent);
+  box-shadow:
+    0 1px 6px color-mix(in srgb, var(--neon) 40%, transparent),
+    0 5px 16px -4px color-mix(in srgb, var(--neon) 24%, transparent);
 }
 [data-theme='dark'] .sidebar-nav-grid {
-  padding-top: 0.95rem;
+  padding-top: 1.15rem;
 }
 [data-theme='dark'] .side-icon-btn.active:not(:disabled) {
   box-shadow:
