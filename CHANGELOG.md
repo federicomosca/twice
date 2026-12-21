@@ -6,6 +6,18 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.6.0 — 2026-12-21
+
+Always-visible time tracker, cleaner sidebar, restyled settings and the TWICE rename.
+
+- **Added** Time tracker always visible: a row under the logo (a pill at the top when the sidebar is collapsed) starts a free timer without choosing an item. Pause and resume; save it on any item from the row itself or when you stop. Timers started from an item or Tema show up there too.
+- **Improved** The sidebar hides finished work: a Tema whose items are all Done and Done Quick Items leave it (still reachable from the Project page, Pickup, Pipeline, Calendar and search). The Tema or item you are viewing stays until you move away.
+- **Improved** A Tema with no items is shown grey, like a finished one, and stays in the sidebar.
+- **Added** Vault settings: Custom stage and Custom type can be switched off, hiding the free-text option on Temi and items. Values already set stay visible.
+- **Improved** Settings, Vault settings and Properties are reorganised: an index on the left shows one section at a time, descriptions and captions are gone, and each page has a single Cancel / Save pair.
+- **Improved** The collapse-sidebar button gets a soft glow when the sidebar is closed, and the logo button is round.
+- **Improved** The app is now called TWICE everywhere: new application identifier (it.dogs.twice), file names and storage keys. Your data and preferences are migrated automatically on first start; the previous folder is left untouched as a copy. Old exports and backups can still be imported.
+
 ## 1.5.0 — 2026-12-21
 
 Item relations, grouped time log, release component, Pickup cleanup and backups.
