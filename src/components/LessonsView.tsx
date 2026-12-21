@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Book, Item, Lesson } from '../db/types'
+import { UNTITLED_LESSON } from '../db/queries'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconTrash } from './KindIcons'
+import { IconPlus, IconTrash } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
@@ -11,6 +12,8 @@ type ListProps = {
   books: Book[]
   onOpen: (id: string) => void
   onBack: () => void
+  /** Create an empty lesson (optionally inside a Book) and open it. */
+  onCreateLesson: (bookId: string | null) => void
   onCreateBook: (title: string) => void
   onRenameBook: (id: string, title: string) => void
   onDeleteBook: (id: string) => void
@@ -21,6 +24,7 @@ export function LessonsListView({
   books,
   onOpen,
   onBack,
+  onCreateLesson,
   onCreateBook,
   onRenameBook,
   onDeleteBook,
@@ -54,7 +58,17 @@ export function LessonsListView({
             ← Home
           </button>
           <h1>Learn</h1>
-          <p className="muted small">Edu — editable copies of items marked as lessons, grouped in Books.</p>
+          <p className="muted small">Edu — lessons written here or copied from items, grouped in Books.</p>
+        </div>
+        <div className="pane-actions">
+          <button
+            type="button"
+            className="ghost add-action"
+            onClick={() => onCreateLesson(null)}
+          >
+            <IconPlus className="kind-icon" />
+            New lesson
+          </button>
         </div>
       </header>
 
@@ -79,7 +93,7 @@ export function LessonsListView({
       </form>
 
       {lessons.length === 0 && books.length === 0 ? (
-        <p className="empty-hint">Nothing in Learn yet. Mark an item as a lesson to create one.</p>
+        <p className="empty-hint">Nothing in Learn yet. Create a lesson, or mark an item as one.</p>
       ) : null}
 
       {books.map((book) => {
@@ -106,6 +120,18 @@ export function LessonsListView({
               <span className="muted small">{inBook.length}</span>
               <button
                 type="button"
+                className="ghost icon-action"
+                title="New lesson in this Book"
+                aria-label={`New lesson in ${book.title}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  onCreateLesson(book.id)
+                }}
+              >
+                <IconPlus className="kind-icon" />
+              </button>
+              <button
+                type="button"
                 className="ghost danger icon-action"
                 title="Delete Book"
                 aria-label="Delete Book"
@@ -120,7 +146,7 @@ export function LessonsListView({
             {inBook.length ? (
               lessonRows(inBook)
             ) : (
-              <p className="empty-hint">Empty — open a lesson and pick this Book.</p>
+              <p className="empty-hint">Empty — add a lesson with +, or open one and pick this Book.</p>
             )}
           </details>
         )
@@ -183,6 +209,7 @@ export function LessonEditorView({
           <TitleInput
             value={lesson.title}
             aria-label="Learn title"
+            selectOnMount={lesson.title === UNTITLED_LESSON}
             onChange={(title) => onChange({ title })}
           />
         </div>

@@ -2534,21 +2534,25 @@ export function getLesson(id: string): Lesson | null {
   return rows[0] ? mapLesson(rows[0]) : null
 }
 
+export const UNTITLED_LESSON = 'Untitled lesson'
+
 export function createLesson(input: {
   title: string
   body?: string
   source_item_id?: string | null
+  book_id?: string | null
 }): Lesson {
   const id = uuid()
   const created_at = nowIso()
   getDatabase().run(
-    `INSERT INTO lessons (id, title, body, source_item_id, created_at, updated_at)
-     VALUES (:id, :title, :body, :source_item_id, :created_at, :updated_at)`,
+    `INSERT INTO lessons (id, title, body, source_item_id, book_id, created_at, updated_at)
+     VALUES (:id, :title, :body, :source_item_id, :book_id, :created_at, :updated_at)`,
     {
       ':id': id,
-      ':title': input.title.trim() || 'Untitled lesson',
+      ':title': input.title.trim() || UNTITLED_LESSON,
       ':body': input.body ?? '',
       ':source_item_id': input.source_item_id ?? null,
+      ':book_id': input.book_id ?? null,
       ':created_at': created_at,
       ':updated_at': created_at,
     },
