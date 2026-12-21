@@ -780,10 +780,10 @@ fn quit_app(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Timer state on the Windows taskbar icon. Other platforms / missing window: no-op.
-/// Red dot while recording/running, orange while paused, plain icon otherwise.
-/// Native overlays are always drawn bottom-right, so the dot (top-right) is part
-/// of the window icon itself.
+/// Timer badge on the Windows taskbar icon. Other platforms / missing window: no-op.
+/// Red dot while recording/running, orange while paused, nothing otherwise.
+/// It has to be a native overlay (always bottom-right): when the app is pinned the
+/// taskbar shows the shortcut icon, so a dot drawn in the window icon is never seen.
 #[tauri::command]
 fn set_timer_taskbar_overlay(app: AppHandle, state: String) -> Result<(), String> {
     let Some(window) = app.get_webview_window("main") else {
@@ -791,7 +791,34 @@ fn set_timer_taskbar_overlay(app: AppHandle, state: String) -> Result<(), String
     };
     #[cfg(windows)]
     {
-        return set_taskbar_icon(&window, state.trim());
+        use tauri::image::Image;
+
+        // Overlays are 16px at 100% scaling.
+        let scale = window.scale_factor().unwrap_or(1.0);
+        macro_rules! dot {
+            ($name:literal) => {
+                if scale <= 1.0 {
+                    &include_bytes!(concat!("../icons/taskbar/dot-", $name, "-16.png"))[..]
+                } else if scale <= 1.5 {
+                    &include_bytes!(concat!("../icons/taskbar/dot-", $name, "-24.png"))[..]
+                } else {
+                    &include_bytes!(concat!("../icons/taskbar/dot-", $name, "-32.png"))[..]
+                }
+            };
+        }
+        let bytes = match state.trim() {
+            "running" => Some(dot!("recording")),
+            "paused" => Some(dot!("paused")),
+            _ => None,
+        };
+        let icon = bytes
+            .map(Image::from_bytes)
+            .transpose()
+            .map_err(|e| format!("timer badge: {e}"))?;
+        window
+            .set_overlay_icon(icon)
+            .map_err(|e| format!("set_overlay_icon: {e}"))?;
+        return Ok(());
     }
     #[cfg(not(windows))]
     {
@@ -820,13 +847,10 @@ fn flash_taskbar_icon(app: AppHandle, times: Option<u32>) -> Result<(), String> 
     }
 }
 
-/// Set both window icons. Tauri only sets the small one, while the taskbar asks
-/// for the big one first.
+/// Set both window icons, once at startup. Tauri only sets the small one, while
+/// the taskbar asks for the big one first.
 #[cfg(windows)]
-fn set_taskbar_icon(window: &tauri::WebviewWindow, state: &str) -> Result<(), String> {
-    use std::collections::HashMap;
-    use std::sync::Mutex;
-
+fn set_window_icons(window: &tauri::WebviewWindow) -> Result<(), String> {
     const WM_SETICON: u32 = 0x0080;
     const ICON_SMALL: usize = 0;
     const ICON_BIG: usize = 1;
@@ -846,61 +870,31 @@ fn set_taskbar_icon(window: &tauri::WebviewWindow, state: &str) -> Result<(), St
         fn SendMessageW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
     }
 
-    /// Windows keeps using a handle after WM_SETICON, so each icon is created
-    /// once and kept for the life of the process.
-    static ICONS: Mutex<Option<HashMap<(&'static str, i32), isize>>> = Mutex::new(None);
-
     // Taskbar icons are 24px at 100% scaling.
     let scale = window.scale_factor().unwrap_or(1.0);
-    let size = if scale <= 1.0 {
-        24
+    let (size, bytes) = if scale <= 1.0 {
+        (24, &include_bytes!("../icons/taskbar/idle-24.png")[..])
     } else if scale <= 1.5 {
-        36
+        (36, &include_bytes!("../icons/taskbar/idle-36.png")[..])
     } else {
-        48
-    };
-    macro_rules! png {
-        ($name:literal) => {
-            match size {
-                24 => &include_bytes!(concat!("../icons/taskbar/", $name, "-24.png"))[..],
-                36 => &include_bytes!(concat!("../icons/taskbar/", $name, "-36.png"))[..],
-                _ => &include_bytes!(concat!("../icons/taskbar/", $name, "-48.png"))[..],
-            }
-        };
-    }
-    let (key, bytes) = match state {
-        "running" => ("running", png!("running")),
-        "paused" => ("paused", png!("paused")),
-        _ => ("idle", png!("idle")),
+        (48, &include_bytes!("../icons/taskbar/idle-48.png")[..])
     };
 
     let hwnd = window.hwnd().map_err(|e| format!("hwnd: {e}"))?.0 as isize;
-    let icon = {
-        let mut guard = ICONS.lock().map_err(|e| format!("icon cache: {e}"))?;
-        let icons = guard.get_or_insert_with(HashMap::new);
-        match icons.get(&(key, size)) {
-            Some(icon) => *icon,
-            None => {
-                let icon = unsafe {
-                    CreateIconFromResourceEx(
-                        bytes.as_ptr(),
-                        bytes.len() as u32,
-                        1,
-                        ICON_VERSION,
-                        size,
-                        size,
-                        0,
-                    )
-                };
-                if icon == 0 {
-                    return Err(format!("create icon: {}", std::io::Error::last_os_error()));
-                }
-                icons.insert((key, size), icon);
-                icon
-            }
-        }
-    };
+    // The window keeps using the handle, so it is never destroyed.
     unsafe {
+        let icon = CreateIconFromResourceEx(
+            bytes.as_ptr(),
+            bytes.len() as u32,
+            1,
+            ICON_VERSION,
+            size,
+            size,
+            0,
+        );
+        if icon == 0 {
+            return Err(format!("create icon: {}", std::io::Error::last_os_error()));
+        }
         SendMessageW(hwnd, WM_SETICON, ICON_SMALL, icon);
         SendMessageW(hwnd, WM_SETICON, ICON_BIG, icon);
     }
@@ -1015,7 +1009,7 @@ pub fn run() {
 
             #[cfg(windows)]
             if let Some(window) = app.get_webview_window("main") {
-                if let Err(e) = set_taskbar_icon(&window, "none") {
+                if let Err(e) = set_window_icons(&window) {
                     append_log_for_app(app.handle(), "WARN", &format!("taskbar icon: {e}"));
                 }
             }
