@@ -6,6 +6,7 @@ import { DesktopTitleBar } from './components/TitleBar'
 import { isDesktopApp } from './db/desktopStore'
 import { installCrashLogging } from './lib/crashLog'
 import { applyDocumentLanguage } from './lib/i18n'
+import '@fontsource-variable/inter'
 import './index.css'
 
 installCrashLogging()
