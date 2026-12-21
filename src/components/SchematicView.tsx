@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import {
   getWorkspaceEntityConfig,
-  listSchematicOpenTasks,
-  listSchematicSuspendedTasks,
+  listSchematicPickup,
   moveHotProject,
   setProjectHot,
   type SchematicGroup,
@@ -37,8 +36,10 @@ export function SchematicView({
   onCreateTema,
   onChanged,
 }: Props) {
-  const groups = useMemo(() => listSchematicOpenTasks(), [tick])
-  const suspended = useMemo(() => listSchematicSuspendedTasks(), [tick])
+  const { active: groups, inactive: suspended } = useMemo(
+    () => listSchematicPickup(),
+    [tick],
+  )
   const hot = groups.filter((g) => g.project.hot)
   const rest = groups.filter((g) => !g.project.hot)
 
@@ -107,8 +108,7 @@ export function SchematicView({
             </section>
           ) : null}
           {suspended.length > 0 ? (
-            <section className="schematic-block">
-              <h2 className="schematic-heading suspended">Suspended</h2>
+            <section className="schematic-block schematic-block-suspended">
               {suspended.map((g) => (
                 <SchematicProject
                   key={`suspended:${g.project.id}`}
@@ -284,7 +284,6 @@ function SchematicTemaBlock({
                 status={item.status}
                 toRelease={item.to_release}
                 stage={item.stage}
-                priority={item.priority}
               />
               {item.title}
             </button>

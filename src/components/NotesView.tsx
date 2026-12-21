@@ -366,12 +366,12 @@ export function NoteEditorView({
           {isKnowledge && onMarkAsLesson ? (
             <button
               type="button"
-              className="ghost notes-lesson-toggle"
-              title="Mark as lesson — copy to Learn and leave Notes"
+              className="ghost notes-lesson-toggle icon-action"
+              title="Learnt something — copy to Learn and leave Notes"
+              aria-label="Learnt something"
               onClick={onMarkAsLesson}
             >
               <IconBook className="kind-icon" />
-              Mark as lesson
             </button>
           ) : null}
           {onDelete ? (

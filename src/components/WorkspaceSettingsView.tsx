@@ -12,6 +12,10 @@ import {
 import { PaneBackNav } from './PaneBackNav'
 import { SettingsChipGroup } from './SettingsChips'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+import {
+  AutoBackupSection,
+  VaultSettingsBackupSection,
+} from './VaultBackupSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
 
 type Props = {
@@ -29,6 +33,9 @@ type Props = {
   onImport?: () => void
   onOpenWorkspaces?: () => void
   onEncryptionChange?: (encrypted: boolean) => void
+  /** Reload settings after a restore from a settings backup file. */
+  onSettingsRestored?: () => void
+  onFlash?: (message: string, openPath?: string) => void
 }
 
 type NavDraft = {
@@ -84,6 +91,8 @@ export function WorkspaceSettingsView({
   onImport,
   onOpenWorkspaces,
   onEncryptionChange,
+  onSettingsRestored,
+  onFlash,
 }: Props) {
   const { t } = useI18n()
   const entity = useMemo(
@@ -370,6 +379,17 @@ export function WorkspaceSettingsView({
           ) : null}
         </div>
       </SettingsSectionCard>
+
+      {onSettingsRestored && onFlash ? (
+        <>
+          <VaultSettingsBackupSection
+            busy={busy}
+            onSettingsRestored={onSettingsRestored}
+            onFlash={onFlash}
+          />
+          <AutoBackupSection busy={busy} onFlash={onFlash} />
+        </>
+      ) : null}
     </div>
   )
 }

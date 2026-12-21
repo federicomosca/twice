@@ -23,6 +23,57 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.5.0',
+    date: '2026-12-21',
+    summary: 'Item relations, grouped time log, release component, Pickup cleanup and backups.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Relations between items: link two items of the same project as related, or as a dependency (depends on / blocks). “New related item” creates the item already linked.',
+      },
+      {
+        kind: 'improvement',
+        text: 'On a Tema, the time log is grouped by item (Tema-only entries get their own group). Groups start closed, show a total, and are ordered by latest activity.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Flagging an item “to release” asks for the component name, stored as the item’s artifact. Pipeline shows it as a chip in place of the title. The artifact field is now always available.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Done items are ordered by completion time (newest first), unaffected by later changes such as a stage move. Other items are ordered by last modification.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Lists show a DEV / UAT badge on Done items waiting to be released. It disappears once the item is in production.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Pickup lists each project once: any to do or in progress item keeps it at the top (suspended-only Temi stay inside it); projects with only suspended items sit in an untitled section below.',
+      },
+      {
+        kind: 'improvement',
+        text: '“Mark as lesson” is now just the book icon (tooltip “Learnt something”), on the item page and in Notes.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Removed “Make it a Tema” from the item page.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item lists no longer show the priority badge; priority stays a property on the item page. The badge remains on Temi (when high).',
+      },
+      {
+        kind: 'feature',
+        text: 'Vault settings backup: export and restore navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates from Workspace settings.',
+      },
+      {
+        kind: 'feature',
+        text: 'Automatic backup (desktop): daily or weekly copy of the active vault at start-up and while the app is open, keeping the newest N copies in a folder you choose. Encrypted vaults stay encrypted.',
+      },
+    ],
+  },
+  {
     version: '1.4.9',
     date: '2026-12-21',
     summary: 'Compact promote button in Pipeline.',

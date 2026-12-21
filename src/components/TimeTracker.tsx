@@ -28,11 +28,22 @@ import {
   fromDatetimeLocalValue,
   toDatetimeLocalValue,
 } from '../lib/formatDate'
-import { getItem } from '../db/queries'
+import { getItem, getTema } from '../db/queries'
 import { useBoolPref } from '../hooks/useBoolPref'
 import { timeLogOpenPref } from '../lib/sidebarCollapsedPref'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconPause, IconTracking, IconTrash } from './KindIcons'
+
+type TimeGroup = {
+  key: string
+  title: string
+  entries: TimeEntry[]
+  totalMs: number
+  /** Latest started_at in the group (groups sort by recent activity). */
+  latest: string
+}
+
+const TEMA_GROUP_KEY = '__tema__'
 
 type Props = {
   subject: TimeSubject
@@ -281,6 +292,98 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     .filter(Boolean)
     .join(' ')
 
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set())
+
+  useEffect(() => {
+    setOpenGroups(new Set())
+  }, [subject.kind, subject.id])
+
+  // Tema page: group entries by item (no item → the Tema itself).
+  const groups: TimeGroup[] | null = (() => {
+    if (subject.kind !== 'tema') return null
+    const byKey = new Map<string, TimeGroup>()
+    for (const entry of history) {
+      const key = entry.item_id ?? TEMA_GROUP_KEY
+      let group = byKey.get(key)
+      if (!group) {
+        const title = entry.item_id
+          ? (getItem(entry.item_id)?.title ?? 'Item')
+          : (getTema(subject.id)?.title ?? 'Tema')
+        group = { key, title, entries: [], totalMs: 0, latest: '' }
+        byKey.set(key, group)
+      }
+      group.entries.push(entry)
+      group.totalMs += timeEntryMs(entry, now)
+      if (entry.started_at > group.latest) group.latest = entry.started_at
+    }
+    return [...byKey.values()].sort((a, b) =>
+      b.latest.localeCompare(a.latest),
+    )
+  })()
+
+  const isGroupOpen = (group: TimeGroup) =>
+    openGroups.has(group.key) ||
+    group.entries.some((e) => e.ended_at == null || e.id === editingId)
+
+  const toggleGroup = (key: string) => {
+    setOpenGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const renderEntry = (entry: TimeEntry) => {
+            const start = parseEntryMs(entry.started_at)
+            const end = entry.ended_at ? parseEntryMs(entry.ended_at) : null
+            const durationLabel = end
+              ? formatElapsed(end - start)
+              : 'running'
+            const isEditing = editingId === entry.id
+            return (
+              <li key={entry.id} className={isEditing ? 'editing' : undefined}>
+                {isEditing ? (
+                  renderEditForm(entry.id)
+                ) : (
+                  <>
+                    <div className="timer-history-main">
+                      <span className="muted">
+                        {formatDateTime(entry.started_at)}
+                        {entry.ended_at
+                          ? ` → ${formatDateTime(entry.ended_at)}`
+                          : ''}
+                      </span>
+                      <span className="timer-history-duration">
+                        {durationLabel}
+                      </span>
+                    </div>
+                    <div className="timer-history-actions">
+                      <button
+                        type="button"
+                        className="ghost tiny-label"
+                        onClick={() => beginEdit(entry)}
+                        disabled={isAdding}
+                      >
+                        Edit
+                      </button>
+                        <button
+                          type="button"
+                          className="ghost tiny-label danger"
+                          onClick={() => setPendingDelete(entry)}
+                          disabled={isAdding}
+                          title="Delete"
+                          aria-label="Delete"
+                        >
+                          <IconTrash className="kind-icon" />
+                        </button>
+                    </div>
+                  </>
+                )}
+              </li>
+            )
+  }
+
   return (
     <section className="timer-section" aria-label={t('timeTracker.title')}>
       <div className="props-head">
@@ -377,62 +480,37 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
               {renderEditForm('new')}
             </li>
           ) : null}
-          {history.map((entry) => {
-            const start = parseEntryMs(entry.started_at)
-            const end = entry.ended_at ? parseEntryMs(entry.ended_at) : null
-            const durationLabel = end
-              ? formatElapsed(end - start)
-              : 'running'
-            const isEditing = editingId === entry.id
-            return (
-              <li key={entry.id} className={isEditing ? 'editing' : undefined}>
-                {isEditing ? (
-                  renderEditForm(entry.id)
-                ) : (
-                  <>
-                    <div className="timer-history-main">
-                      {subject.kind === 'tema' ? (
-                        <span className="timer-history-source">
-                          {entry.item_id
-                            ? (getItem(entry.item_id)?.title ?? 'Item')
-                            : 'Tema'}
-                        </span>
-                      ) : null}
-                      <span className="muted">
-                        {formatDateTime(entry.started_at)}
-                        {entry.ended_at
-                          ? ` → ${formatDateTime(entry.ended_at)}`
-                          : ''}
+          {groups
+            ? groups.map((group) => {
+                const open = isGroupOpen(group)
+                return (
+                  <li key={group.key} className="timer-group">
+                    <button
+                      type="button"
+                      className="timer-group-head"
+                      aria-expanded={open}
+                      onClick={() => toggleGroup(group.key)}
+                    >
+                      <span className="timer-group-caret" aria-hidden>
+                        {open ? '▾' : '▸'}
+                      </span>
+                      <span className="timer-group-title">{group.title}</span>
+                      <span className="muted small">
+                        {group.entries.length}
                       </span>
                       <span className="timer-history-duration">
-                        {durationLabel}
+                        {formatElapsed(group.totalMs)}
                       </span>
-                    </div>
-                    <div className="timer-history-actions">
-                      <button
-                        type="button"
-                        className="ghost tiny-label"
-                        onClick={() => beginEdit(entry)}
-                        disabled={isAdding}
-                      >
-                        Edit
-                      </button>
-                        <button
-                          type="button"
-                          className="ghost tiny-label danger"
-                          onClick={() => setPendingDelete(entry)}
-                          disabled={isAdding}
-                          title="Delete"
-                          aria-label="Delete"
-                        >
-                          <IconTrash className="kind-icon" />
-                        </button>
-                    </div>
-                  </>
-                )}
-              </li>
-            )
-          })}
+                    </button>
+                    {open ? (
+                      <ul className="timer-group-entries">
+                        {group.entries.map(renderEntry)}
+                      </ul>
+                    ) : null}
+                  </li>
+                )
+              })
+            : history.map(renderEntry)}
         </ul>
       )}
       {pendingDelete ? (

@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  addItemRelation,
+  deleteItemRelation,
+  listItemRelations,
+  listItemsForProject,
+  updateItemRelationMode,
+} from '../db/queries'
+import type { Item, ItemRelation, ItemRelationMode } from '../db/types'
+import { IconPlus, IconTrash } from './KindIcons'
+import { StatusMark } from './StatusMark'
+
+type Props = {
+  item: Item
+  /** Bump after external refreshes. */
+  tick?: number
+  onChanged?: () => void
+  onFlash?: (message: string) => void
+  onOpenItem: (id: string) => void
+  /** Create a new item in the same project/Tema, already related to this one. */
+  onCreateRelated: () => void
+}
+
+const MODE_LABEL: Record<ItemRelationMode, string> = {
+  related: 'Related to',
+  depends_on: 'Depends on',
+  blocks: 'Blocks',
+}
+
+const MODES: ItemRelationMode[] = ['related', 'depends_on', 'blocks']
+
+/** Relations between items of the same project (symmetric or dependency). */
+export function ItemRelationsSection({
+  item,
+  tick,
+  onChanged,
+  onFlash,
+  onOpenItem,
+  onCreateRelated,
+}: Props) {
+  const [rows, setRows] = useState<ItemRelation[]>([])
+  const [picking, setPicking] = useState(false)
+  const [query, setQuery] = useState('')
+  const [pickMode, setPickMode] = useState<ItemRelationMode>('related')
+
+  const reload = () => setRows(listItemRelations(item.id))
+
+  useEffect(() => {
+    reload()
+    setPicking(false)
+    setQuery('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id, tick])
+
+  const candidates = useMemo(() => {
+    if (!picking) return []
+    const taken = new Set(rows.map((r) => r.other.id))
+    const q = query.trim().toLowerCase()
+    return listItemsForProject(item.project_id)
+      .filter((i) => i.id !== item.id && !taken.has(i.id))
+      .filter((i) => !q || i.title.toLowerCase().includes(q))
+      .slice(0, 12)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picking, query, rows, item.id, item.project_id])
+
+  const bump = () => {
+    reload()
+    onChanged?.()
+  }
+
+  const attach = (otherId: string) => {
+    try {
+      addItemRelation(item.id, otherId, pickMode)
+    } catch (err) {
+      onFlash?.(err instanceof Error ? err.message : 'Could not relate items')
+      return
+    }
+    setPicking(false)
+    setQuery('')
+    bump()
+  }
+
+  const changeMode = (relationId: string, mode: ItemRelationMode) => {
+    updateItemRelationMode(relationId, item.id, mode)
+    bump()
+  }
+
+  const remove = (relationId: string) => {
+    deleteItemRelation(relationId)
+    bump()
+  }
+
+  const groups: { title: string; modes: ItemRelationMode[] }[] = [
+    { title: 'Related', modes: ['related'] },
+    { title: 'Depends on', modes: ['depends_on'] },
+    { title: 'Blocks', modes: ['blocks'] },
+  ]
+
+  return (
+    <section className="entity-links-block item-relations" aria-label="Relations">
+      <div className="section-head entity-links-head">
+        <h2 className="entity-links-title">Relations</h2>
+        <span className="item-relations-actions">
+          <button
+            type="button"
+            className="add-action"
+            onClick={() => setPicking((v) => !v)}
+            aria-expanded={picking}
+          >
+            <IconPlus className="kind-icon" />
+            Relate
+          </button>
+          <button
+            type="button"
+            className="add-action"
+            onClick={onCreateRelated}
+            title="Create a new item in this project, already related to this one"
+          >
+            <IconPlus className="kind-icon" />
+            New related item
+          </button>
+        </span>
+      </div>
+
+      {picking ? (
+        <div className="item-relation-picker">
+          <div className="item-relation-picker-bar">
+            <select
+              value={pickMode}
+              aria-label="Relation type"
+              onChange={(e) => setPickMode(e.target.value as ItemRelationMode)}
+            >
+              {MODES.map((m) => (
+                <option key={m} value={m}>
+                  {MODE_LABEL[m]}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              placeholder="Search items in this project…"
+              aria-label="Search items"
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setPicking(false)
+                if (e.key === 'Enter' && candidates[0]) attach(candidates[0].id)
+              }}
+            />
+          </div>
+          {candidates.length === 0 ? (
+            <p className="empty-hint">No matching items.</p>
+          ) : (
+            <ul className="item-relation-candidates">
+              {candidates.map((c) => (
+                <li key={c.id}>
+                  <button type="button" onClick={() => attach(c.id)}>
+                    <StatusMark
+                      status={c.status}
+                      toRelease={c.to_release}
+                      stage={c.stage}
+                    />
+                    {c.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+
+      {rows.length === 0 ? (
+        <p className="empty-hint entity-links-empty">No related items yet.</p>
+      ) : (
+        groups.map((group) => {
+          const groupRows = rows.filter((r) => group.modes.includes(r.mode))
+          if (groupRows.length === 0) return null
+          return (
+            <div key={group.title} className="item-relation-group">
+              <h3 className="item-relation-group-title">{group.title}</h3>
+              <ul className="entity-links-list">
+                {groupRows.map((row) => (
+                  <li key={row.id} className="entity-link-row">
+                    <button
+                      type="button"
+                      className="linkish item-relation-open"
+                      onClick={() => onOpenItem(row.other.id)}
+                    >
+                      <StatusMark
+                        status={row.other.status}
+                        toRelease={row.other.to_release}
+                        stage={row.other.stage}
+                      />
+                      {row.other.title}
+                    </button>
+                    <select
+                      value={row.mode}
+                      aria-label={`Relation with ${row.other.title}`}
+                      onChange={(e) =>
+                        changeMode(row.id, e.target.value as ItemRelationMode)
+                      }
+                    >
+                      {MODES.map((m) => (
+                        <option key={m} value={m}>
+                          {MODE_LABEL[m]}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="ghost danger icon-action"
+                      title="Remove relation"
+                      aria-label="Remove relation"
+                      onClick={() => remove(row.id)}
+                    >
+                      <IconTrash className="kind-icon" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })
+      )}
+    </section>
+  )
+}

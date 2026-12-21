@@ -610,7 +610,6 @@ export function CalendarView({
                   ) : (
                     <StatusMark
                       status={entry.status ?? 'todo'}
-                      priority={entry.priority}
                     />
                   )}
                   <span className="timeline-bucket">

@@ -1,8 +1,6 @@
-import type { ItemPriority } from '../db/types'
-import { DEFAULT_ITEM_PRIORITY, priorityLabel } from '../lib/itemPriority'
-import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
+import { itemVisualStatus } from '../lib/itemStatus'
 import { IconItem } from './KindIcons'
-import { ListPriorityMark } from './PriorityMark'
+import { StageBadge, stageBadgeLabel } from './StageBadge'
 
 const LABELS: Record<string, string> = {
   todo: 'to do',
@@ -13,8 +11,6 @@ const LABELS: Record<string, string> = {
 
 type Props = {
   status: string
-  /** Priority level 1|2|3 — list diamond only when priority is 1 (todo). */
-  priority?: ItemPriority
   /** Item flagged To release (white icon until it reaches production). */
   toRelease?: boolean
   stage?: string | null
@@ -22,29 +18,27 @@ type Props = {
 }
 
 /**
- * Item status mark — status circle + priority diamond.
- * List badge only for priority 1 (top); 2/3 stay editable on the item page.
+ * Item status mark — status circle (+ DEV/UAT badge while awaiting release).
+ * Priority is a property of the item page only; lists show it on Temi.
  */
 export function StatusMark({
   status,
-  priority = DEFAULT_ITEM_PRIORITY,
   toRelease = false,
   stage = null,
   className,
 }: Props) {
   const key = status in LABELS ? status : 'todo'
-  const active = isActivePriorityStatus(key)
-  const showPriority = active && priority === 1
   const visual = itemVisualStatus({
     status: key as 'todo' | 'in_progress' | 'done' | 'suspended',
     to_release: toRelease,
     stage,
   })
+  const pendingStage = visual === 'done_pending' ? (stage ?? 'sviluppo') : null
   const base =
-    visual === 'done_pending' ? 'done, awaiting release' : LABELS[key]
-  const label = showPriority
-    ? `${base}, priority ${priorityLabel(priority)}`
-    : base
+    visual === 'done_pending'
+      ? `done, awaiting release (${stageBadgeLabel(pendingStage!)})`
+      : LABELS[key]
+  const label = base
   return (
     <span
       className={['status-priority-marks', className ?? '']
@@ -58,7 +52,7 @@ export function StatusMark({
           .filter(Boolean)
           .join(' ')}
       />
-      <ListPriorityMark priority={priority} active={active} />
+      {pendingStage ? <StageBadge stage={pendingStage} /> : null}
     </span>
   )
 }

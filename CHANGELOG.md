@@ -6,6 +6,22 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.5.0 — 2026-12-21
+
+Item relations, grouped time log, release component, Pickup cleanup and backups.
+
+- **Added** Relations between items: link two items of the same project as related, or as a dependency (depends on / blocks). “New related item” creates the item already linked.
+- **Improved** On a Tema, the time log is grouped by item (Tema-only entries get their own group). Groups start closed, show a total, and are ordered by latest activity.
+- **Improved** Flagging an item “to release” asks for the component name, stored as the item’s artifact. Pipeline shows it as a chip in place of the title. The artifact field is now always available.
+- **Improved** Done items are ordered by completion time (newest first), unaffected by later changes such as a stage move. Other items are ordered by last modification.
+- **Improved** Lists show a DEV / UAT badge on Done items waiting to be released. It disappears once the item is in production.
+- **Improved** Pickup lists each project once: any to do or in progress item keeps it at the top (suspended-only Temi stay inside it); projects with only suspended items sit in an untitled section below.
+- **Improved** “Mark as lesson” is now just the book icon (tooltip “Learnt something”), on the item page and in Notes.
+- **Improved** Removed “Make it a Tema” from the item page.
+- **Improved** Item lists no longer show the priority badge; priority stays a property on the item page. The badge remains on Temi (when high).
+- **Added** Vault settings backup: export and restore navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates from Workspace settings.
+- **Added** Automatic backup (desktop): daily or weekly copy of the active vault at start-up and while the app is open, keeping the newest N copies in a folder you choose. Encrypted vaults stay encrypted.
+
 ## 1.4.9 — 2026-12-21
 
 Compact promote button in Pipeline.

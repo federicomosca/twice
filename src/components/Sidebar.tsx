@@ -7,7 +7,6 @@ import {
 } from 'react'
 import { compareHotProjects, getWorkspaceEntityConfig } from '../db/queries'
 import type {
-  ItemPriority,
   NavSelection,
   TreeAccount,
   TreeProject,
@@ -49,7 +48,6 @@ import { BrandMark } from './BrandMark'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
 import {
-  isActivePriorityStatus,
   isTemaListPriorityActive,
   itemVisualStatus,
   temaStatusRowClass,
@@ -113,20 +111,8 @@ function itemIconClass(status: string): string {
   return 'kind-icon item-icon todo'
 }
 
-function ItemStatusIcon({
-  status,
-  priority,
-}: {
-  status: string
-  priority?: ItemPriority
-}) {
-  return (
-    <IconItem
-      className={itemIconClass(status)}
-      status={status}
-      priority={priority}
-    />
-  )
+function ItemStatusIcon({ status }: { status: string }) {
+  return <IconItem className={itemIconClass(status)} status={status} />
 }
 
 function Chevron({ open }: { open: boolean }) {
@@ -355,12 +341,6 @@ function ProjectBranch({
                       >
                         <ItemStatusIcon
                           status={itemVisualStatus(item)}
-                          priority={item.priority}
-                        />
-                        <ListPriorityMark
-                          priority={item.priority}
-                          enabled={entity.dimensions.priority}
-                          active={isActivePriorityStatus(item.status)}
                         />
                         <span className="item-title">{item.title}</span>
                       </button>
@@ -416,12 +396,6 @@ function ProjectBranch({
                   >
                     <ItemStatusIcon
                       status={itemVisualStatus(item)}
-                      priority={item.priority}
-                    />
-                    <ListPriorityMark
-                      priority={item.priority}
-                      enabled={entity.dimensions.priority}
-                      active={isActivePriorityStatus(item.status)}
                     />
                     <span className="item-title">{item.title}</span>
                   </button>

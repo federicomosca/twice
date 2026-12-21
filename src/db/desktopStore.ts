@@ -112,6 +112,38 @@ export async function saveExportFile(
   }
 }
 
+/**
+ * Write a vault backup copy and prune older ones (`keep` newest, matched by
+ * `prefix`). Empty `folder` = AppData backups. Returns the absolute path.
+ */
+export async function saveBackupFile(input: {
+  workspaceId: string
+  filename: string
+  content: string
+  folder: string
+  prefix: string
+  keep: number
+}): Promise<string> {
+  if (!isDesktopApp()) {
+    throw new Error('Automatic backup needs the desktop app')
+  }
+  try {
+    return await invokeDesktop<string>('save_backup_file', {
+      workspaceId: workspaceFolderName(input.workspaceId),
+      filename: input.filename,
+      content: input.content,
+      folder: input.folder,
+      prefix: input.prefix,
+      keep: input.keep,
+    })
+  } catch (err) {
+    void logDesktopError('save_backup_file', err)
+    throw err instanceof Error
+      ? err
+      : new Error(typeof err === 'string' ? err : 'Backup failed')
+  }
+}
+
 /** Normalize a pasted local path before shell/Explorer open. */
 export function normalizeLocalPath(raw: string): string {
   let s = raw.trim()

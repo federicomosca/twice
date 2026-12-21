@@ -22,7 +22,6 @@ export type PriorityOption = {
 export type ProjectDimensions = {
   status: boolean
   type: boolean
-  artifact: boolean
   priority: boolean
 }
 
@@ -141,7 +140,6 @@ function dims(partial: Partial<ProjectDimensions> = {}): ProjectDimensions {
   return {
     status: partial.status ?? true,
     type: partial.type ?? true,
-    artifact: partial.artifact ?? false,
     priority: partial.priority ?? true,
   }
 }
@@ -165,10 +163,7 @@ export function softwareDevConfig(
 ): ProjectConfig {
   return base({
     ...extras,
-    dimensions: dims({
-      artifact: true,
-      ...extras.dimensions,
-    }),
+    dimensions: dims({ ...extras.dimensions }),
     sal_phases: extras.sal_phases ?? true,
     show_repository: extras.show_repository ?? true,
     stages: extras.stages ?? SOFTWARE_STAGES,
@@ -181,7 +176,6 @@ export function softwareDevConfig(
 
 export function crmDeliveryConfig(): ProjectConfig {
   return softwareDevConfig({
-    dimensions: dims({ artifact: true }),
     sal_phases: true,
     show_repository: true,
     artifacts: [],
@@ -309,7 +303,6 @@ export function complianceConfig(): ProjectConfig {
       { id: 'finding', label_en: 'Finding', label_it: 'Finding' },
       { id: 'analysis', label_en: 'Analysis', label_it: 'Analisi' },
     ],
-    dimensions: dims({ artifact: false }),
     sal_phases: false,
     show_repository: false,
   })
@@ -419,7 +412,6 @@ export function parseProjectConfig(
     dimensions: {
       status: asBool(dimRaw.status, fallback.dimensions.status),
       type: asBool(dimRaw.type, fallback.dimensions.type),
-      artifact: asBool(dimRaw.artifact, fallback.dimensions.artifact),
       priority: asBool(dimRaw.priority, fallback.dimensions.priority),
     },
     sal_phases: asBool(obj.sal_phases, fallback.sal_phases),
@@ -427,9 +419,7 @@ export function parseProjectConfig(
     stages: stages.length ? stages : fallback.stages,
     item_types: item_types.length ? item_types : fallback.item_types,
     statuses: statuses.length ? statuses : fallback.statuses,
-    artifacts: artifacts.length || !fallback.dimensions.artifact
-      ? artifacts
-      : fallback.artifacts,
+    artifacts: artifacts.length ? artifacts : fallback.artifacts,
     priorities: parsePriorities(obj.priorities),
     project_urls:
       'project_urls' in obj ? asBool(obj.project_urls, true) : undefined,
