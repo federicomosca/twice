@@ -1981,7 +1981,7 @@ dependencies = [
 
 [[package]]
 name = "mtco"
-version = "1.4.2"
+version = "1.4.4"
 dependencies = [
  "serde",
  "serde_json",

@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.4',
+    date: '2026-12-21',
+    summary: 'Sidebar toggle next to the logo; release tagging fixed.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'The sidebar collapse button now sits next to the logo; when collapsed, the same button reopens it.',
+      },
+    ],
+  },
+  {
     version: '1.4.2',
     date: '2026-12-21',
     summary: 'Collapsible sidebar and time log, SAL Think label from vault stages, leaner code.',
