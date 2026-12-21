@@ -1,6 +1,6 @@
 [package]
 name = "mtco"
-version = "1.4.2"
+version = "1.4.4"
 description = "Measure Twice — cut once"
 authors = ["Federico Mosca"]
 edition = "2021"

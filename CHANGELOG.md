@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.4 — 2026-12-21
+
+Sidebar toggle next to the logo; release tagging fixed.
+
+- **Improved** The sidebar collapse button now sits next to the logo; when collapsed, the same button reopens it.
+
 ## 1.4.2 — 2026-12-21
 
 Collapsible sidebar and time log, SAL Think label from vault stages, leaner code.
