@@ -21,7 +21,7 @@ import {
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { CustomOptionRadios } from './CustomOptionRadios'
-import { ItemTypeTag, TemaTypeIcon } from './ItemTypeTag'
+import { TemaTypeIcon } from './ItemTypeTag'
 import {
   IconPlus,
   IconTema,
@@ -308,9 +308,10 @@ export function TemaView({
                     <button type="button" onClick={() => onOpenItem(item.id)}>
                       <StatusMark
                         status={item.status}
+                        toRelease={item.to_release}
+                        stage={item.stage}
                         priority={item.priority}
                       />
-                      <ItemTypeTag type={item.item_type} />
                       {item.title}
                     </button>
                   </li>

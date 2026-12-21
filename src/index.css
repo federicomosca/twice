@@ -1531,7 +1531,8 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   color: var(--priority);
 }
 
-.kind-icon.item-icon.done {
+.kind-icon.item-icon.done,
+.kind-icon.item-icon.done_pending {
   color: var(--done);
 }
 
@@ -1549,7 +1550,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 .moc-tema.tema-status-todo .moc-cluster,
 .moc-tema.tema-status-todo .moc-cluster strong,
 .moc-tema.tema-status-todo .moc-cluster span,
-.moc-tema.tema-status-todo .kind-icon,
+.moc-tema.tema-status-todo .moc-cluster .kind-icon,
 .schematic-tema-heading.tema-status-todo,
 .schematic-tema-heading.tema-status-todo .kind-icon {
   color: var(--priority);
@@ -1561,7 +1562,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 .moc-tema.tema-status-in_progress .moc-cluster,
 .moc-tema.tema-status-in_progress .moc-cluster strong,
 .moc-tema.tema-status-in_progress .moc-cluster span,
-.moc-tema.tema-status-in_progress .kind-icon,
+.moc-tema.tema-status-in_progress .moc-cluster .kind-icon,
 .schematic-tema-heading.tema-status-in_progress,
 .schematic-tema-heading.tema-status-in_progress .kind-icon {
   color: var(--in-progress);
@@ -1573,7 +1574,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 .moc-tema.tema-status-suspended .moc-cluster,
 .moc-tema.tema-status-suspended .moc-cluster strong,
 .moc-tema.tema-status-suspended .moc-cluster span,
-.moc-tema.tema-status-suspended .kind-icon,
+.moc-tema.tema-status-suspended .moc-cluster .kind-icon,
 .schematic-tema-heading.tema-status-suspended,
 .schematic-tema-heading.tema-status-suspended .kind-icon {
   color: var(--suspended);
@@ -1585,7 +1586,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 .moc-tema.tema-status-done .moc-cluster,
 .moc-tema.tema-status-done .moc-cluster strong,
 .moc-tema.tema-status-done .moc-cluster span,
-.moc-tema.tema-status-done .kind-icon,
+.moc-tema.tema-status-done .moc-cluster .kind-icon,
 .schematic-tema-heading.tema-status-done,
 .schematic-tema-heading.tema-status-done .kind-icon {
   color: var(--done);
@@ -1946,8 +1947,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   gap: 0.3rem;
 }
 
-.tree-btn.item .kind-icon,
-.tree-btn.item .item-type-tag {
+.tree-btn.item .kind-icon {
   opacity: 0.85;
 }
 
@@ -4138,29 +4138,7 @@ textarea.title-input {
   gap: 0.28rem;
 }
 
-.item-type-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.22rem;
-  flex: 0 0 auto;
-  margin-right: 0.35rem;
-  padding: 0.08rem 0.32rem 0.08rem 0.22rem;
-  border-radius: var(--radius);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-  vertical-align: 0.05em;
-}
 
-.item-type-tag .item-type-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: 0 0 auto;
-  color: currentColor;
-}
 
 .item-type-option {
   display: inline-flex;

@@ -10,7 +10,6 @@ import {
 } from '../db/queries'
 import { IconPlus, IconTema } from './KindIcons'
 import { temaStatusRowClass } from '../lib/itemStatus'
-import { TemaTypeTag } from './ItemTypeTag'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 
@@ -266,7 +265,6 @@ function SchematicTemaBlock({
           onClick={() => onOpenTema(section.temaId!)}
         >
           <IconTema className="kind-icon" />
-          <TemaTypeTag type={section.temaType} />
           <ListPriorityMark
             priority={section.temaPriority}
             enabled={getWorkspaceEntityConfig().tema_priority}
@@ -275,7 +273,6 @@ function SchematicTemaBlock({
         </button>
       ) : (
         <h3 className="schematic-tema-heading">
-          <TemaTypeTag type={section.temaType} />
           {section.temaTitle}
         </h3>
       )}
@@ -283,7 +280,12 @@ function SchematicTemaBlock({
         {section.openItems.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => onOpenItem(item.id)}>
-              <StatusMark status={item.status} priority={item.priority} />
+              <StatusMark
+                status={item.status}
+                toRelease={item.to_release}
+                stage={item.stage}
+                priority={item.priority}
+              />
               {item.title}
             </button>
           </li>

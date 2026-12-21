@@ -1,6 +1,6 @@
 import { formatDateTime } from '../lib/formatDate'
 import type { Account, Item, ItemStatus, Project, Tema } from '../db/types'
-import { isActivePriorityStatus } from '../lib/itemStatus'
+import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
 import { parseCrmArtifact } from '../lib/crmArtifact'
 import { ArtifactTagInput } from './ArtifactTagInput'
 import { CustomOptionRadios } from './CustomOptionRadios'
@@ -123,8 +123,8 @@ export function ItemEditor({
             kind="Item"
             kindIcon={
               <IconItem
-                className="kind-icon"
-                status={item.status}
+                className={`kind-icon item-icon ${itemVisualStatus(item)}`}
+                status={itemVisualStatus(item)}
                 priority={item.priority}
               />
             }
