@@ -1,4 +1,5 @@
 import { appendCrashLog } from '../lib/crashLog'
+import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
 import { workspaceFolderName } from '../lib/workspaces'
 
 /** Tauri IPC without importing `@tauri-apps/api` (keeps Vite/browser recoverable). */
@@ -33,6 +34,10 @@ async function invokeDesktop<T>(
   return internals.invoke<T>(cmd, args)
 }
 
+/**
+ * Read a vault file. `null` only when there is no file; a file that exists but
+ * cannot be read throws, so callers never mistake it for a missing vault.
+ */
 export async function loadDesktopDbDump(
   workspaceId: string,
 ): Promise<string | null> {
@@ -44,10 +49,11 @@ export async function loadDesktopDbDump(
   } catch (err) {
     console.error('TWICE: failed to load desktop DB dump', err)
     void logDesktopError('load_db_dump', err)
-    return null
+    throw new VaultUnreadableError(errorDetail(err))
   }
 }
 
+/** Write a vault file. Throws when it was not saved (the old file stays). */
 export async function saveDesktopDbDump(
   data: string,
   workspaceId: string,
@@ -61,6 +67,7 @@ export async function saveDesktopDbDump(
   } catch (err) {
     console.error('TWICE: failed to save desktop DB dump', err)
     void logDesktopError('save_db_dump', err)
+    throw new Error(errorDetail(err))
   }
 }
 
@@ -88,6 +95,16 @@ export async function getDesktopDataDir(): Promise<string | null> {
     void logDesktopError('get_data_dir', err)
     return null
   }
+}
+
+/** Folder holding the file of one vault (see `workspace_dump_path` in Rust). */
+export async function getDesktopVaultDir(
+  workspaceId: string,
+): Promise<string | null> {
+  const dir = await getDesktopDataDir()
+  if (!dir) return null
+  const sep = dir.includes('\\') ? '\\' : '/'
+  return [dir, 'workspaces', workspaceFolderName(workspaceId)].join(sep)
 }
 
 /**
@@ -228,6 +245,5 @@ export async function openVaultDocument(input: {
 }
 
 async function logDesktopError(cmd: string, err: unknown): Promise<void> {
-  const detail = err instanceof Error ? err.message : String(err)
-  await appendCrashLog('ERROR', `Tauri ${cmd}: ${detail}`)
+  await appendCrashLog('ERROR', `Tauri ${cmd}: ${errorDetail(err)}`)
 }

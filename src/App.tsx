@@ -50,6 +50,7 @@ import {
   isWorkspaceEncrypted,
   loadDatabaseFromImportText,
   openDatabase,
+  type OpenDatabaseResult,
   switchDatabaseWorkspace,
   unlockVaultWithPassword,
   verifyWorkspacePassword,
@@ -66,10 +67,13 @@ import {
   getActiveWorkspace,
   getActiveWorkspaceId,
   listWorkspaces,
+  loadWorkspaceRegistry,
   renameWorkspace,
+  saveWorkspaceRegistry,
   setActiveWorkspaceId,
   type WorkspaceMeta,
 } from './lib/workspaces'
+import { VaultUnreadableError } from './lib/vaultErrors'
 import { appendCrashLog } from './lib/crashLog'
 import { applyStoredOpenAtLogin } from './lib/openAtLogin'
 import { looksLikeEncryptedVault } from './lib/vaultCrypto'
@@ -205,7 +209,9 @@ import {
 } from './hooks/useAppShortcuts'
 import { useTheme } from './hooks/useTheme'
 import { IconSidebarToggle } from './components/KindIcons'
+import { SaveErrorBanner } from './components/SaveErrorBanner'
 import { ShellTimer } from './components/ShellTimer'
+import { VaultErrorScreen } from './components/VaultErrorScreen'
 import { useBoolPref } from './hooks/useBoolPref'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
@@ -272,6 +278,30 @@ function selectionAllowedBySettings(
   return true
 }
 
+/**
+ * Update the vault registry, then open the vault id it returns. If the open
+ * vault cannot be saved or the other one cannot be opened, the registry goes
+ * back to match the vault that is still open.
+ */
+async function switchVault(
+  updateRegistry: () => string,
+): Promise<OpenDatabaseResult> {
+  const before = loadWorkspaceRegistry()
+  try {
+    return await switchDatabaseWorkspace(updateRegistry(), {
+      seedIfEmpty: false,
+    })
+  } catch (err) {
+    saveWorkspaceRegistry(before)
+    throw err
+  }
+}
+
+async function createAndOpenVault(name: string): Promise<WorkspaceMeta> {
+  await switchVault(() => createWorkspace(name).id)
+  return getActiveWorkspace()
+}
+
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useBoolPref(sidebarCollapsedPref)
   const { t: tr } = useI18n()
@@ -299,6 +329,7 @@ export default function App() {
   const { officeArrivalPrompt } = useOfficeArrivalPrompt()
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [vaultUnreadable, setVaultUnreadable] = useState(false)
   const [locked, setLocked] = useState(false)
   const [unlockBusy, setUnlockBusy] = useState(false)
   const [unlockError, setUnlockError] = useState<string | null>(null)
@@ -497,8 +528,7 @@ export default function App() {
       if (id === activeWorkspaceId || workspaceBusy) return
       setWorkspaceBusy(true)
       try {
-        setActiveWorkspaceId(id)
-        const result = await switchDatabaseWorkspace(id, { seedIfEmpty: false })
+        const result = await switchVault(() => setActiveWorkspaceId(id).activeId)
         if (result.locked) {
           setActiveWorkspaceIdState(id)
           setWorkspaces(listWorkspaces())
@@ -552,8 +582,7 @@ export default function App() {
       setWorkspaceDialogOpen(false)
       setWorkspaceBusy(true)
       try {
-        const meta = createWorkspace(name)
-        await switchDatabaseWorkspace(meta.id, { seedIfEmpty: false })
+        const meta = await createAndOpenVault(name)
         applyNewWorkspaceNav(nav)
         reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
         showFlash(`Created vault “${meta.name}”`)
@@ -642,13 +671,15 @@ const handleRenameWorkspace = useCallback(
               : selectionRef.current.kind === 'properties-editor'
                 ? ({ kind: 'properties-editor' } as const)
                 : undefined
-        const { nextActiveId } = deleteWorkspace(id)
         if (wasActive) {
           // Switch away before wiping the active vault.
-          await switchDatabaseWorkspace(nextActiveId, { seedIfEmpty: false })
+          const { workspaceId } = await switchVault(
+            () => deleteWorkspace(id).nextActiveId,
+          )
           await wipeWorkspaceVault(id)
-          reloadWorkspaceUi(nextActiveId, stayOnWorkspaces)
+          reloadWorkspaceUi(workspaceId, stayOnWorkspaces)
         } else {
+          deleteWorkspace(id)
           await wipeWorkspaceVault(id)
           setWorkspaces(listWorkspaces())
         }
@@ -656,11 +687,7 @@ const handleRenameWorkspace = useCallback(
       } catch (e) {
         const msg =
           e instanceof Error ? e.message : 'Failed to delete vault'
-        if (deleteWorkspacePrompt?.id === id) {
-          setDeleteWorkspaceError(msg)
-        } else {
-          showFlash(msg)
-        }
+        showFlash(msg)
         void appendCrashLog('ERROR', `deleteWorkspace failed: ${msg}`)
         // Registry may already have dropped the workspace — refresh UI.
         setWorkspaces(listWorkspaces())
@@ -790,6 +817,7 @@ const handleRenameWorkspace = useCallback(
         }
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Failed to load database'
+        setVaultUnreadable(e instanceof VaultUnreadableError)
         setError(msg)
         void appendCrashLog('ERROR', `openDatabase failed: ${msg}`)
       }
@@ -1113,8 +1141,7 @@ const handleRenameWorkspace = useCallback(
       void (async () => {
         setWorkspaceBusy(true)
         try {
-          const meta = createWorkspace(name)
-          await switchDatabaseWorkspace(meta.id, { seedIfEmpty: false })
+          const meta = await createAndOpenVault(name)
           applyNewWorkspaceNav(nav)
           reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
           showFlash(`Created vault “${meta.name}” — pick a dump to import`)
@@ -1357,6 +1384,7 @@ const handleRenameWorkspace = useCallback(
   }
 
   if (error) {
+    if (vaultUnreadable) return <VaultErrorScreen detail={error} />
     return (
       <div className="boot-error">
         <h1>TWICE</h1>
@@ -2265,6 +2293,11 @@ const handleRenameWorkspace = useCallback(
           </>
         )}
       </main>
+
+      <SaveErrorBanner
+        onSaved={() => showFlash('Changes saved')}
+        onExport={exportVault}
+      />
 
       {flash && (
         <div className="flash-toast" role="status">
