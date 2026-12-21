@@ -29,6 +29,8 @@ import {
   toDatetimeLocalValue,
 } from '../lib/formatDate'
 import { getItem } from '../db/queries'
+import { useBoolPref } from '../hooks/useBoolPref'
+import { timeLogOpenPref } from '../lib/sidebarCollapsedPref'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconPause, IconTracking, IconTrash } from './KindIcons'
 
@@ -55,6 +57,7 @@ function formatElapsed(ms: number): string {
 
 export function TimeTracker({ subject, onTimeChanged }: Props) {
   const { t } = useI18n()
+  const [logOpen, setLogOpen] = useBoolPref(timeLogOpenPref)
   const [running, setRunning] = useState<TimeEntry | null>(null)
   const [session, setSession] = useState<TimerSession | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -282,6 +285,16 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     <section className="timer-section" aria-label={t('timeTracker.title')}>
       <div className="props-head">
         <span>{t('timeTracker.title')}</span>
+        {history.length > 0 ? (
+          <button
+            type="button"
+            className="timer-log-toggle"
+            onClick={() => setLogOpen(!logOpen)}
+            aria-expanded={logOpen}
+          >
+            {logOpen ? 'Hide' : 'Show'} log ({history.length})
+          </button>
+        ) : null}
       </div>
       <div className={rowClass}>
         <span
@@ -357,7 +370,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
           </button>
         </div>
       </div>
-      {(history.length > 0 || isAdding) && (
+      {(history.length > 0 || isAdding) && (logOpen || isAdding) && (
         <ul className="timer-history">
           {isAdding ? (
             <li key="new" className="editing">

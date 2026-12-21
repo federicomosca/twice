@@ -193,6 +193,8 @@ import {
   type ShortcutCreate,
 } from './hooks/useAppShortcuts'
 import { useTheme } from './hooks/useTheme'
+import { useBoolPref } from './hooks/useBoolPref'
+import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
 import { navKey, navTitle } from './lib/navLabel'
 type DialogState = ShortcutCreate | null
@@ -247,6 +249,7 @@ function selectionAllowedBySettings(
 }
 
 export default function App() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useBoolPref(sidebarCollapsedPref)
   const { t: tr } = useI18n()
   const { workspaceMode } = useWorkspaceMode()
   const { idleTaskbarFlash } = useIdleTaskbarFlash()
@@ -1316,7 +1319,17 @@ const handleRenameWorkspace = useCallback(
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+      <button
+        type="button"
+        className="sidebar-toggle"
+        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+        title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+        aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+        aria-expanded={!sidebarCollapsed}
+      >
+        {sidebarCollapsed ? '›' : '‹'}
+      </button>
       <Sidebar
         tree={tree}
         unassignedProjects={unassignedProjects}
