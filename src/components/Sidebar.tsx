@@ -20,7 +20,6 @@ import {
   workspaceShowsAccountsNav,
   workspaceShowsTimeNav,
 } from '../db/queries'
-import mtcoLogo from '../assets/mtco-logo-temp.png'
 import {
   IconAccount,
   IconBook,
@@ -46,6 +45,7 @@ import {
   IconWorkspaceSettings,
   IconPropertiesEditor,
 } from './KindIcons'
+import { BrandMark } from './BrandMark'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
 import {
@@ -633,14 +633,7 @@ export function Sidebar({
             title={t('nav.brandHome')}
             aria-label={t('nav.home')}
           >
-            <img
-              className="brand-logo"
-              src={mtcoLogo}
-              alt=""
-              width={24}
-              height={24}
-              draggable={false}
-            />
+            <BrandMark />
           </button>
           {onToggleCollapse ? (
             <button
