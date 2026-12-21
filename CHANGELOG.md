@@ -8,8 +8,9 @@ Format: newest first. Versions are semver without a leading `v`.
 
 ## 1.4.4 — 2026-12-21
 
-Sidebar toggle next to the logo; release tagging fixed.
+Books in Learn; sidebar toggle next to the logo.
 
+- **New** Learn has Books: thematic groups of lessons. Create a Book, then pick it from a lesson.
 - **Improved** The sidebar collapse button now sits next to the logo; when collapsed, the same button reopens it.
 
 ## 1.4.2 — 2026-12-21

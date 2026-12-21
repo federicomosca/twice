@@ -154,6 +154,14 @@ CREATE TABLE IF NOT EXISTS lessons (
   title TEXT NOT NULL,
   body TEXT NOT NULL DEFAULT '',
   source_item_id TEXT,
+  book_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS books (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

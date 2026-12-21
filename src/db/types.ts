@@ -287,11 +287,20 @@ export type Note = {
   updated_at: string
 }
 
+/** Thematic group of lessons (Learn). */
+export type Book = {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+}
+
 export type Lesson = {
   id: string
   title: string
   body: string
   source_item_id: string | null
+  book_id: string | null
   created_at: string
   updated_at: string
 }

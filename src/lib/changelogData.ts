@@ -25,8 +25,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.4.4',
     date: '2026-12-21',
-    summary: 'Sidebar toggle next to the logo; release tagging fixed.',
+    summary: 'Books in Learn; sidebar toggle next to the logo.',
     items: [
+      {
+        kind: 'feature',
+        text: 'Learn has Books: thematic groups of lessons. Create a Book, then pick it from a lesson.',
+      },
       {
         kind: 'improvement',
         text: 'The sidebar collapse button now sits next to the logo; when collapsed, the same button reopens it.',
