@@ -15,6 +15,7 @@ import {
 import { DeleteWorkspaceDialog } from './components/DeleteWorkspaceDialog'
 import { ImportExportDialog } from './components/ImportExportDialog'
 import { runBackupIfDue } from './db/autoBackup'
+import { refreshDashboard, stopDashboard } from './db/dashboard'
 import { startLiveCopy } from './db/liveCopy'
 import { ItemEditor } from './components/ItemEditor'
 import { AccountView } from './components/AccountView'
@@ -222,6 +223,7 @@ type DialogState = ShortcutCreate | null
 
 /** How often the open app re-checks whether an automatic backup is due. */
 const AUTO_BACKUP_CHECK_MS = 15 * 60 * 1000
+const DASHBOARD_REFRESH_MS = 60 * 60 * 1000
 
 type DeletePrompt = {
   kind: 'account' | 'project' | 'tema' | 'item' | 'note' | 'lesson' | 'sal'
@@ -685,7 +687,13 @@ const handleRenameWorkspace = useCallback(
           await wipeWorkspaceVault(id)
           setWorkspaces(listWorkspaces())
         }
-        showFlash(`Deleted vault “${target.name}”`)
+        // Its page would stay in the shared folder forever.
+        const pageGone = await stopDashboard(id)
+        showFlash(
+          pageGone
+            ? `Deleted vault “${target.name}”`
+            : `Deleted vault “${target.name}”, but its team dashboard page could not be removed from the shared folder`,
+        )
       } catch (e) {
         const msg =
           e instanceof Error ? e.message : 'Failed to delete vault'
@@ -864,6 +872,17 @@ const handleRenameWorkspace = useCallback(
   useEffect(() => {
     if (!ready || locked) return
     void startLiveCopy()
+  }, [ready, locked, activeWorkspaceId])
+
+  // Team dashboard: catch up on open, then keep its time fresh while open.
+  useEffect(() => {
+    if (!ready || locked || !isDesktopApp()) return
+    void refreshDashboard()
+    const id = window.setInterval(
+      () => void refreshDashboard(),
+      DASHBOARD_REFRESH_MS,
+    )
+    return () => window.clearInterval(id)
   }, [ready, locked, activeWorkspaceId])
 
   // Remember the last page of this vault for “Open at start: Last page”.

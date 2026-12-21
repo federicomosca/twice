@@ -92,6 +92,11 @@ export function subscribePersistError(listener: () => void): () => void {
   return () => persistErrorListeners.delete(listener)
 }
 
+/** Vault whose data `getDatabase` returns; null when none is open. */
+export function getOpenVaultId(): string | null {
+  return db ? activeVaultId : null
+}
+
 const vaultSavedListeners = new Set<(workspaceId: string) => void>()
 
 /** Called after each save that reached the disk. */
@@ -283,6 +288,7 @@ function migrateSchema(database: Database): void {
   // Last: earlier items-table rebuilds copy explicit columns and would drop it.
   ensureItemToReleaseColumn(database)
   ensureLessonBookColumn(database)
+  ensureSharedColumns(database)
 }
 
 /**
@@ -390,6 +396,16 @@ function normalizeWorkspaceEntityLists(database: Database): void {
     schemaFlagSet(database, FLAG, '1')
   } catch {
     /* ignore */
+  }
+}
+
+/** Team dashboard flag. Off for everything that existed before it. */
+function ensureSharedColumns(database: Database): void {
+  for (const table of ['temi', 'items']) {
+    if (tableHasColumn(database, table, 'shared')) continue
+    database.run(
+      `ALTER TABLE ${table} ADD COLUMN shared INTEGER NOT NULL DEFAULT 0`,
+    )
   }
 }
 

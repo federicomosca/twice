@@ -289,6 +289,44 @@ export async function openVaultDocument(input: {
   }
 }
 
+/** Hand over the team dashboard page; it is also written if the app quits. */
+export async function queueDashboard(page: {
+  workspaceId: string
+  folder: string
+  filename: string
+  content: string
+}): Promise<void> {
+  await invokeDesktop('queue_dashboard', {
+    ...page,
+    workspaceId: workspaceFolderName(page.workspaceId),
+  })
+}
+
+/** Write the queued page. Returns its path, or null when nothing is queued. */
+export async function writeDashboard(
+  workspaceId: string,
+): Promise<string | null> {
+  try {
+    return await invokeDesktop<string | null>('write_dashboard', {
+      workspaceId: workspaceFolderName(workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('write_dashboard', err)
+    throw err
+  }
+}
+
+/** Delete a page written earlier and drop the queued one. */
+export async function removeDashboard(
+  workspaceId: string,
+  path: string,
+): Promise<void> {
+  await invokeDesktop('remove_dashboard', {
+    workspaceId: workspaceFolderName(workspaceId),
+    path,
+  })
+}
+
 async function logDesktopError(cmd: string, err: unknown): Promise<void> {
   await appendCrashLog('ERROR', `Tauri ${cmd}: ${errorDetail(err)}`)
 }

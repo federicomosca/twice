@@ -18,6 +18,7 @@ cd measure-twice
 - User data stays **local only** (never synced to GitHub or cloud).
 - **Browser:** vault dumps in `localStorage` (workspace registry + per-workspace keys).
 - **Windows desktop:** `%APPDATA%\it.dogs.twice\` (per-workspace vault folders).
+- Optional **team dashboard** (Vault settings → Team, off by default): a read-only HTML page with the items you choose, written to a folder you share. It is not encrypted.
 - Optional **Encrypt data** in Settings (password required for unlock / export / import).
 - Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync).
 - Demo seed in the repo is **fictitious / non-sensitive**.

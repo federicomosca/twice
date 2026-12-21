@@ -246,6 +246,8 @@ export type Tema = {
   end_date: string | null
   /** Local datetime; date-only stored as T00:00:00. Manual. */
   due_at: string | null
+  /** Shown on the team dashboard; new items inherit it. */
+  shared: boolean
   created_at: string
   updated_at: string
 }
@@ -277,9 +279,24 @@ export type Item = {
   end_date: string | null
   /** Manual due datetime; cannot be later than the parent Tema due. */
   due_at: string | null
+  /** Shown on the team dashboard. */
+  shared: boolean
   created_at: string
   updated_at: string
 }
+
+/** Team address book entry — a name to assign work to, not a user account. */
+export type Person = {
+  id: string
+  name: string
+  email: string
+  /** Free text shown next to the name, e.g. “Development”. */
+  role: string
+  /** The owner of this vault. */
+  is_me: boolean
+}
+
+export type AssignmentOwnerKind = 'tema' | 'item'
 
 /**
  * daily = calendar Daily Notes (YYYY-MM-DD Daily/legacy Quick Note titles);

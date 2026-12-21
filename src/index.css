@@ -6171,6 +6171,31 @@ body.has-titlebar .app-shell { padding-top: 4px; }
   font-size: 0.82rem;
 }
 
+/* Vault settings: team address book */
+.team-people {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.team-people li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) 6.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.team-people-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.team-people-you {
+  text-align: center;
+}
+
 /* Shell time tracker (sidebar row + collapsed pill) */
 .sidebar-timer {
   padding: 0.6rem 0.75rem 0;

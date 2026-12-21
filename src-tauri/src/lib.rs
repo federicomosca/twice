@@ -524,6 +524,123 @@ fn finish_live_copies(app: &AppHandle) {
     }
 }
 
+/// Team dashboard page waiting to be written to the shared folder.
+#[derive(Clone)]
+struct DashboardPage {
+    folder: String,
+    filename: String,
+    content: String,
+}
+
+#[derive(Default)]
+struct DashboardState {
+    /// Latest page not written yet, by workspace; written on quit.
+    pending: Mutex<HashMap<String, DashboardPage>>,
+    /// Held during a write, so that quitting waits for it.
+    writing: Mutex<()>,
+}
+
+/// Only files named like this are ever written or removed.
+fn is_dashboard_name(name: &str) -> bool {
+    name.starts_with("twice-dashboard-") && name.ends_with(".html")
+}
+
+fn write_dashboard_page(page: &DashboardPage) -> Result<PathBuf, String> {
+    if page.folder.trim().is_empty() {
+        return Err("choose the shared folder".into());
+    }
+    let dir = normalize_local_path(&page.folder);
+    // Never create it: a new folder in the wrong place would not be shared.
+    if !dir.is_dir() {
+        return Err(format!("folder not found: {}", dir.display()));
+    }
+    let name = sanitize_export_filename(&page.filename);
+    if !is_dashboard_name(&name) {
+        return Err("invalid dashboard file name".into());
+    }
+    let path = dir.join(&name);
+    let tmp = dir.join(format!("{name}.tmp"));
+    let result = fs::write(&tmp, page.content.as_bytes())
+        .and_then(|()| replace_with_retry(&tmp, &path));
+    if let Err(e) = result {
+        let _ = fs::remove_file(&tmp);
+        return Err(format!("write dashboard: {e}"));
+    }
+    Ok(path)
+}
+
+/// Gone is fine, but only if the folder is there: otherwise the drive may be
+/// disconnected and the page still online.
+fn remove_dashboard_page(path: &Path) -> Result<(), String> {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    if !is_dashboard_name(name) {
+        return Err("not a dashboard page".into());
+    }
+    match fs::remove_file(path) {
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            if path.parent().is_some_and(Path::is_dir) {
+                Ok(())
+            } else {
+                Err("folder not found".into())
+            }
+        }
+        result => result.map_err(|e| format!("remove dashboard: {e}")),
+    }
+}
+
+#[tauri::command]
+fn queue_dashboard(
+    app: AppHandle,
+    workspace_id: String,
+    folder: String,
+    filename: String,
+    content: String,
+) {
+    let page = DashboardPage { folder, filename, content };
+    lock(&app.state::<DashboardState>().pending).insert(workspace_id, page);
+}
+
+/// Write the queued page, if any. Off the main thread: the folder can be slow.
+#[tauri::command(async)]
+fn write_dashboard(app: AppHandle, workspace_id: String) -> Result<Option<String>, String> {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    let Some(page) = lock(&state.pending).remove(&workspace_id) else {
+        return Ok(None);
+    };
+    match write_dashboard_page(&page) {
+        Ok(path) => Ok(Some(path.to_string_lossy().into_owned())),
+        Err(e) => {
+            lock(&state.pending).entry(workspace_id).or_insert(page);
+            Err(e)
+        }
+    }
+}
+
+#[tauri::command(async)]
+fn remove_dashboard(app: AppHandle, workspace_id: String, path: String) -> Result<(), String> {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    let path = PathBuf::from(path);
+    // Keep a page queued for another folder.
+    lock(&state.pending).retain(|id, page| {
+        *id != workspace_id
+            || normalize_local_path(&page.folder).join(&page.filename) != path
+    });
+    remove_dashboard_page(&path)
+}
+
+/// On quit: write the pages still queued.
+fn finish_dashboards(app: &AppHandle) {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    for page in std::mem::take(&mut *lock(&state.pending)).into_values() {
+        if let Err(e) = write_dashboard_page(&page) {
+            append_log_for_app(app, "ERROR", &format!("dashboard on quit: {e}"));
+        }
+    }
+}
+
 /// Normalize a user-entered local path (quotes, file://, whitespace).
 fn normalize_local_path(raw: &str) -> PathBuf {
     let mut s = raw.trim().to_string();
@@ -1238,6 +1355,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())
         .manage(LiveCopyState::default())
+        .manage(DashboardState::default())
         .invoke_handler(tauri::generate_handler![
             get_data_dir,
             get_log_path,
@@ -1251,6 +1369,9 @@ pub fn run() {
             save_live_copy,
             queue_live_copy,
             cancel_live_copy,
+            queue_dashboard,
+            write_dashboard,
+            remove_dashboard,
             reveal_path,
             open_url,
             open_vault_document,
@@ -1406,6 +1527,7 @@ pub fn run() {
         }
         if let RunEvent::Exit = event {
             finish_live_copies(app_handle);
+            finish_dashboards(app_handle);
             append_log_for_app(app_handle, "INFO", "Exited");
         }
     });
@@ -1514,6 +1636,46 @@ mod tests {
 
         let unset = LiveCopyTarget { folder: " ".into(), ..target };
         assert!(write_live_copy(PLAIN_DATA, &unset).is_err());
+    }
+
+    #[test]
+    fn dashboard_is_replaced_and_removed() {
+        let dir = vault_path("dashboard").parent().unwrap().to_path_buf();
+        let mut page = DashboardPage {
+            folder: dir.to_string_lossy().into_owned(),
+            filename: "twice-dashboard-1a2b3c4d.html".into(),
+            content: "old".into(),
+        };
+        write_dashboard_page(&page).unwrap();
+        page.content = "new".into();
+        let path = write_dashboard_page(&page).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+        assert_eq!(names(&dir), ["twice-dashboard-1a2b3c4d.html"]);
+        remove_dashboard_page(&path).unwrap();
+        remove_dashboard_page(&path).unwrap();
+        assert!(names(&dir).is_empty());
+    }
+
+    #[test]
+    fn dashboard_never_touches_other_files_or_missing_folders() {
+        let dir = vault_path("dashboard-other").parent().unwrap().to_path_buf();
+        let other = dir.join("report.html");
+        fs::write(&other, "mine").unwrap();
+        assert!(remove_dashboard_page(&other).is_err());
+        let mut page = DashboardPage {
+            folder: dir.to_string_lossy().into_owned(),
+            filename: "report.html".into(),
+            content: "x".into(),
+        };
+        assert!(write_dashboard_page(&page).is_err());
+        assert_eq!(fs::read_to_string(&other).unwrap(), "mine");
+
+        let gone = dir.join("not-connected");
+        page.folder = gone.to_string_lossy().into_owned();
+        page.filename = "twice-dashboard-1.html".into();
+        assert!(write_dashboard_page(&page).is_err());
+        assert!(remove_dashboard_page(&gone.join(&page.filename)).is_err());
+        assert!(!gone.exists());
     }
 
     #[cfg(windows)]

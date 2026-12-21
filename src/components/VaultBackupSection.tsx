@@ -18,6 +18,7 @@ import {
   saveAutoBackupPref,
   type AutoBackupFrequency,
 } from '../lib/autoBackupPref'
+import { isInsideFolder, loadDashboardPref } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
 import { loadLiveCopyPref, saveLiveCopyPref } from '../lib/liveCopyPref'
 import { useI18n } from '../hooks/useI18n'
@@ -230,6 +231,11 @@ export function AutoBackupSection({
   }
 
   const d = draft.draft
+  const dashboard = loadDashboardPref()
+  const inSharedFolder =
+    (d.enabled || d.live) &&
+    dashboard.enabled &&
+    isInsideFolder(d.folder, dashboard.folder)
   return (
     <SettingsSectionCard
       title="Automatic backup"
@@ -303,6 +309,12 @@ export function AutoBackupSection({
             />
           </label>
         </div>
+        {inSharedFolder ? (
+          <p className="vault-backup-error" role="alert">
+            Colleagues can open this folder: it holds the team dashboard. A
+            backup here would give them the whole vault.
+          </p>
+        ) : null}
         <div className="workspaces-io-actions">
           <button
             type="button"
