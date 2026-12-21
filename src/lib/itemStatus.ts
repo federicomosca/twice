@@ -1,4 +1,4 @@
-import type { ItemStatus } from '../db/types'
+import type { Item, ItemStatus } from '../db/types'
 
 /**
  * Canonical item statuses (vault settings: labels only, no add/delete).
@@ -77,4 +77,17 @@ export function temaStatusIconClass(
 ): string {
   const status = temaListStatus(items)
   return status ? `kind-icon item-icon ${status}` : 'kind-icon'
+}
+
+/**
+ * Visual status for item icons: Done + To release that has not reached
+ * production yet is `done_pending` (white); in production it is plain done.
+ */
+export function itemVisualStatus(
+  item: Pick<Item, 'status' | 'to_release' | 'stage'>,
+): string {
+  if (item.status === 'done' && item.to_release && item.stage !== 'produzione') {
+    return 'done_pending'
+  }
+  return item.status
 }

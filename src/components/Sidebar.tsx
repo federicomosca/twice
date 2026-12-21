@@ -45,12 +45,12 @@ import {
   IconWorkspaceSettings,
   IconPropertiesEditor,
 } from './KindIcons'
-import { TemaTypeTag } from './ItemTypeTag'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
 import {
   isActivePriorityStatus,
   isTemaListPriorityActive,
+  itemVisualStatus,
   temaStatusRowClass,
 } from '../lib/itemStatus'
 import { compareTemiInProject } from '../lib/itemSort'
@@ -104,6 +104,7 @@ type DragPayload =
 const DND_MIME = 'application/x-mtco-tree'
 
 function itemIconClass(status: string): string {
+  if (status === 'done_pending') return 'kind-icon item-icon done_pending'
   if (status === 'done') return 'kind-icon item-icon done'
   if (status === 'suspended') return 'kind-icon item-icon suspended'
   if (status === 'in_progress') return 'kind-icon item-icon in_progress'
@@ -319,7 +320,6 @@ function ProjectBranch({
                       active={isTemaListPriorityActive(tema.items)}
                     />
                     <span className="tree-label">
-                      <TemaTypeTag type={tema.tema_type} />
                       {tema.title}
                     </span>
                   </button>
@@ -352,7 +352,7 @@ function ProjectBranch({
                         }
                       >
                         <ItemStatusIcon
-                          status={item.status}
+                          status={itemVisualStatus(item)}
                           priority={item.priority}
                         />
                         <ListPriorityMark
@@ -413,7 +413,7 @@ function ProjectBranch({
                     }
                   >
                     <ItemStatusIcon
-                      status={item.status}
+                      status={itemVisualStatus(item)}
                       priority={item.priority}
                     />
                     <ListPriorityMark

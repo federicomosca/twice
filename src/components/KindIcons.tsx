@@ -111,13 +111,14 @@ export function IconItem({
 }: IconProps & { status?: string; priority?: ItemPriority }) {
   void _priority
   const filled = status === 'done'
+  const pending = status === 'done_pending'
   return (
     <Svg {...props}>
       <circle
         cx="8"
         cy="8"
         r="4.55"
-        fill={filled ? 'currentColor' : 'none'}
+        fill={pending ? '#ffffff' : filled ? 'currentColor' : 'none'}
         stroke="currentColor"
         strokeWidth="1.35"
       />

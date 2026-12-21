@@ -33,7 +33,6 @@ import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
-import { ItemTypeTag, TemaTypeTag } from './ItemTypeTag'
 import { ProjectDocumentsSection } from './ProjectDocumentsSection'
 import { SettingsChipGroup } from './SettingsChips'
 import { ListPriorityMark } from './PriorityMark'
@@ -131,7 +130,6 @@ export function ProjectView({
     (i) => isOpenItemStatus(i.status),
   ).length
   const projectTrackedMs = sumTrackedMsForProject(project.id)
-  const showTypeTags = projectConfig.dimensions.type
   const temaPriorityEnabled = getWorkspaceEntityConfig().tema_priority
   /** Temi with ≥1 todo first; items use Pickup order when sorting by status. */
   const sortedTemi = useMemo(() => {
@@ -381,9 +379,6 @@ export function ProjectView({
                   >
                     <strong>
                       <IconTema className="kind-icon" />
-                      {showTypeTags ? (
-                        <TemaTypeTag type={tema.tema_type} />
-                      ) : null}
                       <ListPriorityMark
                         priority={tema.priority}
                         enabled={temaPriorityEnabled}
@@ -410,15 +405,14 @@ export function ProjectView({
                         >
                           <StatusMark
                             status={item.status}
+                            toRelease={item.to_release}
+                            stage={item.stage}
                             priority={
                               projectConfig.dimensions.priority
                                 ? item.priority
                                 : 2
                             }
                           />
-                          {showTypeTags ? (
-                            <ItemTypeTag type={item.item_type} />
-                          ) : null}
                           {item.title}
                         </button>
                       </li>
@@ -465,13 +459,12 @@ export function ProjectView({
                 <button type="button" onClick={() => onOpenItem(item.id)}>
                   <StatusMark
                     status={item.status}
+                    toRelease={item.to_release}
+                    stage={item.stage}
                     priority={
                       projectConfig.dimensions.priority ? item.priority : 2
                     }
                   />
-                  {showTypeTags ? (
-                    <ItemTypeTag type={item.item_type} />
-                  ) : null}
                   {item.title}
                 </button>
               </li>
