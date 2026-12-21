@@ -22,6 +22,7 @@ import {
   openReleasesPage,
   type UpdateCheckResult,
 } from '../lib/appUpdater'
+import { isLinuxApp } from '../lib/platform'
 import { getCrashLogPath } from '../lib/crashLog'
 import {
   loadCheckOnStartup,
@@ -479,21 +480,23 @@ export function SettingsView({
               label: 'Behaviour',
               content: (
                 <>
-                <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.idleFlash')}</h2>
-                  <p className="muted small">{t('settings.idleFlashHint')}</p>
-                  <SettingsChipGroup
-                    label={t('settings.idleFlash')}
-                    value={idleTaskbarFlash}
-                    onChange={setIdleTaskbarFlash}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
-                  />
-                </div>
+                {isLinuxApp() ? null : (
+                  <div className="settings-block workspaces-settings-card">
+                    <h2>{t('settings.idleFlash')}</h2>
+                    <p className="muted small">{t('settings.idleFlashHint')}</p>
+                    <SettingsChipGroup
+                      label={t('settings.idleFlash')}
+                      value={idleTaskbarFlash}
+                      onChange={setIdleTaskbarFlash}
+                      options={
+                        [
+                          { value: true, label: t('common.on') },
+                          { value: false, label: t('common.off') },
+                        ] as const
+                      }
+                    />
+                  </div>
+                )}
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.officeArrival')}</h2>
                   <p className="muted small">{t('settings.officeArrivalHint')}</p>
@@ -555,7 +558,15 @@ export function SettingsView({
               label: t('settings.updates'),
               content: (
                 <>
-                {desktop ? (
+                {isLinuxApp() ? (
+                  <div className="settings-block workspaces-settings-card">
+                    <h2>{t('settings.updates')}</h2>
+                    <p className="muted small">
+                      App version <code>v{appVersion}</code>
+                    </p>
+                    <p className="muted small">{t('settings.updatesLinux')}</p>
+                  </div>
+                ) : desktop ? (
                   <div className="settings-block workspaces-settings-card">
                     <h2>{t('settings.updates')}</h2>
                     <p className="muted small">
@@ -619,12 +630,15 @@ export function SettingsView({
                       <br />
                       Database file:{' '}
                       <code>
-                        workspaces\{workspaceFolderName(getActiveWorkspace().id)}
-                        \twice.sqlite.v5.b64
+                        {[
+                          'workspaces',
+                          workspaceFolderName(getActiveWorkspace().id),
+                          'twice.sqlite.v5.b64',
+                        ].join(isLinuxApp() ? '/' : '\\')}
                       </code>
                       <br />
                       Crash log:{' '}
-                      <code>{logPath ?? `${dataDir}\\twice.log`}</code>
+                      <code>{logPath ?? `${dataDir}${isLinuxApp() ? '/' : '\\'}twice.log`}</code>
                     </p>
                   ) : null}
 

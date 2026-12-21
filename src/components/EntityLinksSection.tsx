@@ -11,6 +11,7 @@ import {
   openExternalUrl,
   revealInFolder,
 } from '../db/desktopStore'
+import { fileManagerName, isLinuxApp } from '../lib/platform'
 import { IconPlus, IconTrash } from './KindIcons'
 
 type Props = {
@@ -44,18 +45,18 @@ async function openLocalPath(
   if (!isDesktopApp()) {
     try {
       await navigator.clipboard.writeText(trimmed)
-      onFlash?.('Path copied (open in Explorer from desktop app)')
+      onFlash?.('Path copied (open it from the desktop app)')
     } catch {
       onFlash?.(trimmed)
     }
     return
   }
   try {
-    // Desktop: open folder / reveal file in Windows File Explorer (shell).
+    // Desktop: open folder / reveal file in the system file manager.
     await revealInFolder(trimmed)
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
-    onFlash?.(detail || 'Could not open path in Explorer')
+    onFlash?.(detail || `Could not open path in ${fileManagerName()}`)
   }
 }
 
@@ -191,7 +192,7 @@ function LinkRows({
                   <button
                     type="button"
                     className="repo-open-link entity-link-open"
-                    title="Open in File Explorer"
+                    title={`Open in ${fileManagerName()}`}
                     onClick={() => void openLocalPath(row.value, onFlash)}
                   >
                     Open
@@ -215,7 +216,7 @@ function LinkRows({
   )
 }
 
-/** URLs (+ Add) and local paths (open in Explorer) for Project / Tema / Item. */
+/** URLs (+ Add) and local paths (open in the file manager) for Project / Tema / Item. */
 export function EntityLinksSection({
   ownerKind,
   ownerId,
@@ -246,7 +247,7 @@ export function EntityLinksSection({
           ownerId={ownerId}
           linkKind="path"
           label="Local paths"
-          placeholder="C:\\Users\\…\\folder"
+          placeholder={isLinuxApp() ? '/home/…/folder' : 'C:\\Users\\…\\folder'}
           tick={tick}
           onChanged={onChanged}
           onFlash={onFlash}

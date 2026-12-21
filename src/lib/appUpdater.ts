@@ -1,5 +1,6 @@
 import { isDesktopApp } from '../db/desktopStore'
 import { appendCrashLog } from './crashLog'
+import { isLinuxApp } from './platform'
 import { markWhatsNewPendingFrom } from './whatsNewPrefs'
 
 export type UpdateCheckResult =
@@ -46,6 +47,8 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       message: 'Updates are only available in the desktop app.',
     }
   }
+  // Published updates are for Windows only.
+  if (isLinuxApp()) return { status: 'unavailable' }
   try {
     const { check } = await import('@tauri-apps/plugin-updater')
     const currentVersion = await currentAppVersion()

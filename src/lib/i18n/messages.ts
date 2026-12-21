@@ -153,9 +153,9 @@ const EN = {
     'Browser spellcheck in note editors. Default is off.',
   'settings.spellcheck.offTitle': 'Spellcheck off',
   'settings.spellcheck.onTitle': 'Use the browser dictionary',
-  'settings.openAtLogin': 'Open at Windows login',
+  'settings.openAtLogin': 'Open at login',
   'settings.openAtLoginHint':
-    'When on, the desktop app starts at Windows sign-in (this user). Saved here; applied when TWICE runs as the desktop app. Off by default.',
+    'When on, the desktop app starts when you sign in to this computer. Saved here; applied when TWICE runs as the desktop app. Off by default.',
   'settings.closeWindow': 'Close window',
   'settings.closeWindowHint':
     'When you close the main window: keep TWICE in the system tray, or quit completely. First close asks if you have not chosen yet.',
@@ -165,6 +165,8 @@ const EN = {
   'settings.close.quit': 'Quit',
   'settings.close.quitTitle': 'Exit the app when the window closes',
   'settings.updates': 'Updates',
+  'settings.updatesLinux':
+    'The Linux beta does not update itself. To update, replace the AppImage file with the new one.',
   'settings.data': 'Data',
   'settings.encrypt': 'Encrypt data',
   'settings.exportAll': 'Export all vaults…',

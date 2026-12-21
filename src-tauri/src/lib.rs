@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
+#[cfg(target_os = "linux")]
+mod linux;
+
 /// How the main window close button should behave.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum CloseBehavior {
@@ -43,6 +46,12 @@ impl Default for AppCloseState {
 
 fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        // Linux desktops can refuse to restore a minimized window when another
+        // app is active, while a window that is shown anew always appears.
+        #[cfg(target_os = "linux")]
+        if !window.is_focused().unwrap_or(false) {
+            let _ = window.hide();
+        }
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -51,6 +60,12 @@ fn show_main_window(app: &AppHandle) {
 
 fn hide_main_window_inner(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
+        // Without a tray icon a hidden window could not be opened again.
+        #[cfg(target_os = "linux")]
+        if !linux::has_tray() {
+            let _ = window.minimize();
+            return;
+        }
         let _ = window.hide();
     }
 }
@@ -391,6 +406,9 @@ fn normalize_local_path(raw: &str) -> PathBuf {
     {
         s = s.replace('/', "\\");
     }
+    #[cfg(target_os = "linux")]
+    return linux::expand_home(&s);
+    #[cfg(not(target_os = "linux"))]
     PathBuf::from(s)
 }
 
@@ -483,7 +501,7 @@ fn reveal_path(path: String) -> Result<(), String> {
         return Ok(());
     }
 
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(target_os = "linux")]
     {
         let dir = if is_dir {
             path
@@ -492,10 +510,7 @@ fn reveal_path(path: String) -> Result<(), String> {
                 .map(PathBuf::from)
                 .ok_or_else(|| "no parent directory".to_string())?
         };
-        std::process::Command::new("xdg-open")
-            .arg(&dir)
-            .spawn()
-            .map_err(|e| format!("open folder: {e}"))?;
+        linux::open(&dir).map_err(|e| format!("open folder: {e}"))?;
         return Ok(());
     }
 
@@ -539,12 +554,9 @@ fn open_url(url: String) -> Result<(), String> {
         return Ok(());
     }
 
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(target_os = "linux")]
     {
-        std::process::Command::new("xdg-open")
-            .arg(&url)
-            .spawn()
-            .map_err(|e| format!("open url: {e}"))?;
+        linux::open(&url).map_err(|e| format!("open url: {e}"))?;
         return Ok(());
     }
 
@@ -592,12 +604,9 @@ fn open_with_default_app(path: &Path) -> Result<(), String> {
         return Ok(());
     }
 
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(target_os = "linux")]
     {
-        std::process::Command::new("xdg-open")
-            .arg(path)
-            .spawn()
-            .map_err(|e| format!("open with default app: {e}"))?;
+        linux::open(path).map_err(|e| format!("open with default app: {e}"))?;
         return Ok(());
     }
 
@@ -774,14 +783,18 @@ fn set_hkcu_run(enable: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// Open TWICE when this Windows user signs in (HKCU Run).
+/// Open TWICE when this user signs in (Windows: HKCU Run; Linux: XDG autostart).
 #[tauri::command]
 fn set_open_at_login(enable: bool) -> Result<(), String> {
     #[cfg(windows)]
     {
         return set_hkcu_run(enable);
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        return linux::set_open_at_login(enable);
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         let _ = enable;
         Ok(())
@@ -1071,7 +1084,17 @@ pub fn run() {
         migrate_legacy_identifier_data();
         rename_legacy_dump_files();
     }
-    let app = tauri::Builder::default()
+    #[cfg(target_os = "linux")]
+    linux::prepare_environment();
+
+    let builder = tauri::Builder::default();
+    // Starting TWICE again shows the window that is already open, hidden or not.
+    // It has to be the first plugin.
+    #[cfg(target_os = "linux")]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        show_main_window(app);
+    }));
+    let app = builder
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())
         .invoke_handler(tauri::generate_handler![
