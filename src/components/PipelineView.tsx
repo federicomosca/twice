@@ -209,9 +209,10 @@ export function PipelineView({
                                 type="button"
                                 className="pipeline-promote"
                                 title={`Move to ${stageLabel(next)}`}
+                                aria-label={`Move ${item.title} to ${stageLabel(next)}`}
                                 onClick={() => promote(item)}
                               >
-                                → {stageLabel(next)}
+                                →
                               </button>
                             ) : null}
                           </li>
