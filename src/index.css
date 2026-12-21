@@ -5759,3 +5759,44 @@ button {
 .book-section > summary .icon-action { opacity: 0.5; }
 .book-section > summary:hover .icon-action { opacity: 1; }
 .book-pick { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; }
+
+/* Custom window chrome (desktop) */
+body.has-titlebar #root { display: flex; flex-direction: column; }
+body.has-titlebar #root > :not(.titlebar) { flex: 1 1 0; min-height: 0; height: auto; }
+.titlebar {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--paper);
+  color: var(--muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.titlebar-title {
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  flex: 1;
+}
+.titlebar-controls { display: flex; }
+.titlebar-controls button {
+  width: 46px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.titlebar-controls button svg { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.titlebar-controls button:hover { background: var(--line); color: var(--ink); }
+.titlebar-controls button.close:hover { background: #c42b1c; color: #fff; }
+body.has-titlebar .app-shell { padding-top: 4px; }
