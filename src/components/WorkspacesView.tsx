@@ -89,7 +89,7 @@ export function WorkspacesView({
         {multi ? (
           <>
             Each vault is a separate local store
-            {desktop ? ' under AppData' : ' in this browser'}. Switch below, or
+            {desktop ? ' on this computer' : ' in this browser'}. Switch below, or
             create another for a clean vault. Delete asks you to type the name
             {encrypted ? ' and the encryption password' : ''}. Export / Import
             moves the active vault as a <code>.b64</code> dump

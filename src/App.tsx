@@ -1037,7 +1037,7 @@ const handleRenameWorkspace = useCallback(
       }
       const bits = [
         isDesktopApp()
-          ? `Imported ${fileName} into AppData`
+          ? `Imported ${fileName}`
           : `Imported ${fileName} (this browser only)`,
       ]
       if (encrypted) bits.push('encrypted')

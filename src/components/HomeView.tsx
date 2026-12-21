@@ -2,6 +2,7 @@ import { formatDate } from '../lib/formatDate'
 import { CHANGELOG } from '../lib/changelogData'
 import { useI18n } from '../hooks/useI18n'
 import type { MessageKey } from '../lib/i18n'
+import { isLinuxApp } from '../lib/platform'
 import { TUTORIAL_STEPS } from '../lib/tutorialSteps'
 import type { WorkspaceSettings } from '../db/types'
 import {
@@ -99,7 +100,12 @@ export function HomeView({
             To restore your trial data: open Vite in the same browser → Export
             (downloads <code>.b64</code>) → here use <strong>Import</strong>. Or
             copy the dump to{' '}
-            <code>workspaces\default\twice.sqlite.v5.b64</code> inside the
+            <code>
+              {isLinuxApp()
+                ? 'workspaces/default/twice.sqlite.v5.b64'
+                : 'workspaces\\default\\twice.sqlite.v5.b64'}
+            </code>{' '}
+            inside the
             data folder shown in Settings → Data, and restart.
           </p>
           {onDismissImportHint ? (

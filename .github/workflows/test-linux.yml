@@ -1,0 +1,61 @@
+name: Test Linux
+
+# Runs the tests on Linux and builds the AppImage to try a pull request.
+# Nothing is released: the file is only attached to the run.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    # The AppImage runs on systems at least as recent as this one (glibc 2.39).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend tests
+        run: npm test
+
+      - name: Desktop tests
+        working-directory: src-tauri
+        run: |
+          mkdir -p ../dist
+          cargo test --lib
+
+      - name: Build AppImage
+        run: npm run tauri:build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twice-linux-appimage
+          path: src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
