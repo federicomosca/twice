@@ -32,26 +32,26 @@
 }
 
 [data-theme='dark'] {
-  --ink: #e4ebe6;
+  --ink: #e2e7e4;
   --ink-soft: #bcc5c0;
-  --muted: #9aaaa1;
-  --paper: #15201b;
-  --paper-2: #1c2a23;
-  --panel: #1a2620;
-  --line: #2a3b32;
-  --line-strong: #3b4f44;
+  --muted: #98a39d;
+  --paper: #121614;
+  --paper-2: #1d231f;
+  --panel: #1a1f1c;
+  --line: #2a312d;
+  --line-strong: #3a433d;
   --accent: #5fc196;
-  --accent-soft: #1f3b2e;
+  --accent-soft: #1f3329;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
   --todo: #5fc196;
   --done: #8a8a8a;
   --suspended: #c49a5a;
-  --sidebar: #18241e;
+  --sidebar: #181d1a;
   --sidebar-text: #dfe5e1;
-  --sidebar-muted: #9aaaa1;
-  --sidebar-active: #213d30;
-  --sidebar-hover: #213028;
-  --sidebar-guide: #3b4f44;
+  --sidebar-muted: #98a39d;
+  --sidebar-active: #1f3329;
+  --sidebar-hover: #222a25;
+  --sidebar-guide: #3a433d;
   --danger: #d07070;
   --priority: #e26a5c;
   --in-progress: #6a9bd1;
@@ -5800,3 +5800,33 @@ body.has-titlebar #root > :not(.titlebar) { flex: 1 1 0; min-height: 0; height: 
 .titlebar-controls button:hover { background: var(--line); color: var(--ink); }
 .titlebar-controls button.close:hover { background: #c42b1c; color: #fff; }
 body.has-titlebar .app-shell { padding-top: 4px; }
+
+/* Dark theme: thin "neon" accents, only where attention goes */
+[data-theme='dark'] {
+  --neon: #5fc196;
+  --neon-hot: #e26a5c;
+}
+[data-theme='dark'] .brand {
+  border-bottom-color: color-mix(in srgb, var(--neon) 55%, transparent);
+}
+[data-theme='dark'] .sidebar-nav-grid {
+  padding-top: 0.95rem;
+}
+[data-theme='dark'] .side-icon-btn.active:not(:disabled) {
+  box-shadow:
+    0 0 0 1px var(--neon),
+    0 0 14px color-mix(in srgb, var(--neon) 45%, transparent);
+}
+[data-theme='dark'] .schematic-project.is-hot {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--neon-hot) 70%, transparent),
+    0 0 16px color-mix(in srgb, var(--neon-hot) 22%, transparent);
+}
+[data-theme='dark'] input:focus,
+[data-theme='dark'] select:focus,
+[data-theme='dark'] textarea:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--neon),
+    0 0 10px color-mix(in srgb, var(--neon) 30%, transparent);
+}
