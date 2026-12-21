@@ -116,7 +116,11 @@ import {
   DEFAULT_WORKSPACE_SETTINGS,
   deleteAccount,
   deleteItem,
+  createBook,
+  deleteBook,
   deleteLesson,
+  listBooks,
+  renameBook,
   deleteNote,
   deleteProject,
   deleteSal,
@@ -1224,6 +1228,7 @@ const handleRenameWorkspace = useCallback(
     return rows
   }, [tree, unassignedProjects])
   const lessons = useMemo(() => (ready ? listLessons() : []), [ready, tick])
+  const books = useMemo(() => (ready ? listBooks() : []), [ready, tick])
 
   function handleCreateConfirm(value: string, parent?: CreateParent) {
     if (!dialog) return
@@ -1713,6 +1718,19 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'lessons' && workspaceSettings.nav_learn && (
           <LessonsListView
             lessons={lessons}
+            books={books}
+            onCreateBook={(title) => {
+              createBook(title)
+              refresh()
+            }}
+            onRenameBook={(id, title) => {
+              renameBook(id, title)
+              refresh()
+            }}
+            onDeleteBook={(id) => {
+              deleteBook(id)
+              refresh()
+            }}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpen={(id) => navigate({ kind: 'lesson', id })}
           />
@@ -1723,6 +1741,7 @@ const handleRenameWorkspace = useCallback(
           getLesson(selection.id) && (
           <LessonEditorView
             lesson={getLesson(selection.id)!}
+            books={books}
             sourceItem={
               getLesson(selection.id)!.source_item_id
                 ? getItem(getLesson(selection.id)!.source_item_id!)

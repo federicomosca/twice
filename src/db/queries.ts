@@ -63,6 +63,7 @@ import type {
   ItemType,
   TemaStage,
   TemaType,
+  Book,
   Lesson,
   Note,
   NoteDocument,
@@ -2222,6 +2223,7 @@ function mapLesson(r: Record<string, SqlValue>): Lesson {
     title: String(r.title),
     body: String(r.body ?? ''),
     source_item_id: r.source_item_id == null ? null : String(r.source_item_id),
+    book_id: r.book_id == null ? null : String(r.book_id),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
@@ -2557,22 +2559,66 @@ export function createLesson(input: {
 
 export function updateLesson(
   id: string,
-  patch: Partial<Pick<Lesson, 'title' | 'body'>>,
+  patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>,
 ): Lesson {
   const current = getLesson(id)
   if (!current) throw new Error('Lesson not found')
   const next = { ...current, ...patch, updated_at: nowIso() }
   getDatabase().run(
-    `UPDATE lessons SET title = :title, body = :body, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE lessons SET title = :title, body = :body, book_id = :book_id, updated_at = :updated_at WHERE id = :id`,
     {
       ':id': id,
       ':title': next.title,
       ':body': next.body,
+      ':book_id': next.book_id,
       ':updated_at': next.updated_at,
     },
   )
   persistDatabase()
   return getLesson(id)!
+}
+
+function mapBook(r: Record<string, SqlValue>): Book {
+  return {
+    id: String(r.id),
+    title: String(r.title),
+    created_at: String(r.created_at),
+    updated_at: String(r.updated_at),
+  }
+}
+
+export function listBooks(): Book[] {
+  return allRows(`SELECT * FROM books ORDER BY title COLLATE NOCASE`).map(mapBook)
+}
+
+export function createBook(title: string): Book {
+  const id = uuid()
+  const now = nowIso()
+  getDatabase().run(
+    `INSERT INTO books (id, title, created_at, updated_at)
+     VALUES (:id, :title, :now, :now)`,
+    { ':id': id, ':title': title.trim() || 'Untitled book', ':now': now },
+  )
+  persistDatabase()
+  return mapBook(allRows(`SELECT * FROM books WHERE id = :id`, { ':id': id })[0])
+}
+
+export function renameBook(id: string, title: string): void {
+  const t = title.trim()
+  if (!t) return
+  getDatabase().run(
+    `UPDATE books SET title = :t, updated_at = :now WHERE id = :id`,
+    { ':id': id, ':t': t, ':now': nowIso() },
+  )
+  persistDatabase()
+}
+
+/** Delete a Book; its lessons are kept and become ungrouped. */
+export function deleteBook(id: string): void {
+  const db = getDatabase()
+  db.run(`UPDATE lessons SET book_id = NULL WHERE book_id = :id`, { ':id': id })
+  db.run(`DELETE FROM books WHERE id = :id`, { ':id': id })
+  persistDatabase()
 }
 
 /** Delete a lesson copy (source item is left untouched). */

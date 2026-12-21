@@ -228,6 +228,7 @@ function migrateSchema(database: Database): void {
   ensureTemaPriorityColumn(database)
   // Last: earlier items-table rebuilds copy explicit columns and would drop it.
   ensureItemToReleaseColumn(database)
+  ensureLessonBookColumn(database)
 }
 
 /**
@@ -335,6 +336,16 @@ function normalizeWorkspaceEntityLists(database: Database): void {
     schemaFlagSet(database, FLAG, '1')
   } catch {
     /* ignore */
+  }
+}
+
+/** Lessons can be grouped in a Book (additive column on existing vaults). */
+function ensureLessonBookColumn(database: Database): void {
+  if (tableHasColumn(database, 'lessons', 'book_id')) return
+  try {
+    database.run('ALTER TABLE lessons ADD COLUMN book_id TEXT')
+  } catch {
+    /* column already exists */
   }
 }
 
