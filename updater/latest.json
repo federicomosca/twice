@@ -1,19 +1,19 @@
 {
-  "version": "1.4.9",
+  "version": "1.5.0",
   "notes": "Windows desktop release of TWICE.\n\n**Install:** prefer NSIS `-setup.exe` (per-user).\n**Data:** `%APPDATA%\\com.federicomosca.mtco\\mtco.sqlite.v5.b64`\n**Crash log:** `%APPDATA%\\com.federicomosca.mtco\\mtco.log`\n**Updates:** Settings → Check for updates (public signed releases; no GitHub token).",
-  "pub_date": "2026-12-21T10:57:30.519Z",
+  "pub_date": "2026-12-21T14:27:03.265Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGI5cHBmS1d5cDYxZzV3SzZHUGhLRVgyemR1WXIrYi90cXpLZ0ZBV2ltckMzbHVFTUNsR05YcEdYQVNPUmlaK1RmTWpQRjJseFJYZVUxWnZtV3RLSGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODUwNjQ1CWZpbGU6VFdJQ0VfMS40LjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC45CnB2a3FLTVJINXJ1cTdjNXpvZTB3QW9wMXg0RnNXRXNFOWY3SFovV3JKVFA1T256Nm9NNzA0VHJ1U0FXUU9JdTlJMUgxNmlxcm0zYlBONklhMzFoNkJRPT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v1.4.9/TWICE_1.4.9_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaFczclhaZ0pLQktKRWlaOVNSM0ZhMlkrbmVOdGNHZWQrb2JweGlhRHZZNFdsL2NDbUJtdCtXMUc1SkJ5NU1CTHJIQzBmU3E0MkZxYTcrOGdWeCtlbkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODYzMjE3CWZpbGU6VFdJQ0VfMS41LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNS4wCkZuSWVLcVdPc3NrbStkRko3SGg5Wjgzc3NQcVUzVVlWRHh6alV5a2pKWTFWWjZoWFJRc1FYRXV2TnphS2lMVFA4UVdwb0R6TEROdW11UisxRFc5ZUNRPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v1.5.0/TWICE_1.5.0_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGI5cHBmS1d5cDYxZzV3SzZHUGhLRVgyemR1WXIrYi90cXpLZ0ZBV2ltckMzbHVFTUNsR05YcEdYQVNPUmlaK1RmTWpQRjJseFJYZVUxWnZtV3RLSGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODUwNjQ1CWZpbGU6VFdJQ0VfMS40LjlfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNC45CnB2a3FLTVJINXJ1cTdjNXpvZTB3QW9wMXg0RnNXRXNFOWY3SFovV3JKVFA1T256Nm9NNzA0VHJ1U0FXUU9JdTlJMUgxNmlxcm0zYlBONklhMzFoNkJRPT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v1.4.9/TWICE_1.4.9_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaFczclhaZ0pLQktKRWlaOVNSM0ZhMlkrbmVOdGNHZWQrb2JweGlhRHZZNFdsL2NDbUJtdCtXMUc1SkJ5NU1CTHJIQzBmU3E0MkZxYTcrOGdWeCtlbkFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODYzMjE3CWZpbGU6VFdJQ0VfMS41LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuNS4wCkZuSWVLcVdPc3NrbStkRko3SGg5Wjgzc3NQcVUzVVlWRHh6alV5a2pKWTFWWjZoWFJRc1FYRXV2TnphS2lMVFA4UVdwb0R6TEROdW11UisxRFc5ZUNRPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v1.5.0/TWICE_1.5.0_x64-setup.exe"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGFpcmNWQmFvOUQ2RktBTnlmNUVjTzRPUjZuTXplcWlEeWhST0Ixa2paOGlXT2ZNRVZMVnFSdDJzdG5MK2xtUC9RTExQaE9aSFVGaVB3WE9hUTFZVHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODUwNjQ1CWZpbGU6VFdJQ0VfMS40LjlfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjEuNC45ClZHNk5YeTY1dU4yLzBCWlR4QkxvRllES1VYdU11dmd4QnlFc3hFRm5LNjRMWXNGei9rZ2N3Slp0RVhRdTA4WnZmM25ObTRzbHFnVjRRSkNlTHZMbkJnPT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v1.4.9/TWICE_1.4.9_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGNoQm5OcGZzTUpGRzRPNVY2UENjSVRnVlV6ZTQ2M04xQ3pSelRDUTBxeUVSLzd3dEN5ZXBzV2tYa2FZWmxibmc1UlYzTHZBSW9BTUJTNEl6YmVoV0FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODYzMjE3CWZpbGU6VFdJQ0VfMS41LjBfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjEuNS4wCkxYZHU4eUFVRUI3TWFIQlJwQVNhTU1yVjdyQnZ4Z09ZSXpPWXNMYmprNG9wTHorb1Q3MUFhR1M5VXZWMmg5Y01QeVlGVnZtd05DR0JDMTRKanZ3SUJBPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v1.5.0/TWICE_1.5.0_x64_en-US.msi"
     }
   }
 }
