@@ -2,24 +2,14 @@ import {
   canonicalItemStatuses,
   canonicalItemTypes,
   canonicalStages,
-  defaultConfigForType,
   parseProjectConfig,
   pinLabeledOptions,
   pinPriorities,
-  serializeProjectConfig,
   softwareDevConfig,
   type LabeledOption,
   type PriorityOption,
   type ProjectConfig,
 } from './projectConfig'
-
-/** Default Backend / Frontend artifact category labels. */
-export function defaultArtifactCategories(): LabeledOption[] {
-  return [
-    { id: 'backend', label_en: 'Backend', label_it: 'Backend' },
-    { id: 'frontend', label_en: 'Frontend', label_it: 'Frontend' },
-  ]
-}
 
 /**
  * Workspace-scoped entity config (replaces per-project Templates).
@@ -263,15 +253,4 @@ export function entityConfigFromLegacyProjectConfig(
     sal_phases: parsed.sal_phases,
     show_repository: parsed.show_repository,
   }
-}
-
-export function entityConfigToProjectJson(
-  entity: WorkspaceEntityConfig,
-): string {
-  return serializeProjectConfig(projectConfigFromEntity(entity))
-}
-
-/** Keep callers that still need a typed default when vault has no settings. */
-export function fallbackProjectConfig(typeId = 'software_dev'): ProjectConfig {
-  return defaultConfigForType(typeId)
 }

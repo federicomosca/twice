@@ -123,17 +123,3 @@ export function signalTimerActivity(): void {
   if (typeof window === 'undefined') return
   window.dispatchEvent(new Event('mtco:timer-activity'))
 }
-
-/**
- * Pure helper for tests: whether idle elapsed past the threshold
- * given last activity and “is a timer running”.
- */
-export function shouldNudgeIdleTracking(
-  lastActivityAt: number,
-  now: number,
-  isRunning: boolean,
-  idleMs = IDLE_TRACKING_MS,
-): boolean {
-  if (isRunning) return false
-  return now - lastActivityAt >= idleMs
-}

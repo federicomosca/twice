@@ -1959,10 +1959,6 @@ export async function verifyWorkspacePassword(
   return key != null
 }
 
-export function getActiveVaultId(): string | null {
-  return activeVaultId
-}
-
 /** SCHEMA_SQL is additive; never let a mid-script failure skip column migrations. */
 function applySchemaAndMigrate(database: Database): void {
   try {
@@ -2054,10 +2050,6 @@ export async function exportVaultFileContent(): Promise<{
 export function isActiveVaultEncrypted(): boolean {
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   return isVaultEncryptionEnabled(workspaceId)
-}
-
-export function getPendingLockedWorkspaceId(): string | null {
-  return pendingLockedDump?.workspaceId ?? null
 }
 
 /** Unlock a locked vault with the password (launch / workspace switch). */
@@ -2164,16 +2156,6 @@ export async function loadDatabaseFromImportText(
     await flushPersist()
   }
   return { encrypted: false }
-}
-
-export function resetDatabase(): Database {
-  if (!SQL) throw new Error('sql.js not loaded')
-  if (db) db.close()
-  db = new SQL.Database()
-  applySchemaAndMigrate(db)
-  seedDatabase(db)
-  persistDatabase()
-  return db
 }
 
 /**

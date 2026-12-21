@@ -48,16 +48,6 @@ function mapTime(r: Record<string, SqlValue>): TimeEntry {
   }
 }
 
-function mapActivity(r: Record<string, SqlValue>): ActivityEvent {
-  return {
-    id: String(r.id),
-    at: String(r.at),
-    kind: String(r.kind),
-    item_id: r.item_id == null ? null : String(r.item_id),
-    detail: String(r.detail ?? ''),
-  }
-}
-
 function nowIso(): string {
   return new Date().toISOString().slice(0, 19)
 }
@@ -124,19 +114,6 @@ export function logActivity(kind: string, itemId: string | null, detail = ''): v
   persistDatabase()
 }
 
-export function listActivitySince(isoDate: string): ActivityEvent[] {
-  return allRows(
-    `SELECT * FROM activity_events WHERE at >= :since ORDER BY at DESC`,
-    { ':since': isoDate },
-  ).map(mapActivity)
-}
-
-export function listActivityLastDays(days: number): ActivityEvent[] {
-  const d = new Date()
-  d.setDate(d.getDate() - days)
-  return listActivitySince(d.toISOString().slice(0, 19))
-}
-
 export function getRunningTimer(subject: TimeSubject): TimeEntry | null {
   const { clause, params } = subjectMatchSql(subject)
   const rows = allRows(
@@ -145,11 +122,6 @@ export function getRunningTimer(subject: TimeSubject): TimeEntry | null {
     params,
   )
   return rows[0] ? mapTime(rows[0]) : null
-}
-
-/** @deprecated Prefer getRunningTimer({ kind: 'item', id }) */
-export function getRunningTimerForItem(itemId: string): TimeEntry | null {
-  return getRunningTimer({ kind: 'item', id: itemId })
 }
 
 export function getAnyRunningTimer(): TimeEntry | null {
@@ -391,17 +363,6 @@ export function listTimeEntriesFor(subject: TimeSubject): TimeEntry[] {
   ).map(mapTime)
 }
 
-export function listTimeEntriesForItem(itemId: string): TimeEntry[] {
-  return listTimeEntriesFor({ kind: 'item', id: itemId })
-}
-
-export function listTimeEntriesLastDays(days: number): TimeEntry[] {
-  const d = new Date()
-  d.setDate(d.getDate() - days)
-  const since = d.toISOString().slice(0, 19)
-  return listTimeEntriesInRange(since, null)
-}
-
 /**
  * Time entries with started_at in [fromInclusive, toExclusive).
  * Pass null for toExclusive to leave the upper bound open.
@@ -452,19 +413,6 @@ export function formatTrackedDuration(ms: number): string {
     return `${m}m ${pad(s)}s`
   }
   return `${s}s`
-}
-
-/** Sum tracked time for the given item ids (all history). */
-export function sumTrackedMsForItems(itemIds: string[], now = Date.now()): number {
-  if (itemIds.length === 0) return 0
-  const idSet = new Set(itemIds)
-  const rows = allRows(`SELECT * FROM time_entries`).map(mapTime)
-  let total = 0
-  for (const entry of rows) {
-    if (!entry.item_id || !idSet.has(entry.item_id)) continue
-    total += timeEntryMs(entry, now)
-  }
-  return total
 }
 
 export function sumTrackedMsForTema(temaId: string, now = Date.now()): number {

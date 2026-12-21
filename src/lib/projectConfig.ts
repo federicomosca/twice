@@ -57,14 +57,6 @@ export const CANONICAL_STAGE_IDS = [
 
 export type CanonicalStageId = (typeof CANONICAL_STAGE_IDS)[number]
 
-export function isBuiltinStage(
-  id: string | null | undefined,
-): id is CanonicalStageId {
-  return (
-    id === 'sviluppo' || id === 'collaudo' || id === 'produzione'
-  )
-}
-
 const SOFTWARE_ITEM_TYPES: LabeledOption[] = [
   { id: 'bug_fix', label_en: 'Bug fix', label_it: 'Bug fix' },
   { id: 'cr', label_en: 'CR', label_it: 'CR' },
@@ -74,12 +66,6 @@ const SOFTWARE_ITEM_TYPES: LabeledOption[] = [
 export const CANONICAL_TYPE_IDS = ['bug_fix', 'cr', 'evo'] as const
 
 export type CanonicalTypeId = (typeof CANONICAL_TYPE_IDS)[number]
-
-export function isBuiltinItemType(
-  id: string | null | undefined,
-): id is CanonicalTypeId {
-  return id === 'bug_fix' || id === 'cr' || id === 'evo'
-}
 
 const DEFAULT_STATUSES: LabeledOption[] = [
   { id: 'in_progress', label_en: 'In progress', label_it: 'In progress' },

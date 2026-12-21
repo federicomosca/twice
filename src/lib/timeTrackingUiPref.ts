@@ -14,11 +14,3 @@ export function loadTimeTrackingUiPref(): boolean {
   }
   return true
 }
-
-export function saveTimeTrackingUiPref(show: boolean): void {
-  try {
-    localStorage.setItem(KEY, show ? '1' : '0')
-  } catch {
-    /* ignore */
-  }
-}
