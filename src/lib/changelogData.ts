@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.8',
+    date: '2026-12-21',
+    summary: 'Timer dot visible on the pinned taskbar icon.',
+    items: [
+      {
+        kind: 'fix',
+        text: 'The timer dot (red when recording, orange when paused) now also shows when TWICE is pinned to the taskbar. Windows places it at the bottom right.',
+      },
+    ],
+  },
+  {
     version: '1.4.7',
     date: '2026-12-21',
     summary: 'Logo with a sphere and fading rings, sharper taskbar icon.',

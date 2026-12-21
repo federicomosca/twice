@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.8 — 2026-12-21
+
+Timer dot visible on the pinned taskbar icon.
+
+- **Fixed** The timer dot (red when recording, orange when paused) now also shows when TWICE is pinned to the taskbar. Windows places it at the bottom right.
+
 ## 1.4.7 — 2026-12-21
 
 Logo with a sphere and fading rings, sharper taskbar icon.
