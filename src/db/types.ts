@@ -105,6 +105,19 @@ export type EntityLink = {
   created_at: string
 }
 
+/** Stored relation kind between two items. */
+export type ItemRelationKind = 'related' | 'depends_on'
+
+/** Relation as seen from one item: `blocks` = the other item depends on this one. */
+export type ItemRelationMode = 'related' | 'depends_on' | 'blocks'
+
+export type ItemRelation = {
+  id: string
+  mode: ItemRelationMode
+  other: Item
+  created_at: string
+}
+
 /** File imported into a project — content stays in the local vault. */
 export type ProjectDocument = {
   id: string

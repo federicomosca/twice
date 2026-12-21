@@ -226,6 +226,24 @@ CREATE INDEX IF NOT EXISTS idx_entity_links_owner
   ON entity_links(owner_kind, owner_id, link_kind, sort_order);
 
 /**
+ * Relations between two items of the same project.
+ * related: symmetric (pair stored with ids ordered).
+ * depends_on: item_a depends on item_b (direction matters).
+ */
+CREATE TABLE IF NOT EXISTS item_relations (
+  id TEXT PRIMARY KEY,
+  item_a_id TEXT NOT NULL,
+  item_b_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('related', 'depends_on')),
+  created_at TEXT NOT NULL,
+  CHECK (item_a_id <> item_b_id),
+  UNIQUE (item_a_id, item_b_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_item_relations_a ON item_relations(item_a_id);
+CREATE INDEX IF NOT EXISTS idx_item_relations_b ON item_relations(item_b_id);
+
+/**
  * Documents imported into a project — bytes stay in the local vault only.
  */
 CREATE TABLE IF NOT EXISTS project_documents (

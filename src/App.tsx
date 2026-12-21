@@ -14,6 +14,7 @@ import {
 } from './components/CreateWorkspaceDialog'
 import { DeleteWorkspaceDialog } from './components/DeleteWorkspaceDialog'
 import { ImportExportDialog } from './components/ImportExportDialog'
+import { runBackupIfDue } from './db/autoBackup'
 import { ItemEditor } from './components/ItemEditor'
 import { AccountView } from './components/AccountView'
 import { TemaView } from './components/TemaView'
@@ -151,7 +152,7 @@ import {
   listUnassignedTreeProjects,
   markItemAsLesson,
   markNoteAsLesson,
-  promoteItemToTema,
+  addItemRelation,
   moveItem,
   listArchivedProjects,
   listItemsForProject,
@@ -204,6 +205,9 @@ import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
 import { navKey, navTitle } from './lib/navLabel'
 type DialogState = ShortcutCreate | null
+
+/** How often the open app re-checks whether an automatic backup is due. */
+const AUTO_BACKUP_CHECK_MS = 15 * 60 * 1000
 
 type DeletePrompt = {
   kind: 'account' | 'project' | 'tema' | 'item' | 'note' | 'lesson' | 'sal'
@@ -787,6 +791,17 @@ const handleRenameWorkspace = useCallback(
     }
   }, [ready])
 
+  // Automatic vault backup: check at start-up, then while the app stays open.
+  useEffect(() => {
+    if (!ready || locked || !isDesktopApp()) return
+    void runBackupIfDue()
+    const id = window.setInterval(
+      () => void runBackupIfDue(),
+      AUTO_BACKUP_CHECK_MS,
+    )
+    return () => window.clearInterval(id)
+  }, [ready, locked, activeWorkspaceId])
+
   // Replay from Settings (or anywhere) via window event.
   useEffect(() => {
     const onStart = () => setTutorialStep(0)
@@ -1277,8 +1292,19 @@ const handleRenameWorkspace = useCallback(
         title: value,
         due_at: dialog.dueAt ?? null,
       })
+      if (dialog.relateToItemId) {
+        try {
+          addItemRelation(dialog.relateToItemId, itm.id, 'related')
+        } catch (err) {
+          showFlash(
+            err instanceof Error ? err.message : 'Could not relate items',
+          )
+        }
+      }
       refresh()
-      if (openCreated) navigate({ kind: 'item', id: itm.id })
+      if (openCreated || dialog.relateToItemId) {
+        navigate({ kind: 'item', id: itm.id })
+      }
     } else if (dialog.type === 'note') {
       const n = createNote(
         value.trim() || formatNoteTitleNow(),
@@ -1584,6 +1610,11 @@ const handleRenameWorkspace = useCallback(
             }}
             workspaceMode={workspaceMode}
             onOpenWorkspaces={() => navigate({ kind: 'workspaces' })}
+            onSettingsRestored={() => {
+              setWorkspaceSettings(getWorkspaceSettings())
+              refresh()
+            }}
+            onFlash={showFlash}
           />
         )}
 
@@ -2110,6 +2141,15 @@ const handleRenameWorkspace = useCallback(
                 : null
             }
             onOpenSourceItem={(id) => navigate({ kind: 'item', id })}
+            onOpenItem={(id) => navigate({ kind: 'item', id })}
+            onCreateRelatedItem={() =>
+              setDialog({
+                type: 'item',
+                projectId: selectedItem.project_id,
+                temaId: selectedItem.tema_id,
+                relateToItemId: selectedItem.id,
+              })
+            }
             onOpenAccount={
               accountsEnabled
                 ? (id) => navigate({ kind: 'account', id })
@@ -2143,13 +2183,6 @@ const handleRenameWorkspace = useCallback(
                 message: 'This permanently removes the item and its tracked time.',
                 after,
               })
-            }}
-            onPromoteToTema={() => {
-              const tema = promoteItemToTema(selectedItem)
-              refresh()
-              showFlash('Converted to Tema — item removed')
-              // Replace current item in history with the new Tema
-              replaceNav({ kind: 'tema', id: tema.id })
             }}
             onMarkAsLesson={() => {
               const lesson = markItemAsLesson(selectedItem)

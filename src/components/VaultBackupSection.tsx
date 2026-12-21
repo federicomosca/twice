@@ -1,0 +1,310 @@
+import { useRef, useState } from 'react'
+import {
+  applySettingsBackup,
+  buildSettingsBackup,
+  parseSettingsBackup,
+  serializeSettingsBackup,
+  settingsBackupFilename,
+  summarizeSettingsBackup,
+  type SettingsBackup,
+} from '../db/settingsBackup'
+import { runBackupNow } from '../db/autoBackup'
+import { isDesktopApp, saveExportFile } from '../db/desktopStore'
+import { downloadJsonFile } from '../db/exportJson'
+import {
+  clampKeep,
+  loadAutoBackupPref,
+  saveAutoBackupPref,
+  type AutoBackupFrequency,
+} from '../lib/autoBackupPref'
+import { formatDateTime } from '../lib/formatDate'
+import { useI18n } from '../hooks/useI18n'
+import { ConfirmDialog } from './ConfirmDialog'
+import { IconExport, IconImport } from './KindIcons'
+import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+
+type SettingsBackupProps = {
+  busy?: boolean
+  /** Called after settings were restored so the app reloads them. */
+  onSettingsRestored: () => void
+  onFlash: (message: string, openPath?: string) => void
+}
+
+/** Export / restore of the vault settings (navigation, entity config, templates). */
+export function VaultSettingsBackupSection({
+  busy,
+  onSettingsRestored,
+  onFlash,
+}: SettingsBackupProps) {
+  const desktop = isDesktopApp()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<SettingsBackup | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const exportSettings = async () => {
+    setError(null)
+    try {
+      const filename = settingsBackupFilename()
+      const content = serializeSettingsBackup(buildSettingsBackup())
+      if (desktop) {
+        const path = await saveExportFile(filename, content)
+        onFlash(`Exported ${filename}`, path)
+      } else {
+        downloadJsonFile(filename, content)
+        onFlash(`Exported ${filename}`)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed')
+    }
+  }
+
+  const onPickFile = async (file: File | undefined) => {
+    if (!file) return
+    setError(null)
+    try {
+      setPending(parseSettingsBackup(await file.text()))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not read the file')
+    }
+  }
+
+  const confirmImport = () => {
+    if (!pending) return
+    try {
+      applySettingsBackup(pending)
+      onSettingsRestored()
+      onFlash('Settings restored')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Restore failed')
+    }
+    setPending(null)
+  }
+
+  const summary = pending ? summarizeSettingsBackup(pending) : null
+
+  return (
+    <SettingsSectionCard
+      title="Vault settings backup"
+      hint="Save the navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates to a file, and restore them later or in another vault. Items, projects and time are not included. The file is plain JSON, even when Encrypt data is on."
+      showActions={false}
+    >
+      <div className="workspaces-io-actions">
+        <button
+          type="button"
+          className="ghost"
+          disabled={busy}
+          onClick={() => void exportSettings()}
+        >
+          <IconExport className="kind-icon" />
+          Export settings
+        </button>
+        <button
+          type="button"
+          className="ghost"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          <IconImport className="kind-icon" />
+          Import settings
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            void onPickFile(file)
+          }}
+        />
+      </div>
+      {error ? (
+        <p className="vault-backup-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {pending && summary ? (
+        <ConfirmDialog
+          title="Restore settings?"
+          message={`This replaces the vault settings (navigation, stages, types, statuses, artifacts, priorities) with the file from ${
+            pending.exported_at
+              ? formatDateTime(pending.exported_at)
+              : 'an unknown date'
+          }, and merges ${summary.typeDefs} project type(s) and ${summary.templates} template(s). Built-in ones are kept.`}
+          confirmLabel="Restore"
+          danger={false}
+          onCancel={() => setPending(null)}
+          onConfirm={confirmImport}
+        />
+      ) : null}
+    </SettingsSectionCard>
+  )
+}
+
+type AutoDraft = {
+  enabled: boolean
+  frequency: AutoBackupFrequency
+  folder: string
+  /** Kept as text while typing; clamped on save. */
+  keep: string
+}
+
+function savedAutoDraft(): AutoDraft {
+  const pref = loadAutoBackupPref()
+  return {
+    enabled: pref.enabled,
+    frequency: pref.frequency,
+    folder: pref.folder,
+    keep: String(pref.keep),
+  }
+}
+
+/** Automatic vault backup (desktop only): Save / Cancel like the other cards. */
+export function AutoBackupSection({
+  busy,
+  onFlash,
+}: {
+  busy?: boolean
+  onFlash: (message: string, openPath?: string) => void
+}) {
+  const { t } = useI18n()
+  const desktop = isDesktopApp()
+  const [saved, setSaved] = useState<AutoDraft>(() => savedAutoDraft())
+  const draft = useSectionDraft(saved)
+  const [info, setInfo] = useState(() => loadAutoBackupPref())
+  const [running, setRunning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const save = () =>
+    draft.save((d) => {
+      const next = saveAutoBackupPref({
+        enabled: d.enabled,
+        frequency: d.frequency,
+        folder: d.folder.trim(),
+        keep: clampKeep(d.keep),
+      })
+      setSaved(savedAutoDraft())
+      setInfo(next)
+    })
+
+  const backupNow = async () => {
+    setRunning(true)
+    setError(null)
+    try {
+      const path = await runBackupNow()
+      if (path) onFlash('Backup saved', path)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Backup failed')
+    } finally {
+      setInfo(loadAutoBackupPref())
+      setRunning(false)
+    }
+  }
+
+  if (!desktop) {
+    return (
+      <SettingsSectionCard
+        title="Automatic backup"
+        hint="Available in the desktop app only: the browser version cannot write backup files to a folder."
+        showActions={false}
+      >
+        {null}
+      </SettingsSectionCard>
+    )
+  }
+
+  const d = draft.draft
+  return (
+    <SettingsSectionCard
+      title="Automatic backup"
+      hint="Saves a copy of this vault when the app starts and while it is open, once the chosen period has passed. An encrypted vault is saved encrypted."
+      dirty={draft.dirty}
+      busy={busy}
+      onSave={save}
+      onCancel={draft.cancel}
+    >
+      <div className="vault-backup">
+        <label className="vault-backup-row">
+          <input
+            type="checkbox"
+            checked={d.enabled}
+            onChange={(e) =>
+              draft.setDraft({ ...d, enabled: e.target.checked })
+            }
+          />
+          <span>Back up automatically</span>
+        </label>
+        <div className="vault-backup-fields">
+          <label>
+            <span className="muted small">Frequency</span>
+            <select
+              value={d.frequency}
+              disabled={!d.enabled}
+              onChange={(e) =>
+                draft.setDraft({
+                  ...d,
+                  frequency: e.target.value as AutoBackupFrequency,
+                })
+              }
+            >
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week</option>
+            </select>
+          </label>
+          <label>
+            <span className="muted small">Copies to keep</span>
+            <input
+              type="number"
+              min={1}
+              max={99}
+              value={d.keep}
+              disabled={!d.enabled}
+              onChange={(e) => draft.setDraft({ ...d, keep: e.target.value })}
+            />
+          </label>
+          <label className="vault-backup-folder">
+            <span className="muted small">
+              Folder (empty = app data / backups)
+            </span>
+            <input
+              type="text"
+              value={d.folder}
+              disabled={!d.enabled}
+              placeholder="C:\Backups\twice"
+              onChange={(e) => draft.setDraft({ ...d, folder: e.target.value })}
+            />
+          </label>
+        </div>
+        <div className="workspaces-io-actions">
+          <button
+            type="button"
+            className="ghost"
+            disabled={busy || running || draft.dirty}
+            title={
+              draft.dirty ? t('common.save') + ' first' : 'Back up this vault now'
+            }
+            onClick={() => void backupNow()}
+          >
+            {running ? 'Backing up…' : 'Back up now'}
+          </button>
+        </div>
+        <p className="muted small">
+          {info.lastRunAt
+            ? `Last backup: ${formatDateTime(info.lastRunAt)}`
+            : 'No backup yet.'}
+        </p>
+        {info.lastError ? (
+          <p className="vault-backup-error" role="alert">
+            Last attempt failed: {info.lastError}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="vault-backup-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </SettingsSectionCard>
+  )
+}

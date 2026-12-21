@@ -309,6 +309,55 @@ fn save_export_file(app: AppHandle, filename: String, content: String) -> Result
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// Write a vault backup and keep only the newest `keep` copies of that vault.
+/// `folder` empty → `<app data>/backups/<workspace>`. Returns the absolute path written.
+/// Copies are matched by `prefix` + a `.b64` / `.mtcoenc.json` extension, so other
+/// files in a user-chosen folder are never touched.
+#[tauri::command]
+fn save_backup_file(
+    app: AppHandle,
+    workspace_id: String,
+    filename: String,
+    content: String,
+    folder: String,
+    prefix: String,
+    keep: u32,
+) -> Result<String, String> {
+    let dir = if folder.trim().is_empty() {
+        app_data_dir(&app)?
+            .join("backups")
+            .join(sanitize_workspace_id(&workspace_id))
+    } else {
+        normalize_local_path(&folder)
+    };
+    fs::create_dir_all(&dir).map_err(|e| format!("create backup dir: {e}"))?;
+
+    let name = sanitize_export_filename(&filename);
+    let path = dir.join(&name);
+    let mut tmp_os = path.as_os_str().to_os_string();
+    tmp_os.push(".tmp");
+    let tmp = PathBuf::from(tmp_os);
+    fs::write(&tmp, content.as_bytes()).map_err(|e| format!("write backup temp: {e}"))?;
+    fs::rename(&tmp, &path).map_err(|e| format!("replace backup file: {e}"))?;
+
+    let prefix = sanitize_export_filename(&prefix);
+    let mut copies: Vec<String> = fs::read_dir(&dir)
+        .map_err(|e| format!("read backup dir: {e}"))?
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.path().is_file())
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|n| {
+            n.starts_with(&prefix) && (n.ends_with(".b64") || n.ends_with(".mtcoenc.json"))
+        })
+        .collect();
+    // Names carry a sortable timestamp: newest first.
+    copies.sort_by(|a, b| b.cmp(a));
+    for old in copies.into_iter().skip(keep.max(1) as usize) {
+        let _ = fs::remove_file(dir.join(old));
+    }
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Normalize a user-entered local path (quotes, file://, whitespace).
 fn normalize_local_path(raw: &str) -> PathBuf {
     let mut s = raw.trim().to_string();
@@ -951,6 +1000,7 @@ pub fn run() {
             delete_db_dump,
             get_app_version,
             save_export_file,
+            save_backup_file,
             reveal_path,
             open_url,
             open_vault_document,

@@ -189,14 +189,15 @@ export function PipelineView({
                             >
                               <IconItem className="kind-icon" />
                               <span className="pipeline-comp-text">
-                                <span className="pipeline-comp-title">
-                                  {item.title}
-                                </span>
-                                {item.crm_artifact ? (
-                                  <span className="muted small">
+                                {item.crm_artifact?.trim() ? (
+                                  <span className="pipeline-artifact-chip">
                                     {item.crm_artifact}
                                   </span>
-                                ) : null}
+                                ) : (
+                                  <span className="pipeline-comp-title">
+                                    {item.title}
+                                  </span>
+                                )}
                               </span>
                               {col === 'custom' && item.stage ? (
                                 <span className="pipeline-custom-stage">
@@ -209,7 +210,7 @@ export function PipelineView({
                                 type="button"
                                 className="pipeline-promote"
                                 title={`Move to ${stageLabel(next)}`}
-                                aria-label={`Move ${item.title} to ${stageLabel(next)}`}
+                                aria-label={`Move ${item.crm_artifact?.trim() || item.title} to ${stageLabel(next)}`}
                                 onClick={() => promote(item)}
                               >
                                 →

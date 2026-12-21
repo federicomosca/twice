@@ -34,10 +34,27 @@ export function itemActivityAt(item: Pick<Item, 'created_at' | 'updated_at'>): s
   return updated > created ? updated : created
 }
 
+/**
+ * Time that orders an item inside its status sub-group: Done by completion
+ * (`end_at`, so a later stage change never reorders it), everything else by
+ * last modification (`updated_at`). ISO timestamps compare lexicographically.
+ */
+export function itemSubgroupAt(
+  item: Pick<Item, 'status' | 'created_at' | 'updated_at'> & {
+    end_at?: string | null
+  },
+): string {
+  const modified = item.updated_at || item.created_at || ''
+  if (item.status === 'done') return item.end_at || modified
+  return modified
+}
+
 export type ItemSortable = Pick<
   Item,
   'title' | 'priority' | 'created_at' | 'updated_at' | 'status'
 > & {
+  /** Completion time; Done items sort by it (falls back to updated_at). */
+  end_at?: Item['end_at']
   /** Required for type-field sort on Tema/Project lists. */
   item_type?: Item['item_type']
 }
@@ -54,8 +71,10 @@ const TYPE_RANK: Record<string, number> = {
 }
 
 /**
- * Shared item order: status (in progress → todo → suspended → done)
- * then priority (1→3) → stage → create/update time → name.
+ * Shared item order: status (in progress → todo → suspended → done), then
+ * inside each status group:
+ * - Done: completion time (newest first) → name. Priority does not apply.
+ * - Others: priority (1→3) → stage → last modified (newest first) → name.
  */
 export function compareItems(
   a: ItemSortable,
@@ -66,6 +85,13 @@ export function compareItems(
   const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status]
   if (byStatus !== 0) return byStatus
 
+  if (a.status === 'done') {
+    const doneA = itemSubgroupAt(a)
+    const doneB = itemSubgroupAt(b)
+    if (doneA !== doneB) return doneB.localeCompare(doneA)
+    return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+  }
+
   // Top priority first: 1 before 2 before 3 (ASC).
   const byPriority = prioritySortKey(a.priority) - prioritySortKey(b.priority)
   if (byPriority !== 0) return byPriority
@@ -73,9 +99,9 @@ export function compareItems(
   const byStage = stageSortKey(stageA) - stageSortKey(stageB)
   if (byStage !== 0) return byStage
 
-  // Newer activity first.
-  const actA = itemActivityAt(a)
-  const actB = itemActivityAt(b)
+  // Most recently modified first.
+  const actA = itemSubgroupAt(a)
+  const actB = itemSubgroupAt(b)
   if (actA !== actB) return actB.localeCompare(actA)
 
   return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
@@ -214,11 +240,16 @@ export function sortTemiInProject<
 
 /**
  * SQL ORDER BY fragment for item lists (no tema join — stage applied in JS when known).
- * Status (in progress → todo → suspended → done) → priority ASC → activity DESC → title.
+ * Status (in progress → todo → suspended → done), then inside each status:
+ * Done → completion time (end_at) DESC; others → priority ASC → updated_at DESC.
+ * Mirrors `compareItems` (stage is applied in JS when known).
  */
 export const ITEM_LIST_ORDER_SQL = `
   CASE status WHEN 'in_progress' THEN 0 WHEN 'todo' THEN 1 WHEN 'suspended' THEN 2 WHEN 'done' THEN 3 ELSE 4 END,
-  priority ASC,
-  CASE WHEN updated_at > created_at THEN updated_at ELSE created_at END DESC,
+  CASE WHEN status = 'done' THEN 0 ELSE priority END ASC,
+  CASE
+    WHEN status = 'done' THEN COALESCE(NULLIF(end_at, ''), NULLIF(updated_at, ''), created_at)
+    ELSE COALESCE(NULLIF(updated_at, ''), created_at)
+  END DESC,
   title COLLATE NOCASE ASC
 `.trim()

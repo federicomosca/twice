@@ -141,6 +141,7 @@ function migrateSchema(database: Database): void {
   ensureProjectAccountOptional(database)
   ensureEntityLinksAndDocuments(database)
   ensureEntityLinkTitleColumn(database)
+  ensureItemRelations(database)
   ensureNoteDocuments(database)
   migrateGitlabUrlToEntityLinks(database)
   migrateCalendarFieldsToDateTime(database)
@@ -1038,6 +1039,31 @@ function ensureNoteDocuments(database: Database): void {
       CREATE INDEX IF NOT EXISTS idx_note_documents_note
         ON note_documents(note_id)
     `)
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Item ↔ item relations (related / depends_on); additive on existing vaults. */
+function ensureItemRelations(database: Database): void {
+  try {
+    database.run(`
+      CREATE TABLE IF NOT EXISTS item_relations (
+        id TEXT PRIMARY KEY,
+        item_a_id TEXT NOT NULL,
+        item_b_id TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('related', 'depends_on')),
+        created_at TEXT NOT NULL,
+        CHECK (item_a_id <> item_b_id),
+        UNIQUE (item_a_id, item_b_id)
+      )
+    `)
+    database.run(
+      `CREATE INDEX IF NOT EXISTS idx_item_relations_a ON item_relations(item_a_id)`,
+    )
+    database.run(
+      `CREATE INDEX IF NOT EXISTS idx_item_relations_b ON item_relations(item_b_id)`,
+    )
   } catch {
     /* ignore */
   }

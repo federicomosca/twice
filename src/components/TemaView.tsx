@@ -310,7 +310,6 @@ export function TemaView({
                         status={item.status}
                         toRelease={item.to_release}
                         stage={item.stage}
-                        priority={item.priority}
                       />
                       {item.title}
                     </button>

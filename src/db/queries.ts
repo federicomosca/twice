@@ -57,6 +57,8 @@ import type {
   EntityLink,
   EntityLinkKind,
   EntityLinkOwnerKind,
+  ItemRelation,
+  ItemRelationMode,
   Item,
   ItemPriority,
   ItemStatus,
@@ -814,6 +816,7 @@ export function deleteTema(id: string): void {
       { ':id': itemId },
     )
   }
+  deleteRelationsForItems(itemIds)
   db.run(`DELETE FROM items WHERE tema_id = :id`, { ':id': id })
   db.run(`DELETE FROM temi WHERE id = :id`, { ':id': id })
   persistDatabase()
@@ -994,6 +997,7 @@ export function deleteItem(id: string): void {
     `DELETE FROM entity_links WHERE owner_kind = 'item' AND owner_id = :id`,
     { ':id': id },
   )
+  deleteRelationsForItems([id])
   db.run(`DELETE FROM items WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -1357,6 +1361,7 @@ export function deleteProject(id: string): void {
       { ':id': itemId },
     )
   }
+  deleteRelationsForItems(itemIds)
   db.run(`DELETE FROM projects WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -1727,51 +1732,80 @@ function schematicSectionsForProject(
   return sections
 }
 
-function schematicGroupsFor(
-  include: (status: string) => boolean,
-): SchematicGroup[] {
-  const tree = listTree()
-  const groups: SchematicGroup[] = []
-  for (const account of tree) {
-    for (const project of account.projects) {
-      const sections = schematicSectionsForProject(project, include)
-      if (sections.length === 0) continue
-      groups.push({
-        project,
-        accountName: account.name,
-        sections,
-      })
-    }
+function compareSchematicGroups(a: SchematicGroup, b: SchematicGroup): number {
+  if (a.project.hot !== b.project.hot) return a.project.hot ? -1 : 1
+  if (a.project.hot && b.project.hot) {
+    return compareHotProjects(a.project, b.project)
   }
-  for (const project of listUnassignedTreeProjects()) {
-    const sections = schematicSectionsForProject(project, include)
-    if (sections.length === 0) continue
-    groups.push({
-      project,
-      accountName: '',
-      sections,
-    })
-  }
-  groups.sort((a, b) => {
-    if (a.project.hot !== b.project.hot) return a.project.hot ? -1 : 1
-    if (a.project.hot && b.project.hot) {
-      return compareHotProjects(a.project, b.project)
-    }
-    return a.project.name.localeCompare(b.project.name, undefined, {
-      sensitivity: 'base',
-    })
+  return a.project.name.localeCompare(b.project.name, undefined, {
+    sensitivity: 'base',
   })
-  return groups
 }
 
-/** Pickup main lists: todo + in progress by project → Tema. Hot alone is not enough. */
-export function listSchematicOpenTasks(): SchematicGroup[] {
-  return schematicGroupsFor(isOpenItemStatus)
+/**
+ * Pickup sections for a project that has open work: Temi with to do / in
+ * progress items first (open items only), then Temi with only suspended items,
+ * then Quick Items (open, or suspended when nothing is open there).
+ */
+function activePickupSections(
+  open: SchematicTemaSection[],
+  suspended: SchematicTemaSection[],
+): SchematicTemaSection[] {
+  const openTemaIds = new Set(
+    open.filter((s) => s.temaId != null).map((s) => s.temaId),
+  )
+  const openTemi = open.filter((s) => s.temaId != null)
+  const suspendedTemi = suspended.filter(
+    (s) => s.temaId != null && !openTemaIds.has(s.temaId),
+  )
+  const quick =
+    open.find((s) => s.temaId == null) ??
+    suspended.find((s) => s.temaId == null)
+  return [...openTemi, ...suspendedTemi, ...(quick ? [quick] : [])]
 }
 
-/** Pickup bottom section: suspended items only (done stays out). */
-export function listSchematicSuspendedTasks(): SchematicGroup[] {
-  return schematicGroupsFor(isPickupSuspendedStatus)
+export type SchematicPickup = {
+  /** Projects with ≥1 to do / in progress item (Hot first). */
+  active: SchematicGroup[]
+  /** Projects with no open item but ≥1 suspended one (Done stays out). */
+  inactive: SchematicGroup[]
+}
+
+/**
+ * Pickup: each project appears once. Any to do / in progress item puts it in
+ * `active`; otherwise suspended-only projects go to `inactive` (bottom).
+ */
+export function listSchematicPickup(): SchematicPickup {
+  const active: SchematicGroup[] = []
+  const inactive: SchematicGroup[] = []
+  const visit = (project: TreeProject, accountName: string) => {
+    const open = schematicSectionsForProject(project, isOpenItemStatus)
+    const suspended = schematicSectionsForProject(
+      project,
+      isPickupSuspendedStatus,
+    )
+    if (open.length > 0) {
+      active.push({
+        project,
+        accountName,
+        sections: activePickupSections(open, suspended),
+      })
+    } else if (suspended.length > 0) {
+      inactive.push({ project, accountName, sections: suspended })
+    }
+  }
+  for (const account of listTree()) {
+    for (const project of account.projects) visit(project, account.name)
+  }
+  for (const project of listUnassignedTreeProjects()) visit(project, '')
+  active.sort(compareSchematicGroups)
+  // Hot alone is not enough: suspended-only projects sort by name.
+  inactive.sort((a, b) =>
+    a.project.name.localeCompare(b.project.name, undefined, {
+      sensitivity: 'base',
+    }),
+  )
+  return { active, inactive }
 }
 
 export function getLatestTemaForProject(projectId: string): Tema | null {
@@ -2657,34 +2691,6 @@ export function markNoteAsLesson(note: Note): Lesson {
   return lesson
 }
 
-/**
- * Convert an item into a Tema under the same project:
- * create Tema with the item’s title + notes, then delete the item
- * so only the Tema remains (not a copy kept under it).
- */
-export function promoteItemToTema(item: Item): Tema {
-  const tema = createTema(
-    item.project_id,
-    item.title,
-    item.body,
-    item.stage ?? 'sviluppo',
-    item.due_at,
-    item.item_type,
-    item.priority,
-    item.start_date,
-  )
-  if (item.end_date) {
-    const db = getDatabase()
-    db.run(`UPDATE temi SET end_date = :end WHERE id = :id`, {
-      ':end': item.end_date,
-      ':id': tema.id,
-    })
-    persistDatabase()
-  }
-  deleteItem(item.id)
-  return getTema(tema.id)!
-}
-
 function mapOfficeDay(r: Record<string, SqlValue>): OfficeDay {
   return {
     day: String(r.day),
@@ -2758,6 +2764,140 @@ export function listOfficeDaysBetween(
      ORDER BY day ASC`,
     { ':fromDay': fromDay, ':toDay': toDay },
   ).map(mapOfficeDay)
+}
+
+// ——— Item relations (related / depends on) ———
+
+/** Drop every relation that involves one of these items. */
+function deleteRelationsForItems(itemIds: string[]): void {
+  if (itemIds.length === 0) return
+  const db = getDatabase()
+  for (const id of itemIds) {
+    db.run(
+      `DELETE FROM item_relations WHERE item_a_id = :id OR item_b_id = :id`,
+      { ':id': id },
+    )
+  }
+}
+
+function modeFromRow(
+  row: Record<string, SqlValue>,
+  itemId: string,
+): ItemRelationMode {
+  if (String(row.kind) === 'related') return 'related'
+  return String(row.item_a_id) === itemId ? 'depends_on' : 'blocks'
+}
+
+/** Relations of an item, with the other item resolved (same project only). */
+export function listItemRelations(itemId: string): ItemRelation[] {
+  const rows = allRows(
+    `SELECT * FROM item_relations
+     WHERE item_a_id = :id OR item_b_id = :id
+     ORDER BY created_at ASC`,
+    { ':id': itemId },
+  )
+  const out: ItemRelation[] = []
+  for (const row of rows) {
+    const otherId =
+      String(row.item_a_id) === itemId
+        ? String(row.item_b_id)
+        : String(row.item_a_id)
+    const other = getItem(otherId)
+    if (!other) continue
+    out.push({
+      id: String(row.id),
+      mode: modeFromRow(row, itemId),
+      other,
+      created_at: String(row.created_at),
+    })
+  }
+  return out
+}
+
+function relationPairExists(aId: string, bId: string): boolean {
+  return (
+    oneRow(
+      `SELECT 1 AS x FROM item_relations
+       WHERE (item_a_id = :a AND item_b_id = :b)
+          OR (item_a_id = :b AND item_b_id = :a)`,
+      { ':a': aId, ':b': bId },
+    ) != null
+  )
+}
+
+/** Columns to store for `mode` seen from `itemId` toward `otherId`. */
+function relationColumns(
+  itemId: string,
+  otherId: string,
+  mode: ItemRelationMode,
+): { a: string; b: string; kind: 'related' | 'depends_on' } {
+  if (mode === 'related') {
+    const [a, b] = itemId < otherId ? [itemId, otherId] : [otherId, itemId]
+    return { a, b, kind: 'related' }
+  }
+  if (mode === 'depends_on') return { a: itemId, b: otherId, kind: 'depends_on' }
+  return { a: otherId, b: itemId, kind: 'depends_on' }
+}
+
+/**
+ * Link two items of the same project. `mode` is read from `itemId`:
+ * related, depends_on (this depends on other) or blocks (other depends on this).
+ */
+export function addItemRelation(
+  itemId: string,
+  otherId: string,
+  mode: ItemRelationMode = 'related',
+): ItemRelation {
+  if (itemId === otherId) throw new Error('An item cannot relate to itself')
+  const item = getItem(itemId)
+  const other = getItem(otherId)
+  if (!item || !other) throw new Error('Item not found')
+  if (item.project_id !== other.project_id) {
+    throw new Error('Items must belong to the same project')
+  }
+  if (relationPairExists(itemId, otherId)) {
+    throw new Error('These items are already related')
+  }
+  const { a, b, kind } = relationColumns(itemId, otherId, mode)
+  const id = uuid()
+  const created_at = nowIso()
+  getDatabase().run(
+    `INSERT INTO item_relations (id, item_a_id, item_b_id, kind, created_at)
+     VALUES (:id, :a, :b, :kind, :created_at)`,
+    { ':id': id, ':a': a, ':b': b, ':kind': kind, ':created_at': created_at },
+  )
+  persistDatabase()
+  return { id, mode, other, created_at }
+}
+
+/** Change how `itemId` relates to the other side of an existing relation. */
+export function updateItemRelationMode(
+  relationId: string,
+  itemId: string,
+  mode: ItemRelationMode,
+): void {
+  const row = oneRow(`SELECT * FROM item_relations WHERE id = :id`, {
+    ':id': relationId,
+  })
+  if (!row) throw new Error('Relation not found')
+  const otherId =
+    String(row.item_a_id) === itemId
+      ? String(row.item_b_id)
+      : String(row.item_a_id)
+  const { a, b, kind } = relationColumns(itemId, otherId, mode)
+  getDatabase().run(
+    `UPDATE item_relations SET item_a_id = :a, item_b_id = :b, kind = :kind
+     WHERE id = :id`,
+    { ':id': relationId, ':a': a, ':b': b, ':kind': kind },
+  )
+  persistDatabase()
+}
+
+export function deleteItemRelation(relationId: string): void {
+  getDatabase().run(`DELETE FROM item_relations WHERE id = :id`, {
+    ':id': relationId,
+  })
+  persistDatabase()
 }
 
 // ——— Entity links (URLs + local paths) ———

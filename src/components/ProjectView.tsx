@@ -111,7 +111,6 @@ export function ProjectView({
   onArchive,
   onUnarchive,
   onToggleHot,
-  projectConfig,
   onNameChange,
   onNotesChange,
   onStartDateChange,
@@ -407,11 +406,6 @@ export function ProjectView({
                             status={item.status}
                             toRelease={item.to_release}
                             stage={item.stage}
-                            priority={
-                              projectConfig.dimensions.priority
-                                ? item.priority
-                                : 2
-                            }
                           />
                           {item.title}
                         </button>
@@ -461,9 +455,6 @@ export function ProjectView({
                     status={item.status}
                     toRelease={item.to_release}
                     stage={item.stage}
-                    priority={
-                      projectConfig.dimensions.priority ? item.priority : 2
-                    }
                   />
                   {item.title}
                 </button>

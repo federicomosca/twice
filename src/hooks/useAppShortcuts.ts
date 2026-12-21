@@ -19,6 +19,8 @@ export type ShortcutCreate =
       startDate?: string | null
       dueAt?: string | null
       pickParent?: boolean
+      /** After create, relate the new item to this one and open it. */
+      relateToItemId?: string
     }
   | { type: 'note'; noteKind: NoteKind }
 
