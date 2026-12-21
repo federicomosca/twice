@@ -757,7 +757,7 @@ const handleRenameWorkspace = useCallback(
         if (
           result.freshDesktopSeed &&
           isDesktopApp() &&
-          localStorage.getItem('mtco.desktop.importHintDismissed') !== '1'
+          localStorage.getItem('twice.desktop.importHintDismissed') !== '1'
         ) {
           setImportHint(true)
         }
@@ -1000,7 +1000,7 @@ const handleRenameWorkspace = useCallback(
       )
       if (isDesktopApp()) {
         setImportHint(false)
-        localStorage.setItem('mtco.desktop.importHintDismissed', '1')
+        localStorage.setItem('twice.desktop.importHintDismissed', '1')
       }
       const bits = [
         isDesktopApp()
@@ -1467,7 +1467,7 @@ const handleRenameWorkspace = useCallback(
           <HomeView
             importHint={importHint}
             onDismissImportHint={() => {
-              localStorage.setItem('mtco.desktop.importHintDismissed', '1')
+              localStorage.setItem('twice.desktop.importHintDismissed', '1')
               setImportHint(false)
             }}
             onOpenUpdates={() => navigate({ kind: 'updates' })}

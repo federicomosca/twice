@@ -57,4 +57,4 @@ export async function clearDesktopCloseAsk(): Promise<void> {
 }
 
 /** CustomEvent name dispatched from Rust on first close (ask mode). */
-export const CLOSE_REQUESTED_EVENT = 'mtco-close-requested'
+export const CLOSE_REQUESTED_EVENT = 'twice-close-requested'

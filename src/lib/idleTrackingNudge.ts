@@ -107,7 +107,7 @@ export function startIdleTrackingNudge(
   timer = window.setInterval(tick, checkIntervalMs)
 
   const onTrackingEventListener = () => onTrackingEvent()
-  window.addEventListener('mtco:timer-activity', onTrackingEventListener)
+  window.addEventListener('twice:timer-activity', onTrackingEventListener)
 
   return () => {
     stopped = true
@@ -115,12 +115,12 @@ export function startIdleTrackingNudge(
       window.clearInterval(timer)
       timer = null
     }
-    window.removeEventListener('mtco:timer-activity', onTrackingEventListener)
+    window.removeEventListener('twice:timer-activity', onTrackingEventListener)
   }
 }
 
 /** Notify the idle monitor that timer start/pause/resume/stop happened. */
 export function signalTimerActivity(): void {
   if (typeof window === 'undefined') return
-  window.dispatchEvent(new Event('mtco:timer-activity'))
+  window.dispatchEvent(new Event('twice:timer-activity'))
 }

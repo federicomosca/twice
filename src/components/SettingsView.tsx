@@ -242,21 +242,21 @@ export function SettingsView({
           filename = file.filename
         } else if (desktop) {
           content = await loadDesktopDbDump(w.id)
-          filename = `mtco-${w.id}-${stamp}.b64`
+          filename = `twice-${w.id}-${stamp}.b64`
           if (content && content.trimStart().startsWith('{')) {
-            filename = `mtco-${w.id}-${stamp}.mtcoenc.json`
+            filename = `twice-${w.id}-${stamp}.twiceenc.json`
           }
         } else {
           content = localStorage.getItem(vaultStorageKey(w.id))
-          filename = `mtco-${w.id}-${stamp}.b64`
+          filename = `twice-${w.id}-${stamp}.b64`
           if (content && content.trimStart().startsWith('{')) {
-            filename = `mtco-${w.id}-${stamp}.mtcoenc.json`
+            filename = `twice-${w.id}-${stamp}.twiceenc.json`
           }
         }
         if (!content) continue
         if (wrap && !looksLikeEncryptedVault(content)) {
           content = await encryptPlainDump(content, wrap.key, wrap.meta)
-          filename = `mtco-${w.id}-${stamp}.mtcoenc.json`
+          filename = `twice-${w.id}-${stamp}.twiceenc.json`
         }
         if (desktop) {
           await saveExportFile(filename, content)
@@ -623,11 +623,11 @@ export function SettingsView({
                       Database file:{' '}
                       <code>
                         workspaces\{workspaceFolderName(getActiveWorkspace().id)}
-                        \mtco.sqlite.v5.b64
+                        \twice.sqlite.v5.b64
                       </code>
                       <br />
                       Crash log:{' '}
-                      <code>{logPath ?? `${dataDir}\\mtco.log`}</code>
+                      <code>{logPath ?? `${dataDir}\\twice.log`}</code>
                     </p>
                   ) : null}
 

@@ -15,7 +15,8 @@
     <script>
       (() => {
         try {
-          const t = localStorage.getItem('mtco.theme')
+          const t =
+            localStorage.getItem('twice.theme') ?? localStorage.getItem('mtco.theme')
           const theme =
             t === 'dark' || t === 'light'
               ? t

@@ -1,3 +1,4 @@
+import { migrateLegacyStorage } from './migrateLegacyStorage.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -157,4 +158,32 @@ test('stage inherit copies Tema stage for new items only (helper)', () => {
   assert.equal(defaultStageForTema('Beta'), 'Beta')
   assert.equal(defaultStageForTema(null), null)
   assert.equal(defaultStageForTema(''), null)
+})
+
+test('legacy mtco.* localStorage keys are copied to twice.* once', () => {
+  const store = new Map<string, string>([
+    ['mtco.theme', 'dark'],
+    ['mtco.workspaces.v1', '[{"id":"default"}]'],
+    ['mtco.vault.a.sqlite.v5', 'DUMP'],
+    ['twice.language.v1', 'it'],
+    ['mtco.language.v1', 'en'],
+  ])
+  const fake = {
+    get length() {
+      return store.size
+    },
+    key: (i: number) => [...store.keys()][i] ?? null,
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  }
+  ;(globalThis as { localStorage?: unknown }).localStorage = fake
+  migrateLegacyStorage()
+  assert.equal(store.get('twice.theme'), 'dark')
+  assert.equal(store.get('twice.workspaces.v1'), '[{"id":"default"}]')
+  assert.equal(store.get('mtco.theme'), 'dark', 'old key kept as safety copy')
+  assert.equal(store.get('twice.vault.a.sqlite.v5'), 'DUMP')
+  assert.equal(store.has('mtco.vault.a.sqlite.v5'), false, 'big dump is moved')
+  assert.equal(store.get('twice.language.v1'), 'it', 'existing new key wins')
+  delete (globalThis as { localStorage?: unknown }).localStorage
 })

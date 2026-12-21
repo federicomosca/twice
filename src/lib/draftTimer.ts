@@ -16,10 +16,10 @@ export type DraftTimer = {
   itemId: string | null
 }
 
-const CHANGE_EVENT = 'mtco:draft-timer-change'
+const CHANGE_EVENT = 'twice:draft-timer-change'
 
 function keyFor(workspaceId: string): string {
-  return `mtco.draftTimer.v1.${workspaceId}`
+  return `twice.draftTimer.v1.${workspaceId}`
 }
 
 export function isoNow(): string {

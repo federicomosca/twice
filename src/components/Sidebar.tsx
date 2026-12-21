@@ -106,7 +106,7 @@ type DragPayload =
   | { kind: 'tema'; id: string }
   | { kind: 'item'; id: string }
 
-const DND_MIME = 'application/x-mtco-tree'
+const DND_MIME = 'application/x-twice-tree'
 
 function itemIconClass(status: string): string {
   if (status === 'done_pending') return 'kind-icon item-icon done_pending'

@@ -4,6 +4,8 @@
  * Salt + verifier only are persisted — never the password. Session key stays in memory.
  */
 
+// Format constants of already-encrypted vaults: never rename (the app's old
+// name is baked into existing files).
 export const VAULT_ENC_MAGIC = 'MTCOENC1' as const
 export const PBKDF2_ITERATIONS = 210_000
 export const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
@@ -33,7 +35,7 @@ export type EncryptedVaultBlob = {
 const sessionKeys = new Map<string, CryptoKey>()
 
 function cryptoKeyStorage(workspaceId: string): string {
-  return `mtco.vault.${workspaceId}.crypto.v1`
+  return `twice.vault.${workspaceId}.crypto.v1`
 }
 
 function bytesToB64(bytes: Uint8Array): string {

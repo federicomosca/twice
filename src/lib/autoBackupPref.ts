@@ -29,7 +29,7 @@ export const DEFAULT_AUTO_BACKUP: AutoBackupPref = {
 
 /** Machine-local (folder paths differ per PC), so not part of the vault. */
 function keyFor(workspaceId: string): string {
-  return `mtco.autoBackup.v1.${workspaceId}`
+  return `twice.autoBackup.v1.${workspaceId}`
 }
 
 export function clampKeep(n: unknown): number {

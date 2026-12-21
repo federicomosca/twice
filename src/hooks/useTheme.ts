@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export type ThemeMode = 'light' | 'dark'
 
-const KEY = 'mtco.theme'
+const KEY = 'twice.theme'
 
 function readTheme(): ThemeMode {
   const saved = localStorage.getItem(KEY)

@@ -1,7 +1,7 @@
 /** UI language. English only (Italian removed 2026-12-12). */
 export type AppLanguage = 'en'
 
-const KEY = 'mtco.language.v1'
+const KEY = 'twice.language.v1'
 
 /**
  * UI language. Always English — legacy `it` prefs are coerced to `en`.

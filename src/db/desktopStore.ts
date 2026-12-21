@@ -42,7 +42,7 @@ export async function loadDesktopDbDump(
       workspaceId: workspaceFolderName(workspaceId),
     })
   } catch (err) {
-    console.error('MTCO: failed to load desktop DB dump', err)
+    console.error('TWICE: failed to load desktop DB dump', err)
     void logDesktopError('load_db_dump', err)
     return null
   }
@@ -59,7 +59,7 @@ export async function saveDesktopDbDump(
       workspaceId: workspaceFolderName(workspaceId),
     })
   } catch (err) {
-    console.error('MTCO: failed to save desktop DB dump', err)
+    console.error('TWICE: failed to save desktop DB dump', err)
     void logDesktopError('save_db_dump', err)
   }
 }
@@ -72,7 +72,7 @@ export async function deleteDesktopVault(workspaceId: string): Promise<void> {
       workspaceId: workspaceFolderName(workspaceId),
     })
   } catch (err) {
-    console.error('MTCO: failed to delete desktop vault', err)
+    console.error('TWICE: failed to delete desktop vault', err)
     void logDesktopError('delete_db_dump', err)
     throw err instanceof Error
       ? err
@@ -174,7 +174,7 @@ export async function revealInFolder(path: string): Promise<void> {
   try {
     await invokeDesktop('reveal_path', { path: normalized })
   } catch (err) {
-    console.error('MTCO: failed to reveal path', err)
+    console.error('TWICE: failed to reveal path', err)
     void logDesktopError('reveal_path', err)
     throw err instanceof Error ? err : new Error('Failed to open path')
   }
@@ -191,7 +191,7 @@ export async function openExternalUrl(url: string): Promise<void> {
   try {
     await invokeDesktop('open_url', { url: href })
   } catch (err) {
-    console.error('MTCO: failed to open url', err)
+    console.error('TWICE: failed to open url', err)
     void logDesktopError('open_url', err)
     throw err instanceof Error ? err : new Error('Failed to open URL')
   }
@@ -221,7 +221,7 @@ export async function openVaultDocument(input: {
       docId: input.docId?.trim() || null,
     })
   } catch (err) {
-    console.error('MTCO: failed to open vault document', err)
+    console.error('TWICE: failed to open vault document', err)
     void logDesktopError('open_vault_document', err)
     throw err instanceof Error ? err : new Error('Failed to open document')
   }

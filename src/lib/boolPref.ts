@@ -8,7 +8,7 @@ export type BoolPref = {
 
 export function boolPref(key: string, fallback: boolean): BoolPref {
   return {
-    event: `mtco-pref-change:${key}`,
+    event: `twice-pref-change:${key}`,
     load() {
       try {
         const raw = localStorage.getItem(key)

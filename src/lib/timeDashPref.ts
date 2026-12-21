@@ -15,7 +15,7 @@ export type TimeDashPref = {
   listMode: TimeListMode
 }
 
-const KEY = 'mtco.timeDash.v1'
+const KEY = 'twice.timeDash.v1'
 
 function todayYmd(): string {
   const d = new Date()

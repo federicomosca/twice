@@ -1,10 +1,10 @@
 import type { NoteKind } from '../db/types'
 
-const KEY_V2 = 'mtco.notesListFilter.v2'
+const KEY_V2 = 'twice.notesListFilter.v2'
 /** Legacy enum filter: all | knowledge | question | both | neither. */
-const KEY_V1 = 'mtco.notesListFilter.v1'
+const KEY_V1 = 'twice.notesListFilter.v1'
 /** Legacy boolean knowledge-only filter. */
-const LEGACY_KNOWLEDGE_KEY = 'mtco.notesKnowledgeFilter.v1'
+const LEGACY_KNOWLEDGE_KEY = 'twice.notesKnowledgeFilter.v1'
 
 const ALL_KINDS: NoteKind[] = ['knowledge', 'question', 'quick', 'daily']
 

@@ -1,5 +1,5 @@
 [package]
-name = "mtco"
+name = "twice"
 version = "1.5.0"
 description = "Measure Twice — cut once"
 authors = ["TWICE"]
@@ -7,7 +7,7 @@ edition = "2021"
 rust-version = "1.92"
 
 [lib]
-name = "mtco_lib"
+name = "twice_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

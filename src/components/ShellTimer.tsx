@@ -180,11 +180,11 @@ export function ShellTimer({
       setNow(Date.now())
       setRev((n) => n + 1)
     }
-    window.addEventListener('mtco:timer-activity', bump)
+    window.addEventListener('twice:timer-activity', bump)
     const off = onDraftChange(bump)
     return () => {
       window.clearInterval(id)
-      window.removeEventListener('mtco:timer-activity', bump)
+      window.removeEventListener('twice:timer-activity', bump)
       off()
     }
   }, [])

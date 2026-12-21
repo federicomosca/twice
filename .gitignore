@@ -23,6 +23,7 @@ vault/
 exports/
 uploads/
 *.mtco-backup
+*.twice-backup
 .local-seed/
 .env
 .env.*

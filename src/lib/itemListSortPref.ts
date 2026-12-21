@@ -15,7 +15,7 @@ export type ItemListSortPref = {
   dir: ItemListSortDir
 }
 
-const KEY = 'mtco.itemListSort.v2'
+const KEY = 'twice.itemListSort.v2'
 
 export const ITEM_LIST_SORT_FIELDS: {
   value: ItemListSortField

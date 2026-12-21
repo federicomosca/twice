@@ -15,7 +15,7 @@ export type DefaultPageKind =
   | 'workspaces'
   | 'settings'
 
-const KEY = 'mtco.defaultPage.v1'
+const KEY = 'twice.defaultPage.v1'
 
 const ALLOWED = new Set<DefaultPageKind>([
   'home',

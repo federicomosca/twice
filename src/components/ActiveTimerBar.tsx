@@ -102,8 +102,8 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
   useEffect(() => {
     reload()
     // The shell timer (sidebar) can start / pause / stop the active timer.
-    window.addEventListener('mtco:timer-activity', reload)
-    return () => window.removeEventListener('mtco:timer-activity', reload)
+    window.addEventListener('twice:timer-activity', reload)
+    return () => window.removeEventListener('twice:timer-activity', reload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

@@ -2317,7 +2317,7 @@ export function createNote(
   return getNote(id)!
 }
 
-const DAILY_SESSION_KEY = 'mtco.dailyNote.sessionDay'
+const DAILY_SESSION_KEY = 'twice.dailyNote.sessionDay'
 const EPHEMERAL_DAILY_ID_PREFIX = 'ephemeral-daily:'
 const CALENDAR_DAILY_TITLE_RE =
   /^\d{4}-\d{2}-\d{2} (Daily Note|Quick Note)$/

@@ -15,7 +15,7 @@ function two(n: number): string {
 
 /** `…-2026-12-21.b64` → `…-2026-12-21-1432.b64` (sortable, one per minute). */
 function stampedName(filename: string): string {
-  const ext = filename.endsWith('.mtcoenc.json') ? '.mtcoenc.json' : '.b64'
+  const ext = filename.endsWith('.twiceenc.json') ? '.twiceenc.json' : '.b64'
   const base = filename.slice(0, filename.length - ext.length)
   const d = new Date()
   return `${base}-${two(d.getHours())}${two(d.getMinutes())}${ext}`
@@ -34,7 +34,7 @@ export async function runBackupNow(): Promise<string | null> {
   try {
     const pref = loadAutoBackupPref(workspaceId)
     const { filename, content } = await exportVaultFileContent()
-    if (isWorkspaceEncrypted(workspaceId) && !filename.endsWith('.mtcoenc.json')) {
+    if (isWorkspaceEncrypted(workspaceId) && !filename.endsWith('.twiceenc.json')) {
       throw new Error('Vault is locked — unlock it to back up')
     }
     const path = await saveBackupFile({

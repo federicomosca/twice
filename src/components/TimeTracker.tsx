@@ -113,8 +113,8 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
   // The shell timer (sidebar) can start / pause / stop this subject's timer.
   useEffect(() => {
     const onActivity = () => reloadTimers()
-    window.addEventListener('mtco:timer-activity', onActivity)
-    return () => window.removeEventListener('mtco:timer-activity', onActivity)
+    window.addEventListener('twice:timer-activity', onActivity)
+    return () => window.removeEventListener('twice:timer-activity', onActivity)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subject.kind, subject.id])
 

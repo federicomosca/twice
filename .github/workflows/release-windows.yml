@@ -77,8 +77,8 @@ jobs:
             Windows desktop release of TWICE.
 
             **Install:** prefer NSIS `-setup.exe` (per-user).
-            **Data:** `%APPDATA%\it.dogs.twice\mtco.sqlite.v5.b64`
-            **Crash log:** `%APPDATA%\it.dogs.twice\mtco.log`
+            **Data:** `%APPDATA%\it.dogs.twice\twice.sqlite.v5.b64`
+            **Crash log:** `%APPDATA%\it.dogs.twice\twice.log`
             **Updates:** Settings → Check for updates (public signed releases; no GitHub token).
           releaseDraft: false
           prerelease: false
@@ -99,7 +99,7 @@ jobs:
           fi
           TAG="${REL_TAG}"
           # Workspace-relative path: Windows Git Bash /tmp ≠ Node's D:\tmp
-          UPD_DIR=".ci-mtco-upd"
+          UPD_DIR=".ci-twice-upd"
           mkdir -p "$UPD_DIR"
           gh release download "$TAG" --pattern 'latest.json' --dir "$UPD_DIR" || true
           if [ ! -f "$UPD_DIR/latest.json" ]; then

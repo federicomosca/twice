@@ -2,8 +2,8 @@
 
 export type CloseBehavior = 'background' | 'quit'
 
-const KEY = 'mtco.closeBehavior.v1'
-const EVENT = 'mtco-close-behavior-change'
+const KEY = 'twice.closeBehavior.v1'
+const EVENT = 'twice-close-behavior-change'
 
 /** `null` = never chosen — first close prompts. */
 export function loadCloseBehaviorPref(): CloseBehavior | null {

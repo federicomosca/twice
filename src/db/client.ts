@@ -53,7 +53,7 @@ const OFFICE_ARRIVAL_WALL_CLOCK_USER_VERSION = 1
 
 /**
  * Active vault localStorage key (workspace-scoped).
- * Legacy single-key `mtco.sqlite.v5` is still read once for the default workspace.
+ * Legacy single-key `twice.sqlite.v5` is still read once for the default workspace.
  */
 export function getStorageKey(workspaceId = getActiveWorkspaceId()): string {
   return vaultStorageKey(workspaceId)
@@ -1905,7 +1905,7 @@ export async function openDatabase(
     // One-time migrate from v4 dump if present (default workspace only).
     const legacy =
       workspaceId === DEFAULT_WORKSPACE_ID
-        ? localStorage.getItem('mtco.sqlite.v4')
+        ? localStorage.getItem('twice.sqlite.v4')
         : null
     if (legacy) {
       db = new SQL.Database(base64ToUint8(legacy))
@@ -2019,7 +2019,7 @@ async function writeVaultDump(
   try {
     localStorage.setItem(vaultStorageKey(workspaceId), payload)
   } catch (err) {
-    console.error('MTCO: localStorage persist failed', err)
+    console.error('TWICE: localStorage persist failed', err)
   }
   if (isDesktopApp()) {
     await saveDesktopDbDump(payload, workspaceId)
@@ -2042,7 +2042,7 @@ export function persistDatabase(): void {
       await writeVaultDump(workspaceId, payload)
     })
     .catch((err) => {
-      console.error('MTCO: vault persist failed', err)
+      console.error('TWICE: vault persist failed', err)
     })
 }
 
@@ -2074,7 +2074,7 @@ export async function exportVaultFileContent(): Promise<{
   if (key && meta) {
     const content = await encryptPlainDump(plain, key, meta)
     return {
-      filename: `${getStorageKey()}-${stamp}.mtcoenc.json`,
+      filename: `${getStorageKey()}-${stamp}.twiceenc.json`,
       content,
     }
   }
@@ -2152,7 +2152,7 @@ export async function disableVaultEncryption(password: string): Promise<void> {
   persistChain = persistChain
     .then(() => writeVaultDump(workspaceId, plain))
     .catch((err) => {
-      console.error('MTCO: decrypt-persist failed', err)
+      console.error('TWICE: decrypt-persist failed', err)
     })
   await flushPersist()
 }
@@ -2197,7 +2197,7 @@ export async function loadDatabaseFromImportText(
 
 /**
  * Replace the in-browser DB from a local-only base64 dump
- * (e.g. `/tmp/mtco-local-seed.b64` from `scripts/seed-local-from-zip.mjs`).
+ * (e.g. `/tmp/twice-local-seed.b64` from `scripts/seed-local-from-zip.mjs`).
  * Never commit those dumps.
  */
 export function loadDatabaseFromBase64(b64: string): Database {

@@ -16,8 +16,8 @@ export type AvailableUpdateInfo = {
 /** Throttle quiet re-checks when the window becomes visible again. */
 const FOCUS_RECHECK_MS = 4 * 60 * 60 * 1000
 
-/** Dev/screenshot helper: localStorage `mtco.updater.demoBadge=1` forces the badge. */
-const DEMO_KEY = 'mtco.updater.demoBadge'
+/** Dev/screenshot helper: localStorage `twice.updater.demoBadge=1` forces the badge. */
+const DEMO_KEY = 'twice.updater.demoBadge'
 
 function availableFromResult(
   result: UpdateCheckResult,
