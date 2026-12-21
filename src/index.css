@@ -5728,27 +5728,15 @@ button {
 .app-shell { position: relative; transition: grid-template-columns 0.18s ease; }
 .app-shell.sidebar-collapsed { grid-template-columns: 0 1fr; gap: 0; }
 .app-shell.sidebar-collapsed .sidebar { visibility: hidden; min-width: 0; }
-.sidebar-toggle {
+.sidebar-reopen {
   position: absolute;
   z-index: 20;
-  top: 50%;
-  left: calc(14px + var(--sidebar-w) + 7px - 11px);
-  transform: translateY(-50%);
-  width: 22px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  top: 20px;
+  left: 20px;
   background: var(--panel);
-  color: var(--muted);
   box-shadow: var(--shadow-card);
-  font-size: 1rem;
-  line-height: 1;
-  opacity: 0.55;
-  cursor: pointer;
 }
-.sidebar-toggle:hover { opacity: 1; }
-.app-shell.sidebar-collapsed .sidebar-toggle { left: 4px; }
+.app-shell.sidebar-collapsed .main { padding-top: 40px; }
 .timer-log-toggle {
   margin-left: auto;
   border: 0;
