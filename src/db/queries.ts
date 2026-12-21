@@ -45,12 +45,7 @@ import {
   serializeWorkspaceEntityConfig,
   type WorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
-import {
-  DEFAULT_PROJECT_TYPES,
-  parseProjectTypeId,
-  projectTypeLabel,
-  type ProjectTypeDef,
-} from '../lib/projectTypes'
+import { parseProjectTypeId } from '../lib/projectTypes'
 import {
   dayOfLocalDateTime,
   normalizeOfficeArrivalInput,
@@ -1074,50 +1069,6 @@ export function updateProject(
   return getProject(id)!
 }
 
-function mapProjectTypeDef(r: Record<string, SqlValue>): ProjectTypeDef {
-  return {
-    id: String(r.id),
-    label_en: String(r.label_en ?? ''),
-    label_it: String(r.label_it ?? ''),
-    sort_order: Number(r.sort_order ?? 0),
-    builtin: bool(Number(r.builtin ?? 0)),
-  }
-}
-
-export function listProjectTypeDefs(): ProjectTypeDef[] {
-  try {
-    const rows = allRows(
-      `SELECT id, label_en, label_it, sort_order, builtin
-       FROM project_type_defs
-       ORDER BY sort_order ASC, label_en ASC`,
-    )
-    if (rows.length) return rows.map(mapProjectTypeDef)
-  } catch {
-    /* table missing before migration */
-  }
-  return DEFAULT_PROJECT_TYPES.map((t) => ({ ...t }))
-}
-
-export function updateProjectTypeDefLabel(
-  id: string,
-  patch: Partial<Pick<ProjectTypeDef, 'label_en' | 'label_it'>>,
-): ProjectTypeDef {
-  const current = listProjectTypeDefs().find((t) => t.id === id)
-  if (!current) throw new Error('Project type not found')
-  const next = { ...current, ...patch }
-  const db = getDatabase()
-  db.run(
-    `UPDATE project_type_defs SET label_en = :label_en, label_it = :label_it WHERE id = :id`,
-    {
-      ':id': id,
-      ':label_en': next.label_en.trim() || next.id,
-      ':label_it': next.label_it.trim() || next.label_en.trim() || next.id,
-    },
-  )
-  persistDatabase()
-  return listProjectTypeDefs().find((t) => t.id === id)!
-}
-
 function mapProjectTemplate(r: Record<string, SqlValue>): ProjectTemplate {
   return {
     id: String(r.id),
@@ -1130,18 +1081,6 @@ function mapProjectTemplate(r: Record<string, SqlValue>): ProjectTemplate {
   }
 }
 
-export function listProjectTemplates(): ProjectTemplate[] {
-  try {
-    return allRows(
-      `SELECT id, name, project_type, builtin, config_json, created_at, updated_at
-       FROM project_templates
-       ORDER BY builtin DESC, name COLLATE NOCASE ASC`,
-    ).map(mapProjectTemplate)
-  } catch {
-    return []
-  }
-}
-
 export function getProjectTemplate(id: string): ProjectTemplate | null {
   const row = oneRow(
     `SELECT id, name, project_type, builtin, config_json, created_at, updated_at
@@ -1149,68 +1088,6 @@ export function getProjectTemplate(id: string): ProjectTemplate | null {
     { ':id': id },
   )
   return row ? mapProjectTemplate(row) : null
-}
-
-/** Create a new (non-builtin) project template from defaults or provided config. */
-export function createProjectTemplate(input?: {
-  name?: string
-  project_type?: string
-  config_json?: string
-}): ProjectTemplate {
-  const db = getDatabase()
-  const id = uuid()
-  const created_at = nowIso()
-  const project_type = (input?.project_type ?? 'software_dev').trim() || 'software_dev'
-  const name = input?.name?.trim() || 'New template'
-  const config_json =
-    input?.config_json?.trim() ||
-    serializeProjectConfig(defaultConfigForType(project_type))
-  db.run(
-    `INSERT INTO project_templates
-      (id, name, project_type, builtin, config_json, created_at, updated_at)
-     VALUES (:id, :name, :project_type, 0, :config_json, :created_at, :updated_at)`,
-    {
-      ':id': id,
-      ':name': name,
-      ':project_type': project_type,
-      ':config_json': config_json,
-      ':created_at': created_at,
-      ':updated_at': created_at,
-    },
-  )
-  persistDatabase()
-  return getProjectTemplate(id)!
-}
-
-/** Persist current project config as a new (non-builtin) template. */
-export function saveProjectAsTemplate(
-  project: Project,
-  name: string,
-): ProjectTemplate {
-  const trimmed = name.trim() || `${projectTypeLabel(
-    listProjectTypeDefs().find((t) => t.id === project.project_type),
-    project.project_type,
-  )} · ${project.name}`
-  return createProjectTemplate({
-    name: trimmed,
-    project_type: project.project_type,
-    config_json:
-      project.config_json ||
-      serializeProjectConfig(defaultConfigForType(project.project_type)),
-  })
-}
-
-/** Apply a saved template's config onto a project (keeps project_type from template). */
-export function applyProjectTemplate(
-  projectId: string,
-  templateId: string,
-): Project {
-  const tpl = getProjectTemplate(templateId)
-  if (!tpl) throw new Error('Template not found')
-  return updateProject(projectId, {
-    project_type: tpl.project_type,
-    config_json: tpl.config_json,
-  })
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
@@ -1344,43 +1221,6 @@ export function workspaceShowsTimeNav(s: WorkspaceSettings): boolean {
 /** Accounts feature + nav are one toggle (kept in sync). */
 export function workspaceShowsAccountsNav(s: WorkspaceSettings): boolean {
   return s.accounts_enabled
-}
-
-export function updateProjectTemplate(
-  id: string,
-  patch: Partial<Pick<ProjectTemplate, 'name' | 'config_json' | 'project_type'>>,
-): ProjectTemplate {
-  const current = getProjectTemplate(id)
-  if (!current) throw new Error('Template not found')
-  // Standard (builtin) templates are editable on the Templates page.
-  const next = { ...current, ...patch, updated_at: nowIso() }
-  const db = getDatabase()
-  db.run(
-    `UPDATE project_templates SET
-      name = :name,
-      project_type = :project_type,
-      config_json = :config_json,
-      updated_at = :updated_at
-     WHERE id = :id`,
-    {
-      ':id': id,
-      ':name': next.name,
-      ':project_type': next.project_type,
-      ':config_json': next.config_json,
-      ':updated_at': next.updated_at,
-    },
-  )
-  persistDatabase()
-  return getProjectTemplate(id)!
-}
-
-/** Delete any template, including standards (builtin). */
-export function deleteProjectTemplate(id: string): void {
-  const current = getProjectTemplate(id)
-  if (!current) return
-  const db = getDatabase()
-  db.run(`DELETE FROM project_templates WHERE id = :id`, { ':id': id })
-  persistDatabase()
 }
 
 function nextHotSortOrder(): number {
@@ -1974,18 +1814,6 @@ function todayLocalDay(): string {
   return `${y}-${m}-${day}`
 }
 
-/** Most recent SAL strictly before this calendar day (YYYY-MM-DD). */
-export function getLatestSalBefore(day: string): Sal | null {
-  const rows = allRows(
-    `SELECT * FROM sals
-     WHERE substr(day, 1, 10) < :day
-     ORDER BY day DESC, created_at DESC
-     LIMIT 1`,
-    { ':day': day },
-  )
-  return rows[0] ? mapSal(rows[0]) : null
-}
-
 function salEntryHasContent(entry: SalEntry): boolean {
   return (
     entry.hot ||
@@ -2209,26 +2037,6 @@ export function getOrCreateTodaySal(): {
   return { sal: getSal(id)!, created: true, prefilled }
 }
 
-export function updateSal(
-  id: string,
-  patch: Partial<Pick<Sal, 'title' | 'body'>>,
-): Sal {
-  const current = getSal(id)
-  if (!current) throw new Error('SAL not found')
-  const next = { ...current, ...patch, updated_at: nowIso() }
-  getDatabase().run(
-    `UPDATE sals SET title = :title, body = :body, updated_at = :updated_at WHERE id = :id`,
-    {
-      ':id': id,
-      ':title': next.title,
-      ':body': next.body,
-      ':updated_at': next.updated_at,
-    },
-  )
-  persistDatabase()
-  return getSal(id)!
-}
-
 /** Delete a SAL day row (cascades sal_entries). */
 export function deleteSal(id: string): void {
   if (!getSal(id)) throw new Error('SAL not found')
@@ -2424,16 +2232,6 @@ export function listNotes(): Note[] {
   return allRows(`SELECT * FROM notes ORDER BY updated_at DESC`).map(mapNote)
 }
 
-/** Knowledge-flagged notes (still shown in the Notes list). */
-export function listKnowledgeNotes(): Note[] {
-  return listNotes().filter((n) => n.kind === 'knowledge')
-}
-
-/** Question-flagged notes (still shown in the Notes list; XOR with knowledge). */
-export function listQuestionNotes(): Note[] {
-  return listNotes().filter((n) => n.kind === 'question')
-}
-
 /**
  * Notes-page list: every note except today’s Daily Note shell
  * (shown in the textarea above). Includes past dailies, Quick Notes
@@ -2483,11 +2281,6 @@ export function createNote(
   return getNote(id)!
 }
 
-/** @deprecated Use createNote(..., 'knowledge') — kept for older call sites. */
-export function createScratchNote(title: string, body = ''): Note {
-  return createNote(title, body, null, 'knowledge')
-}
-
 const DAILY_SESSION_KEY = 'mtco.dailyNote.sessionDay'
 const EPHEMERAL_DAILY_ID_PREFIX = 'ephemeral-daily:'
 const CALENDAR_DAILY_TITLE_RE =
@@ -2504,10 +2297,6 @@ export function isCalendarDailyNoteTitle(title: string): boolean {
 
 function calendarDailyBodyEmpty(body: string): boolean {
   return !body.trim()
-}
-
-export function isEphemeralDailyNoteId(id: string): boolean {
-  return id.startsWith(EPHEMERAL_DAILY_ID_PREFIX)
 }
 
 function makeEphemeralDailyNote(day: string): Note {
@@ -3038,20 +2827,6 @@ export function deleteEntityLink(id: string): void {
     syncProjectGitlabUrlFromLinks(link.owner_id)
   }
   persistDatabase()
-}
-
-/**
- * Ensure at least one empty row when the UI section is shown with zero links,
- * so the first field is ready to type (Add + creates further rows).
- */
-export function ensureEntityLinkRow(
-  ownerKind: EntityLinkOwnerKind,
-  ownerId: string,
-  linkKind: EntityLinkKind,
-): EntityLink[] {
-  const existing = listEntityLinks(ownerKind, ownerId, linkKind)
-  if (existing.length > 0) return existing
-  return [addEntityLink(ownerKind, ownerId, linkKind, '')]
 }
 
 // ——— Project documents (local import) ———

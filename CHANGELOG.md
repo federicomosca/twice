@@ -6,6 +6,15 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.2 — 2026-12-21
+
+Collapsible sidebar and time log, SAL Think label from vault stages, leaner code.
+
+- **New** The sidebar can be collapsed and reopened with the tab on its edge.
+- **New** The time log on Tema and Item pages can be collapsed (closed by default).
+- **Fixed** The SAL Think phase is no longer hard-coded: it appears only when the vault defines a think stage and uses its label.
+- **Improved** Internal cleanup: unused code removed and duplicate preference handling unified.
+
 ## 1.4.1 — 2026-12-21
 
 Item status colors fixed, release-pending icon, no type chips in lists.

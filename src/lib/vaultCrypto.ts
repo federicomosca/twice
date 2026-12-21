@@ -58,10 +58,6 @@ function randomBytes(n: number): Uint8Array {
   return out
 }
 
-export function vaultCryptoMetaKey(workspaceId: string): string {
-  return cryptoKeyStorage(workspaceId)
-}
-
 export function loadVaultCryptoMeta(
   workspaceId: string,
 ): VaultCryptoMeta | null {
@@ -110,10 +106,6 @@ export function setSessionKey(workspaceId: string, key: CryptoKey): void {
 
 export function clearSessionKey(workspaceId: string): void {
   sessionKeys.delete(workspaceId)
-}
-
-export function clearAllSessionKeys(): void {
-  sessionKeys.clear()
 }
 
 export function looksLikeEncryptedVault(text: string): boolean {

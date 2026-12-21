@@ -134,16 +134,6 @@ export function formatNoteTitleNow(date = new Date()): string {
   return `${day} ${hh}:${min}`
 }
 
-/** Daily Note title (one per calendar day). */
-export function formatQuickNoteTitle(date = new Date()): string {
-  return `${formatLocalDay(date)} Daily Note`
-}
-
-/** Legacy title used before the Daily Note rename. */
-export function formatLegacyQuickNoteTitle(date = new Date()): string {
-  return `${formatLocalDay(date)} Quick Note`
-}
-
 /**
  * Value for `<input type="datetime-local">` from a stored UTC timestamp.
  * Shows the same local wall clock as {@link formatDateTime}.

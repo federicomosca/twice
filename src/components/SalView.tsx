@@ -13,7 +13,7 @@ import type { Sal, SalEntry, TreeAccount } from '../db/types'
 import { formatDate } from '../lib/formatDate'
 import { getWorkspaceEntityConfig } from '../db/queries'
 import { projectConfigFromProject } from '../lib/projectConfig'
-import { salPhaseLabel, type SalPhase } from '../lib/salPhase'
+import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import {
@@ -199,7 +199,9 @@ export function SalEditorView({
         {project &&
         projectConfigFromProject(project).sal_phases ? (
           <div className="sal-tile-flags" role="group" aria-label="Phase">
-            {PHASE_FLAGS.map((f) => (
+            {PHASE_FLAGS.filter((f) =>
+              salPhaseAvailable(f.key, stageLabels, entry[f.key]),
+            ).map((f) => (
               <label key={f.key} className="check sal-flag">
                 <input
                   type="radio"

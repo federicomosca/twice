@@ -13,7 +13,7 @@ export const SAL_PHASE_STAGE_ID: Record<SalPhase, string> = {
 }
 
 const SAL_PHASE_FALLBACK: Record<SalPhase, string> = {
-  think: 'THINK',
+  think: 'Think',
   developments: 'DEV',
   uat: 'UAT',
   in_production: 'PROD',
@@ -28,6 +28,19 @@ export function salPhaseLabel(
   const opt = stages.find((s) => s.id === id)
   const label = opt ? optionLabel(opt, id).trim() : ''
   return label || SAL_PHASE_FALLBACK[phase]
+}
+
+/** Think has no built-in stage: offer it only if the vault defines a `think` stage (or the entry already uses it). */
+export function salPhaseAvailable(
+  phase: SalPhase,
+  stages: LabeledOption[],
+  active: boolean,
+): boolean {
+  return (
+    active ||
+    phase !== 'think' ||
+    stages.some((s) => s.id === SAL_PHASE_STAGE_ID.think)
+  )
 }
 
 export type SalPhaseFlags = Pick<

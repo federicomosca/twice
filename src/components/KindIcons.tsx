@@ -43,7 +43,6 @@ export function IconAccount(props: IconProps) {
   )
 }
 
-
 /** Project — box / package (not folder). Hot projects use IconHotFlame instead. */
 export function IconProject(props: IconProps) {
   return (
@@ -426,7 +425,6 @@ export function IconWorkspace(props: IconProps) {
   )
 }
 
-
 /** Theme — sun */
 export function IconSun(props: IconProps) {
   return (
@@ -496,7 +494,6 @@ export function IconSettings(props: IconProps) {
     </Svg>
   )
 }
-
 
 /**
  * Vault settings — Federico (vault-settings-icon-user.png).
@@ -885,57 +882,6 @@ export function IconCr(props: IconProps) {
         <path d="M6240 7491 c-74 -24 -135 -80 -651 -598 -616 -618 -584 -577 -584 -733 0 -68 4 -94 23 -132 34 -70 93 -130 158 -163 52 -26 70 -30 144 -30 141 0 162 14 437 287 l233 232 0 -1592 0 -1592 -1517 0 c-1622 0 -1576 1 -1655 -48 -181 -113 -216 -368 -71 -516 27 -27 73 -61 103 -75 l55 -26 1735 -3 c1510 -2 1741 0 1785 13 100 29 194 125 221 229 11 42 14 355 14 1831 l0 1779 238 -235 c276 -274 289 -284 422 -284 71 0 94 4 141 26 32 15 76 46 99 69 66 66 95 138 95 235 0 148 17 127 -593 738 -605 606 -586 590 -727 594 -44 1 -91 -1 -105 -6z" />
         <path d="M1612 4829 c-108 -18 -209 -96 -255 -197 l-22 -47 -3 -1470 -2 -1469 -233 231 c-207 207 -239 235 -299 263 -127 57 -262 31 -368 -71 -64 -63 -94 -136 -95 -234 0 -149 -14 -132 607 -751 517 -516 546 -543 603 -564 81 -30 198 -25 267 11 34 17 204 180 589 563 601 599 589 585 597 720 5 80 -8 129 -54 202 -38 61 -79 94 -157 129 -85 37 -168 35 -256 -7 -57 -27 -98 -62 -298 -261 l-233 -231 0 1257 0 1257 1493 0 c979 0 1514 4 1556 10 35 6 80 19 101 30 54 28 128 104 151 156 42 93 41 212 -1 294 -32 62 -112 135 -177 162 l-58 23 -1700 1 c-952 1 -1723 -2 -1753 -7z" />
       </g>
-    </Svg>
-  )
-}
-
-/** Analysis — magnifying glass over lines (item/tema type). */
-export function IconAnalysis(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path
-        d="M3.2 3.4h6.2c.4 0 .7.3.7.7v1.1H3.2V3.4Zm0 3.1h5.1v1.1H3.2V6.5Zm0 3.1h3.8v1.1H3.2V9.6Z"
-        fill="currentColor"
-      />
-      <circle
-        cx="10.4"
-        cy="10.2"
-        r="2.55"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <path
-        d="M12.3 12.1 14.4 14.2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="square"
-      />
-    </Svg>
-  )
-}
-
-/** Mixed — overlapping discs (Tema type when child types diverge). */
-export function IconMixed(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <circle
-        cx="6.1"
-        cy="8"
-        r="3.35"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <circle
-        cx="9.9"
-        cy="8"
-        r="3.35"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
     </Svg>
   )
 }

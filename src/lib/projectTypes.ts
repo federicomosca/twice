@@ -88,13 +88,6 @@ export const DEFAULT_PROJECT_TYPES: ProjectTypeDef[] = [
   },
 ]
 
-export function isProjectTypeId(raw: unknown): raw is ProjectTypeId {
-  return (
-    typeof raw === 'string' &&
-    (PROJECT_TYPE_IDS as readonly string[]).includes(raw)
-  )
-}
-
 export function parseProjectTypeId(
   raw: unknown,
   fallback: ProjectTypeId = 'software_dev',
@@ -102,13 +95,4 @@ export function parseProjectTypeId(
   const v = String(raw ?? '').trim()
   if (!v) return fallback
   return v
-}
-
-/** Prefer English labels (UI is English only). */
-export function projectTypeLabel(
-  def: Pick<ProjectTypeDef, 'label_en' | 'label_it'> | null | undefined,
-  id?: string,
-): string {
-  if (!def) return id ?? ''
-  return def.label_en || def.label_it || id || ''
 }

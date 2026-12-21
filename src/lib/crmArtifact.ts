@@ -53,13 +53,6 @@ export const CRM_ARTIFACTS: CrmArtifactOption[] = CRM_ARTIFACT_GROUPS.flatMap(
 
 const VALUES = new Set(CRM_ARTIFACTS.map((a) => a.value))
 
-export function crmArtifactLabel(
-  artifact: CrmArtifact | null | undefined,
-): string | null {
-  if (!artifact) return null
-  return CRM_ARTIFACTS.find((a) => a.value === artifact)?.label ?? artifact
-}
-
 export function parseCrmArtifact(raw: unknown): CrmArtifact | null {
   const v = String(raw ?? '').trim()
   if (!v) return null
