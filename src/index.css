@@ -295,8 +295,8 @@ a {
 }
 
 .brand-logo {
-  width: 2.6rem;
-  height: 0.8rem;
+  width: 1.45rem;
+  height: 1.45rem;
   flex: 0 0 auto;
   display: block;
 }
@@ -4297,9 +4297,23 @@ textarea.title-input {
   color: var(--account-color);
 }
 
-.tema-pane,
-.item-pane {
-  box-shadow: inset 3px 0 0 var(--pane-rail, var(--accent));
+/* Neon outline: 1px line + faint halo. The margin keeps the halo from being
+   clipped by .main; the pane grows with its content so the outline wraps it. */
+.main > .tema-pane,
+.main > .item-pane {
+  --neon-line: 55%;
+  --neon-halo: 10%;
+  flex: 1 0 auto;
+  margin: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pane-rail) var(--neon-halo), transparent);
+}
+
+[data-theme='dark'] .main > .tema-pane,
+[data-theme='dark'] .main > .item-pane {
+  --neon-line: 75%;
+  --neon-halo: 28%;
 }
 
 .tema-pane {
