@@ -10,6 +10,8 @@ type ListProps = {
   onBack: () => void
   backLabel?: string
   onOpen: (accountId: string) => void
+  /** Open one of the account's projects from its chip. */
+  onOpenProject?: (projectId: string) => void
   onCreate: () => void
   onColorChange: (accountId: string, color: string) => void
   showTimeTrackingUi?: boolean
@@ -20,6 +22,7 @@ export function AccountsListView({
   onBack,
   backLabel = 'Home',
   onOpen,
+  onOpenProject,
   onCreate,
   onColorChange,
   showTimeTrackingUi = true,
@@ -47,47 +50,62 @@ export function AccountsListView({
       {tree.length === 0 ? (
         <p className="empty-hint">No accounts yet. Create one to get started.</p>
       ) : (
-        <ul className="moc-items flat project-list account-list">
+        <div className="acc-list">
           {tree.map((account) => (
-            <li
+            <section
               key={account.id}
-              className="account-list-card"
-              style={
-                {
-                  ['--account-color']: account.color,
-                } as CSSProperties
-              }
+              className="acc-card"
+              style={{ ['--c']: account.color } as CSSProperties}
             >
-              <button
-                type="button"
-                className="project-list-btn account-tile-btn"
-                onClick={() => onOpen(account.id)}
-              >
-                <IconAccount className="kind-icon account-tile-icon" />
-                <strong className="account-tile-name">{account.name}</strong>
-                <span className="account-tile-stats" aria-hidden={false}>
-                  <span className="muted small account-tile-projects">
+              <div className="acc-card-head">
+                <button
+                  type="button"
+                  className="acc-card-open"
+                  onClick={() => onOpen(account.id)}
+                >
+                  <span className="acc-badge">
+                    <IconAccount className="kind-icon" />
+                  </span>
+                  <strong className="acc-name">{account.name}</strong>
+                </button>
+                <span className="acc-meta muted small">
+                  <span>
                     {account.projects.length}{' '}
                     {account.projects.length === 1 ? 'project' : 'projects'}
                   </span>
                   {showTimeTrackingUi ? (
-                    <span className="muted small account-tile-tracked">
-                      <IconTimeline className="kind-icon account-tile-clock" />
-                      {formatTrackedDuration(
-                        sumTrackedMsForAccount(account.id),
-                      )}
+                    <span className="acc-time">
+                      <IconTimeline className="kind-icon" />
+                      {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
                     </span>
                   ) : null}
                 </span>
-              </button>
-              <AccountColorPicker
-                value={account.color}
-                label={`${account.name} color`}
-                onChange={(color) => onColorChange(account.id, color)}
-              />
-            </li>
+                <AccountColorPicker
+                  value={account.color}
+                  label={`${account.name} color`}
+                  onChange={(color) => onColorChange(account.id, color)}
+                />
+              </div>
+              {account.projects.length === 0 ? (
+                <p className="muted small acc-empty">No projects yet.</p>
+              ) : (
+                <div className="acc-chips">
+                  {account.projects.map((project) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      className="acc-chip"
+                      onClick={() => (onOpenProject ?? (() => onOpen(account.id)))(project.id)}
+                    >
+                      <i aria-hidden />
+                      {project.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   )

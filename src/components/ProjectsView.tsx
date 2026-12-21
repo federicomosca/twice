@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
 import { useI18n } from '../hooks/useI18n'
 import {
+  IconAccount,
   IconHotFlame,
   IconPlus,
   IconProject,
@@ -16,6 +17,8 @@ export type ProjectListRow = {
   hot: boolean
   accountName: string | null
   accountColor: string | null
+  /** Number of Temi (shown on the row when present). */
+  temiCount?: number
 }
 
 type ListProps = {
@@ -44,6 +47,28 @@ export function ProjectsListView({
 }: ListProps) {
   const { t } = useI18n()
 
+  // Group by account, keeping the incoming order (accounts by first project).
+  const groups: Array<{
+    key: string
+    name: string | null
+    color: string | null
+    rows: ProjectListRow[]
+  }> = []
+  for (const project of projects) {
+    const key = showAccounts ? (project.accountName ?? '') : 'all'
+    let group = groups.find((g) => g.key === key)
+    if (!group) {
+      group = {
+        key,
+        name: showAccounts ? project.accountName : null,
+        color: showAccounts ? project.accountColor : null,
+        rows: [],
+      }
+      groups.push(group)
+    }
+    group.rows.push(project)
+  }
+
   return (
     <div className="pane">
       <header className="pane-header">
@@ -67,54 +92,64 @@ export function ProjectsListView({
       {projects.length === 0 ? (
         <p className="empty-hint">{t('projects.empty')}</p>
       ) : (
-        <ul className="moc-items flat project-list projects-browse-list">
-          {projects.map((project) => (
-            <li
-              key={project.id}
-              className="projects-list-row"
+        <div className="prj-groups">
+          {groups.map((group) => (
+            <section
+              key={group.key}
+              className="prj-group"
               style={
-                project.accountColor
-                  ? ({
-                      ['--account-color']: project.accountColor,
-                    } as CSSProperties)
-                  : undefined
+                group.color ? ({ ['--c']: group.color } as CSSProperties) : undefined
               }
             >
-              <button
-                type="button"
-                className="project-list-btn projects-tile-btn"
-                onClick={() => onOpen(project.id)}
-              >
-                {project.hot ? (
-                  <span className="projects-tile-hot" title="Hot">
-                    <IconHotFlame
-                      className="kind-icon projects-tile-hot-icon"
-                      title="Hot"
-                    />
+              {showAccounts ? (
+                <header className="prj-group-head">
+                  <span className="acc-badge small">
+                    <IconAccount className="kind-icon" />
                   </span>
-                ) : (
-                  <IconProject className="kind-icon" />
-                )}
-                <span className="projects-tile-name">{project.name}</span>
-                <span className="projects-tile-meta">
-                  {showAccounts ? (
-                    <span className="muted small">
-                      {project.accountName || t('projects.noAccount')}
-                    </span>
-                  ) : null}
-                  {showTimeTrackingUi ? (
-                    <span className="muted small projects-tile-time">
-                      <IconTimeline className="kind-icon projects-tile-clock" />
-                      {formatTrackedDuration(
-                        sumTrackedMsForProject(project.id),
+                  <h2>{group.name ?? t('projects.noAccount')}</h2>
+                  <span className="muted small">
+                    {group.rows.length}{' '}
+                    {group.rows.length === 1 ? 'project' : 'projects'}
+                  </span>
+                </header>
+              ) : null}
+              <ul className="prj-rows">
+                {group.rows.map((project) => (
+                  <li key={project.id}>
+                    <button
+                      type="button"
+                      className="prj-row"
+                      onClick={() => onOpen(project.id)}
+                    >
+                      {project.hot ? (
+                        <span className="prj-row-icon hot" title="Hot">
+                          <IconHotFlame className="kind-icon" title="Hot" />
+                        </span>
+                      ) : (
+                        <span className="prj-row-icon">
+                          <IconProject className="kind-icon" />
+                        </span>
                       )}
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            </li>
+                      <span className="prj-row-name">{project.name}</span>
+                      {project.temiCount != null ? (
+                        <span className="prj-row-stat muted small">
+                          {project.temiCount}{' '}
+                          {project.temiCount === 1 ? 'Tema' : 'Temi'}
+                        </span>
+                      ) : null}
+                      {showTimeTrackingUi ? (
+                        <span className="prj-row-stat prj-row-time muted small">
+                          <IconTimeline className="kind-icon" />
+                          {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   )

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import type {
   Account,
   Item,
@@ -158,7 +158,10 @@ export function ProjectView({
   }
 
   return (
-    <div className="pane project-pane">
+    <div
+      className="pane project-pane"
+      style={account?.color ? ({ ['--c']: account.color } as CSSProperties) : undefined}
+    >
       <header className="pane-header">
         <div>
           <PaneBackNav
@@ -225,6 +228,23 @@ export function ProjectView({
         </div>
       </header>
 
+      <div className="project-stats">
+        <div className="project-stat">
+          <b>{temi.length}</b>
+          <span>{temi.length === 1 ? 'Tema' : 'Temi'}</span>
+        </div>
+        <div className="project-stat">
+          <b>{openCount}</b>
+          <span>open</span>
+        </div>
+        {showTimeTrackingUi ? (
+          <div className="project-stat">
+            <b className="tracked-total">{formatTrackedDuration(projectTrackedMs)}</b>
+            <span>tracked</span>
+          </div>
+        ) : null}
+      </div>
+
       <div className="meta-row meta-row-edit">
         {accountsEnabled ? (
           <label className="inline-field">
@@ -289,12 +309,6 @@ export function ProjectView({
               </div>
             ))
           : null}
-        <span>{openCount} open</span>
-        {showTimeTrackingUi ? (
-          <span className="tracked-total">
-            tracked {formatTrackedDuration(projectTrackedMs)}
-          </span>
-        ) : null}
       </div>
 
       <EntityLinksSection

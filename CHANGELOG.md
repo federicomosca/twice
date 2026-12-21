@@ -6,6 +6,19 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.0.0 — 2026-12-21
+
+New icons, grouped Accounts and Projects, a restyled Project page, “Last page” on start and a core-only vault mode.
+
+- **Improved** New look for icons: one outline style on a shared grid, same concepts (hammer, box, clock…). The Hot flame is larger.
+- **Improved** Accounts and Projects lists are grouped by account: account cards with project chips, and projects listed under their account with Temi count and tracked time.
+- **Improved** Project page restyled: Temi / open / tracked numbers on top, a soft settings strip and section titles in the account colour.
+- **Added** Settings → Open at start: new “Last page” option reopens the Tema, item, project or account you left (per vault); falls back to Pickup if it no longer exists.
+- **Improved** Home “Features” is now “How it works”: a numbered list built from the tutorial steps, hiding disabled features. “Replay tutorial” is removed from Settings.
+- **Added** Vault settings → Features: “Keep core features only” removes Time, Pipeline, Calendar, Learn and Accounts from the console; SAL, Notes, Projects and Pickup fill a 2×2 grid. The individual toggles are shown blocked.
+- **Improved** Custom stage and Custom type are now four toggles: Tema stage, Tema type, Item stage and Item type.
+- **Improved** Vault settings sections are now Features, Project, Tema & item, Data (import/export and encryption) and Backup. Short captions added to Settings and Vault settings.
+
 ## 1.6.0 — 2026-12-21
 
 Always-visible time tracker, cleaner sidebar, restyled settings and the TWICE rename.

@@ -2,6 +2,7 @@ import { formatDate } from '../lib/formatDate'
 import { CHANGELOG } from '../lib/changelogData'
 import { useI18n } from '../hooks/useI18n'
 import type { MessageKey } from '../lib/i18n'
+import { TUTORIAL_STEPS } from '../lib/tutorialSteps'
 import type { WorkspaceSettings } from '../db/types'
 import {
   DEFAULT_WORKSPACE_SETTINGS,
@@ -16,47 +17,6 @@ type Props = {
   accountsEnabled?: boolean
   workspaceSettings?: WorkspaceSettings
 }
-
-type FeatureDef = {
-  titleKey: MessageKey
-  bodyKey: MessageKey
-  /** Hide when time-tracking UI is off. */
-  timeOnly?: boolean
-  pipelineOnly?: boolean
-}
-
-const FEATURES: FeatureDef[] = [
-  {
-    titleKey: 'home.feature.tree.title',
-    bodyKey: 'home.feature.tree.body',
-  },
-  {
-    titleKey: 'home.feature.pickup.title',
-    bodyKey: 'home.feature.pickup.body',
-  },
-  {
-    titleKey: 'home.feature.pipeline.title',
-    bodyKey: 'home.feature.pipeline.body',
-    pipelineOnly: true,
-  },
-  {
-    titleKey: 'home.feature.sal.title',
-    bodyKey: 'home.feature.sal.body',
-  },
-  {
-    titleKey: 'home.feature.time.title',
-    bodyKey: 'home.feature.time.body',
-    timeOnly: true,
-  },
-  {
-    titleKey: 'home.feature.notes.title',
-    bodyKey: 'home.feature.notes.body',
-  },
-  {
-    titleKey: 'home.feature.workspaces.title',
-    bodyKey: 'home.feature.workspaces.body',
-  },
-]
 
 /** Aligned with prefs + PR #41 (nav/editor); Alt+P = Pickup. */
 const SHORTCUTS: Array<{
@@ -106,9 +66,14 @@ export function HomeView({
   const { t } = useI18n()
   const latest = CHANGELOG[0]
   const showTime = showTimeTrackingUi && workspaceShowsTimeNav(workspaceSettings)
-  const features = FEATURES.filter((f) => {
-    if (f.timeOnly && !showTime) return false
-    if (f.pipelineOnly && !workspaceSettings.nav_pipeline) return false
+  // The first-run tour, readable again: one numbered line per step.
+  const flow = TUTORIAL_STEPS.filter((step) => {
+    if (step.id === 'welcome' || step.id === 'finish') return false
+    const kind = step.nav?.kind
+    if (kind === 'timeline') return showTime
+    if (kind === 'pipeline') return workspaceSettings.nav_pipeline
+    if (kind === 'calendar') return workspaceSettings.nav_calendar
+    if (kind === 'lessons') return workspaceSettings.nav_learn
     return true
   })
   const shortcuts = SHORTCUTS.filter((s) => {
@@ -151,14 +116,14 @@ export function HomeView({
 
       <section className="home-features" aria-labelledby="home-features-title">
         <h2 id="home-features-title">{t('home.features')}</h2>
-        <ul className="home-features-list">
-          {features.map((f) => (
-            <li key={f.titleKey}>
-              <strong>{t(f.titleKey)}</strong>
-              <span>{t(f.bodyKey)}</span>
+        <ol className="home-features-list home-flow">
+          {flow.map((step) => (
+            <li key={step.id}>
+              <strong>{t(step.titleKey)}</strong>
+              <span>{t(step.bodyKey)}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
       <section className="home-updates" aria-labelledby="home-updates-title">

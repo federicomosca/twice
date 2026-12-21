@@ -1223,6 +1223,27 @@ export function workspaceShowsTimeNav(s: WorkspaceSettings): boolean {
   return s.show_time_tracking
 }
 
+/**
+ * Settings as the app should behave: with “core features only” every
+ * additional feature is off. The stored values stay untouched, so turning it
+ * off again restores them.
+ */
+export function effectiveWorkspaceSettings(
+  s: WorkspaceSettings,
+): WorkspaceSettings {
+  if (!parseWorkspaceEntityConfig(s.entity_config_json).core_only) return s
+  return {
+    ...s,
+    show_time_tracking: false,
+    accounts_enabled: false,
+    nav_pipeline: false,
+    nav_time: false,
+    nav_learn: false,
+    nav_accounts: false,
+    nav_calendar: false,
+  }
+}
+
 /** Accounts feature + nav are one toggle (kept in sync). */
 export function workspaceShowsAccountsNav(s: WorkspaceSettings): boolean {
   return s.accounts_enabled

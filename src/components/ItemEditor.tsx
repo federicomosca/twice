@@ -107,8 +107,8 @@ export function ItemEditor({
           label: optionLabel(s, s.id),
         }))
       : FALLBACK_STATUSES
-  const customTypeAllowed = getWorkspaceEntityConfig().custom_type
-  const customStageAllowed = getWorkspaceEntityConfig().custom_stage
+  const customTypeAllowed = getWorkspaceEntityConfig().item_custom_type
+  const customStageAllowed = getWorkspaceEntityConfig().item_custom_stage
   const typeOptions = config.item_types.filter((t) => t.id !== 'mixed')
   const stageOptions = config.stages
   const parentTema = item.tema_id

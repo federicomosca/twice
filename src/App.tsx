@@ -37,7 +37,11 @@ import { UpdatesView } from './components/UpdatesView'
 import { WorkspacesView } from './components/WorkspacesView'
 import { WorkspaceSettingsView } from './components/WorkspaceSettingsView'
 import { PropertiesEditorView } from './components/PropertiesEditorView'
-import type { WorkspaceEntityConfig } from './lib/workspaceEntityConfig'
+import {
+  parseWorkspaceEntityConfig,
+  type WorkspaceEntityConfig,
+} from './lib/workspaceEntityConfig'
+import { loadLastPage, saveLastPage } from './lib/lastPagePref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
 import { TutorialOverlay } from './components/TutorialOverlay'
@@ -169,6 +173,7 @@ import {
   updateTema,
   updateWorkspaceSettings,
   upsertOfficeArrival,
+  effectiveWorkspaceSettings,
   workspaceShowsAccountsNav,
   workspaceShowsTimeNav,
 } from './db/queries'
@@ -223,9 +228,17 @@ function plural(n: number, one: string, many: string): string {
 }
 
 function resolveStartupSelection(
-  settings?: WorkspaceSettings,
+  rawSettings?: WorkspaceSettings,
 ): NavSelection {
+  const settings = rawSettings ? effectiveWorkspaceSettings(rawSettings) : undefined
   let page = loadDefaultPagePref()
+  if (page === 'last') {
+    const last = loadLastPage(getActiveWorkspaceId())
+    if (last && (!settings || selectionAllowedBySettings(last, settings))) {
+      return last
+    }
+    page = 'schematic'
+  }
   if (settings) {
     if (page === 'timeline' && !workspaceShowsTimeNav(settings)) {
       page = 'schematic'
@@ -267,8 +280,17 @@ export default function App() {
   useEffect(() => {
     void applyStoredOpenAtLogin()
   }, [])
-  const [workspaceSettings, setWorkspaceSettings] = useState<WorkspaceSettings>(
-    () => ({ ...DEFAULT_WORKSPACE_SETTINGS }),
+  // Stored vault settings; `workspaceSettings` below is what the app obeys
+  // (with “core features only” every additional feature is off).
+  const [rawWorkspaceSettings, setWorkspaceSettings] =
+    useState<WorkspaceSettings>(() => ({ ...DEFAULT_WORKSPACE_SETTINGS }))
+  const workspaceSettings = useMemo(
+    () => effectiveWorkspaceSettings(rawWorkspaceSettings),
+    [rawWorkspaceSettings],
+  )
+  const coreOnly = useMemo(
+    () => parseWorkspaceEntityConfig(rawWorkspaceSettings.entity_config_json).core_only,
+    [rawWorkspaceSettings],
   )
   const showTimeTrackingUi = workspaceSettings.show_time_tracking
   const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
@@ -390,7 +412,12 @@ export default function App() {
       if (page === 'calendar' && !next.nav_calendar) {
         saveDefaultPagePref('schematic')
       }
-      if (!selectionAllowedBySettings(selectionRef.current, next)) {
+      if (
+        !selectionAllowedBySettings(
+          selectionRef.current,
+          effectiveWorkspaceSettings(next),
+        )
+      ) {
         setSelection({ kind: 'schematic' })
         selectionRef.current = { kind: 'schematic' }
       }
@@ -803,6 +830,12 @@ const handleRenameWorkspace = useCallback(
     return () => window.clearInterval(id)
   }, [ready, locked, activeWorkspaceId])
 
+  // Remember the last page of this vault for “Open at start: Last page”.
+  useEffect(() => {
+    if (!ready || locked) return
+    saveLastPage(activeWorkspaceId, selection)
+  }, [selection, ready, locked, activeWorkspaceId])
+
   // Replay from Settings (or anywhere) via window event.
   useEffect(() => {
     const onStart = () => setTutorialStep(0)
@@ -1209,6 +1242,7 @@ const handleRenameWorkspace = useCallback(
       hot: boolean
       accountName: string | null
       accountColor: string | null
+      temiCount: number
       hot_sort_order: number
     }> = []
     for (const account of tree) {
@@ -1219,6 +1253,7 @@ const handleRenameWorkspace = useCallback(
           hot: project.hot,
           accountName: account.name,
           accountColor: account.color,
+          temiCount: project.temi.length,
           hot_sort_order: project.hot_sort_order,
         })
       }
@@ -1230,6 +1265,7 @@ const handleRenameWorkspace = useCallback(
         hot: project.hot,
         accountName: null,
         accountColor: null,
+        temiCount: project.temi.length,
         hot_sort_order: project.hot_sort_order,
       })
     }
@@ -1378,6 +1414,7 @@ const handleRenameWorkspace = useCallback(
         </div>
       ) : null}
       <Sidebar
+        coreOnly={coreOnly}
         onTimerChanged={refresh}
         onFlash={showFlash}
         onToggleCollapse={() => setSidebarCollapsed(true)}
@@ -1609,7 +1646,7 @@ const handleRenameWorkspace = useCallback(
           <WorkspaceSettingsView
             key={activeWorkspaceId}
             workspaceName={getActiveWorkspace().name}
-            settings={workspaceSettings}
+            settings={rawWorkspaceSettings}
             busy={workspaceBusy}
             onChange={applyWorkspaceSettingsPatch}
             onChangeEntityConfig={applyEntityConfig}
@@ -1825,6 +1862,7 @@ const handleRenameWorkspace = useCallback(
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
             backLabel={historyBackLabel ?? tr('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'account', id })}
+            onOpenProject={(id) => navigate({ kind: 'project', id })}
             onCreate={() => setDialog({ type: 'account' })}
             onColorChange={(id, color) => {
               updateAccount(id, { color })

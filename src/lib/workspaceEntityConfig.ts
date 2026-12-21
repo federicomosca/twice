@@ -30,10 +30,13 @@ export type WorkspaceEntityConfig = {
   tema_due_dates: boolean
   /** Show Tema priority; new items inherit it (still editable). */
   tema_priority: boolean
-  /** Offer the free-text “Custom” stage on Temi and items. */
-  custom_stage: boolean
-  /** Offer the free-text “Custom” type on Temi and items. */
-  custom_type: boolean
+  /** Offer the free-text “Custom” stage / type, separately for Temi and items. */
+  tema_custom_stage: boolean
+  tema_custom_type: boolean
+  item_custom_stage: boolean
+  item_custom_type: boolean
+  /** Keep core features only: the additional ones are switched off and hidden. */
+  core_only: boolean
   /** Project page: URLs section. */
   project_urls: boolean
   /** Project page: Local paths section. */
@@ -57,8 +60,11 @@ export function defaultWorkspaceEntityConfig(): WorkspaceEntityConfig {
     artifact_tags: [],
     tema_due_dates: true,
     tema_priority: true,
-    custom_stage: true,
-    custom_type: true,
+    tema_custom_stage: true,
+    tema_custom_type: true,
+    item_custom_stage: true,
+    item_custom_type: true,
+    core_only: false,
     project_urls: true,
     project_local_paths: true,
     project_documents: true,
@@ -169,8 +175,24 @@ export function parseWorkspaceEntityConfig(
     artifact_tags,
     tema_due_dates: asBool(obj.tema_due_dates, fallback.tema_due_dates),
     tema_priority: asBool(obj.tema_priority, fallback.tema_priority),
-    custom_stage: asBool(obj.custom_stage, fallback.custom_stage),
-    custom_type: asBool(obj.custom_type, fallback.custom_type),
+    // `custom_stage` / `custom_type` were one switch for Temi and items.
+    tema_custom_stage: asBool(
+      obj.tema_custom_stage,
+      asBool(obj.custom_stage, fallback.tema_custom_stage),
+    ),
+    tema_custom_type: asBool(
+      obj.tema_custom_type,
+      asBool(obj.custom_type, fallback.tema_custom_type),
+    ),
+    item_custom_stage: asBool(
+      obj.item_custom_stage,
+      asBool(obj.custom_stage, fallback.item_custom_stage),
+    ),
+    item_custom_type: asBool(
+      obj.item_custom_type,
+      asBool(obj.custom_type, fallback.item_custom_type),
+    ),
+    core_only: asBool(obj.core_only, fallback.core_only),
     project_urls: asBool(obj.project_urls, fallback.project_urls),
     project_local_paths: asBool(
       obj.project_local_paths,
@@ -250,8 +272,11 @@ export function entityConfigFromLegacyProjectConfig(
     artifact_tags: parsed.artifacts.map((a) => a.id).filter(Boolean),
     tema_due_dates: true,
     tema_priority: parsed.dimensions.priority,
-    custom_stage: true,
-    custom_type: true,
+    tema_custom_stage: true,
+    tema_custom_type: true,
+    item_custom_stage: true,
+    item_custom_type: true,
+    core_only: false,
     project_urls: true,
     project_local_paths: true,
     project_documents: true,

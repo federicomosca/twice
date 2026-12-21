@@ -73,22 +73,24 @@ const EN = {
   'settings.languageHint': 'App UI is English only.',
   'settings.language.en': 'English',
   'settings.language.it': 'Italian',
-  'settings.defaultPage': 'Default page',
+  'settings.defaultPage': 'Open at start',
+  'settings.defaultPage.last': 'Last page',
+  'settings.theme': 'Theme',
   'settings.defaultPageHint':
     'Which page opens when the app starts (after What’s new, if any).',
   'settings.workspaceMode': 'Vault mode',
   'settings.workspaceModeHint':
-    'Single (mono) keeps one vault in the UI. Multi lets you create and switch vaults.',
+    'Single: one vault. Multi: create and switch between vaults.',
   'settings.workspaceMode.single': 'Single',
   'settings.workspaceMode.multi': 'Multi',
   'settings.idleFlash': 'Taskbar idle flash',
   'settings.idleFlashHint':
-    'When Time tracking is on, flash the Windows taskbar 5 times after 23 minutes with no running timer. No toast.',
+    'Flash the taskbar after 23 minutes with no running timer.',
   'settings.encryptAllHint':
     'When on, Export all vaults asks for a password and encrypts plaintext dumps (AES-GCM). Vaults already encrypted stay as they are. Per-vault Encrypt data lives in Vault settings.',
   'settings.officeArrival': 'Office arrival prompt',
   'settings.officeArrivalHint':
-    'Off by default. When on, first open of a weekday asks for office arrival time (Calendar markers only).',
+    'Ask for the arrival time on the first open of a weekday.',
   'settings.replayTutorial': 'Guided tour',
   'settings.replayTutorialHint':
     'Walk through the main pages again, using your current vault as the example.',
@@ -137,13 +139,13 @@ const EN = {
     'Whatever you learn while working goes here. From an Item, make it a lesson: the link remembers why the lesson exists — the problem you hit and solved.',
   'tutorial.finish.title': 'You are ready',
   'tutorial.finish.body':
-    'Open the app, check Pickup, Calendar and SAL, work with a timer, keep notes and lessons. You can replay this tour anytime from Settings.',
+    'Open the app, check Pickup, Calendar and SAL, work with a timer, keep notes and lessons. You can read the same flow again on the Home page.',
   'settings.timeTracking': 'Time tracking UI',
   'settings.timeTrackingHint':
     'Moved to Vault settings — each vault controls Time tracking and additional nav.',
   'settings.openOnCreate': 'Open on create',
   'settings.openOnCreateHint':
-    'When you create an account, project, Tema, item, or note, open its page right away — or stay on the view you were on.',
+    'Open a record right after creating it.',
   'settings.openOnCreate.onTitle': 'Navigate to the new record',
   'settings.openOnCreate.offTitle': 'Stay on the current view',
   'settings.spellcheck': 'Spellcheck',
@@ -185,7 +187,7 @@ const EN = {
   'home.title': 'Home',
   'home.lead':
     'Local work hub for accounts, projects, Temi, and items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
-  'home.features': 'Features',
+  'home.features': 'How it works',
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
   'home.shortcuts': 'Shortcuts',
@@ -322,6 +324,8 @@ export function defaultPageLabel(
   page: DefaultPageKind,
 ): string {
   switch (page) {
+    case 'last':
+      return translate(lang, 'settings.defaultPage.last')
     case 'home':
       return translate(lang, 'nav.home')
     case 'schematic':
@@ -350,6 +354,7 @@ export function defaultPageLabel(
 }
 
 export const DEFAULT_PAGE_OPTIONS: DefaultPageKind[] = [
+  'last',
   'home',
   'schematic',
   'pipeline',
