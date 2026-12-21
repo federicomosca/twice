@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.9 — 2026-12-21
+
+Compact promote button in Pipeline.
+
+- **Improved** In Pipeline the promote button is now just an arrow, leaving more room for item titles. Hover it to see the next stage.
+
 ## 1.4.8 — 2026-12-21
 
 Timer dot visible on the pinned taskbar icon.
