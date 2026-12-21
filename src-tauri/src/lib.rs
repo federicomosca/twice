@@ -780,8 +780,10 @@ fn quit_app(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Windows taskbar overlay for timer state. Other platforms / missing window: no-op.
-/// Icons: red circle+play while recording/running; orange circle+pause bars while paused.
+/// Timer state on the Windows taskbar icon. Other platforms / missing window: no-op.
+/// Red dot while recording/running, orange while paused, plain icon otherwise.
+/// Native overlays are always drawn bottom-right, so the dot (top-right) is part
+/// of the window icon itself.
 #[tauri::command]
 fn set_timer_taskbar_overlay(app: AppHandle, state: String) -> Result<(), String> {
     let Some(window) = app.get_webview_window("main") else {
@@ -791,19 +793,18 @@ fn set_timer_taskbar_overlay(app: AppHandle, state: String) -> Result<(), String
     {
         use tauri::image::Image;
         let icon = match state.trim() {
-            "running" => Some(
-                Image::from_bytes(include_bytes!("../icons/timer-running.png"))
-                    .map_err(|e| format!("timer running overlay: {e}"))?,
-            ),
-            "paused" => Some(
-                Image::from_bytes(include_bytes!("../icons/timer-paused.png"))
-                    .map_err(|e| format!("timer paused overlay: {e}"))?,
-            ),
-            _ => None,
+            "running" => Image::from_bytes(include_bytes!("../icons/timer-running.png"))
+                .map_err(|e| format!("timer running icon: {e}"))?,
+            "paused" => Image::from_bytes(include_bytes!("../icons/timer-paused.png"))
+                .map_err(|e| format!("timer paused icon: {e}"))?,
+            _ => match app.default_window_icon() {
+                Some(icon) => icon.clone(),
+                None => return Ok(()),
+            },
         };
         window
-            .set_overlay_icon(icon)
-            .map_err(|e| format!("set_overlay_icon: {e}"))?;
+            .set_icon(icon)
+            .map_err(|e| format!("set_icon: {e}"))?;
         return Ok(());
     }
     #[cfg(not(windows))]

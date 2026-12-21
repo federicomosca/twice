@@ -5,6 +5,8 @@ type Props = {
   onChange: (value: string) => void
   'aria-label': string
   className?: string
+  /** Focus and select the text on mount, so typing replaces a placeholder title. */
+  selectOnMount?: boolean
 }
 
 /**
@@ -16,6 +18,7 @@ export function TitleInput({
   onChange,
   'aria-label': ariaLabel,
   className,
+  selectOnMount = false,
 }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
@@ -29,6 +32,11 @@ export function TitleInput({
   useEffect(() => {
     syncHeight()
   }, [value])
+
+  const selectOnMountRef = useRef(selectOnMount)
+  useEffect(() => {
+    if (selectOnMountRef.current) ref.current?.select()
+  }, [])
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter') {

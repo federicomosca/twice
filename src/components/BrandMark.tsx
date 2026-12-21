@@ -1,31 +1,17 @@
-/** TWICE mark: dots that slow down until one stays still. Uses theme colors. */
-const DOTS: Array<[number, number]> = [
-  [14, 3.5],
-  [26, 4],
-  [40, 5],
-  [57, 6.5],
-  [78, 9],
-  [104, 14],
-]
-
+/** TWICE mark: a still dot inside two concentric rings. Uses the theme accent. */
 export function BrandMark({ className = 'brand-logo' }: { className?: string }) {
   return (
     <svg
       className={className}
-      viewBox="0 46 128 36"
+      viewBox="0 0 128 128"
       aria-hidden="true"
       focusable="false"
     >
-      {DOTS.map(([cx, r], i) => (
-        <circle
-          key={cx}
-          cx={cx}
-          cy={64}
-          r={r}
-          fill={i < DOTS.length - 1 ? 'var(--accent)' : 'var(--ink)'}
-          opacity={i < DOTS.length - 1 ? 0.4 + 0.12 * i : 1}
-        />
-      ))}
+      <g fill="none" stroke="var(--accent)" strokeWidth={11}>
+        <circle cx={64} cy={64} r={57} />
+        <circle cx={64} cy={64} r={36} />
+      </g>
+      <circle cx={64} cy={64} r={17} fill="var(--accent)" />
     </svg>
   )
 }

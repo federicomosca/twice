@@ -23,6 +23,29 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.6',
+    date: '2026-12-21',
+    summary: 'New lessons directly in Learn, new logo, neon outline on Tema and Item, timer dot on the taskbar icon.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Learn: create a lesson with New lesson, or with + inside a Book.',
+      },
+      {
+        kind: 'improvement',
+        text: 'New logo and app icon: a dot inside two concentric rings, on a transparent background.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Tema and Item pages have a thin neon outline instead of the solid colored bar.',
+      },
+      {
+        kind: 'improvement',
+        text: 'While tracking time the taskbar icon shows a simple dot at the top right: red when recording, orange when paused.',
+      },
+    ],
+  },
+  {
     version: '1.4.5',
     date: '2026-12-21',
     summary: 'Window title bar in app colors, thin neon accents on the dark theme.',

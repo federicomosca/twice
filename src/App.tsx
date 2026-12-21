@@ -110,6 +110,7 @@ import {
   countTemaChildren,
   createAccount,
   createItem,
+  createLesson,
   createNote,
   createProject,
   createTema,
@@ -1719,6 +1720,11 @@ const handleRenameWorkspace = useCallback(
           <LessonsListView
             lessons={lessons}
             books={books}
+            onCreateLesson={(bookId) => {
+              const lesson = createLesson({ title: '', book_id: bookId })
+              refresh()
+              navigate({ kind: 'lesson', id: lesson.id })
+            }}
             onCreateBook={(title) => {
               createBook(title)
               refresh()
