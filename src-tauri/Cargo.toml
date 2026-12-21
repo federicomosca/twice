@@ -2,7 +2,7 @@
 name = "mtco"
 version = "1.5.0"
 description = "Measure Twice — cut once"
-authors = ["Federico Mosca"]
+authors = ["TWICE"]
 edition = "2021"
 rust-version = "1.92"
 

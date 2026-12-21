@@ -200,6 +200,7 @@ import {
 } from './hooks/useAppShortcuts'
 import { useTheme } from './hooks/useTheme'
 import { IconSidebarToggle } from './components/KindIcons'
+import { ShellTimer } from './components/ShellTimer'
 import { useBoolPref } from './hooks/useBoolPref'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
@@ -1365,7 +1366,20 @@ const handleRenameWorkspace = useCallback(
           <IconSidebarToggle />
         </button>
       ) : null}
+      {sidebarCollapsed && workspaceSettings.show_time_tracking ? (
+        <div className="shell-timer-pill-wrap">
+          <ShellTimer
+            variant="pill"
+            onChanged={refresh}
+            onFlash={showFlash}
+            onOpenItem={(id) => navigate({ kind: 'item', id })}
+            onOpenTema={(id) => navigate({ kind: 'tema', id })}
+          />
+        </div>
+      ) : null}
       <Sidebar
+        onTimerChanged={refresh}
+        onFlash={showFlash}
         onToggleCollapse={() => setSidebarCollapsed(true)}
         tree={tree}
         unassignedProjects={unassignedProjects}

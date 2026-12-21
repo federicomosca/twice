@@ -171,7 +171,7 @@ Vault settings entity tables, idle-flash toggle, per-project sections, and expor
 
 Batch Dec 12-h: Vault settings polish, artifact categories, project section toggles.
 
-- **Improved** Vault settings button uses Federico’s vault icon (`currentColor`).
+- **Improved** Vault settings button has a new vault icon (`currentColor`).
 - **Improved** Tema due-dates and priority toggles show labels beside the chips.
 - **New** Vault settings **Project** section: toggles for URLs, Local paths, Documents.
 - **Improved** Feature toggle order: Time tracking → Pipeline → Learn → Accounts → Calendar.
@@ -290,7 +290,7 @@ Notes question / knowledge→lesson, Think stage + Pipeline drag, tray close, id
 
 GitHub repo rename to `measure-twice`; updater endpoints and release URLs follow.
 
-- **Improved** Auto-updater and docs point at `federicomosca/measure-twice` (ex `mtco`).
+- **Improved** Auto-updater and docs point at the renamed GitHub repository (ex `mtco`).
 - **Improved** In-app release page / updater asset URLs use the new repository.
 
 ## 0.1.11 — 2026-12-11

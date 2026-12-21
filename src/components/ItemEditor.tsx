@@ -107,6 +107,8 @@ export function ItemEditor({
           label: optionLabel(s, s.id),
         }))
       : FALLBACK_STATUSES
+  const customTypeAllowed = getWorkspaceEntityConfig().custom_type
+  const customStageAllowed = getWorkspaceEntityConfig().custom_stage
   const typeOptions = config.item_types.filter((t) => t.id !== 'mixed')
   const stageOptions = config.stages
   const parentTema = item.tema_id
@@ -267,6 +269,7 @@ export function ItemEditor({
                 name={`item-type-${item.id}`}
                 value={item.item_type}
                 options={typeOptions}
+                allowCustom={customTypeAllowed}
                 onChange={(item_type) => onChange({ item_type })}
                 iconFor={(id) => <ItemTypeIcon type={id} />}
               />
@@ -285,6 +288,7 @@ export function ItemEditor({
               name={`item-stage-${item.id}`}
               value={item.stage}
               options={stageOptions}
+              allowCustom={customStageAllowed}
               onChange={(stage) => onChange({ stage })}
             />
           </div>

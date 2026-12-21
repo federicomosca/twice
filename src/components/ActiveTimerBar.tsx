@@ -17,6 +17,7 @@ import {
   type TimerSession,
 } from '../lib/timerSession'
 import { signalTimerActivity } from '../lib/idleTrackingNudge'
+import { guardDraft } from '../lib/draftTimer'
 import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
 import { IconPause, IconTracking } from './KindIcons'
 
@@ -100,6 +101,10 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
 
   useEffect(() => {
     reload()
+    // The shell timer (sidebar) can start / pause / stop the active timer.
+    window.addEventListener('mtco:timer-activity', reload)
+    return () => window.removeEventListener('mtco:timer-activity', reload)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -132,25 +137,26 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
     notify()
   }
 
-  const handleResume = () => {
-    const entry = startTimer(active.subject)
-    markSessionRunning(active.subject, active.session.accumulatedMs)
-    setActive({
-      subject: active.subject,
-      running: entry,
-      session: {
-        kind: active.subject.kind,
-        id: active.subject.id,
-        status: 'running',
-        accumulatedMs: active.session.accumulatedMs,
-      },
-      title: active.title,
+  const handleResume = () =>
+    guardDraft(() => {
+      const entry = startTimer(active.subject)
+      markSessionRunning(active.subject, active.session.accumulatedMs)
+      setActive({
+        subject: active.subject,
+        running: entry,
+        session: {
+          kind: active.subject.kind,
+          id: active.subject.id,
+          status: 'running',
+          accumulatedMs: active.session.accumulatedMs,
+        },
+        title: active.title,
+      })
+      setNow(Date.now())
+      syncTimerTaskbarOverlay()
+      signalTimerActivity()
+      notify()
     })
-    setNow(Date.now())
-    syncTimerTaskbarOverlay()
-    signalTimerActivity()
-    notify()
-  }
 
   const handleStop = () => {
     if (active.running) stopTimer(active.running.id)

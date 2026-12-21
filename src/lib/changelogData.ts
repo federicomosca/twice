@@ -460,7 +460,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'improvement',
-        text: 'Vault settings button uses Federico’s vault icon (currentColor).',
+        text: 'Vault settings button has a new vault icon (currentColor).',
       },
       {
         kind: 'improvement',
@@ -816,7 +816,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       {
         kind: 'improvement',
-        text: 'Auto-updater and docs point at federicomosca/measure-twice (ex mtco).',
+        text: 'Auto-updater and docs point at the renamed GitHub repository (ex mtco).',
       },
       {
         kind: 'improvement',

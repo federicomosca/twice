@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { ItemPriority } from '../db/types'
 import vaultSettingsIconUrl from '../assets/vault-settings-icon-user.png'
 
-/** Small entity + nav icons (16×16). Primary nav uses Federico’s filled glyphs. */
+/** Small entity + nav icons (16×16). Primary nav uses filled glyphs. */
 
 type IconProps = { className?: string; title?: string; size?: number }
 
@@ -28,7 +28,7 @@ function Svg({
   )
 }
 
-/** Account — Federico’s person outline (account-icon-user.png) */
+/** Account — person outline (account-icon-user.png) */
 export function IconAccount(props: IconProps) {
   return (
     <Svg {...props}>
@@ -66,7 +66,7 @@ export function IconProject(props: IconProps) {
 }
 
 /**
- * Projects list nav — Federico (projects-icon-user.png).
+ * Projects list nav — icon (projects-icon-user.png).
  * Hexagon with stacked chevron cutouts; filled currentColor.
  */
 export function IconProjects(props: IconProps) {
@@ -169,7 +169,7 @@ export function IconPriority3(props: IconProps) {
   )
 }
 
-/** Pickup nav — Federico’s loop mark (pickup-icon-user.png) */
+/** Pickup nav — loop mark (pickup-icon-user.png) */
 export function IconPickup(props: IconProps) {
   return (
     <Svg {...props}>
@@ -184,7 +184,7 @@ export function IconPickup(props: IconProps) {
   )
 }
 
-/** SAL nav — Federico’s claw hammer (sal-hammer-user.png) */
+/** SAL nav — claw hammer (sal-hammer-user.png) */
 export function IconSal(props: IconProps) {
   return (
     <Svg {...props}>
@@ -199,7 +199,7 @@ export function IconSal(props: IconProps) {
   )
 }
 
-/** Pipeline nav — Federico’s S-pipe (pipeline-icon-user.png) */
+/** Pipeline nav — S-pipe (pipeline-icon-user.png) */
 export function IconPipeline(props: IconProps) {
   return (
     <Svg {...props}>
@@ -214,7 +214,7 @@ export function IconPipeline(props: IconProps) {
   )
 }
 
-/** Time (ex–Last 7 days) — Federico’s clock (last7days-icon-user.png) */
+/** Time (ex–Last 7 days) — clock (last7days-icon-user.png) */
 export function IconTimeline(props: IconProps) {
   return (
     <Svg {...props}>
@@ -230,7 +230,7 @@ export function IconTimeline(props: IconProps) {
 }
 
 /**
- * Timer pause — Federico (timer-pause-icon-user.png): circle + two bars.
+ * Timer pause — icon (timer-pause-icon-user.png): circle + two bars.
  * Proportions from 150×150 asset (outer r≈65.5, stroke≈11.5, bars 14×48).
  */
 export function IconPause(props: IconProps) {
@@ -480,7 +480,7 @@ export function IconUpdateAvailable(props: IconProps) {
   )
 }
 
-/** Settings — Federico’s gear (settings-icon-user.png) */
+/** Settings — gear (settings-icon-user.png) */
 export function IconSettings(props: IconProps) {
   return (
     <Svg {...props}>
@@ -496,7 +496,7 @@ export function IconSettings(props: IconProps) {
 }
 
 /**
- * Vault settings — Federico (vault-settings-icon-user.png).
+ * Vault settings — icon (vault-settings-icon-user.png).
  * PNG alpha mask filled with currentColor.
  */
 export function IconWorkspaceSettings(props: IconProps) {
@@ -527,7 +527,7 @@ export function IconWorkspaceSettings(props: IconProps) {
   )
 }
 
-/** Learn — Federico’s tray mark (lessons-icon-user.png) */
+/** Learn — tray mark (lessons-icon-user.png) */
 export function IconBook(props: IconProps) {
   return (
     <Svg {...props}>
@@ -544,7 +544,7 @@ export function IconBook(props: IconProps) {
   )
 }
 
-/** Notes — Federico’s clipboard (notes-icon-user.png) */
+/** Notes — clipboard (notes-icon-user.png) */
 export function IconPage(props: IconProps) {
   return (
     <Svg {...props}>
@@ -561,7 +561,7 @@ export function IconPage(props: IconProps) {
   )
 }
 
-/** Knowledge — Federico’s bulb (knowledge-icon-user.png) */
+/** Knowledge — bulb (knowledge-icon-user.png) */
 export function IconKnowledge(props: IconProps) {
   return (
     <Svg {...props}>
@@ -602,7 +602,7 @@ export function IconQuestion(props: IconProps) {
 }
 
 /**
- * Properties Editor — Federico (properties-editor-icon-user.png).
+ * Properties Editor — icon (properties-editor-icon-user.png).
  * Rounded document, plus in the top-right of the header, four list bars.
  */
 export function IconPropertiesEditor(props: IconProps) {
@@ -656,7 +656,7 @@ export function IconPropertiesEditor(props: IconProps) {
   )
 }
 
-/** Daily Note — Federico’s dog-ear page (quicknote-icon-user.png) */
+/** Daily Note — dog-ear page (quicknote-icon-user.png) */
 export function IconPenLine(props: IconProps) {
   return (
     <Svg {...props}>
@@ -671,7 +671,7 @@ export function IconPenLine(props: IconProps) {
   )
 }
 
-/** Tree expand all — Federico (expand-icon-user.png) */
+/** Tree expand all — icon (expand-icon-user.png) */
 export function IconExpand(props: IconProps) {
   return (
     <Svg {...props}>
@@ -686,7 +686,7 @@ export function IconExpand(props: IconProps) {
     </Svg>
   )
 }
-/** Tree collapse — Federico (collapse-icon-user.png) */
+/** Tree collapse — icon (collapse-icon-user.png) */
 export function IconCollapse(props: IconProps) {
   return (
     <Svg {...props}>
@@ -703,7 +703,7 @@ export function IconCollapse(props: IconProps) {
 }
 
 /**
- * List-tree twisty collapsed (points right) — Federico
+ * List-tree twisty collapsed (points right)
  * (collapse-expand-collapsed-user.png). Outline rounded triangle.
  */
 export function IconTreeCollapsed(props: IconProps) {
@@ -722,7 +722,7 @@ export function IconTreeCollapsed(props: IconProps) {
 }
 
 /**
- * List-tree twisty expanded (points down) — Federico
+ * List-tree twisty expanded (points down)
  * (collapse-expand-expanded-user.png). Outline rounded triangle.
  */
 export function IconTreeExpanded(props: IconProps) {
@@ -740,7 +740,7 @@ export function IconTreeExpanded(props: IconProps) {
   )
 }
 
-/** Quick Items — Federico’s cross mark (quick-items-icon-user.png) */
+/** Quick Items — cross mark (quick-items-icon-user.png) */
 export function IconQuickItems(props: IconProps) {
   return (
     <Svg {...props}>
@@ -755,7 +755,7 @@ export function IconQuickItems(props: IconProps) {
   )
 }
 
-/** Hot — Federico’s flame (hot-flame-icon-user.png) */
+/** Hot — flame (hot-flame-icon-user.png) */
 export function IconHotFlame(props: IconProps) {
   return (
     <Svg {...props}>
@@ -770,7 +770,7 @@ export function IconHotFlame(props: IconProps) {
   )
 }
 
-/** Plus / add — Federico (plus-icon-user.png), square caps */
+/** Plus / add — icon (plus-icon-user.png), square caps */
 export function IconPlus(props: IconProps) {
   return (
     <Svg {...props}>
@@ -809,7 +809,7 @@ export function IconRename(props: IconProps) {
   )
 }
 
-/** Trash / delete — Federico (trash-icon-user.png) */
+/** Trash / delete — icon (trash-icon-user.png) */
 export function IconTrash(props: IconProps) {
   return (
     <Svg {...props}>
@@ -825,7 +825,7 @@ export function IconTrash(props: IconProps) {
     </Svg>
   )
 }
-/** Online / globe — Federico (online-globe-icon-user.png) */
+/** Online / globe — icon (online-globe-icon-user.png) */
 export function IconGlobe(props: IconProps) {
   return (
     <Svg {...props}>
@@ -840,7 +840,7 @@ export function IconGlobe(props: IconProps) {
     </Svg>
   )
 }
-/** Bug fix — Federico (item-type-bug-user.png) */
+/** Bug fix — icon (item-type-bug-user.png) */
 export function IconBugFix(props: IconProps) {
   return (
     <Svg {...props}>
@@ -855,7 +855,7 @@ export function IconBugFix(props: IconProps) {
   )
 }
 
-/** Evo — growth arrow, Federico (item-type-evo-user.png) */
+/** Evo — growth arrow, icon (item-type-evo-user.png) */
 export function IconEvo(props: IconProps) {
   return (
     <Svg {...props}>
@@ -870,7 +870,7 @@ export function IconEvo(props: IconProps) {
   )
 }
 
-/** CR — Federico (item-type-cr-user.png) */
+/** CR — icon (item-type-cr-user.png) */
 export function IconCr(props: IconProps) {
   return (
     <Svg {...props}>

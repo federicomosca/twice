@@ -260,8 +260,13 @@ a {
   align-items: center;
   justify-content: center;
   border: 0;
-  padding: 0.1rem 0;
+  padding: 0;
   min-width: 0;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  box-shadow: none;
+  overflow: hidden;
 }
 
 .brand-home:hover,
@@ -1593,7 +1598,16 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 .moc-tema.tema-status-done .moc-cluster span,
 .moc-tema.tema-status-done .moc-cluster .kind-icon,
 .schematic-tema-heading.tema-status-done,
-.schematic-tema-heading.tema-status-done .kind-icon {
+.schematic-tema-heading.tema-status-done .kind-icon,
+.tree-btn.cluster.tema-status-empty,
+.tree-btn.cluster.tema-status-empty .kind-icon,
+.tree-btn.cluster.tema-status-empty .tree-label,
+.moc-tema.tema-status-empty .moc-cluster,
+.moc-tema.tema-status-empty .moc-cluster strong,
+.moc-tema.tema-status-empty .moc-cluster span,
+.moc-tema.tema-status-empty .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-empty,
+.schematic-tema-heading.tema-status-empty .kind-icon {
   color: var(--done);
 }
 
@@ -5893,6 +5907,13 @@ button {
   background: var(--panel);
   box-shadow: var(--shadow-card);
 }
+.sidebar-reopen {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--accent);
+  box-shadow:
+    var(--shadow-card),
+    0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+}
 .app-shell.sidebar-collapsed .main { padding-top: 40px; }
 .timer-log-toggle {
   margin-left: auto;
@@ -6037,4 +6058,382 @@ body.has-titlebar .app-shell { padding-top: 4px; }
   margin: 0;
   color: var(--danger, #c0392b);
   font-size: 0.82rem;
+}
+
+/* Shell time tracker (sidebar row + collapsed pill) */
+.sidebar-timer {
+  padding: 0.6rem 0.75rem 0;
+}
+
+.shell-timer {
+  --shell-timer-ctl: 28px;
+}
+
+.shell-timer.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.shell-timer-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.shell-timer-sub {
+  padding-left: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-timer-time {
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shell-timer-time.muted {
+  font-weight: 500;
+}
+
+.shell-timer-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.shell-timer-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.shell-timer-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.shell-timer-dot.live {
+  background: var(--priority);
+}
+
+.shell-timer-dot.paused {
+  background: var(--suspended);
+}
+
+.shell-timer-btn {
+  flex: 0 0 auto;
+  width: var(--shell-timer-ctl);
+  height: var(--shell-timer-ctl);
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shell-timer-btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
+.shell-timer-btn.danger {
+  color: var(--priority);
+}
+
+.shell-timer-btn .kind-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.shell-timer.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 44px;
+  box-sizing: border-box;
+  max-width: min(32rem, calc(100vw - 120px));
+  padding: 0 9px 0 18px;
+  gap: 0.6rem;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.shell-timer.pill .shell-timer-btn:first-child.primary {
+  margin-left: -7px;
+}
+
+.shell-timer-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.05rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.shell-timer-pill-wrap {
+  position: absolute;
+  z-index: 20;
+  top: 12px;
+  left: 60px;
+}
+
+.item-picker {
+  width: min(32rem, calc(100vw - 2rem));
+}
+
+.item-picker-search {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.item-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.item-picker-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0.4rem 0.5rem;
+}
+
+.item-picker-list button:hover,
+.item-picker-list button.active {
+  background: var(--accent-soft);
+}
+
+.item-picker-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-picker-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-timer-assign {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.shell-timer-assign:hover {
+  color: var(--ink);
+}
+
+button.shell-timer-chip {
+  background: none;
+  cursor: pointer;
+}
+
+.shell-timer-idle-label {
+  flex: 1 1 auto;
+}
+
+/* Settings pages: index on the left, one section at a time */
+.settings-sections {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.settings-sections-nav {
+  position: sticky;
+  top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.settings-sections-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-sections-nav button:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.settings-sections-nav button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-sections-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.settings-panel {
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.settings-panel-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Inside a panel the cards are flat sections */
+.settings-panel .workspaces-settings-card {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+.settings-panel .workspaces-settings-card:last-child {
+  border-bottom: 0;
+}
+
+.settings-panel .workspaces-settings-card:only-child > .workspaces-settings-sub {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .settings-sections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .settings-sections-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .settings-sections-nav button {
+    width: auto;
+  }
+}
+
+.properties-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.properties-tabs button {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.properties-tabs button.on {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-panel .settings-block:only-child > h2 {
+  display: none;
+}
+
+.settings-panel .settings-block > h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* One Cancel / Save pair per settings page */
+.settings-page-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }

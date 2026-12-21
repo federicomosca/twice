@@ -1,5 +1,6 @@
 import { getAnyRunningTimer } from '../db/timeAndActivity'
 import { isDesktopApp } from '../db/desktopStore'
+import { isDraftRunning } from './draftTimer'
 
 /** Hidden idle window: flash taskbar after this long with no active tracking. */
 export const IDLE_TRACKING_MS = 23 * 60 * 1000
@@ -73,7 +74,7 @@ export function startIdleTrackingNudge(
   const tick = () => {
     if (stopped) return
     try {
-      if (getAnyRunningTimer()) {
+      if (getAnyRunningTimer() || isDraftRunning()) {
         markActivity()
         return
       }
@@ -92,7 +93,7 @@ export function startIdleTrackingNudge(
   /** Call when the user starts / resumes / pauses / stops a timer. */
   const onTrackingEvent = () => {
     try {
-      if (getAnyRunningTimer()) {
+      if (getAnyRunningTimer() || isDraftRunning()) {
         markActivity()
         return
       }

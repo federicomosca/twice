@@ -13,7 +13,12 @@ import {
 } from './calendarDates.ts'
 import { formatLocalDay } from './formatDate.ts'
 import { defaultItemTypeForTema, defaultStageForTema } from './itemType.ts'
-import { isTemaComplete, temaListStatus } from './itemStatus.ts'
+import {
+  isTemaComplete,
+  temaListStatus,
+  temaStatusIconClass,
+  temaStatusRowClass,
+} from './itemStatus.ts'
 import { matchMarkdownListPrefix } from './notesFormat.ts'
 
 test('normalizeCalendarDay keeps YYYY-MM-DD and strips time', () => {
@@ -93,6 +98,16 @@ test('temaListStatus prefers todo, then in progress, then suspended, then done',
     'suspended',
   )
   assert.equal(temaListStatus([{ status: 'done' }]), 'done')
+})
+
+test('a Tema with no items is grey like a finished one', () => {
+  assert.equal(temaStatusRowClass([]), 'tema-status-empty')
+  assert.equal(temaStatusIconClass([]), 'kind-icon item-icon done')
+  assert.equal(temaStatusRowClass([{ status: 'todo' }]), 'tema-status-todo')
+  assert.equal(
+    temaStatusIconClass([{ status: 'suspended' }]),
+    'kind-icon item-icon suspended',
+  )
 })
 
 test('matchMarkdownListPrefix detects - and 1. lines', () => {

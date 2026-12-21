@@ -77,8 +77,8 @@ jobs:
             Windows desktop release of TWICE.
 
             **Install:** prefer NSIS `-setup.exe` (per-user).
-            **Data:** `%APPDATA%\com.federicomosca.mtco\mtco.sqlite.v5.b64`
-            **Crash log:** `%APPDATA%\com.federicomosca.mtco\mtco.log`
+            **Data:** `%APPDATA%\it.dogs.twice\mtco.sqlite.v5.b64`
+            **Crash log:** `%APPDATA%\it.dogs.twice\mtco.log`
             **Updates:** Settings → Check for updates (public signed releases; no GitHub token).
           releaseDraft: false
           prerelease: false

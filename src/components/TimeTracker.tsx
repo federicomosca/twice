@@ -21,6 +21,7 @@ import {
   type TimerSession,
 } from '../lib/timerSession'
 import { signalTimerActivity } from '../lib/idleTrackingNudge'
+import { guardDraft } from '../lib/draftTimer'
 import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
 import { useI18n } from '../hooks/useI18n'
 import {
@@ -109,6 +110,14 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     reloadTimers()
   }, [subject.kind, subject.id])
 
+  // The shell timer (sidebar) can start / pause / stop this subject's timer.
+  useEffect(() => {
+    const onActivity = () => reloadTimers()
+    window.addEventListener('mtco:timer-activity', onActivity)
+    return () => window.removeEventListener('mtco:timer-activity', onActivity)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subject.kind, subject.id])
+
   useEffect(() => {
     if (!running) return
     setNow(Date.now())
@@ -120,16 +129,17 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     onTimeChanged?.()
   }
 
-  const handleStart = () => {
-    const entry = startTimer(subject)
-    setRunning(entry)
-    setSession(beginRunningSession(subject))
-    setNow(Date.now())
-    setHistory(listTimeEntriesFor(subject))
-    syncTimerTaskbarOverlay()
-    signalTimerActivity()
-    notifyTimeChanged()
-  }
+  const handleStart = () =>
+    guardDraft(() => {
+      const entry = startTimer(subject)
+      setRunning(entry)
+      setSession(beginRunningSession(subject))
+      setNow(Date.now())
+      setHistory(listTimeEntriesFor(subject))
+      syncTimerTaskbarOverlay()
+      signalTimerActivity()
+      notifyTimeChanged()
+    })
 
   const handlePause = () => {
     if (!running) return
@@ -145,17 +155,18 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     notifyTimeChanged()
   }
 
-  const handleResume = () => {
-    const accumulated = session?.accumulatedMs ?? 0
-    const entry = startTimer(subject)
-    setRunning(entry)
-    setSession(markSessionRunning(subject, accumulated))
-    setNow(Date.now())
-    setHistory(listTimeEntriesFor(subject))
-    syncTimerTaskbarOverlay()
-    signalTimerActivity()
-    notifyTimeChanged()
-  }
+  const handleResume = () =>
+    guardDraft(() => {
+      const accumulated = session?.accumulatedMs ?? 0
+      const entry = startTimer(subject)
+      setRunning(entry)
+      setSession(markSessionRunning(subject, accumulated))
+      setNow(Date.now())
+      setHistory(listTimeEntriesFor(subject))
+      syncTimerTaskbarOverlay()
+      signalTimerActivity()
+      notifyTimeChanged()
+    })
 
   const handleStop = () => {
     if (running) stopTimer(running.id)

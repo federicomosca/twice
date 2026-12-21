@@ -4,6 +4,7 @@ import {
 } from '../db/timeAndActivity'
 import { isDesktopApp } from '../db/desktopStore'
 import { loadTimerSession } from './timerSession'
+import { loadDraft } from './draftTimer'
 
 export type TimerOverlayState = 'running' | 'paused' | 'none'
 
@@ -43,8 +44,13 @@ export function syncTimerTaskbarOverlay(): void {
     if (running && entrySubject(running)) {
       state = 'running'
     } else {
-      const session = loadTimerSession()
-      if (session?.status === 'paused') state = 'paused'
+      const draft = loadDraft()
+      if (draft) {
+        state = draft.runningSince ? 'running' : 'paused'
+      } else {
+        const session = loadTimerSession()
+        if (session?.status === 'paused') state = 'paused'
+      }
     }
   } catch {
     state = 'none'

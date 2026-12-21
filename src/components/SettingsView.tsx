@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { getStorageKey } from '../db/client'
 import {
   getDesktopDataDir,
   isDesktopApp,
@@ -62,6 +61,11 @@ import {
   workspaceShowsTimeNav,
 } from '../db/queries'
 import { IconMoon, IconSun } from './KindIcons'
+import {
+  SettingsPageActions,
+  SettingsSections,
+  useSectionDraft,
+} from './settingsSection'
 import { SettingsChipGroup } from './SettingsChips'
 
 type Props = {
@@ -76,32 +80,37 @@ type Props = {
 
 export function SettingsView({
   onBack,
-  theme,
-  onThemeChange,
+  theme: savedTheme,
+  onThemeChange: applyTheme,
   onUpdateCheckResult,
   workspaceSettings,
 }: Props) {
   const { lang, t } = useI18n()
-  const { spellcheck, setSpellcheck } = useSpellcheck()
-  const { openOnCreate, setOpenOnCreate } = useOpenOnCreate()
-  const { closeBehavior, setCloseBehavior } = useCloseBehavior()
-  const { officeArrivalPrompt, setOfficeArrivalPrompt } =
-    useOfficeArrivalPrompt()
-  const { defaultPage, setDefaultPage } = useDefaultPage()
-  const { workspaceMode, setWorkspaceMode } = useWorkspaceMode()
-  const { idleTaskbarFlash, setIdleTaskbarFlash } = useIdleTaskbarFlash()
-  const { openAtLogin, setOpenAtLogin } = useOpenAtLogin()
+  const { spellcheck: savedSpellcheck, setSpellcheck: applySpellcheck } =
+    useSpellcheck()
+  const { openOnCreate: savedOpenOnCreate, setOpenOnCreate: applyOpenOnCreate } =
+    useOpenOnCreate()
+  const { closeBehavior: savedCloseBehavior, setCloseBehavior: applyCloseBehavior } =
+    useCloseBehavior()
+  const {
+    officeArrivalPrompt: savedOfficeArrival,
+    setOfficeArrivalPrompt: applyOfficeArrival,
+  } = useOfficeArrivalPrompt()
+  const { defaultPage: savedDefaultPage, setDefaultPage: applyDefaultPage } =
+    useDefaultPage()
+  const { workspaceMode: savedWorkspaceMode, setWorkspaceMode: applyWorkspaceMode } =
+    useWorkspaceMode()
+  const { idleTaskbarFlash: savedIdleFlash, setIdleTaskbarFlash: applyIdleFlash } =
+    useIdleTaskbarFlash()
+  const { openAtLogin: savedOpenAtLogin, setOpenAtLogin: applyOpenAtLogin } =
+    useOpenAtLogin()
   const [loadMsg, setLoadMsg] = useState<string | null>(null)
   const [dataDir, setDataDir] = useState<string | null>(null)
   const [logPath, setLogPath] = useState<string | null>(null)
   const [appVersion, setAppVersion] = useState('…')
-  const [checkOnStartup, setCheckOnStartup] = useState(() => loadCheckOnStartup())
   const [updateBusy, setUpdateBusy] = useState(false)
   const [updateMsg, setUpdateMsg] = useState<string | null>(null)
   const [exportBusy, setExportBusy] = useState(false)
-  const [exportAllEncrypt, setExportAllEncrypt] = useState(() =>
-    loadExportAllEncryptPref(),
-  )
   const [exportPasswordOpen, setExportPasswordOpen] = useState(false)
   const [exportPasswordError, setExportPasswordError] = useState<string | null>(
     null,
@@ -110,6 +119,68 @@ export function SettingsView({
     null,
   )
   const desktop = isDesktopApp()
+
+  // Every preference on this page is a draft: nothing applies until Save.
+  const saved = {
+    theme: savedTheme,
+    spellcheck: savedSpellcheck,
+    openOnCreate: savedOpenOnCreate,
+    closeBehavior: savedCloseBehavior,
+    officeArrivalPrompt: savedOfficeArrival,
+    defaultPage: savedDefaultPage,
+    workspaceMode: savedWorkspaceMode,
+    idleTaskbarFlash: savedIdleFlash,
+    openAtLogin: savedOpenAtLogin,
+    checkOnStartup: loadCheckOnStartup(),
+    exportAllEncrypt: loadExportAllEncryptPref(),
+  }
+  const prefs = useSectionDraft(saved)
+  const [, bumpSaved] = useState(0)
+  const {
+    theme,
+    spellcheck,
+    openOnCreate,
+    closeBehavior,
+    officeArrivalPrompt,
+    defaultPage,
+    workspaceMode,
+    idleTaskbarFlash,
+    openAtLogin,
+    checkOnStartup,
+    exportAllEncrypt,
+  } = prefs.draft
+  const patch = (next: Partial<typeof saved>) =>
+    prefs.setDraft((d) => ({ ...d, ...next }))
+  const onThemeChange = (v: ThemeMode) => patch({ theme: v })
+  const setSpellcheck = (v: boolean) => patch({ spellcheck: v })
+  const setOpenOnCreate = (v: boolean) => patch({ openOnCreate: v })
+  const setCloseBehavior = (v: CloseBehavior) => patch({ closeBehavior: v })
+  const setOfficeArrivalPrompt = (v: boolean) => patch({ officeArrivalPrompt: v })
+  const setDefaultPage = (v: DefaultPageKind) => patch({ defaultPage: v })
+  const setWorkspaceMode = (v: WorkspaceMode) => patch({ workspaceMode: v })
+  const setIdleTaskbarFlash = (v: boolean) => patch({ idleTaskbarFlash: v })
+  const setOpenAtLogin = (v: boolean) => patch({ openAtLogin: v })
+  const setCheckOnStartup = (v: boolean) => patch({ checkOnStartup: v })
+  const setExportAllEncrypt = (v: boolean) => patch({ exportAllEncrypt: v })
+  const savePrefs = () =>
+    prefs.save((d) => {
+      if (d.theme !== saved.theme) applyTheme(d.theme)
+      if (d.spellcheck !== saved.spellcheck) applySpellcheck(d.spellcheck)
+      if (d.openOnCreate !== saved.openOnCreate) applyOpenOnCreate(d.openOnCreate)
+      if (d.closeBehavior && d.closeBehavior !== saved.closeBehavior)
+        applyCloseBehavior(d.closeBehavior)
+      if (d.officeArrivalPrompt !== saved.officeArrivalPrompt)
+        applyOfficeArrival(d.officeArrivalPrompt)
+      if (d.defaultPage !== saved.defaultPage) applyDefaultPage(d.defaultPage)
+      if (d.workspaceMode !== saved.workspaceMode) applyWorkspaceMode(d.workspaceMode)
+      if (d.idleTaskbarFlash !== saved.idleTaskbarFlash)
+        applyIdleFlash(d.idleTaskbarFlash)
+      if (d.openAtLogin !== saved.openAtLogin) applyOpenAtLogin(d.openAtLogin)
+      if (d.checkOnStartup !== saved.checkOnStartup) saveCheckOnStartup(d.checkOnStartup)
+      if (d.exportAllEncrypt !== saved.exportAllEncrypt)
+        saveExportAllEncryptPref(d.exportAllEncrypt)
+      bumpSaved((n) => n + 1)
+    })
 
   useEffect(() => {
     if (!desktop) return
@@ -245,372 +316,368 @@ export function SettingsView({
       </header>
 
       <div className="settings-one-col">
-        <section className="moc-section" style={{ borderTop: 0, paddingTop: 0, marginTop: 0 }}>
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.about')}</h2>
-            <p className="muted small">
-              <strong>TWICE</strong>
-              {desktop ? (
+        <SettingsSections
+          sections={[
+            {
+              id: 'general',
+              label: 'General',
+              content: (
                 <>
-                  {' '}
-                  <code>v{appVersion}</code>
-                </>
-              ) : null}
-              . {t('settings.aboutBody')}
-            </p>
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.appearance')}</h2>
-            <p className="muted small">{t('settings.appearanceHint')}</p>
-            <div
-              className="settings-chips"
-              role="radiogroup"
-              aria-label={t('settings.appearance')}
-            >
-              {(
-                [
-                  {
-                    value: 'light' as ThemeMode,
-                    label: t('common.light'),
-                    Icon: IconSun,
-                  },
-                  {
-                    value: 'dark' as ThemeMode,
-                    label: t('common.dark'),
-                    Icon: IconMoon,
-                  },
-                ] as const
-              ).map((opt) => {
-                const on = theme === opt.value
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={opt.label}
-                    title={opt.label}
-                    className={
-                      on
-                        ? 'settings-chip settings-chip-icon on'
-                        : 'settings-chip settings-chip-icon'
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.about')}</h2>
+                  <p className="muted small">
+                    <strong>TWICE</strong>
+                    {desktop ? (
+                      <>
+                        {' '}
+                        <code>v{appVersion}</code>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.defaultPage')}</h2>
+                  <div className="settings-select-field">
+                    <select
+                      aria-label={t('settings.defaultPage')}
+                      value={
+                        pageOptions.includes(defaultPage) ? defaultPage : 'schematic'
+                      }
+                      onChange={(e) =>
+                        setDefaultPage(e.target.value as DefaultPageKind)
+                      }
+                    >
+                      {pageOptions.map((page) => (
+                        <option key={page} value={page}>
+                          {defaultPageLabel(lang, page)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.workspaceMode')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.workspaceMode')}
+                    value={workspaceMode}
+                    onChange={(next) => setWorkspaceMode(next as WorkspaceMode)}
+                    options={
+                      [
+                        {
+                          value: 'single' as WorkspaceMode,
+                          label: t('settings.workspaceMode.single'),
+                        },
+                        {
+                          value: 'multi' as WorkspaceMode,
+                          label: t('settings.workspaceMode.multi'),
+                        },
+                      ] as const
                     }
-                    onClick={() => onThemeChange(opt.value)}
-                  >
-                    <opt.Icon className="kind-icon" />
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.openOnCreate')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.openOnCreate')}
+                    value={openOnCreate}
+                    onChange={setOpenOnCreate}
+                    options={
+                      [
+                        {
+                          value: true,
+                          label: t('common.on'),
+                          title: t('settings.openOnCreate.onTitle'),
+                        },
+                        {
+                          value: false,
+                          label: t('common.off'),
+                          title: t('settings.openOnCreate.offTitle'),
+                        },
+                      ] as const
+                    }
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.replayTutorial')}</h2>
+                  <button type="button" onClick={requestTutorialStart}>
+                    {t('settings.replayTutorialButton')}
                   </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.defaultPage')}</h2>
-            <p className="muted small">{t('settings.defaultPageHint')}</p>
-            <div className="settings-select-field">
-              <select
-                aria-label={t('settings.defaultPage')}
-                value={
-                  pageOptions.includes(defaultPage) ? defaultPage : 'schematic'
-                }
-                onChange={(e) =>
-                  setDefaultPage(e.target.value as DefaultPageKind)
-                }
-              >
-                {pageOptions.map((page) => (
-                  <option key={page} value={page}>
-                    {defaultPageLabel(lang, page)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.workspaceMode')}</h2>
-            <p className="muted small">{t('settings.workspaceModeHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.workspaceMode')}
-              value={workspaceMode}
-              onChange={(next) => setWorkspaceMode(next as WorkspaceMode)}
-              options={
-                [
-                  {
-                    value: 'single' as WorkspaceMode,
-                    label: t('settings.workspaceMode.single'),
-                  },
-                  {
-                    value: 'multi' as WorkspaceMode,
-                    label: t('settings.workspaceMode.multi'),
-                  },
-                ] as const
-              }
-            />
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.idleFlash')}</h2>
-            <p className="muted small">{t('settings.idleFlashHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.idleFlash')}
-              value={idleTaskbarFlash}
-              onChange={setIdleTaskbarFlash}
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.officeArrival')}</h2>
-            <p className="muted small">{t('settings.officeArrivalHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.officeArrival')}
-              value={officeArrivalPrompt}
-              onChange={setOfficeArrivalPrompt}
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.openOnCreate')}</h2>
-            <p className="muted small">{t('settings.openOnCreateHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.openOnCreate')}
-              value={openOnCreate}
-              onChange={setOpenOnCreate}
-              options={
-                [
-                  {
-                    value: true,
-                    label: t('common.on'),
-                    title: t('settings.openOnCreate.onTitle'),
-                  },
-                  {
-                    value: false,
-                    label: t('common.off'),
-                    title: t('settings.openOnCreate.offTitle'),
-                  },
-                ] as const
-              }
-            />
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.replayTutorial')}</h2>
-            <p className="muted small">{t('settings.replayTutorialHint')}</p>
-            <button type="button" onClick={requestTutorialStart}>
-              {t('settings.replayTutorialButton')}
-            </button>
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.spellcheck')}</h2>
-            <p className="muted small">{t('settings.spellcheckHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.spellcheck')}
-              value={spellcheck}
-              onChange={setSpellcheck}
-              options={
-                [
-                  {
-                    value: false,
-                    label: t('common.off'),
-                    title: t('settings.spellcheck.offTitle'),
-                  },
-                  {
-                    value: true,
-                    label: t('common.on'),
-                    title: t('settings.spellcheck.onTitle'),
-                  },
-                ] as const
-              }
-            />
-          </div>
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.openAtLogin')}</h2>
-            <p className="muted small">{t('settings.openAtLoginHint')}</p>
-            <SettingsChipGroup
-              label={t('settings.openAtLogin')}
-              value={openAtLogin}
-              onChange={setOpenAtLogin}
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-          </div>
-
-          {desktop ? (
-            <div className="settings-block workspaces-settings-card">
-              <h2>{t('settings.closeWindow')}</h2>
-              <p className="muted small">{t('settings.closeWindowHint')}</p>
-              <SettingsChipGroup
-                label={t('settings.closeWindow')}
-                value={(closeBehavior ?? '') as CloseBehavior}
-                onChange={setCloseBehavior}
-                options={
-                  [
-                    {
-                      value: 'background' as const,
-                      label: t('settings.close.background'),
-                      title: t('settings.close.backgroundTitle'),
-                    },
-                    {
-                      value: 'quit' as const,
-                      label: t('settings.close.quit'),
-                      title: t('settings.close.quitTitle'),
-                    },
-                  ] as const
-                }
-              />
-            </div>
-          ) : null}
-
-          {desktop ? (
-            <div className="settings-block workspaces-settings-card">
-              <h2>{t('settings.updates')}</h2>
-              <p className="muted small">
-                App version <code>v{appVersion}</code>. Checks public GitHub Releases
-                (signed installers; no token required). Or open Releases in the
-                browser.
-              </p>
-              <div className="settings-data-actions">
-                <button
-                  type="button"
-                  disabled={updateBusy}
-                  onClick={() => void runUpdateCheck()}
-                >
-                  {updateBusy ? 'Checking…' : 'Check for updates'}
-                </button>
-                {pendingUpdate?.status === 'available' ? (
-                  <button
-                    type="button"
-                    disabled={updateBusy}
-                    onClick={() => void runInstallUpdate()}
+                </div>
+                </>
+              ),
+            },
+            {
+              id: 'appearance',
+              label: t('settings.appearance'),
+              content: (
+                <>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.appearance')}</h2>
+                  <div
+                    className="settings-chips"
+                    role="radiogroup"
+                    aria-label={t('settings.appearance')}
                   >
-                    Download &amp; install
-                  </button>
+                    {(
+                      [
+                        {
+                          value: 'light' as ThemeMode,
+                          label: t('common.light'),
+                          Icon: IconSun,
+                        },
+                        {
+                          value: 'dark' as ThemeMode,
+                          label: t('common.dark'),
+                          Icon: IconMoon,
+                        },
+                      ] as const
+                    ).map((opt) => {
+                      const on = theme === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          aria-label={opt.label}
+                          title={opt.label}
+                          className={
+                            on
+                              ? 'settings-chip settings-chip-icon on'
+                              : 'settings-chip settings-chip-icon'
+                          }
+                          onClick={() => onThemeChange(opt.value)}
+                        >
+                          <opt.Icon className="kind-icon" />
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.spellcheck')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.spellcheck')}
+                    value={spellcheck}
+                    onChange={setSpellcheck}
+                    options={
+                      [
+                        {
+                          value: false,
+                          label: t('common.off'),
+                          title: t('settings.spellcheck.offTitle'),
+                        },
+                        {
+                          value: true,
+                          label: t('common.on'),
+                          title: t('settings.spellcheck.onTitle'),
+                        },
+                      ] as const
+                    }
+                  />
+                </div>
+                </>
+              ),
+            },
+            {
+              id: 'behaviour',
+              label: 'Behaviour',
+              content: (
+                <>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.idleFlash')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.idleFlash')}
+                    value={idleTaskbarFlash}
+                    onChange={setIdleTaskbarFlash}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.officeArrival')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.officeArrival')}
+                    value={officeArrivalPrompt}
+                    onChange={setOfficeArrivalPrompt}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.openAtLogin')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.openAtLogin')}
+                    value={openAtLogin}
+                    onChange={setOpenAtLogin}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                {desktop ? (
+                  <div className="settings-block workspaces-settings-card">
+                    <h2>{t('settings.closeWindow')}</h2>
+                    <SettingsChipGroup
+                      label={t('settings.closeWindow')}
+                      value={(closeBehavior ?? '') as CloseBehavior}
+                      onChange={setCloseBehavior}
+                      options={
+                        [
+                          {
+                            value: 'background' as const,
+                            label: t('settings.close.background'),
+                            title: t('settings.close.backgroundTitle'),
+                          },
+                          {
+                            value: 'quit' as const,
+                            label: t('settings.close.quit'),
+                            title: t('settings.close.quitTitle'),
+                          },
+                        ] as const
+                      }
+                    />
+                  </div>
                 ) : null}
-                <button type="button" className="ghost" onClick={openReleasesPage}>
-                  Open Releases…
-                </button>
-              </div>
-              {updateMsg ? <p className="muted small">{updateMsg}</p> : null}
-              <p className="muted small" style={{ marginTop: '0.75rem' }}>
-                Check on startup — quiet check when the desktop app opens.
-              </p>
-              <SettingsChipGroup
-                label="Check on startup"
-                value={checkOnStartup}
-                onChange={(on) => {
-                  setCheckOnStartup(on)
-                  saveCheckOnStartup(on)
-                }}
-                options={
-                  [
-                    { value: true, label: t('common.on') },
-                    { value: false, label: t('common.off') },
-                  ] as const
-                }
-              />
-            </div>
-          ) : null}
-
-          <div className="settings-block workspaces-settings-card">
-            <h2>{t('settings.data')}</h2>
-            <p className="muted small">
-              {desktop ? (
-                <>
-                  Each vault is a separate local store (sql.js dump under
-                  AppData <code>workspaces/&lt;id&gt;</code>). Nothing is synced to
-                  the cloud. Manage, encrypt, and import/export vaults from
-                  Vault settings. Browser (Vite) localStorage is a separate
-                  store.
                 </>
-              ) : (
+              ),
+            },
+            {
+              id: 'updates',
+              label: t('settings.updates'),
+              content: (
                 <>
-                  Each vault is a separate store in this browser (
-                  <code>localStorage</code> key{' '}
-                  <code>{getStorageKey()}</code>). Registry:{' '}
-                  <code>mtco.workspaces.v1</code>. Manage vaults from Vault
-                  settings. Origin matters:{' '}
-                  <code>http://127.0.0.1:5173</code> ≠{' '}
-                  <code>http://localhost:5173</code>.
+                {desktop ? (
+                  <div className="settings-block workspaces-settings-card">
+                    <h2>{t('settings.updates')}</h2>
+                    <p className="muted small">
+                      App version <code>v{appVersion}</code>
+                    </p>
+                    <div className="settings-data-actions">
+                      <button
+                        type="button"
+                        disabled={updateBusy}
+                        onClick={() => void runUpdateCheck()}
+                      >
+                        {updateBusy ? 'Checking…' : 'Check for updates'}
+                      </button>
+                      {pendingUpdate?.status === 'available' ? (
+                        <button
+                          type="button"
+                          disabled={updateBusy}
+                          onClick={() => void runInstallUpdate()}
+                        >
+                          Download &amp; install
+                        </button>
+                      ) : null}
+                      <button type="button" className="ghost" onClick={openReleasesPage}>
+                        Open Releases…
+                      </button>
+                    </div>
+                    {updateMsg ? <p className="muted small">{updateMsg}</p> : null}
+                    <p className="muted small" style={{ marginTop: '0.75rem' }}>
+                      Check on startup
+                    </p>
+                    <SettingsChipGroup
+                      label="Check on startup"
+                      value={checkOnStartup}
+                      onChange={(on) => {
+                        setCheckOnStartup(on)
+                      }}
+                      options={
+                        [
+                          { value: true, label: t('common.on') },
+                          { value: false, label: t('common.off') },
+                        ] as const
+                      }
+                    />
+                  </div>
+                ) : null}
                 </>
-              )}
-            </p>
-            {desktop && dataDir ? (
-              <p className="muted small">
-                Data folder: <code>{dataDir}</code>
-                <br />
-                Active vault: <code>{getActiveWorkspace().name}</code>
-                <br />
-                Database file:{' '}
-                <code>
-                  workspaces\{workspaceFolderName(getActiveWorkspace().id)}
-                  \mtco.sqlite.v5.b64
-                </code>
-                <br />
-                Crash log:{' '}
-                <code>{logPath ?? `${dataDir}\\mtco.log`}</code>
-              </p>
-            ) : null}
+              ),
+            },
+            {
+              id: 'data',
+              label: t('settings.data'),
+              content: (
+                <>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.data')}</h2>
+                  {desktop && dataDir ? (
+                    <p className="muted small">
+                      Data folder: <code>{dataDir}</code>
+                      <br />
+                      Active vault: <code>{getActiveWorkspace().name}</code>
+                      <br />
+                      Database file:{' '}
+                      <code>
+                        workspaces\{workspaceFolderName(getActiveWorkspace().id)}
+                        \mtco.sqlite.v5.b64
+                      </code>
+                      <br />
+                      Crash log:{' '}
+                      <code>{logPath ?? `${dataDir}\\mtco.log`}</code>
+                    </p>
+                  ) : null}
 
-            <p className="muted small" style={{ marginTop: '1rem' }}>
-              {t('settings.encryptAllHint')}
-            </p>
-            <SettingsChipGroup
-              label={t('settings.encrypt')}
-              value={exportAllEncrypt}
-              onChange={(on) => {
-                setExportAllEncrypt(on)
-                saveExportAllEncryptPref(on)
-              }}
-              options={
-                [
-                  { value: true, label: t('common.on') },
-                  { value: false, label: t('common.off') },
-                ] as const
-              }
-            />
-            <p className="muted small" style={{ marginTop: '1rem' }}>
-              {t('settings.exportAllHint')}
-            </p>
-            <div className="settings-data-actions">
-              <button
-                type="button"
-                disabled={exportBusy}
-                onClick={() => {
-                  if (exportAllEncrypt) {
-                    setExportPasswordError(null)
-                    setExportPasswordOpen(true)
-                    return
-                  }
-                  void exportAllWorkspaces()
-                }}
-              >
-                {exportBusy
-                  ? t('settings.exportAllBusy')
-                  : t('settings.exportAll')}
-              </button>
-            </div>
-            {loadMsg ? <p className="muted small">{loadMsg}</p> : null}
-          </div>
-        </section>
+                  <p className="muted small" style={{ marginTop: '1rem' }}>
+                    {t('settings.encrypt')}
+                  </p>
+                  <SettingsChipGroup
+                    label={t('settings.encrypt')}
+                    value={exportAllEncrypt}
+                    onChange={(on) => {
+                      setExportAllEncrypt(on)
+                    }}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                  <div className="settings-data-actions">
+                    <button
+                      type="button"
+                      disabled={exportBusy}
+                      onClick={() => {
+                        if (exportAllEncrypt) {
+                          setExportPasswordError(null)
+                          setExportPasswordOpen(true)
+                          return
+                        }
+                        void exportAllWorkspaces()
+                      }}
+                    >
+                      {exportBusy
+                        ? t('settings.exportAllBusy')
+                        : t('settings.exportAll')}
+                    </button>
+                  </div>
+                  {loadMsg ? <p className="muted small">{loadMsg}</p> : null}
+                </div>
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
+      <SettingsPageActions
+        dirty={prefs.dirty}
+        onSave={savePrefs}
+        onCancel={prefs.cancel}
+      />
     </div>
   )
 }

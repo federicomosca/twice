@@ -986,8 +986,61 @@ fn flash_taskbar_tray(window: &tauri::WebviewWindow, count: u32) -> Result<(), S
     Ok(())
 }
 
+/// Copy a folder tree. `strict` stops at the first error; otherwise files that
+/// cannot be copied (e.g. locked by a running app) are skipped.
+#[cfg(windows)]
+fn copy_dir_all(src: &std::path::Path, dst: &std::path::Path, strict: bool) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        let result = if entry.file_type()?.is_dir() {
+            copy_dir_all(&from, &to, strict)
+        } else {
+            fs::copy(&from, &to).map(|_| ())
+        };
+        if let Err(e) = result {
+            if strict {
+                return Err(e);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The app identifier changed from `com.federicomosca.mtco` to `it.dogs.twice`,
+/// which moves the data folders. Copy (never move) the old ones once, before the
+/// window opens: vault files in %APPDATA% and the webview profile (workspace
+/// registry, preferences) in %LOCALAPPDATA%. The old folders stay as a backup.
+#[cfg(windows)]
+fn migrate_legacy_identifier_data() {
+    const OLD: &str = "com.federicomosca.mtco";
+    const NEW: &str = "it.dogs.twice";
+    for (var, strict) in [("APPDATA", true), ("LOCALAPPDATA", false)] {
+        let Some(base) = std::env::var_os(var).map(PathBuf::from) else {
+            continue;
+        };
+        let (old, new) = (base.join(OLD), base.join(NEW));
+        if !old.is_dir() || new.exists() {
+            continue;
+        }
+        // Copy next to the target and rename at the end, so a failed copy never
+        // leaves a half-filled data folder that would be taken as the real one.
+        let tmp = base.join(format!("{NEW}.migrating"));
+        let _ = fs::remove_dir_all(&tmp);
+        if copy_dir_all(&old, &tmp, strict).is_ok() {
+            let _ = fs::rename(&tmp, &new);
+        } else {
+            let _ = fs::remove_dir_all(&tmp);
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(windows)]
+    migrate_legacy_identifier_data();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())

@@ -11,7 +11,7 @@ type Props = {
 }
 
 /**
- * Priority affordance — colored diamond icons from Federico’s SVG Repo /
+ * Priority affordance — colored diamond icons from an SVG Repo /
  * Icons8 flat-color PNGs (level 1 red!, 2 yellow···, 3 green↓).
  */
 export function PriorityMark({
