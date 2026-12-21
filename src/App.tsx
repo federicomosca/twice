@@ -193,6 +193,7 @@ import {
   type ShortcutCreate,
 } from './hooks/useAppShortcuts'
 import { useTheme } from './hooks/useTheme'
+import { IconSidebarToggle } from './components/KindIcons'
 import { useBoolPref } from './hooks/useBoolPref'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
@@ -1320,17 +1321,20 @@ const handleRenameWorkspace = useCallback(
 
   return (
     <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
-      <button
-        type="button"
-        className="sidebar-toggle"
-        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-        title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-        aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
-        aria-expanded={!sidebarCollapsed}
-      >
-        {sidebarCollapsed ? '›' : '‹'}
-      </button>
+      {sidebarCollapsed ? (
+        <button
+          type="button"
+          className="nav-icon-btn sidebar-reopen"
+          onClick={() => setSidebarCollapsed(false)}
+          title="Show sidebar"
+          aria-label="Show sidebar"
+          aria-expanded={false}
+        >
+          <IconSidebarToggle />
+        </button>
+      ) : null}
       <Sidebar
+        onToggleCollapse={() => setSidebarCollapsed(true)}
         tree={tree}
         unassignedProjects={unassignedProjects}
         selection={selection}

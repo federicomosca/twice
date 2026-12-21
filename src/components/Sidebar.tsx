@@ -37,6 +37,7 @@ import {
   IconPlus,
   IconPickup,
   IconSettings,
+  IconSidebarToggle,
   IconTema,
   IconTimeline,
   IconTreeCollapsed,
@@ -92,6 +93,7 @@ type Props = {
   onSwitchWorkspace?: (id: string) => void
   /** Multi picklist “+ New workspace”. */
   onCreateWorkspace?: () => void
+  onToggleCollapse?: () => void
   workspaceBusy?: boolean
 }
 
@@ -454,6 +456,7 @@ export function Sidebar({
   activeWorkspaceId,
   onSwitchWorkspace,
   onCreateWorkspace,
+  onToggleCollapse,
   workspaceBusy = false,
 }: Props) {
   const { t } = useI18n()
@@ -639,6 +642,17 @@ export function Sidebar({
               draggable={false}
             />
           </button>
+          {onToggleCollapse ? (
+            <button
+              type="button"
+              className="nav-icon-btn"
+              onClick={onToggleCollapse}
+              title="Hide sidebar"
+              aria-label="Hide sidebar"
+            >
+              <IconSidebarToggle />
+            </button>
+          ) : null}
           {showMultiPick ? (
             <select
               className="brand-workspace-select"
