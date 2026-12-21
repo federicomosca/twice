@@ -6,6 +6,13 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 1.4.5 — 2026-12-21
+
+Window title bar in app colors, thin neon accents on the dark theme.
+
+- **New** The window title bar now matches the app theme, with its own minimize, maximize and close buttons.
+- **Improved** Dark theme keeps its neutral background and gains thin neon accents on the active tile, Hot projects and focused fields.
+
 ## 1.4.4 — 2026-12-21
 
 Books in Learn, new logo, sidebar toggle next to the logo.

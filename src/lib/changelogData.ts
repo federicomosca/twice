@@ -23,6 +23,21 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.5',
+    date: '2026-12-21',
+    summary: 'Window title bar in app colors, thin neon accents on the dark theme.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'The window title bar now matches the app theme, with its own minimize, maximize and close buttons.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Dark theme keeps its neutral background and gains thin neon accents on the active tile, Hot projects and focused fields.',
+      },
+    ],
+  },
+  {
     version: '1.4.4',
     date: '2026-12-21',
     summary: 'Books in Learn, new logo, sidebar toggle next to the logo.',
