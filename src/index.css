@@ -202,6 +202,42 @@ a {
   color: var(--muted);
 }
 
+/* Vault that cannot be read at start-up */
+.vault-error {
+  max-width: 34rem;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.vault-error h1 {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.vault-error ul {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+}
+
+.vault-error li {
+  margin-bottom: 0.35rem;
+}
+
+.vault-error-detail {
+  margin: 0.2rem 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.vault-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 .boot-brand {
   font-size: 1.6rem;
   font-weight: 600;
@@ -5250,6 +5286,81 @@ kbd {
   color: var(--ink);
 }
 
+/* Latest changes not on disk: stays until a save succeeds */
+.save-error {
+  position: fixed;
+  top: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(720px, 92vw);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--priority);
+  border-left-width: 5px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+}
+
+.save-error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.save-error-detail {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.save-error button {
+  flex: none;
+}
+
+/* Sidebar footer: time of the last live copy */
+.live-copy-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.live-copy-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4f8f6e;
+}
+
+.live-copy-line.waiting .live-copy-dot {
+  background: #c9a227;
+}
+
+.live-copy-line.failed {
+  color: var(--priority);
+}
+
+.live-copy-line.failed .live-copy-dot {
+  background: var(--priority);
+}
+
 .flash-toast {
   position: fixed;
   bottom: 0.85rem;
@@ -6058,6 +6169,31 @@ body.has-titlebar .app-shell { padding-top: 4px; }
   margin: 0;
   color: var(--danger, #c0392b);
   font-size: 0.82rem;
+}
+
+/* Vault settings: team address book */
+.team-people {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.team-people li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) 6.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.team-people-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.team-people-you {
+  text-align: center;
 }
 
 /* Shell time tracker (sidebar row + collapsed pill) */

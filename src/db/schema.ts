@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS temi (
   end_date TEXT,
   /** Local datetime; date-only stored as T00:00:00. Manual. */
   due_at TEXT,
+  /** 1 = shown on the team dashboard; new items inherit it. */
+  shared INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT ''
 );
@@ -100,6 +102,8 @@ CREATE TABLE IF NOT EXISTS items (
   end_date TEXT,
   /** Manual due datetime; date-only is T00:00:00; not later than parent Tema due. */
   due_at TEXT,
+  /** 1 = shown on the team dashboard. */
+  shared INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -242,6 +246,25 @@ CREATE TABLE IF NOT EXISTS item_relations (
 
 CREATE INDEX IF NOT EXISTS idx_item_relations_a ON item_relations(item_a_id);
 CREATE INDEX IF NOT EXISTS idx_item_relations_b ON item_relations(item_b_id);
+
+/** Address book of the team: names to assign work to, not user accounts. */
+CREATE TABLE IF NOT EXISTS people (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT '',
+  /** 1 = the owner of this vault (one row at most). */
+  is_me INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+/** Who works on a Tema or Item. No rows = inherited (see db/people.ts). */
+CREATE TABLE IF NOT EXISTS assignments (
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('tema', 'item')),
+  owner_id TEXT NOT NULL,
+  person_id TEXT NOT NULL,
+  PRIMARY KEY (owner_kind, owner_id, person_id)
+);
 
 /**
  * Documents imported into a project — bytes stay in the local vault only.

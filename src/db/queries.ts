@@ -5,6 +5,7 @@ import {
   parseSalMarkdown,
 } from '../lib/salMarkdown'
 import { getDatabase, persistDatabase } from './client'
+import { deleteAssignments } from './people'
 import { parseCrmArtifact } from '../lib/crmArtifact'
 import { intToPriority, priorityToInt } from '../lib/itemPriority'
 import {
@@ -393,6 +394,7 @@ function mapTema(r: Record<string, SqlValue>): Tema {
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
     due_at: mapDueDay(r.due_at),
+    shared: Number(r.shared ?? 0) === 1,
     created_at,
     updated_at: updated,
   }
@@ -417,6 +419,7 @@ function mapItem(r: Record<string, SqlValue>): Item {
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
     due_at: mapDueDay(r.due_at),
+    shared: Number(r.shared ?? 0) === 1,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
@@ -729,6 +732,7 @@ export function updateTema(
       | 'tema_type'
       | 'due_at'
       | 'priority'
+      | 'shared'
     >
   >,
 ): Tema {
@@ -743,7 +747,7 @@ export function updateTema(
   next.due_at = normalizeCalendarDateTime(next.due_at)
   const db = getDatabase()
   db.run(
-    `UPDATE temi SET title = :title, notes = :notes, stage = :stage, tema_type = :tema_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE temi SET title = :title, notes = :notes, stage = :stage, tema_type = :tema_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, shared = :shared, updated_at = :updated_at WHERE id = :id`,
     {
       ':id': id,
       ':title': next.title,
@@ -754,9 +758,17 @@ export function updateTema(
       ':start_date': next.start_date,
       ':end_date': next.end_date,
       ':due_at': next.due_at,
+      ':shared': next.shared ? 1 : 0,
       ':updated_at': next.updated_at,
     },
   )
+  if (patch.shared !== undefined) {
+    // The Tema switch covers every item in it; single items can still differ.
+    db.run(`UPDATE items SET shared = :shared WHERE tema_id = :id`, {
+      ':shared': next.shared ? 1 : 0,
+      ':id': id,
+    })
+  }
   clampItemsDueToTema(id, next.due_at)
   persistDatabase()
   return getTema(id)!
@@ -817,6 +829,8 @@ export function deleteTema(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
+  deleteAssignments('tema', [id])
+  deleteAssignments('item', itemIds)
   db.run(`DELETE FROM items WHERE tema_id = :id`, { ':id': id })
   db.run(`DELETE FROM temi WHERE id = :id`, { ':id': id })
   persistDatabase()
@@ -867,10 +881,10 @@ export function createItem(input: {
   db.run(
     `INSERT INTO items (
       id, project_id, tema_id, title, body, status,
-      item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at
+      item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, shared, created_at, updated_at
     ) VALUES (
       :id, :project_id, :tema_id, :title, :body, :status,
-      :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :created_at, :updated_at
+      :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :shared, :created_at, :updated_at
     )`,
     {
       ':id': id,
@@ -887,12 +901,31 @@ export function createItem(input: {
       ':source_item_id': input.source_item_id ?? null,
       ':start_at': created_at,
       ':due_at': clampDueToParent(input.due_at, tema?.due_at ?? null),
+      ':shared': tema?.shared ? 1 : 0,
       ':created_at': created_at,
       ':updated_at': created_at,
     },
   )
   persistDatabase()
   return getItem(id)!
+}
+
+/** Items marked for the team dashboard, with where they belong. */
+export function listSharedItems(): Array<{
+  item: Item
+  tema: Tema | null
+  project: Project
+}> {
+  const items = allRows(
+    `SELECT items.* FROM items
+     JOIN projects ON projects.id = items.project_id
+     WHERE items.shared = 1 AND projects.archived = 0`,
+  ).map(mapItem)
+  return sortItems(items).map((item) => ({
+    item,
+    tema: item.tema_id ? getTema(item.tema_id) : null,
+    project: getProject(item.project_id)!,
+  }))
 }
 
 export function updateItem(
@@ -911,6 +944,7 @@ export function updateItem(
       | 'tema_id'
       | 'end_at'
       | 'due_at'
+      | 'shared'
     >
   >,
 ): Item {
@@ -962,6 +996,7 @@ export function updateItem(
       start_date = :start_date,
       end_date = :end_date,
       due_at = :due_at,
+      shared = :shared,
       updated_at = :updated_at
      WHERE id = :id`,
     {
@@ -979,6 +1014,7 @@ export function updateItem(
       ':start_date': next.start_date,
       ':end_date': next.end_date,
       ':due_at': next.due_at,
+      ':shared': next.shared ? 1 : 0,
       ':updated_at': next.updated_at,
     },
   )
@@ -998,6 +1034,7 @@ export function deleteItem(id: string): void {
     { ':id': id },
   )
   deleteRelationsForItems([id])
+  deleteAssignments('item', [id])
   db.run(`DELETE FROM items WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -1383,6 +1420,8 @@ export function deleteProject(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
+  deleteAssignments('tema', temaIds)
+  deleteAssignments('item', itemIds)
   db.run(`DELETE FROM projects WHERE id = :id`, { ':id': id })
   persistDatabase()
 }

@@ -1,4 +1,5 @@
 import { appendCrashLog } from '../lib/crashLog'
+import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
 import { workspaceFolderName } from '../lib/workspaces'
 
 /** Tauri IPC without importing `@tauri-apps/api` (keeps Vite/browser recoverable). */
@@ -33,6 +34,10 @@ async function invokeDesktop<T>(
   return internals.invoke<T>(cmd, args)
 }
 
+/**
+ * Read a vault file. `null` only when there is no file; a file that exists but
+ * cannot be read throws, so callers never mistake it for a missing vault.
+ */
 export async function loadDesktopDbDump(
   workspaceId: string,
 ): Promise<string | null> {
@@ -44,10 +49,11 @@ export async function loadDesktopDbDump(
   } catch (err) {
     console.error('TWICE: failed to load desktop DB dump', err)
     void logDesktopError('load_db_dump', err)
-    return null
+    throw new VaultUnreadableError(errorDetail(err))
   }
 }
 
+/** Write a vault file. Throws when it was not saved (the old file stays). */
 export async function saveDesktopDbDump(
   data: string,
   workspaceId: string,
@@ -61,6 +67,7 @@ export async function saveDesktopDbDump(
   } catch (err) {
     console.error('TWICE: failed to save desktop DB dump', err)
     void logDesktopError('save_db_dump', err)
+    throw new Error(errorDetail(err))
   }
 }
 
@@ -88,6 +95,16 @@ export async function getDesktopDataDir(): Promise<string | null> {
     void logDesktopError('get_data_dir', err)
     return null
   }
+}
+
+/** Folder holding the file of one vault (see `workspace_dump_path` in Rust). */
+export async function getDesktopVaultDir(
+  workspaceId: string,
+): Promise<string | null> {
+  const dir = await getDesktopDataDir()
+  if (!dir) return null
+  const sep = dir.includes('\\') ? '\\' : '/'
+  return [dir, 'workspaces', workspaceFolderName(workspaceId)].join(sep)
 }
 
 /**
@@ -141,6 +158,51 @@ export async function saveBackupFile(input: {
     throw err instanceof Error
       ? err
       : new Error(typeof err === 'string' ? err : 'Backup failed')
+  }
+}
+
+export type LiveCopyTarget = {
+  workspaceId: string
+  folder: string
+  /** File name without extension. */
+  stem: string
+}
+
+/** Copy the saved vault file to `folder`, replacing the previous live copy. */
+export async function saveLiveCopy(
+  target: LiveCopyTarget,
+): Promise<{ path: string; bytes: number }> {
+  try {
+    return await invokeDesktop('save_live_copy', {
+      ...target,
+      workspaceId: workspaceFolderName(target.workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('save_live_copy', err)
+    throw new Error(errorDetail(err))
+  }
+}
+
+/** Make sure the copy is written on quit if it has not been by then. */
+export async function queueLiveCopy(target: LiveCopyTarget): Promise<void> {
+  try {
+    await invokeDesktop('queue_live_copy', {
+      ...target,
+      workspaceId: workspaceFolderName(target.workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('queue_live_copy', err)
+  }
+}
+
+/** Forget a queued live copy. The file already written stays. */
+export async function cancelLiveCopy(workspaceId: string): Promise<void> {
+  try {
+    await invokeDesktop('cancel_live_copy', {
+      workspaceId: workspaceFolderName(workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('cancel_live_copy', err)
   }
 }
 
@@ -227,7 +289,44 @@ export async function openVaultDocument(input: {
   }
 }
 
+/** Hand over the team dashboard page; it is also written if the app quits. */
+export async function queueDashboard(page: {
+  workspaceId: string
+  folder: string
+  filename: string
+  content: string
+}): Promise<void> {
+  await invokeDesktop('queue_dashboard', {
+    ...page,
+    workspaceId: workspaceFolderName(page.workspaceId),
+  })
+}
+
+/** Write the queued page. Returns its path, or null when nothing is queued. */
+export async function writeDashboard(
+  workspaceId: string,
+): Promise<string | null> {
+  try {
+    return await invokeDesktop<string | null>('write_dashboard', {
+      workspaceId: workspaceFolderName(workspaceId),
+    })
+  } catch (err) {
+    void logDesktopError('write_dashboard', err)
+    throw err
+  }
+}
+
+/** Delete a page written earlier and drop the queued one. */
+export async function removeDashboard(
+  workspaceId: string,
+  path: string,
+): Promise<void> {
+  await invokeDesktop('remove_dashboard', {
+    workspaceId: workspaceFolderName(workspaceId),
+    path,
+  })
+}
+
 async function logDesktopError(cmd: string, err: unknown): Promise<void> {
-  const detail = err instanceof Error ? err.message : String(err)
-  await appendCrashLog('ERROR', `Tauri ${cmd}: ${detail}`)
+  await appendCrashLog('ERROR', `Tauri ${cmd}: ${errorDetail(err)}`)
 }

@@ -1,8 +1,9 @@
+use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::panic;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
 /// How the main window close button should behave.
@@ -202,15 +203,26 @@ fn append_log(app: AppHandle, level: String, message: String) -> Result<(), Stri
     Ok(())
 }
 
-fn read_dump_file(path: &PathBuf) -> Result<Option<String>, String> {
-    if !path.exists() {
-        return Ok(None);
-    }
-    let data = fs::read_to_string(path).map_err(|e| format!("read db dump: {e}"))?;
+/// `None` only when the file does not exist. A file that is there but cannot be
+/// read (locked, damaged, empty) is an error: treating it as missing would start
+/// a new vault and overwrite it.
+fn read_dump_file(path: &Path) -> Result<Option<String>, String> {
+    let data = match fs::read_to_string(path) {
+        Ok(data) => data,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("read db dump: {e}")),
+    };
     if data.trim().is_empty() {
-        return Ok(None);
+        return Err("read db dump: the file is empty".into());
     }
     Ok(Some(data))
+}
+
+/// Write next to the target and rename, so a failed write keeps the old file.
+fn write_dump_file(path: &Path, data: &str) -> Result<(), String> {
+    let tmp = path.with_extension("b64.tmp");
+    fs::write(&tmp, data.as_bytes()).map_err(|e| format!("write db dump temp: {e}"))?;
+    fs::rename(&tmp, path).map_err(|e| format!("replace db dump: {e}"))
 }
 
 /// Load the sql.js base64 dump for a workspace (falls back to legacy root dump for `default`).
@@ -231,11 +243,9 @@ fn load_db_dump(app: AppHandle, workspace_id: String) -> Result<Option<String>, 
 /// Persist the sql.js base64 dump under the workspace folder in AppData.
 #[tauri::command]
 fn save_db_dump(app: AppHandle, data: String, workspace_id: String) -> Result<(), String> {
-    let path = workspace_dump_path(&app, &workspace_id)?;
-    let tmp = path.with_extension("b64.tmp");
-    fs::write(&tmp, data.as_bytes()).map_err(|e| format!("write db dump temp: {e}"))?;
-    fs::rename(&tmp, &path).map_err(|e| format!("replace db dump: {e}"))?;
-    Ok(())
+    let live = app.state::<LiveCopyState>();
+    let _vault_file = lock(&live.vault_file);
+    write_dump_file(&workspace_dump_path(&app, &workspace_id)?, &data)
 }
 
 /// Delete a workspace vault folder under AppData (and legacy root dump for `default`).
@@ -359,6 +369,276 @@ fn save_backup_file(
         let _ = fs::remove_file(dir.join(old));
     }
     Ok(path.to_string_lossy().into_owned())
+}
+
+/// Where the live copy of a vault goes.
+#[derive(Clone)]
+struct LiveCopyTarget {
+    folder: String,
+    /// File name without extension.
+    stem: String,
+}
+
+#[derive(Default)]
+struct LiveCopyState {
+    /// Saved changes not copied yet, by workspace; written on quit.
+    pending: Mutex<HashMap<String, LiveCopyTarget>>,
+    /// Held during a copy, so that quitting waits for it.
+    copying: Mutex<()>,
+    /// Held while the vault file is replaced or read for a copy: on Windows a
+    /// file that is being read may not be replaceable.
+    vault_file: Mutex<()>,
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[derive(serde::Serialize)]
+struct LiveCopyResult {
+    path: String,
+    bytes: u64,
+}
+
+/// Write `data` as the live copy in `target`, replacing the previous one.
+fn write_live_copy(data: &str, target: &LiveCopyTarget) -> Result<PathBuf, String> {
+    if target.folder.trim().is_empty() {
+        return Err("choose a folder for the live copy".into());
+    }
+    let dir = normalize_local_path(&target.folder);
+    // Never create it: a missing folder usually means that the drive is not
+    // connected, and a new folder there would not be synced.
+    if !dir.is_dir() {
+        return Err(format!("folder not found: {}", dir.display()));
+    }
+    const PLAIN: &str = "b64";
+    const ENCRYPTED: &str = "twiceenc.json";
+    // Base64 of the SQLite header, or the JSON of an encrypted vault.
+    let (ext, other_ext) = if data.starts_with("U1FMaXRl") {
+        (PLAIN, ENCRYPTED)
+    } else if data.starts_with('{') {
+        (ENCRYPTED, PLAIN)
+    } else {
+        return Err("the vault file is damaged: the previous copy was kept".into());
+    };
+    let stem = sanitize_export_filename(&target.stem);
+    let path = dir.join(format!("{stem}.{ext}"));
+    let unchanged = fs::metadata(&path).is_ok_and(|m| m.len() == data.len() as u64)
+        && fs::read(&path).is_ok_and(|old| old == data.as_bytes());
+    if !unchanged {
+        let tmp = dir.join(format!("{stem}.{ext}.tmp"));
+        let result = fs::write(&tmp, data.as_bytes())
+            .map_err(|e| format!("write live copy: {e}"))
+            .and_then(|()| {
+                replace_with_retry(&tmp, &path).map_err(|e| format!("replace live copy: {e}"))
+            });
+        if let Err(e) = result {
+            let _ = fs::remove_file(&tmp);
+            return Err(e);
+        }
+    }
+    // Encryption was turned on or off: do not leave the old form behind.
+    let other = dir.join(format!("{stem}.{other_ext}"));
+    if other.exists() {
+        fs::remove_file(&other)
+            .map_err(|e| format!("remove old live copy {}: {e}", other.display()))?;
+    }
+    Ok(path)
+}
+
+/// A sync client can hold the file for a moment while it uploads it.
+fn replace_with_retry(from: &Path, to: &Path) -> std::io::Result<()> {
+    for _ in 0..3 {
+        if fs::rename(from, to).is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+    fs::rename(from, to)
+}
+
+/// Copy the vault file as it is on disk, so an encrypted vault stays encrypted.
+/// The caller holds `copying`.
+fn copy_vault(
+    app: &AppHandle,
+    workspace_id: &str,
+    target: &LiveCopyTarget,
+) -> Result<LiveCopyResult, String> {
+    let live = app.state::<LiveCopyState>();
+    let source = app_data_dir(app)?
+        .join(WORKSPACES_DIR)
+        .join(sanitize_workspace_id(workspace_id))
+        .join(DB_DUMP_FILE);
+    let data = {
+        let _vault_file = lock(&live.vault_file);
+        read_dump_file(&source)?.ok_or("the vault file does not exist")?
+    };
+    let path = write_live_copy(&data, target)?;
+    Ok(LiveCopyResult {
+        path: path.to_string_lossy().into_owned(),
+        bytes: data.len() as u64,
+    })
+}
+
+/// Refresh the live copy of a vault. Off the main thread: the folder can be slow.
+#[tauri::command(async)]
+fn save_live_copy(
+    app: AppHandle,
+    workspace_id: String,
+    folder: String,
+    stem: String,
+) -> Result<LiveCopyResult, String> {
+    let live = app.state::<LiveCopyState>();
+    let _copying = lock(&live.copying);
+    // Taken before reading: a change saved from now on queues a new copy.
+    lock(&live.pending).remove(&workspace_id);
+    let target = LiveCopyTarget { folder, stem };
+    let result = copy_vault(&app, &workspace_id, &target);
+    if result.is_err() {
+        lock(&live.pending).entry(workspace_id).or_insert(target);
+    }
+    result
+}
+
+/// Remember that a vault has changes to copy, in case the app quits first.
+#[tauri::command]
+fn queue_live_copy(app: AppHandle, workspace_id: String, folder: String, stem: String) {
+    let live = app.state::<LiveCopyState>();
+    lock(&live.pending).insert(workspace_id, LiveCopyTarget { folder, stem });
+}
+
+#[tauri::command]
+fn cancel_live_copy(app: AppHandle, workspace_id: String) {
+    lock(&app.state::<LiveCopyState>().pending).remove(&workspace_id);
+}
+
+/// On quit: wait for a running copy, then write the ones still queued.
+fn finish_live_copies(app: &AppHandle) {
+    let live = app.state::<LiveCopyState>();
+    let _copying = lock(&live.copying);
+    let pending = std::mem::take(&mut *lock(&live.pending));
+    for (workspace_id, target) in pending {
+        if let Err(e) = copy_vault(app, &workspace_id, &target) {
+            append_log_for_app(app, "ERROR", &format!("live copy on quit: {e}"));
+        }
+    }
+}
+
+/// Team dashboard page waiting to be written to the shared folder.
+#[derive(Clone)]
+struct DashboardPage {
+    folder: String,
+    filename: String,
+    content: String,
+}
+
+#[derive(Default)]
+struct DashboardState {
+    /// Latest page not written yet, by workspace; written on quit.
+    pending: Mutex<HashMap<String, DashboardPage>>,
+    /// Held during a write, so that quitting waits for it.
+    writing: Mutex<()>,
+}
+
+/// Only files named like this are ever written or removed.
+fn is_dashboard_name(name: &str) -> bool {
+    name.starts_with("twice-dashboard-") && name.ends_with(".html")
+}
+
+fn write_dashboard_page(page: &DashboardPage) -> Result<PathBuf, String> {
+    if page.folder.trim().is_empty() {
+        return Err("choose the shared folder".into());
+    }
+    let dir = normalize_local_path(&page.folder);
+    // Never create it: a new folder in the wrong place would not be shared.
+    if !dir.is_dir() {
+        return Err(format!("folder not found: {}", dir.display()));
+    }
+    let name = sanitize_export_filename(&page.filename);
+    if !is_dashboard_name(&name) {
+        return Err("invalid dashboard file name".into());
+    }
+    let path = dir.join(&name);
+    let tmp = dir.join(format!("{name}.tmp"));
+    let result = fs::write(&tmp, page.content.as_bytes())
+        .and_then(|()| replace_with_retry(&tmp, &path));
+    if let Err(e) = result {
+        let _ = fs::remove_file(&tmp);
+        return Err(format!("write dashboard: {e}"));
+    }
+    Ok(path)
+}
+
+/// Gone is fine, but only if the folder is there: otherwise the drive may be
+/// disconnected and the page still online.
+fn remove_dashboard_page(path: &Path) -> Result<(), String> {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    if !is_dashboard_name(name) {
+        return Err("not a dashboard page".into());
+    }
+    match fs::remove_file(path) {
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            if path.parent().is_some_and(Path::is_dir) {
+                Ok(())
+            } else {
+                Err("folder not found".into())
+            }
+        }
+        result => result.map_err(|e| format!("remove dashboard: {e}")),
+    }
+}
+
+#[tauri::command]
+fn queue_dashboard(
+    app: AppHandle,
+    workspace_id: String,
+    folder: String,
+    filename: String,
+    content: String,
+) {
+    let page = DashboardPage { folder, filename, content };
+    lock(&app.state::<DashboardState>().pending).insert(workspace_id, page);
+}
+
+/// Write the queued page, if any. Off the main thread: the folder can be slow.
+#[tauri::command(async)]
+fn write_dashboard(app: AppHandle, workspace_id: String) -> Result<Option<String>, String> {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    let Some(page) = lock(&state.pending).remove(&workspace_id) else {
+        return Ok(None);
+    };
+    match write_dashboard_page(&page) {
+        Ok(path) => Ok(Some(path.to_string_lossy().into_owned())),
+        Err(e) => {
+            lock(&state.pending).entry(workspace_id).or_insert(page);
+            Err(e)
+        }
+    }
+}
+
+#[tauri::command(async)]
+fn remove_dashboard(app: AppHandle, workspace_id: String, path: String) -> Result<(), String> {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    let path = PathBuf::from(path);
+    // Keep a page queued for another folder.
+    lock(&state.pending).retain(|id, page| {
+        *id != workspace_id
+            || normalize_local_path(&page.folder).join(&page.filename) != path
+    });
+    remove_dashboard_page(&path)
+}
+
+/// On quit: write the pages still queued.
+fn finish_dashboards(app: &AppHandle) {
+    let state = app.state::<DashboardState>();
+    let _writing = lock(&state.writing);
+    for page in std::mem::take(&mut *lock(&state.pending)).into_values() {
+        if let Err(e) = write_dashboard_page(&page) {
+            append_log_for_app(app, "ERROR", &format!("dashboard on quit: {e}"));
+        }
+    }
 }
 
 /// Normalize a user-entered local path (quotes, file://, whitespace).
@@ -1074,6 +1354,8 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())
+        .manage(LiveCopyState::default())
+        .manage(DashboardState::default())
         .invoke_handler(tauri::generate_handler![
             get_data_dir,
             get_log_path,
@@ -1084,6 +1366,12 @@ pub fn run() {
             get_app_version,
             save_export_file,
             save_backup_file,
+            save_live_copy,
+            queue_live_copy,
+            cancel_live_copy,
+            queue_dashboard,
+            write_dashboard,
+            remove_dashboard,
             reveal_path,
             open_url,
             open_vault_document,
@@ -1238,7 +1526,185 @@ pub fn run() {
             append_log_for_app(app_handle, "INFO", "Exit requested");
         }
         if let RunEvent::Exit = event {
+            finish_live_copies(app_handle);
+            finish_dashboards(app_handle);
             append_log_for_app(app_handle, "INFO", "Exited");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Empty folder for one test; returns the vault file path inside it.
+    fn vault_path(test: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("twice-{test}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir.join(DB_DUMP_FILE)
+    }
+
+    #[test]
+    fn missing_file_is_a_first_launch() {
+        assert_eq!(read_dump_file(&vault_path("missing")), Ok(None));
+    }
+
+    #[test]
+    fn saved_file_reads_back() {
+        let path = vault_path("saved");
+        write_dump_file(&path, "old").unwrap();
+        write_dump_file(&path, "new").unwrap();
+        assert_eq!(read_dump_file(&path), Ok(Some("new".into())));
+    }
+
+    #[test]
+    fn empty_or_damaged_file_is_an_error() {
+        let path = vault_path("damaged");
+        for content in [&b""[..], b"\n", b"\xff\xfe"] {
+            fs::write(&path, content).unwrap();
+            assert!(read_dump_file(&path).is_err());
+        }
+    }
+
+    #[test]
+    fn failed_write_is_an_error_and_keeps_the_old_file() {
+        let path = vault_path("failed-write");
+        write_dump_file(&path, "good").unwrap();
+        // A folder in place of the temporary file makes the write fail.
+        fs::create_dir(path.with_extension("b64.tmp")).unwrap();
+        assert!(write_dump_file(&path, "next").is_err());
+        assert_eq!(read_dump_file(&path), Ok(Some("good".into())));
+    }
+
+    const PLAIN_DATA: &str = "U1FMaXRlIGZvcm1hdCAz";
+    const ENCRYPTED_DATA: &str = r#"{"magic":"x"}"#;
+
+    /// Empty folder with a live copy target in it.
+    fn live_target(test: &str) -> (PathBuf, LiveCopyTarget) {
+        let dir = vault_path(test).parent().unwrap().to_path_buf();
+        let target = LiveCopyTarget {
+            folder: dir.to_string_lossy().into_owned(),
+            stem: "twice-live-copy-vault-1a2b3c4d".into(),
+        };
+        (dir, target)
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn live_copy_replaces_only_itself() {
+        let (dir, target) = live_target("live-replace");
+        let dated = "twice.vault.default.sqlite.v5-2026-12-21-1432.b64";
+        fs::write(dir.join(dated), "backup").unwrap();
+        write_live_copy(PLAIN_DATA, &target).unwrap();
+        let newer = format!("{PLAIN_DATA}AAAA");
+        let path = write_live_copy(&newer, &target).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), newer);
+        assert_eq!(names(&dir), ["twice-live-copy-vault-1a2b3c4d.b64", dated]);
+    }
+
+    #[test]
+    fn encrypting_the_vault_removes_the_readable_live_copy() {
+        let (dir, target) = live_target("live-encrypted");
+        write_live_copy(PLAIN_DATA, &target).unwrap();
+        let path = write_live_copy(ENCRYPTED_DATA, &target).unwrap();
+        assert_eq!(fs::read_to_string(path).unwrap(), ENCRYPTED_DATA);
+        assert_eq!(names(&dir), ["twice-live-copy-vault-1a2b3c4d.twiceenc.json"]);
+    }
+
+    #[test]
+    fn failed_live_copy_is_an_error_and_keeps_the_old_one() {
+        let (dir, target) = live_target("live-failed");
+        let path = write_live_copy(PLAIN_DATA, &target).unwrap();
+        assert!(write_live_copy("damaged", &target).is_err());
+        assert_eq!(fs::read_to_string(&path).unwrap(), PLAIN_DATA);
+
+        // Missing folder: reported, not created.
+        let gone = dir.join("not-connected");
+        let folder = gone.to_string_lossy().into_owned();
+        let missing = LiveCopyTarget { folder, ..target.clone() };
+        assert!(write_live_copy(PLAIN_DATA, &missing).is_err());
+        assert!(!gone.exists());
+
+        let unset = LiveCopyTarget { folder: " ".into(), ..target };
+        assert!(write_live_copy(PLAIN_DATA, &unset).is_err());
+    }
+
+    #[test]
+    fn dashboard_is_replaced_and_removed() {
+        let dir = vault_path("dashboard").parent().unwrap().to_path_buf();
+        let mut page = DashboardPage {
+            folder: dir.to_string_lossy().into_owned(),
+            filename: "twice-dashboard-1a2b3c4d.html".into(),
+            content: "old".into(),
+        };
+        write_dashboard_page(&page).unwrap();
+        page.content = "new".into();
+        let path = write_dashboard_page(&page).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+        assert_eq!(names(&dir), ["twice-dashboard-1a2b3c4d.html"]);
+        remove_dashboard_page(&path).unwrap();
+        remove_dashboard_page(&path).unwrap();
+        assert!(names(&dir).is_empty());
+    }
+
+    #[test]
+    fn dashboard_never_touches_other_files_or_missing_folders() {
+        let dir = vault_path("dashboard-other").parent().unwrap().to_path_buf();
+        let other = dir.join("report.html");
+        fs::write(&other, "mine").unwrap();
+        assert!(remove_dashboard_page(&other).is_err());
+        let mut page = DashboardPage {
+            folder: dir.to_string_lossy().into_owned(),
+            filename: "report.html".into(),
+            content: "x".into(),
+        };
+        assert!(write_dashboard_page(&page).is_err());
+        assert_eq!(fs::read_to_string(&other).unwrap(), "mine");
+
+        let gone = dir.join("not-connected");
+        page.folder = gone.to_string_lossy().into_owned();
+        page.filename = "twice-dashboard-1.html".into();
+        assert!(write_dashboard_page(&page).is_err());
+        assert!(remove_dashboard_page(&gone.join(&page.filename)).is_err());
+        assert!(!gone.exists());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn live_copy_waits_for_a_file_held_briefly() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let (_dir, target) = live_target("live-held");
+        let path = write_live_copy(PLAIN_DATA, &target).unwrap();
+        let held = OpenOptions::new().read(true).share_mode(1).open(&path).unwrap();
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            drop(held);
+        });
+        let newer = format!("{PLAIN_DATA}AAAA");
+        write_live_copy(&newer, &target).unwrap();
+        release.join().unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), newer);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn file_locked_by_another_program_is_an_error() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let path = vault_path("locked");
+        write_dump_file(&path, "good").unwrap();
+        let lock = OpenOptions::new().read(true).share_mode(0).open(&path).unwrap();
+        assert!(read_dump_file(&path).is_err());
+        assert!(write_dump_file(&path, "next").is_err());
+        drop(lock);
+        assert_eq!(read_dump_file(&path), Ok(Some("good".into())));
+    }
 }

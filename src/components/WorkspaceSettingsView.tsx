@@ -16,6 +16,7 @@ import {
   useAutoBackupDraft,
   VaultSettingsBackupSection,
 } from './VaultBackupSection'
+import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
 
 type Props = {
@@ -176,12 +177,13 @@ export function WorkspaceSettingsView({
   const core = useSectionDraft(savedCore)
   const custom = useSectionDraft(savedCustom)
   const auto = useAutoBackupDraft()
+  const team = useTeamDraft()
   const nav = useSectionDraft(savedNav)
   const project = useSectionDraft(savedProject)
   const tema = useSectionDraft(savedTema)
 
   const entityDirty = project.dirty || tema.dirty || custom.dirty || core.dirty
-  const pageDirty = nav.dirty || entityDirty || auto.dirty
+  const pageDirty = nav.dirty || entityDirty || auto.dirty || team.dirty
   const savePage = () => {
     if (nav.dirty) nav.save((d) => onChange(d))
     if (entityDirty) {
@@ -199,6 +201,7 @@ export function WorkspaceSettingsView({
       onChangeEntityConfig(patch)
     }
     if (auto.dirty) auto.save()
+    if (team.dirty) team.save()
   }
   const cancelPage = () => {
     nav.cancel()
@@ -207,6 +210,7 @@ export function WorkspaceSettingsView({
     custom.cancel()
     core.cancel()
     auto.cancel()
+    team.cancel()
   }
 
   const coreOnly = core.draft.core_only
@@ -443,6 +447,21 @@ export function WorkspaceSettingsView({
                 </SettingsSectionCard>
               </>
             ),
+          },
+          {
+            id: 'team',
+            label: 'Team',
+            dirty: team.dirty,
+            content: onFlash ? (
+              <>
+                <PeopleSection busy={busy} onFlash={onFlash} controller={team} />
+                <DashboardSection
+                  busy={busy}
+                  onFlash={onFlash}
+                  controller={team}
+                />
+              </>
+            ) : null,
           },
           {
             id: 'data',

@@ -44,6 +44,7 @@ import {
   serializeProjectConfig,
 } from '../lib/projectConfig'
 import { DEFAULT_PROJECT_TYPES } from '../lib/projectTypes'
+import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
 import { loadTimeTrackingUiPref } from '../lib/timeTrackingUiPref'
 import { SCHEMA_SQL } from './schema'
 import { seedDatabase } from './seed'
@@ -70,6 +71,41 @@ let persistChain: Promise<void> = Promise.resolve()
 /** Encrypted dump waiting for password before openDatabase can finish. */
 let pendingLockedDump: { workspaceId: string; ciphertext: string } | null =
   null
+
+/** Why the last save failed; null when the latest changes are on disk. */
+let persistError: string | null = null
+const persistErrorListeners = new Set<() => void>()
+
+function setPersistError(next: string | null): void {
+  if (persistError === next) return
+  persistError = next
+  for (const listener of persistErrorListeners) listener()
+}
+
+/** Reason the latest changes are not saved, or null when they are. */
+export function getPersistError(): string | null {
+  return persistError
+}
+
+export function subscribePersistError(listener: () => void): () => void {
+  persistErrorListeners.add(listener)
+  return () => persistErrorListeners.delete(listener)
+}
+
+/** Vault whose data `getDatabase` returns; null when none is open. */
+export function getOpenVaultId(): string | null {
+  return db ? activeVaultId : null
+}
+
+const vaultSavedListeners = new Set<(workspaceId: string) => void>()
+
+/** Called after each save that reached the disk. */
+export function subscribeVaultSaved(
+  listener: (workspaceId: string) => void,
+): () => void {
+  vaultSavedListeners.add(listener)
+  return () => vaultSavedListeners.delete(listener)
+}
 
 export type OpenDatabaseResult = {
   /** Desktop had no AppData dump — fictional demo seed was created. */
@@ -103,6 +139,28 @@ function base64ToUint8(b64: string): Uint8Array {
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
   return bytes
+}
+
+/**
+ * Open a plaintext dump. Throws before anything else changes when the content
+ * is not a readable database, so it can never replace a good vault.
+ */
+function openDump(sql: SqlJsStatic, b64: string): Database {
+  let database: Database | null = null
+  try {
+    const bytes = base64ToUint8(b64.replace(/\s+/g, ''))
+    // sql.js turns an empty buffer into a new, empty database.
+    if (bytes.length === 0) throw new Error('the file is empty')
+    database = new sql.Database(bytes)
+    // SQLite reads lazily: the first query is what detects a damaged file.
+    database.exec('SELECT count(*) FROM sqlite_master')
+    database.run('PRAGMA foreign_keys = ON')
+    applySchemaAndMigrate(database)
+    return database
+  } catch (err) {
+    database?.close()
+    throw new VaultUnreadableError(errorDetail(err))
+  }
 }
 
 /** Additive column migrations for existing local dumps. */
@@ -230,6 +288,7 @@ function migrateSchema(database: Database): void {
   // Last: earlier items-table rebuilds copy explicit columns and would drop it.
   ensureItemToReleaseColumn(database)
   ensureLessonBookColumn(database)
+  ensureSharedColumns(database)
 }
 
 /**
@@ -337,6 +396,16 @@ function normalizeWorkspaceEntityLists(database: Database): void {
     schemaFlagSet(database, FLAG, '1')
   } catch {
     /* ignore */
+  }
+}
+
+/** Team dashboard flag. Off for everything that existed before it. */
+function ensureSharedColumns(database: Database): void {
+  for (const table of ['temi', 'items']) {
+    if (tableHasColumn(database, table, 'shared')) continue
+    database.run(
+      `ALTER TABLE ${table} ADD COLUMN shared INTEGER NOT NULL DEFAULT 0`,
+    )
   }
 }
 
@@ -1871,7 +1940,6 @@ export async function openDatabase(
   }
 
   SQL = await initSqlJs({ locateFile: () => wasmUrl })
-  activeVaultId = workspaceId
   pendingLockedDump = null
 
   // Desktop: prefer AppData file (survives updates). Browser: localStorage.
@@ -1888,9 +1956,8 @@ export async function openDatabase(
       activeVaultId = workspaceId
       return { freshDesktopSeed: false, workspaceId, locked: true }
     }
-    db = new SQL.Database(base64ToUint8(plain))
-    db.run('PRAGMA foreign_keys = ON')
-    applySchemaAndMigrate(db)
+    db = openDump(SQL, plain)
+    activeVaultId = workspaceId
     // Migrate browser/WebView dump into AppData on first desktop launch.
     if (isDesktopApp()) {
       persistDatabase()
@@ -1908,12 +1975,12 @@ export async function openDatabase(
         ? localStorage.getItem('twice.sqlite.v4')
         : null
     if (legacy) {
-      db = new SQL.Database(base64ToUint8(legacy))
-      db.run('PRAGMA foreign_keys = ON')
-      applySchemaAndMigrate(db)
+      db = openDump(SQL, legacy)
+      activeVaultId = workspaceId
       persistDatabase()
     } else {
       db = new SQL.Database()
+      activeVaultId = workspaceId
       applySchemaAndMigrate(db)
       if (seedIfEmpty) {
         seedDatabase(db)
@@ -1942,6 +2009,8 @@ function closeDatabaseInMemory(): void {
 /**
  * Persist current vault, then open another workspace vault.
  * New workspaces use an empty schema (no demo seed).
+ * Throws, keeping the current vault open, when the current vault cannot be
+ * saved (its changes only exist in memory) or the other one cannot be opened.
  */
 export async function switchDatabaseWorkspace(
   workspaceId: string,
@@ -1951,12 +2020,25 @@ export async function switchDatabaseWorkspace(
     persistDatabase()
     // Wait for any in-flight write before swapping files.
     await persistChain
+    if (persistError) {
+      throw new Error(`The open vault is not saved yet: ${persistError}`)
+    }
   }
-  closeDatabaseInMemory()
-  return openDatabase({
-    workspaceId,
-    seedIfEmpty: options.seedIfEmpty ?? false,
-  })
+  const previous = { db, activeVaultId }
+  db = null
+  activeVaultId = null
+  try {
+    const result = await openDatabase({
+      workspaceId,
+      seedIfEmpty: options.seedIfEmpty ?? false,
+    })
+    previous.db?.close()
+    return result
+  } catch (err) {
+    db = previous.db
+    activeVaultId = previous.activeVaultId
+    throw err
+  }
 }
 
 /**
@@ -2020,12 +2102,32 @@ async function writeVaultDump(
     localStorage.setItem(vaultStorageKey(workspaceId), payload)
   } catch (err) {
     console.error('TWICE: localStorage persist failed', err)
+    // On desktop this is only a second copy; in the browser it is the vault.
+    if (!isDesktopApp()) throw err
   }
   if (isDesktopApp()) {
     await saveDesktopDbDump(payload, workspaceId)
   }
 }
 
+/** Queue one write and record whether it reached the disk. */
+function queuePersist(
+  workspaceId: string,
+  buildPayload: () => string | Promise<string>,
+): void {
+  persistChain = persistChain
+    .then(async () => writeVaultDump(workspaceId, await buildPayload()))
+    .then(() => {
+      setPersistError(null)
+      for (const listener of vaultSavedListeners) listener(workspaceId)
+    })
+    .catch((err) => {
+      console.error('TWICE: vault persist failed', err)
+      setPersistError(errorDetail(err))
+    })
+}
+
+/** Save the open vault. A failure is reported through `getPersistError`. */
 export function persistDatabase(): void {
   if (!db) return
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
@@ -2033,17 +2135,9 @@ export function persistDatabase(): void {
   const key = getSessionKey(workspaceId)
   const meta = loadVaultCryptoMeta(workspaceId)
 
-  persistChain = persistChain
-    .then(async () => {
-      let payload = plain
-      if (key && meta) {
-        payload = await encryptPlainDump(plain, key, meta)
-      }
-      await writeVaultDump(workspaceId, payload)
-    })
-    .catch((err) => {
-      console.error('TWICE: vault persist failed', err)
-    })
+  queuePersist(workspaceId, () =>
+    key && meta ? encryptPlainDump(plain, key, meta) : plain,
+  )
 }
 
 /** Wait for queued encrypt + disk writes (enable/disable / switch). */
@@ -2103,9 +2197,10 @@ export async function unlockVaultWithPassword(
   saveVaultCryptoMeta(pending.workspaceId, meta)
   setSessionKey(pending.workspaceId, key)
   const plain = await decryptEncryptedDump(pending.ciphertext, key)
-  pendingLockedDump = null
 
   if (!SQL) SQL = await initSqlJs({ locateFile: () => wasmUrl })
+  const opened = openDump(SQL, plain)
+  pendingLockedDump = null
   if (db) {
     try {
       db.close()
@@ -2114,9 +2209,7 @@ export async function unlockVaultWithPassword(
     }
   }
   activeVaultId = pending.workspaceId
-  db = new SQL.Database(base64ToUint8(plain))
-  db.run('PRAGMA foreign_keys = ON')
-  applySchemaAndMigrate(db)
+  db = opened
   return {
     freshDesktopSeed: false,
     workspaceId: pending.workspaceId,
@@ -2149,11 +2242,7 @@ export async function disableVaultEncryption(password: string): Promise<void> {
   clearSessionKey(workspaceId)
   clearVaultCryptoMeta(workspaceId)
   const plain = exportDatabaseBase64()
-  persistChain = persistChain
-    .then(() => writeVaultDump(workspaceId, plain))
-    .catch((err) => {
-      console.error('TWICE: decrypt-persist failed', err)
-    })
+  queuePersist(workspaceId, () => plain)
   await flushPersist()
 }
 
@@ -2175,10 +2264,9 @@ export async function loadDatabaseFromImportText(
       trimmed,
       password,
     )
+    const opened = openDump(SQL, plaintextB64)
     if (db) db.close()
-    db = new SQL.Database(base64ToUint8(plaintextB64.replace(/\s+/g, '')))
-    db.run('PRAGMA foreign_keys = ON')
-    applySchemaAndMigrate(db)
+    db = opened
     saveVaultCryptoMeta(workspaceId, meta)
     setSessionKey(workspaceId, key)
     persistDatabase()
@@ -2202,13 +2290,9 @@ export async function loadDatabaseFromImportText(
  */
 export function loadDatabaseFromBase64(b64: string): Database {
   if (!SQL) throw new Error('sql.js not loaded')
-  const cleaned = b64.replace(/\s+/g, '')
-  if (!cleaned) throw new Error('Empty seed dump')
-  const bytes = base64ToUint8(cleaned)
+  const opened = openDump(SQL, b64)
   if (db) db.close()
-  db = new SQL.Database(bytes)
-  db.run('PRAGMA foreign_keys = ON')
-  applySchemaAndMigrate(db)
+  db = opened
   persistDatabase()
   return db
 }

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "node --experimental-strip-types --test src/lib/calendarDates.test.ts",
+    "test": "node --import ./scripts/test-hooks.mjs --experimental-strip-types --test \"src/**/*.test.ts\"",
     "lint": "oxlint",
     "preview": "vite preview",
     "tauri": "tauri",

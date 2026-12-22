@@ -9,7 +9,8 @@ import {
   type SettingsBackup,
 } from '../db/settingsBackup'
 import { runBackupNow } from '../db/autoBackup'
-import { isDesktopApp, saveExportFile } from '../db/desktopStore'
+import { applyLiveCopySettings, copyNow } from '../db/liveCopy'
+import { isDesktopApp, revealInFolder, saveExportFile } from '../db/desktopStore'
 import { downloadJsonFile } from '../db/exportJson'
 import {
   clampKeep,
@@ -17,10 +18,13 @@ import {
   saveAutoBackupPref,
   type AutoBackupFrequency,
 } from '../lib/autoBackupPref'
+import { isInsideFolder, loadDashboardPref } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
+import { loadLiveCopyPref, saveLiveCopyPref } from '../lib/liveCopyPref'
 import { useI18n } from '../hooks/useI18n'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconExport, IconImport } from './KindIcons'
+import { liveCopyTime, useLiveCopyStatus } from './LiveCopyIndicator'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
 
 type SettingsBackupProps = {
@@ -143,6 +147,8 @@ export function VaultSettingsBackupSection({
 
 type AutoDraft = {
   enabled: boolean
+  /** Live copy; it shares the folder with the automatic backup. */
+  live: boolean
   frequency: AutoBackupFrequency
   folder: string
   /** Kept as text while typing; clamped on save. */
@@ -153,6 +159,7 @@ function savedAutoDraft(): AutoDraft {
   const pref = loadAutoBackupPref()
   return {
     enabled: pref.enabled,
+    live: loadLiveCopyPref().enabled,
     frequency: pref.frequency,
     folder: pref.folder,
     keep: String(pref.keep),
@@ -172,6 +179,8 @@ export function useAutoBackupDraft() {
         folder: d.folder.trim(),
         keep: clampKeep(d.keep),
       })
+      saveLiveCopyPref({ enabled: d.live })
+      void applyLiveCopySettings()
       setSaved(savedAutoDraft())
       setInfo(next)
     })
@@ -191,6 +200,7 @@ export function AutoBackupSection({
   const { t } = useI18n()
   const desktop = isDesktopApp()
   const { draft, info, setInfo } = controller
+  const live = useLiveCopyStatus()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -221,6 +231,11 @@ export function AutoBackupSection({
   }
 
   const d = draft.draft
+  const dashboard = loadDashboardPref()
+  const inSharedFolder =
+    (d.enabled || d.live) &&
+    dashboard.enabled &&
+    isInsideFolder(d.folder, dashboard.folder)
   return (
     <SettingsSectionCard
       title="Automatic backup"
@@ -237,6 +252,20 @@ export function AutoBackupSection({
           />
           <span>Back up automatically</span>
         </label>
+        <label className="vault-backup-row">
+          <input
+            type="checkbox"
+            checked={d.live}
+            onChange={(e) => draft.setDraft({ ...d, live: e.target.checked })}
+          />
+          <span>Keep a live copy</span>
+        </label>
+        <p className="muted small">
+          The live copy is one file, updated about 30 seconds after a change (up
+          to 5 minutes for large vaults). Choose a folder synced by your drive to
+          have it outside this PC. It follows every change, deletions included:
+          dated backups are what lets you go back.
+        </p>
         <div className="vault-backup-fields">
           <label>
             <span className="muted small">Frequency</span>
@@ -267,17 +296,25 @@ export function AutoBackupSection({
           </label>
           <label className="vault-backup-folder">
             <span className="muted small">
-              Folder (empty = app data / backups)
+              {d.live
+                ? 'Folder (required for the live copy)'
+                : 'Folder (empty = app data / backups)'}
             </span>
             <input
               type="text"
               value={d.folder}
-              disabled={!d.enabled}
+              disabled={!d.enabled && !d.live}
               placeholder="C:\Backups\twice"
               onChange={(e) => draft.setDraft({ ...d, folder: e.target.value })}
             />
           </label>
         </div>
+        {inSharedFolder ? (
+          <p className="vault-backup-error" role="alert">
+            Colleagues can open this folder: it holds the team dashboard. A
+            backup here would give them the whole vault.
+          </p>
+        ) : null}
         <div className="workspaces-io-actions">
           <button
             type="button"
@@ -290,6 +327,29 @@ export function AutoBackupSection({
           >
             {running ? 'Backing up…' : 'Back up now'}
           </button>
+          {live.enabled ? (
+            <button
+              type="button"
+              className="ghost"
+              disabled={busy || draft.dirty}
+              onClick={() => void copyNow()}
+            >
+              Update live copy now
+            </button>
+          ) : null}
+          {live.enabled && live.lastPath ? (
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                revealInFolder(live.lastPath!).catch((err) =>
+                  onFlash(err instanceof Error ? err.message : String(err)),
+                )
+              }}
+            >
+              Show live copy
+            </button>
+          ) : null}
         </div>
         <p className="muted small">
           {info.lastRunAt
@@ -299,6 +359,19 @@ export function AutoBackupSection({
         {info.lastError ? (
           <p className="vault-backup-error" role="alert">
             Last attempt failed: {info.lastError}
+          </p>
+        ) : null}
+        {live.enabled ? (
+          <p className="muted small">
+            {live.lastCopyAt
+              ? `Last live copy: ${liveCopyTime(live.lastCopyAt)}.`
+              : 'No live copy yet.'}{' '}
+            To restore it, use Data → Import and choose that file.
+          </p>
+        ) : null}
+        {live.enabled && live.lastError ? (
+          <p className="vault-backup-error" role="alert">
+            Live copy failed: {live.lastError}
           </p>
         ) : null}
         {error ? (
