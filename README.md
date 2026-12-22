@@ -48,3 +48,7 @@ Signed installers are attached to [GitHub Releases](https://github.com/federicom
 - After an update (or first launch of a new version), the app shows **What’s new**.
 - Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (keep in sync with `src/lib/changelogData.ts` when cutting a release).
 - GitHub Pages download button (optional): point at the public NSIS asset under [Releases](https://github.com/federicomosca/measure-twice/releases/latest).
+
+## License
+
+[MIT](./LICENSE). The open-source components inside the app keep their own licenses, listed in [`THIRD-PARTY-NOTICES.txt`](./THIRD-PARTY-NOTICES.txt) and installed next to the program. After changing dependencies, refresh that file with `node scripts/third-party-notices.mjs`.
