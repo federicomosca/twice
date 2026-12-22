@@ -95,7 +95,7 @@ export async function installAppUpdate(): Promise<
 
 export function openReleasesPage(): void {
   window.open(
-    'https://github.com/federicomosca/measure-twice/releases/latest',
+    'https://github.com/federicomosca/twice/releases/latest',
     '_blank',
     'noopener,noreferrer',
   )
