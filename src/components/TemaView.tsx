@@ -34,6 +34,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { PriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
+import { TeamRows } from './TeamRows'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
@@ -54,7 +55,7 @@ type Props = {
   onDelete?: () => void
   onChange: (
     patch: Partial<
-      Pick<Tema, 'title' | 'notes' | 'stage' | 'tema_type' | 'due_at' | 'priority'>
+      Pick<Tema, 'title' | 'notes' | 'stage' | 'tema_type' | 'due_at' | 'priority' | 'shared'>
     >,
   ) => void
   onTimeChanged?: () => void
@@ -241,6 +242,12 @@ export function TemaView({
             </div>
           </div>
         ) : null}
+        <TeamRows
+          kind="tema"
+          owner={tema}
+          onShare={(shared) => onChange({ shared })}
+          onChanged={onLinksChanged}
+        />
       </section>
       <EntityLinksSection
         ownerKind="tema"

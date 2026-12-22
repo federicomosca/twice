@@ -26,6 +26,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { PromptDialog } from './PromptDialog'
 import { PriorityMark } from './PriorityMark'
+import { TeamRows } from './TeamRows'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
@@ -404,6 +405,13 @@ export function ItemEditor({
           dueAt={item.due_at}
           dueMax={parentTema?.due_at}
           onDueChange={(due_at) => onChange({ due_at })}
+        />
+
+        <TeamRows
+          kind="item"
+          owner={item}
+          onShare={(shared) => onChange({ shared })}
+          onChanged={onLinksChanged}
         />
       </section>
 
