@@ -1,11 +1,10 @@
-import type { CSSProperties } from 'react'
 import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
 import { useI18n } from '../hooks/useI18n'
 import {
   IconPlus,
   IconProject,
   IconProjects,
-  IconTimeline,
+  IconClock,
 } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 
@@ -14,9 +13,6 @@ export type ProjectListRow = {
   name: string
   hot: boolean
   accountName: string | null
-  accountColor: string | null
-  /** Number of Temi (shown on the row when present). */
-  temiCount?: number
 }
 
 type ListProps = {
@@ -25,7 +21,7 @@ type ListProps = {
   backLabel?: string
   onOpen: (projectId: string) => void
   onCreate: () => void
-  /** When Accounts are enabled, show account name under each project. */
+  /** When Accounts are enabled, group projects under their account. */
   showAccounts?: boolean
   showTimeTrackingUi?: boolean
 }
@@ -49,7 +45,6 @@ export function ProjectsListView({
   const groups: Array<{
     key: string
     name: string | null
-    color: string | null
     rows: ProjectListRow[]
   }> = []
   for (const project of projects) {
@@ -59,7 +54,6 @@ export function ProjectsListView({
       group = {
         key,
         name: showAccounts ? project.accountName : null,
-        color: showAccounts ? project.accountColor : null,
         rows: [],
       }
       groups.push(group)
@@ -90,44 +84,32 @@ export function ProjectsListView({
       {projects.length === 0 ? (
         <p className="empty-hint">{t('projects.empty')}</p>
       ) : (
-        <div className="prj-groups">
+        <div className="list-groups">
           {groups.map((group) => (
-            <section
-              key={group.key}
-              className="prj-group"
-              style={
-                group.color ? ({ ['--c']: group.color } as CSSProperties) : undefined
-              }
-            >
-              <ul className="prj-rows">
+            <section key={group.key}>
+              {showAccounts ? (
+                <h2 className="list-group-title">
+                  {group.name ?? t('projects.noAccount')}
+                </h2>
+              ) : null}
+              <ul className={`list-rows ${showAccounts ? 'indented' : ''}`}>
                 {group.rows.map((project) => (
-                  <li key={project.id}>
+                  <li key={project.id} className="list-row">
                     <button
                       type="button"
-                      className="prj-row"
+                      className="list-row-open"
                       onClick={() => onOpen(project.id)}
                     >
-                      <span className="prj-row-icon">
-                        <IconProject className="kind-icon" />
-                      </span>
-                      <span className="prj-row-name">{project.name}</span>
-                      {showAccounts && group.name ? (
-                        <span className="prj-row-account">{group.name}</span>
-                      ) : null}
+                      <IconProject className="kind-icon" />
+                      <span className="list-row-name">{project.name}</span>
                       {project.hot ? <span className="hot-tag">HOT</span> : null}
-                      {project.temiCount != null ? (
-                        <span className="prj-row-stat muted small">
-                          {project.temiCount}{' '}
-                          {project.temiCount === 1 ? 'Topic' : 'Topics'}
-                        </span>
-                      ) : null}
-                      {showTimeTrackingUi ? (
-                        <span className="prj-row-stat prj-row-time muted small">
-                          <IconTimeline className="kind-icon" />
-                          {formatTrackedDuration(sumTrackedMsForProject(project.id))}
-                        </span>
-                      ) : null}
                     </button>
+                    {showTimeTrackingUi ? (
+                      <span className="list-row-time muted small">
+                        {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                        <IconClock className="kind-icon" />
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { TreeAccount } from '../db/types'
 import { ACCOUNT_COLORS } from '../db/types'
 import { formatTrackedDuration, sumTrackedMsForAccount } from '../db/timeAndActivity'
-import { IconAccount, IconPlus, IconTimeline } from './KindIcons'
+import { IconAccount, IconPlus, IconClock } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 
 type ListProps = {
@@ -10,22 +10,16 @@ type ListProps = {
   onBack: () => void
   backLabel?: string
   onOpen: (accountId: string) => void
-  /** Open one of the account's projects from its chip. */
-  onOpenProject?: (projectId: string) => void
   onCreate: () => void
   onColorChange: (accountId: string, color: string) => void
   showTimeTrackingUi?: boolean
 }
-
-/** Beyond these, a “+N” label opens the account. */
-const MAX_PROJECT_LABELS = 5
 
 export function AccountsListView({
   tree,
   onBack,
   backLabel = 'Home',
   onOpen,
-  onOpenProject,
   onCreate,
   onColorChange,
   showTimeTrackingUi = true,
@@ -53,57 +47,25 @@ export function AccountsListView({
       {tree.length === 0 ? (
         <p className="empty-hint">No accounts yet. Create one to get started.</p>
       ) : (
-        <ul className="prj-rows acc-rows">
+        <ul className="list-rows">
           {tree.map((account) => (
-            <li
-              key={account.id}
-              className="prj-row"
-              style={{ ['--c']: account.color } as CSSProperties}
-            >
+            <li key={account.id} className="list-row">
               <button
                 type="button"
-                className="acc-row-open"
+                className="list-row-open"
                 onClick={() => onOpen(account.id)}
               >
-                <span className="prj-row-icon acc-row-icon">
-                  <IconAccount className="kind-icon" />
-                </span>
-                <span className="prj-row-name">{account.name}</span>
+                <IconAccount className="kind-icon" />
+                <span className="list-row-name">{account.name}</span>
               </button>
-              <span className="acc-row-projects">
-                {account.projects.slice(0, MAX_PROJECT_LABELS).map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    className="prj-row-account"
-                    onClick={() => (onOpenProject ?? (() => onOpen(account.id)))(project.id)}
-                  >
-                    {project.name}
-                  </button>
-                ))}
-                {account.projects.length > MAX_PROJECT_LABELS ? (
-                  <button
-                    type="button"
-                    className="prj-row-account"
-                    title={account.projects
-                      .slice(MAX_PROJECT_LABELS)
-                      .map((project) => project.name)
-                      .join(', ')}
-                    aria-label={`${account.projects.length - MAX_PROJECT_LABELS} more projects in ${account.name}`}
-                    onClick={() => onOpen(account.id)}
-                  >
-                    +{account.projects.length - MAX_PROJECT_LABELS}
-                  </button>
-                ) : null}
-              </span>
-              <span className="prj-row-stat muted small">
+              <span className="muted small">
                 {account.projects.length}{' '}
                 {account.projects.length === 1 ? 'project' : 'projects'}
               </span>
               {showTimeTrackingUi ? (
-                <span className="prj-row-stat prj-row-time muted small">
-                  <IconTimeline className="kind-icon" />
+                <span className="list-row-time muted small">
                   {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+                  <IconClock className="kind-icon" />
                 </span>
               ) : null}
               <AccountColorPicker

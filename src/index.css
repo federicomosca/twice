@@ -6556,205 +6556,7 @@ button.shell-timer-chip {
   font-weight: 600;
 }
 
-/* Accounts and Projects lists — grouped by account */
-.acc-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  max-width: 48rem;
-}
-
-.acc-card {
-  padding: 0.85rem 1rem 0.9rem;
-  border: 1px solid var(--line);
-  border-left: 5px solid var(--c);
-  border-radius: 16px;
-  background: var(--panel);
-}
-
-.acc-card-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.acc-card-open {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.acc-badge {
-  flex: 0 0 auto;
-  width: 2.1rem;
-  height: 2.1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--c) 18%, transparent);
-  color: var(--c);
-}
-
-.acc-badge .kind-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
-.acc-badge.small {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 9px;
-}
-
-.acc-badge.small .kind-icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-.acc-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 1rem;
-}
-
-.acc-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  flex: 0 0 auto;
-}
-
-.acc-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.acc-time .kind-icon {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.acc-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.7rem;
-}
-
-.acc-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.7rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--paper-2);
-  box-shadow: none;
-  color: var(--muted);
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.acc-chip i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c);
-}
-
-.acc-chip:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--c) 14%, var(--paper-2));
-}
-
-.acc-empty {
-  margin: 0.6rem 0 0;
-}
-
-.prj-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-  max-width: 48rem;
-}
-
-.prj-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.prj-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.4rem;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.prj-row:hover {
-  background: var(--paper-2);
-}
-
-.prj-row-icon {
-  flex: 0 0 auto;
-  display: inline-flex;
-  color: var(--ink);
-}
-
-.prj-row-icon .kind-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
-.prj-row-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.prj-row-stat {
-  flex: 0 0 auto;
-  font-variant-numeric: tabular-nums;
-}
-
-.prj-row-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-width: 4.75rem;
-  justify-content: flex-end;
-}
-
-.prj-row-time .kind-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
-/* ProjectView — same language as the Accounts / Projects lists */
+/* ProjectView */
 .project-pane {
   --c: var(--accent);
 }
@@ -7102,77 +6904,6 @@ button.due-time-toggle.on {
   letter-spacing: 0.06em;
 }
 
-/* Projects page: groups are told apart by space; the client is a label */
-.prj-row-name {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.prj-row-name {
-  flex: 0 1 auto;
-}
-
-/* Pushes counts and time to the right edge */
-.prj-row-stat:not(.prj-row-stat ~ .prj-row-stat) {
-  margin-left: auto;
-}
-
-.prj-row-account {
-  flex: 0 0 auto;
-  padding: 0.05rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--c, var(--line-strong)) 55%, var(--line));
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.7rem;
-}
-
-.prj-groups {
-  gap: 1.9rem;
-}
-
-/* Accounts page: the same flat rows as Projects */
-.acc-rows {
-  max-width: 48rem;
-}
-
-.acc-rows .prj-row {
-  cursor: default;
-}
-
-.acc-row-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  text-align: left;
-}
-
-.acc-row-icon {
-  color: var(--c);
-}
-
-.acc-row-projects {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-button.prj-row-account {
-  background: transparent;
-  box-shadow: none;
-}
-
-button.prj-row-account:hover {
-  color: var(--ink);
-}
-
 /* Settings → Shortcuts: a narrow two-column table, key next to its action */
 .shortcut-rows {
   list-style: none;
@@ -7263,4 +6994,102 @@ button.prj-row-account:hover {
 .shortcut-conflict {
   gap: 0.9rem 0.6rem;
   padding: 0.9rem 0 1.1rem;
+}
+
+/* Accounts and Projects lists: one bordered row each */
+.list-rows {
+  list-style: none;
+  max-width: 48rem;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.list-groups {
+  display: grid;
+  gap: 1.9rem;
+}
+
+.list-group-title {
+  margin: 0 0 0.35rem 0.1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Projects sit under their client, indented */
+.list-rows.indented {
+  padding-left: 1.6rem;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 0.75rem 0 0;
+}
+
+.list-row:hover {
+  background: var(--paper-2);
+}
+
+.list-row-open {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.55rem 0 0.55rem 0.75rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.list-row-open:hover {
+  background: none;
+}
+
+.list-row-open .kind-icon {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--muted);
+}
+
+.list-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.list-row-open .hot-tag {
+  margin-left: auto;
+}
+
+.list-row-time {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-width: 4.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.list-row-time .kind-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.hot-tag {
+  border: 1px solid color-mix(in srgb, var(--priority) 70%, transparent);
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
 }

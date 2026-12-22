@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.3.1',
+    date: '2026-12-22',
+    summary: 'Clearer Projects and Accounts pages.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Projects are now grouped under their client’s name and indented, one bordered row each, with HOT and the tracked time on the right.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The Accounts page lists only the accounts, with the number of projects, the tracked time and the colour picker.',
+      },
+      {
+        kind: 'improvement',
+        text: 'HOT now has a border around it.',
+      },
+    ],
+  },
+  {
     version: '2.3.0',
     date: '2026-12-22',
     summary: 'Vault lock and password change, configurable shortcuts, a narrow-window sidebar, and Tema renamed to Topic.',

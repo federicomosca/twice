@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.3.1 — 2026-12-22
+
+Clearer Projects and Accounts pages.
+
+- **Improved** Projects are now grouped under their client’s name and indented, one bordered row each, with HOT and the tracked time on the right.
+- **Improved** The Accounts page lists only the accounts, with the number of projects, the tracked time and the colour picker.
+- **Improved** HOT now has a border around it.
+
 ## 2.3.0 — 2026-12-22
 
 Vault lock and password change, configurable shortcuts, a narrow-window sidebar, and Tema renamed to Topic.

@@ -1308,8 +1308,6 @@ const handleRenameWorkspace = useCallback(
       name: string
       hot: boolean
       accountName: string | null
-      accountColor: string | null
-      temiCount: number
       hot_sort_order: number
     }> = []
     for (const account of tree) {
@@ -1319,8 +1317,6 @@ const handleRenameWorkspace = useCallback(
           name: project.name,
           hot: project.hot,
           accountName: account.name,
-          accountColor: account.color,
-          temiCount: project.temi.length,
           hot_sort_order: project.hot_sort_order,
         })
       }
@@ -1331,8 +1327,6 @@ const handleRenameWorkspace = useCallback(
         name: project.name,
         hot: project.hot,
         accountName: null,
-        accountColor: null,
-        temiCount: project.temi.length,
         hot_sort_order: project.hot_sort_order,
       })
     }
@@ -1939,7 +1933,6 @@ const handleRenameWorkspace = useCallback(
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
             backLabel={historyBackLabel ?? tr('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'account', id })}
-            onOpenProject={(id) => navigate({ kind: 'project', id })}
             onCreate={() => setDialog({ type: 'account' })}
             onColorChange={(id, color) => {
               updateAccount(id, { color })
