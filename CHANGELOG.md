@@ -2,7 +2,7 @@
 
 All notable changes to TWICE are documented here. The in-app **What’s new** screen reads the structured copy in `src/lib/changelogData.ts` — keep both in sync when cutting a release.
 
-Source: https://github.com/federicomosca/measure-twice
+Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 

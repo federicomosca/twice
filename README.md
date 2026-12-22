@@ -1,10 +1,10 @@
 # TWICE
 
-Personal local-first work app (**Account → Project → Tema → Item**). Product UI name: **TWICE**. GitHub: [`federicomosca/measure-twice`](https://github.com/federicomosca/measure-twice).
+Personal local-first work app (**Account → Project → Tema → Item**). Product UI name: **TWICE**. GitHub: [`federicomosca/twice`](https://github.com/federicomosca/twice).
 
 ```bash
-git clone https://github.com/federicomosca/measure-twice.git
-cd measure-twice
+git clone https://github.com/federicomosca/twice.git
+cd twice
 ```
 
 ## Stack
@@ -39,7 +39,7 @@ npm install
 npm run tauri:build   # on Windows: produces MSI + NSIS under src-tauri/target/release/bundle/
 ```
 
-Signed installers are attached to [GitHub Releases](https://github.com/federicomosca/measure-twice/releases) when a `v*` tag is pushed (see `.github/workflows/release-windows.yml`).
+Signed installers are attached to [GitHub Releases](https://github.com/federicomosca/twice/releases) when a `v*` tag is pushed (see `.github/workflows/release-windows.yml`).
 
 ## Updates
 
@@ -47,7 +47,7 @@ Signed installers are attached to [GitHub Releases](https://github.com/federicom
 - Installers are signed; Check for updates verifies signatures (minisign / Tauri pubkey).
 - After an update (or first launch of a new version), the app shows **What’s new**.
 - Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (keep in sync with `src/lib/changelogData.ts` when cutting a release).
-- GitHub Pages download button (optional): point at the public NSIS asset under [Releases](https://github.com/federicomosca/measure-twice/releases/latest).
+- GitHub Pages download button (optional): point at the public NSIS asset under [Releases](https://github.com/federicomosca/twice/releases/latest).
 
 ## License
 
