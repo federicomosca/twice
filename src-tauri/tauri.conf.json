@@ -58,8 +58,8 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg1NjM2MjM4Rjg0NTE5NTgKUldSWUdVWDRPR0pqaFcreG4zamJXa09MMzVaR21HUUcwTkRzTlRieTQ1ZEhZS1p0by84UHpObzgK",
       "endpoints": [
-        "https://raw.githubusercontent.com/federicomosca/measure-twice/main/updater/latest.json",
-        "https://github.com/federicomosca/measure-twice/releases/latest/download/latest.json"
+        "https://raw.githubusercontent.com/federicomosca/twice/main/updater/latest.json",
+        "https://github.com/federicomosca/twice/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
