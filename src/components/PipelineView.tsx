@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react'
 import type { Item, Tema, TreeAccount, TreeProject } from '../db/types'
 import { getWorkspaceEntityConfig, updateItem } from '../db/queries'
+import { visiblePipelineColumns, type PipelineColumn } from '../lib/pipelineColumns'
 import { optionLabel } from '../lib/projectConfig'
 import { IconItem, IconTema } from './KindIcons'
 
@@ -12,10 +14,6 @@ type Props = {
   onChanged: () => void
   onBack: () => void
 }
-
-type ColumnKey = 'sviluppo' | 'collaudo' | 'custom'
-
-const COLUMNS: ColumnKey[] = ['sviluppo', 'collaudo', 'custom']
 
 /** Where a promoted component goes next (custom stages are changed by hand). */
 const NEXT_STAGE: Record<string, 'collaudo' | 'produzione'> = {
@@ -32,11 +30,11 @@ type Group = {
 }
 
 type Collected = {
-  columns: Record<ColumnKey, Group[]>
+  columns: Record<PipelineColumn, Group[]>
   inProduction: number
 }
 
-function columnOf(item: Item): ColumnKey {
+function columnOf(item: Item): PipelineColumn {
   if (!item.stage || item.stage === 'sviluppo') return 'sviluppo'
   if (item.stage === 'collaudo') return 'collaudo'
   return 'custom'
@@ -47,7 +45,7 @@ function collect(
   tree: TreeAccount[],
   unassigned: TreeProject[],
 ): Collected {
-  const columns: Record<ColumnKey, Group[]> = {
+  const columns: Record<PipelineColumn, Group[]> = {
     sviluppo: [],
     collaudo: [],
     custom: [],
@@ -55,7 +53,7 @@ function collect(
   let inProduction = 0
 
   const add = (
-    col: ColumnKey,
+    col: PipelineColumn,
     temaId: string | null,
     title: string,
     context: string,
@@ -107,16 +105,17 @@ export function PipelineView({
   onChanged,
   onBack,
 }: Props) {
-  const stages = getWorkspaceEntityConfig().stages
+  const { stages, item_custom_stage: customStageAllowed } =
+    getWorkspaceEntityConfig()
   const stageLabel = (stage: string) => {
     const opt = stages.find((s) => s.id === stage)
     return opt ? optionLabel(opt, stage) : stage
   }
   const { columns, inProduction } = collect(tree, unassignedProjects)
-  const total = COLUMNS.reduce(
-    (n, c) => n + columns[c].reduce((m, g) => m + g.items.length, 0),
-    0,
-  )
+  const countIn = (col: PipelineColumn) =>
+    columns[col].reduce((n, g) => n + g.items.length, 0)
+  const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))
+  const total = visible.reduce((n, c) => n + countIn(c), 0)
 
   const promote = (item: Item) => {
     const next = NEXT_STAGE[item.stage ?? 'sviluppo']
@@ -149,17 +148,25 @@ export function PipelineView({
         </p>
       ) : null}
 
-      <div className="pipeline-board">
-        {COLUMNS.map((col) => {
+      <div
+        className="pipeline-board"
+        style={{ '--pipeline-cols': visible.length } as CSSProperties}
+      >
+        {visible.map((col) => {
           const groups = columns[col]
-          const count = groups.reduce((n, g) => n + g.items.length, 0)
           const heading = col === 'custom' ? 'Custom' : stageLabel(col)
           return (
             <section key={col} className="pipeline-col" data-stage={col}>
               <header>
                 <h2>{heading}</h2>
-                <span className="muted small">{count}</span>
+                <span className="muted small">{countIn(col)}</span>
               </header>
+              {col === 'custom' && !customStageAllowed ? (
+                <p className="muted small pipeline-col-note">
+                  Custom stage is off for items. This column goes away once these
+                  move to another stage: open one to change it.
+                </p>
+              ) : null}
               <ul>
                 {groups.map((group) => (
                   <li key={`${col}:${group.key}`} className="pipeline-tema-group">

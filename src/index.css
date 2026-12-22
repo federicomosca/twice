@@ -2203,7 +2203,7 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .pipeline-board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--pipeline-cols, 3), minmax(0, 1fr));
   gap: 0.85rem;
   margin-top: 0.75rem;
 }
@@ -2233,6 +2233,11 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   flex-direction: column;
   gap: 0.25rem;
   flex: 1;
+}
+
+.pipeline-col-note {
+  margin: 0;
+  padding: 0.55rem 0.7rem 0;
 }
 
 .pipeline-item-text {

@@ -291,7 +291,7 @@ export function WorkspaceSettingsView({
     {
       key: 'item_custom_stage',
       label: 'Item · custom stage',
-      hint: 'Free-text stage on items.',
+      hint: 'Free-text stage on items, and the Custom column on the Pipeline.',
     },
     {
       key: 'item_custom_type',
