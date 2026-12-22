@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import { useSpellcheck } from '../hooks/useSpellcheck'
+import { shortcutFor } from '../lib/shortcutPref'
 import {
   matchMarkdownListPrefix,
   notesHtmlToMarkdown,
@@ -250,9 +251,8 @@ function setHeadingLevel(root: HTMLElement, level: 1 | 2 | 3): boolean {
  * Tab / Shift+Tab indent and outdent list items; stored as markdown.
  * Spellcheck follows Settings (default off).
  * Enter after `- ` / `1. ` starts a list.
- * Alt+B checkbox, Alt+U unordered list, Alt+O ordered list,
- * Alt+Up / Alt+Down move the current line/block,
- * Alt+1 / Alt+2 / Alt+3 set H1 / H2 / H3 (toggle same level → paragraph).
+ * Editor shortcuts (checkbox, lists, move line, headings) come from
+ * lib/shortcutPref; a heading of the same level toggles back to paragraph.
  * Click the fold gutter on a heading to collapse/expand its section.
  */
 export function NotesEditor({
@@ -344,40 +344,26 @@ export function NotesEditor({
       return
     }
 
-    if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-      const key = e.key.toLowerCase()
-      const code = e.code
-
-      // Prefer e.code so Alt+digit works even when the OS remaps key value.
-      if (code === 'Digit1' || key === '1') {
+    const action = shortcutFor(e.nativeEvent)
+    const root = ref.current
+    if (action && root) {
+      const heading = (
+        { heading1: 1, heading2: 2, heading3: 3 } as const
+      )[action as 'heading1' | 'heading2' | 'heading3']
+      const handled = () => {
         e.preventDefault()
         e.stopPropagation()
-        if (setHeadingLevel(ref.current!, 1)) emit()
+      }
+      if (heading) {
+        handled()
+        if (setHeadingLevel(root, heading)) emit()
         return
       }
-      if (code === 'Digit2' || key === '2') {
-        e.preventDefault()
-        e.stopPropagation()
-        if (setHeadingLevel(ref.current!, 2)) emit()
-        return
-      }
-      if (code === 'Digit3' || key === '3') {
-        e.preventDefault()
-        e.stopPropagation()
-        if (setHeadingLevel(ref.current!, 3)) emit()
-        return
-      }
-
-      if (key === 'b') {
-        e.preventDefault()
-        e.stopPropagation()
+      if (action === 'checkbox') {
+        handled()
         const sel = window.getSelection()
         const block =
-          sel && sel.rangeCount
-            ? closestBlock(sel.anchorNode, ref.current!)
-            : null
-        const root = ref.current
-        if (!root) return
+          sel && sel.rangeCount ? closestBlock(sel.anchorNode, root) : null
         if (block?.tagName === 'LI') {
           ensureCheckbox(block)
         } else {
@@ -386,32 +372,22 @@ export function NotesEditor({
         emit()
         return
       }
-      if (key === 'u') {
-        e.preventDefault()
-        e.stopPropagation()
-        document.execCommand('insertUnorderedList')
+      if (action === 'bulletList' || action === 'numberedList') {
+        handled()
+        document.execCommand(
+          action === 'bulletList' ? 'insertUnorderedList' : 'insertOrderedList',
+        )
         emit()
         return
       }
-      if (key === 'o') {
-        e.preventDefault()
-        e.stopPropagation()
-        document.execCommand('insertOrderedList')
-        emit()
-        return
-      }
-      if (key === 'arrowup' || key === 'arrowdown') {
-        e.preventDefault()
-        e.stopPropagation()
-        const el = ref.current
-        if (!el) return
-        if (moveBlock(el, key === 'arrowup' ? 'up' : 'down')) emit()
+      if (action === 'moveUp' || action === 'moveDown') {
+        handled()
+        if (moveBlock(root, action === 'moveUp' ? 'up' : 'down')) emit()
         return
       }
     }
 
     if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
-      const root = ref.current
       const converted = root ? convertMarkdownListOnEnter(root) : false
       if (converted) {
         e.preventDefault()

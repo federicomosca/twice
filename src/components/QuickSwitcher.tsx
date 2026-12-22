@@ -14,6 +14,7 @@ import type {
   TreeProject,
 } from '../db/types'
 import { compareItems } from '../lib/itemSort'
+import { shortcutLabel } from '../lib/shortcutPref'
 import {
   IconAccount,
   IconBook,
@@ -57,7 +58,7 @@ const KIND_ORDER: SwitcherHit['kind'][] = [
 const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
   account: 'Account',
   project: 'Project',
-  tema: 'Tema',
+  tema: 'Topic',
   item: 'Item',
   note: 'Notes',
   lesson: 'Learn',
@@ -330,7 +331,7 @@ export function QuickSwitcher({
           ref={inputRef}
           className="quick-switcher-input"
           type="search"
-          placeholder="Find account, project, tema, Item, note…"
+          placeholder="Find account, project, topic, Item, note…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-autocomplete="list"
@@ -378,7 +379,7 @@ export function QuickSwitcher({
           )}
         </ul>
         <p className="quick-switcher-hint muted small">
-          ↑↓ navigate · Enter open · Esc close · Alt+E
+          ↑↓ navigate · Enter open · Esc close · {shortcutLabel('quickSwitcher')}
         </p>
       </div>
     </div>

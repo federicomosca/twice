@@ -2190,9 +2190,11 @@ export async function unlockVaultWithPassword(
 ): Promise<OpenDatabaseResult> {
   const pending = pendingLockedDump
   if (!pending) throw new Error('No locked vault to unlock')
-  const meta =
-    loadVaultCryptoMeta(pending.workspaceId) ??
-    metaFromEncryptedBlob(parseEncryptedVaultBlob(pending.ciphertext))
+  // The file says which password opens it: the stored copy can be ahead of it
+  // if the app stopped in the middle of a password change.
+  const meta = metaFromEncryptedBlob(
+    parseEncryptedVaultBlob(pending.ciphertext),
+  )
   const key = await unlockWithPassword(password, meta)
   if (!key) throw new Error('Wrong password')
   saveVaultCryptoMeta(pending.workspaceId, meta)
@@ -2230,6 +2232,32 @@ export async function enableVaultEncryption(password: string): Promise<void> {
   setSessionKey(workspaceId, key)
   persistDatabase()
   await flushPersist()
+}
+
+/** Re-encrypt the open vault with a new password, never writing it in clear. */
+export async function changeVaultPassword(
+  current: string,
+  next: string,
+): Promise<void> {
+  if (!db) throw new Error('Database not initialized')
+  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  const meta = loadVaultCryptoMeta(workspaceId)
+  if (!meta) throw new Error('Vault is not encrypted')
+  const oldKey = await unlockWithPassword(current, meta)
+  if (!oldKey) throw new Error('Wrong password')
+  const created = await createCryptoFromPassword(next)
+  saveVaultCryptoMeta(workspaceId, created.meta)
+  setSessionKey(workspaceId, created.key)
+  persistDatabase()
+  await flushPersist()
+  if (persistError) {
+    const reason = persistError
+    saveVaultCryptoMeta(workspaceId, meta)
+    setSessionKey(workspaceId, oldKey)
+    persistDatabase()
+    await flushPersist()
+    throw new Error(`Password not changed: ${reason}`)
+  }
 }
 
 /** Turn off encryption: verify password, then rewrite dump as plaintext. */

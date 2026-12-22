@@ -137,10 +137,10 @@ export function CreateDialog({
         ) : null}
         {pickTema ? (
           <label>
-            <span>Tema</span>
+            <span>Topic</span>
             <select
               value={temaId}
-              aria-label="Tema"
+              aria-label="Topic"
               disabled={!projectId}
               onChange={(e) => setTemaId(e.target.value)}
             >

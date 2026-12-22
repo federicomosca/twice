@@ -7,8 +7,6 @@ import { ArtifactTagInput } from './ArtifactTagInput'
 import { CustomOptionRadios } from './CustomOptionRadios'
 import {
   ITEM_PRIORITIES,
-  nextPriority,
-  priorityLabel,
 } from '../lib/itemPriority'
 import {
   getProjectConfig,
@@ -18,6 +16,7 @@ import {
 } from '../db/queries'
 import { optionLabel } from '../lib/projectConfig'
 import { projectConfigFromEntity } from '../lib/workspaceEntityConfig'
+import { linkSections } from '../db/linkSections'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemRelationsSection } from './ItemRelationsSection'
 import { IconBook, IconItem, IconTrash } from './KindIcons'
@@ -175,19 +174,6 @@ export function ItemEditor({
           />
 
           <div className="title-row">
-            {showPriority ? (
-              <button
-                type="button"
-                className={`priority-btn level-${item.priority} on`}
-                title={`Priority ${priorityLabel(item.priority)} (click to cycle)`}
-                aria-label={`Priority ${priorityLabel(item.priority)}`}
-                onClick={() =>
-                  onChange({ priority: nextPriority(item.priority) })
-                }
-              >
-                <PriorityMark size={16} level={item.priority} />
-              </button>
-            ) : null}
             <TitleInput
               value={item.title}
               onChange={(title) => onChange({ title })}
@@ -340,7 +326,7 @@ export function ItemEditor({
           </div>
 
         <div className="prop-row">
-          <div className="prop-key">tema</div>
+          <div className="prop-key">topic</div>
           <div className="prop-val">
             <select
               value={item.tema_id ?? ''}
@@ -417,6 +403,8 @@ export function ItemEditor({
       ) : null}
 
       <EntityLinksSection
+        // The Project's section switches apply to its Temi and Items too.
+        {...linkSections(project)}
         ownerKind="item"
         ownerId={item.id}
         tick={linksTick}

@@ -107,6 +107,7 @@ import {
   exportWorkspaceDumpAsync,
 } from './db/exportJson'
 import { PasswordDialog } from './components/PasswordDialog'
+import { VaultLock } from './components/VaultLock'
 import { downloadTextFile, exportProjectAsMarkdown } from './db/exportMarkdown'
 import { logActivity } from './db/timeAndActivity'
 import { startIdleTrackingNudge } from './lib/idleTrackingNudge'
@@ -216,6 +217,7 @@ import { LiveCopyErrorBanner } from './components/LiveCopyIndicator'
 import { ShellTimer } from './components/ShellTimer'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import { useBoolPref } from './hooks/useBoolPref'
+import { useNarrowWindow } from './hooks/useNarrowWindow'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
 import { navKey, navTitle } from './lib/navLabel'
@@ -309,6 +311,10 @@ async function createAndOpenVault(name: string): Promise<WorkspaceMeta> {
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useBoolPref(sidebarCollapsedPref)
   const { t: tr } = useI18n()
+  // Icons only when the window is narrow or the user collapsed the sidebar. In a
+  // narrow window the full one opens over the page.
+  const narrow = useNarrowWindow()
+  const rail = narrow || sidebarCollapsed
   const { workspaceMode } = useWorkspaceMode()
   const { idleTaskbarFlash } = useIdleTaskbarFlash()
   useEffect(() => {
@@ -352,6 +358,13 @@ export default function App() {
   const [selection, setSelection] = useState<NavSelection>(() =>
     resolveStartupSelection(),
   )
+  // The overlay sidebar belongs to the page it was opened on: choosing closes it.
+  const [flyoutOn, setFlyoutOn] = useState<NavSelection | null>(null)
+  const flyout = narrow && flyoutOn === selection
+  const toggleSidebar = () => {
+    if (narrow) setFlyoutOn(flyout ? null : selection)
+    else setSidebarCollapsed(!sidebarCollapsed)
+  }
   const [dialog, setDialog] = useState<DialogState>(null)
   const [workspaceDialogOpen, setWorkspaceDialogOpen] = useState(false)
   const [renameWorkspaceId, setRenameWorkspaceId] = useState<string | null>(
@@ -1444,20 +1457,29 @@ const handleRenameWorkspace = useCallback(
   }
 
   return (
-    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
-      {sidebarCollapsed ? (
+    <div
+      className={`app-shell${rail ? ' sidebar-rail' : ''}${flyout ? ' sidebar-flyout' : ''}`}
+    >
+      {flyout ? (
+        <div
+          className="sidebar-backdrop"
+          role="presentation"
+          onClick={() => setFlyoutOn(null)}
+        />
+      ) : null}
+      {rail && !flyout ? (
         <button
           type="button"
           className="nav-icon-btn sidebar-reopen"
-          onClick={() => setSidebarCollapsed(false)}
-          title="Show sidebar"
-          aria-label="Show sidebar"
+          onClick={toggleSidebar}
+          title="Expand sidebar"
+          aria-label="Expand sidebar"
           aria-expanded={false}
         >
           <IconSidebarToggle />
         </button>
       ) : null}
-      {sidebarCollapsed && workspaceSettings.show_time_tracking ? (
+      {rail && !flyout && workspaceSettings.show_time_tracking ? (
         <div className="shell-timer-pill-wrap">
           <ShellTimer
             variant="pill"
@@ -1472,7 +1494,8 @@ const handleRenameWorkspace = useCallback(
         coreOnly={coreOnly}
         onTimerChanged={refresh}
         onFlash={showFlash}
-        onToggleCollapse={() => setSidebarCollapsed(true)}
+        rail={rail && !flyout}
+        onToggleCollapse={toggleSidebar}
         tree={tree}
         unassignedProjects={unassignedProjects}
         selection={selection}
@@ -1490,7 +1513,7 @@ const handleRenameWorkspace = useCallback(
         onMoveTema={(temaId, projectId) => {
           moveTema(temaId, projectId)
           refresh()
-          showFlash('Tema moved')
+          showFlash('Topic moved')
         }}
         onMoveItem={(itemId, projectId, temaId) => {
           moveItem(itemId, projectId, temaId)
@@ -1564,7 +1587,6 @@ const handleRenameWorkspace = useCallback(
             }}
             onOpenUpdates={() => navigate({ kind: 'updates' })}
             showTimeTrackingUi={showTimeTrackingUi}
-            accountsEnabled={accountsEnabled}
             workspaceSettings={workspaceSettings}
           />
         )}
@@ -2216,8 +2238,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'tema',
                 id: selectedTema.id,
-                title: `Delete tema “${selectedTema.title}”?`,
-                message: `This permanently removes the tema and ${plural(c.items, 'Item', 'Items')} inside it.`,
+                title: `Delete topic “${selectedTema.title}”?`,
+                message: `This permanently removes the topic and ${plural(c.items, 'Item', 'Items')} inside it.`,
                 after: {
                   kind: 'project',
                   id: selectedTema.project_id,
@@ -2329,6 +2351,8 @@ const handleRenameWorkspace = useCallback(
         onOpen={() => navigate({ kind: 'workspace-settings' })}
       />
 
+      <VaultLock key={activeWorkspaceId} onError={showFlash} />
+
       {flash && (
         <div className="flash-toast" role="status">
           <span className="flash-toast-message">{flash.message}</span>
@@ -2394,7 +2418,7 @@ const handleRenameWorkspace = useCallback(
                 : kind === 'project'
                   ? 'Project deleted'
                   : kind === 'tema'
-                    ? 'Tema deleted'
+                    ? 'Topic deleted'
                     : kind === 'note'
                       ? 'Note deleted'
                       : kind === 'lesson'
@@ -2474,7 +2498,7 @@ const handleRenameWorkspace = useCallback(
               : dialog.type === 'project'
                 ? 'New project'
                 : dialog.type === 'tema'
-                  ? 'New tema'
+                  ? 'New topic'
                   : dialog.type === 'note'
                     ? 'New note'
                     : 'New Item'
@@ -2485,7 +2509,7 @@ const handleRenameWorkspace = useCallback(
               : dialog.type === 'project'
                 ? 'Project name'
                 : dialog.type === 'tema'
-                  ? 'Tema title'
+                  ? 'Topic title'
                   : dialog.type === 'note'
                     ? 'Note title'
                     : 'Item title'

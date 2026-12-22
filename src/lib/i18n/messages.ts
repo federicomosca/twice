@@ -1,3 +1,4 @@
+import { shortcutLabel, type ShortcutId } from '../shortcutPref'
 import type { AppLanguage } from '../languagePref'
 import type { DefaultPageKind } from '../defaultPagePref'
 
@@ -22,7 +23,7 @@ const EN = {
   'nav.projects': 'Projects',
   'nav.archive': 'Archive',
   'nav.project': 'Project',
-  'nav.tema': 'Tema',
+  'nav.tema': 'Topic',
   'nav.item': 'Item',
   'nav.workspace': 'Vault',
   'nav.importExport': 'Import / Export',
@@ -109,31 +110,31 @@ const EN = {
   'tutorial.arrival.toggle': 'Ask for my arrival time on the first open of each weekday',
   'tutorial.pickup.title': 'Pickup: your starting page',
   'tutorial.pickup.body':
-    'Everything still open, sorted by priority — the most important at the top. This is where you land after opening the app (Alt+P).',
+    'Everything still open, sorted by priority — the most important at the top. This is where you land after opening the app ({key:pickup}).',
   'tutorial.containers.title': 'Everything lives in containers',
   'tutorial.containers.body':
-    'An Item is the only real content. Everything else is a container: a Tema holds Items, a Project holds Temi, an Account (the customer) holds Projects, and the Vault holds it all. One Vault is usually enough; create more only if you want fully separate spaces.',
-  'tutorial.temi.title': 'Temi and Items',
+    'An Item is the only real content. Everything else is a container: a Topic holds Items, a Project holds Topics, an Account (the customer) holds Projects, and the Vault holds it all. One Vault is usually enough; create more only if you want fully separate spaces.',
+  'tutorial.temi.title': 'Topics and Items',
   'tutorial.temi.body':
-    'A Tema is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Tema.',
+    'A Topic is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Topic.',
   'tutorial.pipeline.title': 'Pipeline: what still has to move',
   'tutorial.pipeline.body':
-    'Not every finished Item is a component of the software. Turn on Release for the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Tema, until you promote them from Dev to UAT to Production — then they disappear.',
+    'Not every finished Item is a component of the software. Turn on Release for the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Topic, until you promote them from Dev to UAT to Production — then they disappear.',
   'tutorial.sal.title': 'SAL: the overview of all projects',
   'tutorial.sal.body':
-    'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good (Alt+S).',
+    'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good ({key:sal}).',
   'tutorial.salMemo.title': 'SAL as your memo',
   'tutorial.salMemo.body':
-    'Before meeting your manager, review the SAL page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Temi and Items.',
+    'Before meeting your manager, review the SAL page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Topics and Items.',
   'tutorial.time.title': 'Track time on every activity',
   'tutorial.time.body':
-    'Start a timer on what you are doing. The Time dashboard then shows how long each project took (Alt+T).',
+    'Start a timer on what you are doing. The Time dashboard then shows how long each project took ({key:time}).',
   'tutorial.calendar.title': 'Calendar',
   'tutorial.calendar.body':
-    'Due dates, planned activities and your arrival markers, on a plain calendar (Alt+C).',
+    'Due dates, planned activities and your arrival markers, on a plain calendar ({key:calendar}).',
   'tutorial.notes.title': 'Notes, always ready',
   'tutorial.notes.body':
-    'Press Alt+N and type straight away: it lands in the daily note. Later you can keep it, move it into an Item, or mark it as Knowledge to tell lasting notes from quick ones.',
+    'Press {key:notes} and type straight away: it lands in the daily note. Later you can keep it, move it into an Item, or mark it as Knowledge to tell lasting notes from quick ones.',
   'tutorial.learn.title': 'Learn: your personal wiki',
   'tutorial.learn.body':
     'Whatever you learn while working goes here. From an Item, make it a lesson: the link remembers why the lesson exists — the problem you hit and solved.',
@@ -186,29 +187,29 @@ const EN = {
   // Home
   'home.title': 'Home',
   'home.lead':
-    'Local work hub for accounts, projects, Temi, and Items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
+    'Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
   'home.features': 'How it works',
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
   'home.shortcuts': 'Shortcuts',
-  'home.feature.tree.title': 'Accounts → Projects → Temi → Items',
+  'home.feature.tree.title': 'Accounts → Projects → Topics → Items',
   'home.feature.tree.body':
-    'Organize client work in a tree. Temi group related Items; Items carry status and priority.',
+    'Organize client work in a tree. Topics group related Items; Items carry status and priority.',
   'home.feature.pickup.title': 'Pickup',
   'home.feature.pickup.body':
-    'To do and in-progress Items across projects, grouped by Tema — Hot first. Suspended at the bottom.',
+    'To do and in-progress Items across projects, grouped by Topic — Hot first. Suspended at the bottom.',
   'home.feature.pipeline.title': 'Pipeline',
   'home.feature.pipeline.body':
-    'Board of Temi in Think, DEV, and UAT — change stage on the Tema page.',
+    'Board of Topics in Think, DEV, and UAT — change stage on the Topic page.',
   'home.feature.sal.title': 'SAL',
   'home.feature.sal.body':
     'Daily status for projects: Hot, online/offline, phase (when the project type enables it), and notes for the day.',
   'home.feature.time.title': 'Time',
   'home.feature.time.body':
-    'Track time on Items and Temi; filter by account, project, and period in grid or list.',
+    'Track time on Items and Topics; filter by account, project, and period in grid or list.',
   'home.feature.notes.title': 'Notes, Learn & Calendar',
   'home.feature.notes.body':
-    'Daily and free notes (knowledge / question flags), Learn copies from knowledge notes or Items, and Tema due dates.',
+    'Daily and free notes (knowledge / question flags), Learn copies from knowledge notes or Items, and Topic due dates.',
   'home.feature.workspaces.title': 'Vaults',
   'home.feature.workspaces.body':
     'Local-only data. Manage vaults from Vault settings (vault icon next to app Settings); export/import a .b64 dump there. Optional encryption per vault. App Settings can export all vaults.',
@@ -225,7 +226,7 @@ const EN = {
     'Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.',
   'workspaces.settings': 'Vault settings',
   'workspaces.settingsHint':
-    'Settings for this vault: time tracking, accounts, additional nav, Project / Tema toggles, and encryption.',
+    'Settings for this vault: time tracking, accounts, additional nav, Project / Topic toggles, and encryption.',
   'workspaces.encryptHint':
     'Encrypt this vault at rest (password → PBKDF2 + AES-GCM). Unlock, export/import, and delete of an encrypted vault require the password. There is no recovery without it.',
   'workspaces.defaultTemplate': 'Default project template',
@@ -244,7 +245,7 @@ const EN = {
     'Core Home grid (always on): SAL, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Learn, and Calendar are nav-only.',
   'workspaces.nav.pipeline': 'Pipeline',
   'workspaces.nav.pipelineHint':
-    'Board of Temi by stage — THINK, DEV, and UAT columns. Change stage on the Tema page.',
+    'Board of Topics by stage — THINK, DEV, and UAT columns. Change stage on the Topic page.',
   'workspaces.nav.time': 'Time',
   'workspaces.nav.timeHint':
     'Time tracking: timer, badges, and the Time page (feature and nav together).',
@@ -256,7 +257,7 @@ const EN = {
     'Client accounts for projects (feature and nav together). Off = solo projects without Account.',
   'workspaces.nav.calendar': 'Calendar',
   'workspaces.nav.calendarHint':
-    'Calendar of Tema due dates and office arrival / leave markers.',
+    'Calendar of Topic due dates and office arrival / leave markers.',
   'workspaces.createTitle': 'Create new vault',
   'workspaces.createName': 'Vault name',
   'workspaces.createPlaceholder': 'e.g. Personal',
@@ -277,20 +278,20 @@ const EN = {
   'workspaces.entity.projectUrls': 'URLs',
   'workspaces.entity.projectLocalPaths': 'Local paths',
   'workspaces.entity.projectDocuments': 'Documents',
-  'workspaces.entity.tema': 'Tema Settings',
+  'workspaces.entity.tema': 'Topic Settings',
   'workspaces.entity.temaHint':
-    'Due dates and priority on Temi. Stage, type, status, artifact, and priority labels are in Properties Editor.',
+    'Due dates and priority on Topics. Stage, type, status, artifact, and priority labels are in Properties Editor.',
   'workspaces.entity.item': 'Item Editor',
   'workspaces.entity.itemHint':
-    'Four statuses (labels only). Types and stages match Tema plus a Custom free-text option. Artifacts are vault-wide tags with autocomplete. New Items inherit Tema type and stage; changing the Tema does not rewrite existing Items.',
+    'Four statuses (labels only). Types and stages match Topic plus a Custom free-text option. Artifacts are vault-wide tags with autocomplete. New Items inherit Topic type and stage; changing the Topic does not rewrite existing Items.',
   'workspaces.entity.propertiesEditor': 'Properties Editor',
   'workspaces.entity.propertiesEditorHint':
-    'Edit labels for the fixed stages, types, statuses, and priorities. Manage artifact tags (add, rename, remove). Logical names stay fixed. Custom stage/type text lives on each Tema and Item. Save or Cancel before leaving.',
+    'Edit labels for the fixed stages, types, statuses, and priorities. Manage artifact tags (add, rename, remove). Logical names stay fixed. Custom stage/type text lives on each Topic and Item. Save or Cancel before leaving.',
   'workspaces.entity.logicalName': 'Logical name',
   'workspaces.entity.label': 'Label',
   'workspaces.entity.customFields': 'Custom stage & type',
   'workspaces.entity.customFieldsHint':
-    'Show the free-text Custom option next to stage and type on Temi and items. Values already set stay visible.',
+    'Show the free-text Custom option next to stage and type on Topics and items. Values already set stay visible.',
   'workspaces.entity.customStage': 'Custom stage',
   'workspaces.entity.customType': 'Custom type',
   'workspaces.entity.dueDates': 'Due dates',
@@ -316,7 +317,10 @@ const EN = {
 } as const
 
 export function translate(_lang: AppLanguage, key: MessageKey): string {
-  return EN[key] ?? key
+  // {key:id} shows the user's own shortcut for that action.
+  return (EN[key] ?? key).replace(/\{key:(\w+)\}/g, (_, id: ShortcutId) =>
+    shortcutLabel(id),
+  )
 }
 
 export function defaultPageLabel(

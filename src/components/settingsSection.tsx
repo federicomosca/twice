@@ -112,15 +112,19 @@ export function SettingsPageActions({
   busy,
   onSave,
   onCancel,
+  start,
 }: {
   dirty: boolean
   busy?: boolean
   onSave: () => void
   onCancel: () => void
+  /** Extra action for the shown section, at the left of the same row. */
+  start?: ReactNode
 }) {
   const { t } = useI18n()
   return (
     <div className="settings-page-actions">
+      {start ? <div className="settings-page-actions-start">{start}</div> : null}
       <button type="button" className="ghost" disabled={!dirty || busy} onClick={onCancel}>
         {t('common.cancel')}
       </button>
@@ -136,6 +140,8 @@ export type SettingsSectionDef = {
   label: string
   /** Unsaved changes in this section: shown as a dot in the index. */
   dirty?: boolean
+  /** Changes apply at once: no Cancel / Save while this section is shown. */
+  instant?: boolean
   content: ReactNode
 }
 
@@ -146,12 +152,18 @@ export type SettingsSectionDef = {
 export function SettingsSections({
   sections,
   initialId,
+  onSectionChange,
 }: {
   sections: SettingsSectionDef[]
   initialId?: string
+  onSectionChange?: (id: string) => void
 }) {
   const [activeId, setActiveId] = useState(initialId ?? sections[0]?.id ?? '')
   const active = sections.find((s) => s.id === activeId) ?? sections[0]
+  const shownId = active?.id
+  useEffect(() => {
+    if (shownId) onSectionChange?.(shownId)
+  }, [shownId, onSectionChange])
   if (!active) return null
   return (
     <div className="settings-sections">
@@ -175,7 +187,11 @@ export function SettingsSections({
           </button>
         ))}
       </nav>
-      <div className="settings-panel" key={active.id}>
+      <div
+        className="settings-panel"
+        key={active.id}
+        data-instant={active.instant || undefined}
+      >
         <h2 className="settings-panel-title">{active.label}</h2>
         {active.content}
       </div>

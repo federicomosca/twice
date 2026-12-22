@@ -4,6 +4,7 @@ export type PasswordDialogMode =
   | 'unlock'
   | 'enable'
   | 'disable'
+  | 'change'
   | 'import'
   | 'exportAll'
 
@@ -13,7 +14,8 @@ type Props = {
   workspaceName?: string
   busy?: boolean
   error?: string | null
-  onSubmit: (password: string) => void
+  /** `current` is filled only when changing the password. */
+  onSubmit: (password: string, current: string) => void
   onCancel?: () => void
 }
 
@@ -38,6 +40,12 @@ const COPY: Record<
     lead: 'Enter the current password to decrypt the vault and store it as plaintext again.',
     confirmLabel: 'Decrypt',
     needConfirm: false,
+  },
+  change: {
+    title: 'Change password',
+    lead: 'The vault is encrypted again with the new password. There is no recovery without it.',
+    confirmLabel: 'Change password',
+    needConfirm: true,
   },
   import: {
     title: 'Import encrypted vault',
@@ -65,6 +73,8 @@ export function PasswordDialog({
   const copy = COPY[mode]
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [current, setCurrent] = useState('')
+  const needCurrent = mode === 'change'
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -84,12 +94,13 @@ export function PasswordDialog({
     copy.needConfirm && confirm.length > 0 && password !== confirm
   const canSubmit =
     password.length > 0 &&
+    (!needCurrent || current.length > 0) &&
     (!copy.needConfirm || password === confirm) &&
     !busy
 
   const submit = () => {
     if (!canSubmit) return
-    onSubmit(password)
+    onSubmit(password, current)
   }
 
   const title =
@@ -119,10 +130,24 @@ export function PasswordDialog({
         {unlockGate ? <div className="boot-brand">TWICE</div> : null}
         <h2 id="password-dialog-title">{title}</h2>
         <p className="muted small password-dialog-lead">{copy.lead}</p>
+        {needCurrent ? (
+          <label>
+            <span>Current password</span>
+            <input
+              ref={inputRef}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={current}
+              disabled={busy}
+              onChange={(e) => setCurrent(e.target.value)}
+            />
+          </label>
+        ) : null}
         <label>
-          <span>Password</span>
+          <span>{needCurrent ? 'New password' : 'Password'}</span>
           <input
-            ref={inputRef}
+            ref={needCurrent ? undefined : inputRef}
             type="password"
             autoComplete="off"
             spellCheck={false}

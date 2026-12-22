@@ -97,7 +97,7 @@ export function PeopleSection({
   return (
     <SettingsSectionCard
       title="People"
-      hint="Who you can assign Temi and Items to. It is an address book: nobody gets an account or a message."
+      hint="Who you can assign Topics and Items to. It is an address book: nobody gets an account or a message."
       showActions={false}
     >
       <ul className="team-people">
@@ -176,7 +176,7 @@ export function PeopleSection({
         </button>
       </div>
       <p className="muted small">
-        Removing someone also removes them from their Temi and Items.
+        Removing someone also removes them from their Topics and Items.
       </p>
     </SettingsSectionCard>
   )

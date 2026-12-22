@@ -60,7 +60,7 @@ export function SchematicView({
         <>
           {hot.length > 0 && (
             <section className="schematic-block">
-              <h2 className="schematic-heading hot">Hot</h2>
+              <h2 className="schematic-heading hot">HOT</h2>
               {hot.map((g, index) => (
                 <SchematicProject
                   key={g.project.id}
@@ -202,10 +202,10 @@ function SchematicProject({
             type="button"
             className={`ghost hot-toggle ${group.project.hot ? 'on' : ''}`}
             onClick={onToggleHot}
-            title={group.project.hot ? 'Unmark Hot' : 'Mark Hot'}
+            title={group.project.hot ? 'Unmark HOT' : 'Mark HOT'}
             aria-pressed={group.project.hot}
           >
-            Hot
+            HOT
           </button>
         </div>
       </header>
@@ -233,7 +233,7 @@ function SchematicProject({
           onClick={() => onCreateTema(group.project.id)}
         >
           <IconPlus className="kind-icon" />
-          New Tema
+          New Topic
         </button>
       ) : null}
     </article>

@@ -16,9 +16,8 @@ import { projectConfigFromProject } from '../lib/projectConfig'
 import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
+import { shortcutLabel } from '../lib/shortcutPref'
 import {
-  IconGlobe,
-  IconHotFlame,
   IconTimeline,
   IconTrash,
 } from './KindIcons'
@@ -54,7 +53,7 @@ export function SalListView({
         </button>
       </header>
       {sals.length === 0 ? (
-        <p className="empty-hint">No SAL yet. Press Alt+S or Today’s SAL.</p>
+        <p className="empty-hint">No SAL yet. Press {shortcutLabel('sal')} or Today’s SAL.</p>
       ) : (
         <ul className="moc-items flat sal-history-list">
           {sals.map((s) => (
@@ -178,20 +177,20 @@ export function SalEditorView({
                 onChanged()
               }}
             >
-              <IconGlobe className="kind-icon sal-online-globe" />
+              {project?.online ? 'ONLINE' : 'OFFLINE'}
             </button>
             <button
               type="button"
               className={`sal-hot-toggle ${entry.hot ? 'on' : ''}`}
-              title={entry.hot ? 'Unmark Hot' : 'Mark Hot'}
-              aria-label={entry.hot ? 'Unmark Hot' : 'Mark Hot'}
+              title={entry.hot ? 'Unmark HOT' : 'Mark HOT'}
+              aria-label={entry.hot ? 'Unmark HOT' : 'Mark HOT'}
               aria-pressed={entry.hot}
               onClick={() => {
                 setProjectHot(entry.project_id, !entry.hot)
                 onChanged()
               }}
             >
-              <IconHotFlame className="kind-icon sal-hot-flame" />
+              HOT
             </button>
           </div>
         </header>
@@ -260,7 +259,7 @@ export function SalEditorView({
               Latest Tema: {latest.title}
             </button>
           ) : (
-            <span className="muted small">No tema yet</span>
+            <span className="muted small">No topic yet</span>
           )}
         </div>
       </article>
@@ -303,8 +302,7 @@ export function SalEditorView({
         {hotEntries.length > 0 ? (
           <section className="sal-tile-group sal-tile-group-hot">
             <h2 className="sal-group-heading hot">
-              <IconHotFlame className="kind-icon" />
-              Hot
+              HOT
             </h2>
             <div className="sal-tile-group-list">
               {hotEntries.map(renderTile)}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { getItem, getTema } from '../db/queries'
 import type { NavSelection, NoteKind } from '../db/types'
+import { shortcutFor, shortcutLabel } from '../lib/shortcutPref'
 
 export type ShortcutCreate =
   | { type: 'account' }
@@ -61,15 +62,8 @@ function resolveTemaId(selection: NavSelection): string | null {
 }
 
 /**
- * Shortcuts aligned with an Obsidian vault:
- * Alt+K tema, Alt+I item, Alt+P Pickup, Alt+A account,
- * Alt+S today’s SAL, Alt+L Learn, Alt+N Notes (Daily Note),
- * Alt+C Calendar (Tema due dates), Alt+T Time,
- * Alt+E quick switcher (avoids Ctrl/Cmd+O/P browser & OS bindings;
- *   Alt+O is reserved for ordered lists in the note editor;
- *   Alt+1/2/3 headings are handled in the note editor),
- * Alt+Left / Alt+Right nav stack back / forward.
- * New project: sidebar “+ Project” → dedicated page (no Alt shortcut).
+ * App-wide shortcuts. Keys come from lib/shortcutPref (defaults follow an
+ * Obsidian vault; the user can change them in Settings → Shortcuts).
  */
 export function useAppShortcuts({
   enabled,
@@ -91,27 +85,26 @@ export function useAppShortcuts({
     if (!enabled) return
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+      const action = shortcutFor(e)
+      if (!action) return
 
-      const key = e.key.toLowerCase()
-
-      // Alt+E: parent toggles the switcher (and no-ops if another modal is open).
-      if (key === 'e') {
+      // Quick switcher: parent toggles the switcher (and no-ops if another modal is open).
+      if (action === 'quickSwitcher') {
         e.preventDefault()
         e.stopPropagation()
         onQuickSwitcher?.()
         return
       }
 
-      // Alt+Left / Alt+Right: navigate the app nav stack (not browser history alone).
-      if (key === 'arrowleft') {
+      // Back / forward: navigate the app nav stack (not browser history alone).
+      if (action === 'back') {
         if (dialogOpen) return
         e.preventDefault()
         e.stopPropagation()
         onNavBack?.()
         return
       }
-      if (key === 'arrowright') {
+      if (action === 'forward') {
         if (dialogOpen) return
         e.preventDefault()
         e.stopPropagation()
@@ -120,60 +113,65 @@ export function useAppShortcuts({
       }
 
       if (dialogOpen) return
-      if (!['k', 'i', 'p', 'a', 's', 'l', 'n', 'c', 't'].includes(key)) return
+      // The editor's own shortcuts are handled by the editor.
+      if (
+        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time'].includes(action)
+      ) {
+        return
+      }
 
       e.preventDefault()
       e.stopPropagation()
 
-      if (key === 's') {
+      if (action === 'sal') {
         onSal?.()
         return
       }
 
-      if (key === 'l') {
+      if (action === 'learn') {
         onLessons?.()
         return
       }
 
-      if (key === 'n') {
+      if (action === 'notes') {
         onQuickNote?.()
         return
       }
 
-      if (key === 'c') {
+      if (action === 'calendar') {
         onCalendar?.()
         return
       }
 
-      if (key === 't') {
+      if (action === 'time') {
         onTime?.()
         return
       }
 
-      if (key === 'p') {
+      if (action === 'pickup') {
         onPickup?.()
         return
       }
 
-      if (key === 'a') {
+      if (action === 'newAccount') {
         onCreate({ type: 'account' })
         return
       }
 
-      if (key === 'k') {
+      if (action === 'newTopic') {
         const projectId = resolveProjectId(selection)
         if (!projectId) {
-          onFlash?.('Open a project to create a tema (Alt+K).')
+          onFlash?.(`Open a project to create a topic (${shortcutLabel('newTopic')}).`)
           return
         }
         onCreate({ type: 'tema', projectId })
         return
       }
 
-      if (key === 'i') {
+      if (action === 'newItem') {
         const projectId = resolveProjectId(selection)
         if (!projectId) {
-          onFlash?.('Open a project or tema to create an Item (Alt+I).')
+          onFlash?.(`Open a project or topic to create an Item (${shortcutLabel('newItem')}).`)
           return
         }
         onCreate({

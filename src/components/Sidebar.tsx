@@ -31,7 +31,6 @@ import {
   IconSal,
   IconCollapse,
   IconExpand,
-  IconHotFlame,
   IconPlus,
   IconPickup,
   IconSettings,
@@ -95,6 +94,8 @@ type Props = {
   /** Multi picklist “+ New workspace”. */
   onCreateWorkspace?: () => void
   onToggleCollapse?: () => void
+  /** Icons only: no project tree, no vault picker. */
+  rail?: boolean
   workspaceBusy?: boolean
   /** Refresh the app after the shell timer changes data. */
   onTimerChanged?: () => void
@@ -193,8 +194,6 @@ function setPayload(e: DragEvent, payload: DragPayload) {
 
 type ProjectBranchProps = {
   project: FlatProject
-  /** Flame icon in Hot group; project icon under accounts. */
-  hot?: boolean
   expanded: (id: string) => boolean
   toggle: (id: string) => void
   isSel: (kind: NavSelection['kind'], id?: string) => boolean
@@ -211,7 +210,6 @@ type ProjectBranchProps = {
 
 function ProjectBranch({
   project,
-  hot = false,
   expanded,
   toggle,
   isSel,
@@ -268,18 +266,14 @@ function ProjectBranch({
           className={`tree-btn project ${isSel('project', project.id) ? 'active' : ''}`}
           onClick={() => selectAndToggle('project', project.id)}
         >
-          {hot ? (
-            <IconHotFlame className="kind-icon tree-hot-flame" />
-          ) : (
-            <IconProject className="kind-icon" />
-          )}
+          <IconProject className="kind-icon" />
           <span className="tree-label">{project.name}</span>
         </button>
         <button
           type="button"
           className="ghost tiny"
-          title="New tema"
-          aria-label="New tema"
+          title="New topic"
+          aria-label="New topic"
           data-tour="new-tema"
           onClick={() => onCreateTema(project.id)}
         >
@@ -450,6 +444,7 @@ export function Sidebar({
   onSwitchWorkspace,
   onCreateWorkspace,
   onToggleCollapse,
+  rail = false,
   onTimerChanged,
   onFlash,
   coreOnly = false,
@@ -619,7 +614,7 @@ export function Sidebar({
   }
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${rail ? ' rail' : ''}`}>
       <div className="brand">
         <div className="brand-leading">
           <button
@@ -631,13 +626,14 @@ export function Sidebar({
           >
             <BrandMark />
           </button>
-          {onToggleCollapse ? (
+          {onToggleCollapse && !rail ? (
             <button
               type="button"
               className="nav-icon-btn"
               onClick={onToggleCollapse}
-              title="Hide sidebar"
-              aria-label="Hide sidebar"
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+              aria-expanded
             >
               <IconSidebarToggle />
             </button>
@@ -866,14 +862,12 @@ export function Sidebar({
             {hotProjects.length > 0 && (
               <div className="tree-account-group tree-hot-group">
                 <div className="tree-account-heading tree-hot-heading">
-                  <IconHotFlame className="kind-icon tree-account-heading-icon" />
-                  <span className="tree-account-heading-label">Hot</span>
+                  <span className="tree-account-heading-label">HOT</span>
                 </div>
                 {hotProjects.map((project) => (
                   <ProjectBranch
                     key={`hot-${project.id}`}
                     project={project}
-                    hot
                     expanded={expanded}
                     toggle={toggle}
                     isSel={isSel}

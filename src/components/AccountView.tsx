@@ -7,7 +7,6 @@ import {
 } from '../db/timeAndActivity'
 import {
   IconAccount,
-  IconHotFlame,
   IconPlus,
   IconProject,
   IconTrash,
@@ -119,11 +118,8 @@ export function AccountView({
                   className="project-list-btn"
                   onClick={() => onOpenProject(p.id)}
                 >
-                  {p.hot ? (
-                    <IconHotFlame className="kind-icon" title="Hot" />
-                  ) : (
-                    <IconProject className="kind-icon" />
-                  )}
+                  <IconProject className="kind-icon" />
+                  {p.hot ? <span className="hot-tag">HOT</span> : null}
                   <span>{p.name}</span>
                   {showTimeTrackingUi ? (
                     <span className="muted small">

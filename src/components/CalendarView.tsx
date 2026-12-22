@@ -465,7 +465,7 @@ export function CalendarView({
                 onClick={() => onCreateTema(selectedDay)}
               >
                 <IconPlus className="kind-icon" />
-                New Tema
+                New Topic
               </button>
               <button
                 type="button"
@@ -568,8 +568,8 @@ export function CalendarView({
         {dayList.length === 0 ? (
           <p className="empty-hint">
             {selectedDay
-              ? 'No Temi or Items dated on this day.'
-              : 'No Temi or Items with dates in this month.'}
+              ? 'No Topics or Items dated on this day.'
+              : 'No Topics or Items with dates in this month.'}
           </p>
         ) : (
           <ul className="moc-items flat cal-tema-list">

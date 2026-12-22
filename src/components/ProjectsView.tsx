@@ -2,8 +2,6 @@ import type { CSSProperties } from 'react'
 import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
 import { useI18n } from '../hooks/useI18n'
 import {
-  IconAccount,
-  IconHotFlame,
   IconPlus,
   IconProject,
   IconProjects,
@@ -101,18 +99,6 @@ export function ProjectsListView({
                 group.color ? ({ ['--c']: group.color } as CSSProperties) : undefined
               }
             >
-              {showAccounts ? (
-                <header className="prj-group-head">
-                  <span className="acc-badge small">
-                    <IconAccount className="kind-icon" />
-                  </span>
-                  <h2>{group.name ?? t('projects.noAccount')}</h2>
-                  <span className="muted small">
-                    {group.rows.length}{' '}
-                    {group.rows.length === 1 ? 'project' : 'projects'}
-                  </span>
-                </header>
-              ) : null}
               <ul className="prj-rows">
                 {group.rows.map((project) => (
                   <li key={project.id}>
@@ -121,20 +107,18 @@ export function ProjectsListView({
                       className="prj-row"
                       onClick={() => onOpen(project.id)}
                     >
-                      {project.hot ? (
-                        <span className="prj-row-icon hot" title="Hot">
-                          <IconHotFlame className="kind-icon" title="Hot" />
-                        </span>
-                      ) : (
-                        <span className="prj-row-icon">
-                          <IconProject className="kind-icon" />
-                        </span>
-                      )}
+                      <span className="prj-row-icon">
+                        <IconProject className="kind-icon" />
+                      </span>
                       <span className="prj-row-name">{project.name}</span>
+                      {showAccounts && group.name ? (
+                        <span className="prj-row-account">{group.name}</span>
+                      ) : null}
+                      {project.hot ? <span className="hot-tag">HOT</span> : null}
                       {project.temiCount != null ? (
                         <span className="prj-row-stat muted small">
                           {project.temiCount}{' '}
-                          {project.temiCount === 1 ? 'Tema' : 'Temi'}
+                          {project.temiCount === 1 ? 'Topic' : 'Topics'}
                         </span>
                       ) : null}
                       {showTimeTrackingUi ? (

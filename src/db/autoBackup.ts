@@ -1,5 +1,5 @@
 import { exportVaultFileContent, getStorageKey, isWorkspaceEncrypted } from './client'
-import { isDesktopApp, saveBackupFile } from './desktopStore'
+import { isDesktopApp, saveBackupFile, vaultBackups } from './desktopStore'
 import {
   isBackupDue,
   loadAutoBackupPref,
@@ -13,12 +13,12 @@ function two(n: number): string {
   return String(n).padStart(2, '0')
 }
 
-/** `…-2026-12-21.b64` → `…-2026-12-21-1432.b64` (sortable, one per minute). */
+/** `…-2026-12-21.b64` → `…-2026-12-21-143207.b64` (sortable, one per second). */
 function stampedName(filename: string): string {
   const ext = filename.endsWith('.twiceenc.json') ? '.twiceenc.json' : '.b64'
   const base = filename.slice(0, filename.length - ext.length)
   const d = new Date()
-  return `${base}-${two(d.getHours())}${two(d.getMinutes())}${ext}`
+  return `${base}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}${ext}`
 }
 
 /**
@@ -57,6 +57,21 @@ export async function runBackupNow(): Promise<string | null> {
   } finally {
     running = false
   }
+}
+
+/** Dated backups of the active vault, encrypted or readable. */
+export function activeVaultBackups(
+  encrypted: boolean,
+  options: { keepPath?: string; remove?: boolean } = {},
+): Promise<string[]> {
+  const workspaceId = getActiveWorkspaceId()
+  return vaultBackups({
+    workspaceId,
+    folder: loadAutoBackupPref(workspaceId).folder,
+    prefix: `${getStorageKey(workspaceId)}-`,
+    encrypted,
+    ...options,
+  })
 }
 
 /** Run a backup if the schedule says it is due. Never throws. */

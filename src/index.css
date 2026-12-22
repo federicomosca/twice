@@ -1291,12 +1291,6 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   line-height: 1;
 }
 
-.sal-hot-toggle .sal-hot-flame,
-.sal-online-toggle .sal-online-globe {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
 .sal-hot-toggle:hover,
 .sal-online-toggle:hover {
   background: rgba(0, 0, 0, 0.28);
@@ -1720,12 +1714,6 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 }
 
 .tree-hot-heading .tree-account-heading-icon {
-  color: #c45c3e;
-}
-
-.tree-hot-flame {
-  width: 0.9rem;
-  height: 0.9rem;
   color: #c45c3e;
 }
 
@@ -3515,9 +3503,10 @@ h2 {
 button.repo-open-link.entity-link-open,
 button.repo-open-link.entity-path-open,
 button.repo-open-link.entity-url-open {
-  border: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: transparent;
-  padding: 0;
+  padding: 0.35rem 0.9rem;
   color: currentColor;
   opacity: 1;
   cursor: pointer;
@@ -4496,7 +4485,7 @@ textarea.title-input {
 }
 
 .item-pane {
-  --pane-rail: var(--in-progress);
+  --pane-rail: var(--accent);
 }
 
 .tema-pane .pane-kind,
@@ -4521,8 +4510,8 @@ textarea.title-input {
 }
 
 .item-pane .pane-kind {
-  background: color-mix(in srgb, var(--in-progress) 18%, transparent);
-  color: var(--in-progress);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
 }
 
 /* Project tiles on Account detail: transparent chrome; account color stays on Account only */
@@ -4729,10 +4718,6 @@ button.pane-crumb:hover {
   text-transform: lowercase;
 }
 
-.tema-due-clear {
-  font-size: 0.78rem;
-}
-
 .custom-option {
   flex-wrap: wrap;
   align-items: center;
@@ -4770,7 +4755,9 @@ button.pane-crumb:hover {
 .props .tema-stage-row.prop-row,
 .props .tema-type-row.prop-row,
 .props .tema-priority-row.prop-row,
-.props .tema-due-row.prop-row {
+.props .tema-due-row.prop-row,
+.props .item-stage-row.prop-row,
+.props .item-crm-artifact-row.prop-row {
   margin: 0;
   padding: 0.4rem 0.7rem;
   border: none;
@@ -4783,7 +4770,9 @@ button.pane-crumb:hover {
 .props .tema-stage-row.prop-row:last-child,
 .props .tema-type-row.prop-row:last-child,
 .props .tema-priority-row.prop-row:last-child,
-.props .tema-due-row.prop-row:last-child {
+.props .tema-due-row.prop-row:last-child,
+.props .item-stage-row.prop-row:last-child,
+.props .item-crm-artifact-row.prop-row:last-child {
   border-bottom: 0;
 }
 
@@ -5245,42 +5234,7 @@ button.pane-crumb:hover {
   color: var(--muted);
   font-size: 0.82rem;
 }
-
-.shortcuts-card {
-  margin: 0.85rem 0 0.65rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-2);
-  max-width: 36rem;
-}
-
-.shortcuts-card h2 {
-  margin-bottom: 0.35rem;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.shortcuts-card ul {
-  list-style: none;
-  margin: 0 0 0.4rem;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.2rem 1rem;
-}
-
-.shortcuts-card li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-}
-
+
 kbd {
   font-family: var(--font-ui);
   font-size: 0.7rem;
@@ -5737,16 +5691,6 @@ kbd {
 }
 
 @media (max-width: 860px) {
-  .app-shell {
-    grid-template-columns: 1fr;
-    height: auto;
-    min-height: 100%;
-  }
-
-  .sidebar {
-    max-height: 40vh;
-  }
-
   .prop-row {
     grid-template-columns: 1fr;
     gap: 0.2rem;
@@ -6029,24 +5973,6 @@ button {
 
 /* Collapsible sidebar + time log */
 .app-shell { position: relative; transition: grid-template-columns 0.18s ease; }
-.app-shell.sidebar-collapsed { grid-template-columns: 0 1fr; gap: 0; }
-.app-shell.sidebar-collapsed .sidebar { visibility: hidden; min-width: 0; }
-.sidebar-reopen {
-  position: absolute;
-  z-index: 20;
-  top: 20px;
-  left: 20px;
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
-.sidebar-reopen {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  color: var(--accent);
-  box-shadow:
-    var(--shadow-card),
-    0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.app-shell.sidebar-collapsed .main { padding-top: 40px; }
 .timer-log-toggle {
   margin-left: auto;
   border: 0;
@@ -6359,13 +6285,6 @@ body.has-titlebar .app-shell { padding-top: 4px; }
   border-radius: 999px;
   font-size: 0.75rem;
   color: var(--muted);
-}
-
-.shell-timer-pill-wrap {
-  position: absolute;
-  z-index: 20;
-  top: 12px;
-  left: 60px;
 }
 
 .item-picker {
@@ -6772,21 +6691,6 @@ button.shell-timer-chip {
   max-width: 48rem;
 }
 
-.prj-group-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-bottom: 0.4rem;
-  margin-bottom: 0.25rem;
-  border-bottom: 2px solid var(--c, var(--line));
-}
-
-.prj-group-head h2 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
 .prj-rows {
   list-style: none;
   margin: 0;
@@ -6816,15 +6720,6 @@ button.shell-timer-chip {
   flex: 0 0 auto;
   display: inline-flex;
   color: var(--ink);
-}
-
-.prj-row-icon.hot {
-  color: #d9822b;
-}
-
-.prj-row-icon.hot .kind-icon {
-  width: 1.4rem;
-  height: 1.4rem;
 }
 
 .prj-row-icon .kind-icon {
@@ -6864,32 +6759,13 @@ button.shell-timer-chip {
   --c: var(--accent);
 }
 
-.project-stats {
+.project-tracked {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0.2rem 0 1rem;
-}
-
-.project-stat {
-  min-width: 5.5rem;
-  padding: 0.55rem 0.9rem 0.6rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--c);
-  border-radius: 14px;
-  background: var(--panel);
-}
-
-.project-stat b {
-  display: block;
-  font-size: 1.25rem;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.project-stat span {
-  font-size: 0.75rem;
   color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .project-pane .meta-row-edit {
@@ -6899,14 +6775,16 @@ button.shell-timer-chip {
 }
 
 .project-pane .moc-section {
-  border-top: 0;
-  padding-top: 0;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .project-pane .moc-section > .section-head {
-  padding-bottom: 0.4rem;
-  margin-bottom: 0.6rem;
-  border-bottom: 2px solid var(--c);
+  padding-bottom: 0;
+  margin-bottom: 0.75rem;
+  border-bottom: 0;
 }
 
 .project-pane .moc-section > .section-head h2 {
@@ -6933,4 +6811,456 @@ button.shell-timer-chip {
 .project-pane .moc-items {
   margin-top: 0.15rem;
   margin-bottom: 0.4rem;
+}
+
+/* Lock vault: round button in the bottom right corner */
+.vault-lock-btn {
+  position: fixed;
+  right: 30px; /* left of the scrollbar */
+  bottom: 0.85rem;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* Nothing to save here; the bar stays if another section has unsaved changes */
+.pane:has(.settings-panel[data-instant]):not(:has(.settings-sections-dot))
+  .settings-page-actions {
+  display: none;
+}
+
+/* The page scrollbar sits at the window edge; to its left an empty band,
+   inside the scrolling area, holds the lock button */
+.app-shell {
+  padding-right: 4px;
+}
+
+.main {
+  padding-right: 60px;
+}
+
+/* Sidebar reduced to icons */
+.app-shell.sidebar-rail {
+  --sidebar-w: 60px;
+}
+
+.sidebar.rail {
+  align-items: center;
+  overflow-y: auto;
+  gap: 0.35rem;
+  padding: 1.25rem 0;
+}
+
+.sidebar.rail .brand {
+  display: contents;
+}
+
+.sidebar.rail .brand-leading {
+  flex: 0 0 auto;
+  flex-direction: column;
+}
+
+.sidebar.rail .brand-nav {
+  order: 10;
+  margin-top: auto;
+  flex-direction: column;
+}
+
+.sidebar.rail .brand-workspace-select,
+.sidebar.rail .sidebar-toolbar,
+.sidebar.rail .tree,
+.sidebar.rail > :last-child:not(.sidebar-nav-grid) {
+  display: none;
+}
+
+.sidebar.rail .sidebar-nav-grid {
+  grid-template-columns: 36px;
+  padding: 0.35rem 0;
+  border-bottom: 0;
+}
+
+/* The timer becomes the floating pill; dialogs of the hidden one still show */
+.sidebar.rail .sidebar-timer {
+  display: contents;
+}
+
+.sidebar.rail .shell-timer.row {
+  display: none;
+}
+
+.shell-timer-pill-wrap {
+  position: absolute;
+  z-index: 20;
+  top: 12px;
+  left: 128px;
+}
+
+/* Expand button: floating beside the rail, level with the timer pill */
+.sidebar-reopen {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  left: 90px;
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--accent);
+  box-shadow:
+    var(--shadow-card),
+    0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.app-shell.sidebar-rail .main {
+  /* Margin, not padding: scrolled content never passes under the floating
+     buttons */
+  margin-top: 60px;
+}
+
+/* Narrow window: the full sidebar opens over the page */
+.app-shell.sidebar-flyout {
+  --sidebar-w: 60px;
+}
+
+.app-shell.sidebar-flyout .main {
+  grid-column: 2;
+}
+
+.app-shell.sidebar-flyout .sidebar {
+  position: absolute;
+  z-index: 31;
+  top: 14px;
+  bottom: 14px;
+  left: 14px;
+  width: 272px;
+}
+
+body.has-titlebar .app-shell.sidebar-flyout .sidebar {
+  top: 4px;
+}
+
+.sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Sidebar buttons slightly raised; the active one keeps its own look */
+.sidebar .side-icon-btn:not(:disabled):not(.active),
+.sidebar .nav-icon-btn:not(.active) {
+  border-color: var(--line);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Open sidebar: the shortcuts sit close to the timer, in both themes */
+.sidebar:not(.rail) .sidebar-timer + .sidebar-nav-grid {
+  padding-top: 0.55rem;
+}
+
+/* ItemView: breathing room between Relations and Notes */
+.item-relations + .body-field {
+  margin-top: 1.25rem;
+}
+
+/* URLs, Local Paths, Relations: boxed, titles cased as written */
+.entity-links-block {
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.entity-links-title {
+  text-transform: none;
+}
+
+/* People: picklist, the chosen ones as removable chips */
+.prop-val select.person-picklist {
+  width: auto;
+}
+
+.person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.35rem 0.1rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.person-chip button {
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+/* Due time: the clock is the switch */
+button.due-time-toggle {
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+button.due-time-toggle .kind-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+button.due-time-toggle.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ProjectView: same outline and badge as Tema / Item, in white. On the light
+   theme white would not show, so it takes the neutral grey. */
+.main > .project-pane {
+  --neon-line: 55%;
+  --neon-halo: 10%;
+  flex: 1 0 auto;
+  margin: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pane-rail) var(--neon-halo), transparent);
+}
+
+.project-pane {
+  --pane-rail: var(--muted);
+}
+
+[data-theme='dark'] .project-pane {
+  --pane-rail: #ffffff;
+}
+
+[data-theme='dark'] .main > .project-pane {
+  --neon-line: 75%;
+  --neon-halo: 28%;
+}
+
+.project-pane .pane-kind {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.65rem;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, var(--line));
+  background: color-mix(in srgb, var(--pane-rail) 14%, transparent);
+  color: var(--pane-rail);
+}
+
+.project-pane .pane-kind .kind-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Documents: room between the Import button and the note under it */
+.project-docs-section > .project-docs-hint {
+  margin-top: 0.75rem;
+}
+
+/* HOT is written out, never drawn */
+.hot-tag {
+  flex: 0 0 auto;
+  color: var(--priority);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sal-hot-toggle {
+  width: auto;
+  padding: 0 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.pane-actions .hot-toggle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* SAL: ONLINE / OFFLINE written out; fixed width so it does not jump */
+.sal-online-toggle {
+  width: 4.9rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* Projects page: groups are told apart by space; the client is a label */
+.prj-row-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.prj-row-name {
+  flex: 0 1 auto;
+}
+
+/* Pushes counts and time to the right edge */
+.prj-row-stat:not(.prj-row-stat ~ .prj-row-stat) {
+  margin-left: auto;
+}
+
+.prj-row-account {
+  flex: 0 0 auto;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--c, var(--line-strong)) 55%, var(--line));
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.prj-groups {
+  gap: 1.9rem;
+}
+
+/* Accounts page: the same flat rows as Projects */
+.acc-rows {
+  max-width: 48rem;
+}
+
+.acc-rows .prj-row {
+  cursor: default;
+}
+
+.acc-row-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+}
+
+.acc-row-icon {
+  color: var(--c);
+}
+
+.acc-row-projects {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+button.prj-row-account {
+  background: transparent;
+  box-shadow: none;
+}
+
+button.prj-row-account:hover {
+  color: var(--ink);
+}
+
+/* Settings → Shortcuts: a narrow two-column table, key next to its action */
+.shortcut-rows {
+  list-style: none;
+  max-width: 26rem;
+  margin: 0;
+  padding: 0;
+}
+
+.shortcut-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.shortcut-rows li:first-child {
+  border-top: 0;
+}
+
+.shortcut-key {
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.shortcut-key.recording {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.shortcut-error {
+  grid-column: 1 / -1;
+  padding-top: 0.25rem;
+  text-align: right;
+  color: var(--priority);
+}
+
+/* One chip per key; arrows drawn larger so they read at a glance */
+.shortcut-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  font-family: inherit;
+}
+
+.shortcut-key kbd {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3rem;
+}
+
+.shortcut-key kbd.arrow {
+  font-size: 1.15rem;
+}
+
+.settings-page-actions-start {
+  margin-right: auto;
+}
+
+.shortcut-conflict {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+  color: var(--priority);
+}
+
+.shortcut-conflict span {
+  flex-basis: 100%;
+  text-align: right;
+}
+
+/* Room around the conflict warning and between it and its buttons */
+.shortcut-conflict {
+  gap: 0.9rem 0.6rem;
+  padding: 0.9rem 0 1.1rem;
 }

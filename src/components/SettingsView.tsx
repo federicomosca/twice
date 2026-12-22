@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isWorkspaceEncrypted } from '../db/client'
 import {
   getDesktopDataDir,
   isDesktopApp,
@@ -63,9 +64,16 @@ import { IconMoon, IconSun } from './KindIcons'
 import {
   SettingsPageActions,
   SettingsSections,
+  sameJson,
   useSectionDraft,
 } from './settingsSection'
 import { SettingsChipGroup } from './SettingsChips'
+import { ShortcutSettings } from './ShortcutSettings'
+import {
+  defaultShortcuts,
+  loadShortcuts,
+  saveShortcuts,
+} from '../lib/shortcutPref'
 
 type Props = {
   onBack: () => void
@@ -118,6 +126,7 @@ export function SettingsView({
     null,
   )
   const desktop = isDesktopApp()
+  const [section, setSection] = useState('')
 
   // Every preference on this page is a draft: nothing applies until Save.
   const saved = {
@@ -132,6 +141,7 @@ export function SettingsView({
     openAtLogin: savedOpenAtLogin,
     checkOnStartup: loadCheckOnStartup(),
     exportAllEncrypt: loadExportAllEncryptPref(),
+    shortcuts: loadShortcuts(),
   }
   const prefs = useSectionDraft(saved)
   const [, bumpSaved] = useState(0)
@@ -147,6 +157,7 @@ export function SettingsView({
     openAtLogin,
     checkOnStartup,
     exportAllEncrypt,
+    shortcuts,
   } = prefs.draft
   const patch = (next: Partial<typeof saved>) =>
     prefs.setDraft((d) => ({ ...d, ...next }))
@@ -178,6 +189,7 @@ export function SettingsView({
       if (d.checkOnStartup !== saved.checkOnStartup) saveCheckOnStartup(d.checkOnStartup)
       if (d.exportAllEncrypt !== saved.exportAllEncrypt)
         saveExportAllEncryptPref(d.exportAllEncrypt)
+      saveShortcuts(d.shortcuts)
       bumpSaved((n) => n + 1)
     })
 
@@ -325,6 +337,7 @@ export function SettingsView({
 
       <div className="settings-one-col">
         <SettingsSections
+          onSectionChange={setSection}
           sections={[
             {
               id: 'general',
@@ -560,6 +573,17 @@ export function SettingsView({
               ),
             },
             {
+              id: 'shortcuts',
+              label: t('home.shortcuts'),
+              dirty: !sameJson(shortcuts, saved.shortcuts),
+              content: (
+                <ShortcutSettings
+                  value={shortcuts}
+                  onChange={(next) => patch({ shortcuts: next })}
+                />
+              ),
+            },
+            {
               id: 'updates',
               label: t('settings.updates'),
               content: (
@@ -614,6 +638,44 @@ export function SettingsView({
               ),
             },
             {
+              id: 'security',
+              label: 'Security',
+              content: (
+                <>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>Status</h2>
+                  <ul className="muted small">
+                    {listWorkspaces().map((w) => (
+                      <li key={w.id}>
+                        {w.name}: {isWorkspaceEncrypted(w.id) ? 'encrypted' : 'not encrypted'}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="muted small">
+                    Encryption, password and lock are set in each vault&rsquo;s
+                    settings, under Security.
+                  </p>
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>Encrypt the all-vaults export</h2>
+                  <SettingsChipGroup
+                    label="Encrypt the all-vaults export"
+                    value={exportAllEncrypt}
+                    onChange={(on) => {
+                      setExportAllEncrypt(on)
+                    }}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                </>
+              ),
+            },
+            {
               id: 'data',
               label: t('settings.data'),
               content: (
@@ -637,22 +699,6 @@ export function SettingsView({
                     </p>
                   ) : null}
 
-                  <p className="muted small" style={{ marginTop: '1rem' }}>
-                    {t('settings.encrypt')}
-                  </p>
-                  <SettingsChipGroup
-                    label={t('settings.encrypt')}
-                    value={exportAllEncrypt}
-                    onChange={(on) => {
-                      setExportAllEncrypt(on)
-                    }}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
-                  />
                   <div className="settings-data-actions">
                     <button
                       type="button"
@@ -683,6 +729,16 @@ export function SettingsView({
         dirty={prefs.dirty}
         onSave={savePrefs}
         onCancel={prefs.cancel}
+        start={
+          section === 'shortcuts' ? (
+            <button
+              type="button"
+              onClick={() => patch({ shortcuts: defaultShortcuts() })}
+            >
+              Restore defaults
+            </button>
+          ) : null
+        }
       />
     </div>
   )

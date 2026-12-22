@@ -1,7 +1,6 @@
 import { formatDate } from '../lib/formatDate'
 import { CHANGELOG } from '../lib/changelogData'
 import { useI18n } from '../hooks/useI18n'
-import type { MessageKey } from '../lib/i18n'
 import { TUTORIAL_STEPS } from '../lib/tutorialSteps'
 import type { WorkspaceSettings } from '../db/types'
 import {
@@ -14,44 +13,11 @@ type Props = {
   onDismissImportHint?: () => void
   onOpenUpdates?: () => void
   showTimeTrackingUi?: boolean
-  accountsEnabled?: boolean
   workspaceSettings?: WorkspaceSettings
 }
 
-/** Aligned with prefs + PR #41 (nav/editor); Alt+P = Pickup. */
-const SHORTCUTS: Array<{
-  keys: string[]
-  orKey?: string
-  labelKey?: MessageKey
-  /** English fallback label when not a message key (editor actions stay EN/IT via key). */
-  label?: string
-  timeOnly?: boolean
-  accountsOnly?: boolean
-  learnOnly?: boolean
-  calendarOnly?: boolean
-}> = [
-  { keys: ['Alt', 'K'], label: 'New tema' },
-  { keys: ['Alt', 'I'], label: 'New Item' },
-  { keys: ['Alt', 'P'], labelKey: 'nav.pickup' },
-  { keys: ['Alt', 'A'], label: 'New account', accountsOnly: true },
-  { keys: ['Alt', 'S'], label: 'Today’s SAL' },
-  { keys: ['Alt', 'L'], labelKey: 'nav.learn', learnOnly: true },
-  { keys: ['Alt', 'N'], labelKey: 'nav.notes' },
-  { keys: ['Alt', 'C'], labelKey: 'nav.calendar', calendarOnly: true },
-  { keys: ['Alt', 'T'], labelKey: 'nav.time', timeOnly: true },
-  { keys: ['Alt', 'E'], label: 'Quick switcher' },
-  { keys: ['Alt', '←'], orKey: '→', label: 'Back / forward' },
-  { keys: ['Alt', 'B'], label: 'Checkbox' },
-  { keys: ['Alt', 'U'], label: 'Bullet list' },
-  { keys: ['Alt', 'O'], label: 'Numbered list' },
-  { keys: ['Alt', '↑'], orKey: '↓', label: 'Move line' },
-  { keys: ['Alt', '1'], label: 'Heading H1' },
-  { keys: ['Alt', '2'], label: 'Heading H2' },
-  { keys: ['Alt', '3'], label: 'Heading H3' },
-]
-
 /**
- * Home — logo destination: feature overview, link to Updates, keyboard shortcuts.
+ * Home — logo destination: feature overview and link to Updates.
  * Primary tools live in the sidebar 3×3 Home shortcuts grid (not duplicated here).
  * Full updates history lives on the dedicated Updates page.
  */
@@ -60,7 +26,6 @@ export function HomeView({
   onDismissImportHint,
   onOpenUpdates,
   showTimeTrackingUi = true,
-  accountsEnabled = true,
   workspaceSettings = DEFAULT_WORKSPACE_SETTINGS,
 }: Props) {
   const { t } = useI18n()
@@ -76,14 +41,6 @@ export function HomeView({
     if (kind === 'lessons') return workspaceSettings.nav_learn
     return true
   })
-  const shortcuts = SHORTCUTS.filter((s) => {
-    if (s.timeOnly && !showTime) return false
-    if (s.accountsOnly && !accountsEnabled) return false
-    if (s.learnOnly && !workspaceSettings.nav_learn) return false
-    if (s.calendarOnly && !workspaceSettings.nav_calendar) return false
-    return true
-  })
-
   return (
     <div className="pane home-pane">
       <h1>{t('home.title')}</h1>
@@ -145,28 +102,6 @@ export function HomeView({
           </button>
         ) : null}
       </section>
-
-      <div className="shortcuts-card">
-        <h2>{t('home.shortcuts')}</h2>
-        <ul>
-          {shortcuts.map((s) => (
-            <li key={s.keys.join('+') + (s.orKey ?? '') + (s.labelKey ?? s.label)}>
-              {s.keys.map((k, i) => (
-                <span key={`${k}-${i}`}>
-                  {i > 0 ? '+' : null}
-                  <kbd>{k}</kbd>
-                </span>
-              ))}
-              {s.orKey ? (
-                <>
-                  /<kbd>{s.orKey}</kbd>
-                </>
-              ) : null}{' '}
-              {s.labelKey ? t(s.labelKey) : s.label}
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   )
 }

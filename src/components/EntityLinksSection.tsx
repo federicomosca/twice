@@ -245,7 +245,7 @@ export function EntityLinksSection({
           ownerKind={ownerKind}
           ownerId={ownerId}
           linkKind="path"
-          label="Local paths"
+          label="Local Paths"
           placeholder="C:\\Users\\…\\folder"
           tick={tick}
           onChanged={onChanged}

@@ -86,7 +86,7 @@ const PERIODS: { id: TimePeriod; label: string }[] = [
 
 const LIST_MODES: { id: TimeListMode; label: string }[] = [
   { id: 'project', label: 'By project' },
-  { id: 'tema', label: 'By Tema' },
+  { id: 'tema', label: 'By Topic' },
   { id: 'day', label: 'By day' },
 ]
 
@@ -720,7 +720,7 @@ export function TimelineView({
 
   const empty = (
     <p className="empty-hint">
-      No tracked time in this range. Start a timer on an Item or Tema, or widen the filters.
+      No tracked time in this range. Start a timer on an Item or Topic, or widen the filters.
     </p>
   )
 
@@ -800,7 +800,7 @@ export function TimelineView({
           </select>
         </label>
         <label className="time-filter">
-          <span className="muted small">Tema</span>
+          <span className="muted small">Topic</span>
           <select
             value={pref.temaId}
             onChange={(e) => patchPref({ temaId: e.target.value })}

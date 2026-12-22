@@ -20,7 +20,7 @@ import {
 } from '../lib/itemStatus'
 import { compareTemiInProject, sortListedItems } from '../lib/itemSort'
 import {
-  IconHotFlame,
+  IconClock,
   IconPlus,
   IconProject,
   IconQuickItems,
@@ -125,9 +125,6 @@ export function ProjectView({
   onLinksChanged,
   onFlash,
 }: Props) {
-  const openCount = [...temi.flatMap((t) => t.items), ...looseItems].filter(
-    (i) => isOpenItemStatus(i.status),
-  ).length
   const projectTrackedMs = sumTrackedMsForProject(project.id)
   const temaPriorityEnabled = getWorkspaceEntityConfig().tema_priority
   /** Temi with ≥1 todo first; items use Pickup order when sorting by status. */
@@ -167,11 +164,7 @@ export function ProjectView({
           <PaneBackNav
             kind="Project"
             kindIcon={
-              project.hot ? (
-                <IconHotFlame className="kind-icon" />
-              ) : (
-                <IconProject className="kind-icon" />
-              )
+              <IconProject className="kind-icon" />
             }
             backLabel={backLabel}
             onBack={onBack}
@@ -192,12 +185,12 @@ export function ProjectView({
             <button
               type="button"
               className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
-              title={project.hot ? 'Unmark Hot' : 'Mark Hot'}
-              aria-label={project.hot ? 'Unmark Hot' : 'Mark Hot'}
+              title={project.hot ? 'Unmark HOT' : 'Mark HOT'}
+              aria-label={project.hot ? 'Unmark HOT' : 'Mark HOT'}
               aria-pressed={project.hot}
               onClick={onToggleHot}
             >
-              <IconHotFlame className="kind-icon" />
+              HOT
             </button>
           ) : null}
           <button type="button" className="ghost" onClick={onExport}>
@@ -228,22 +221,14 @@ export function ProjectView({
         </div>
       </header>
 
-      <div className="project-stats">
-        <div className="project-stat">
-          <b>{temi.length}</b>
-          <span>{temi.length === 1 ? 'Tema' : 'Temi'}</span>
+      {showTimeTrackingUi ? (
+        <div className="project-tracked" title="Tracked time">
+          <IconClock className="kind-icon" />
+          <span className="tracked-total" aria-label="Tracked time">
+            {formatTrackedDuration(projectTrackedMs)}
+          </span>
         </div>
-        <div className="project-stat">
-          <b>{openCount}</b>
-          <span>open</span>
-        </div>
-        {showTimeTrackingUi ? (
-          <div className="project-stat">
-            <b className="tracked-total">{formatTrackedDuration(projectTrackedMs)}</b>
-            <span>tracked</span>
-          </div>
-        ) : null}
-      </div>
+      ) : null}
 
       <div className="meta-row meta-row-edit">
         {accountsEnabled ? (
@@ -347,15 +332,15 @@ export function ProjectView({
 
       <section className="moc-section">
         <div className="section-head">
-          <h2>Temi</h2>
+          <h2>Topics</h2>
           <button type="button" className="add-action" onClick={onCreateTema}>
             <IconPlus className="kind-icon" />
-            Tema
+            Topic
           </button>
         </div>
 
         {temi.length === 0 && (
-          <p className="empty-hint">No temi yet. Create one to group Items.</p>
+          <p className="empty-hint">No topics yet. Create one to group Items.</p>
         )}
 
         <ul className="moc-list">
@@ -432,7 +417,7 @@ export function ProjectView({
                         onClick={() => onCreateItem(tema.id)}
                       >
                         <IconPlus className="kind-icon" />
-                        Item in this tema
+                        Item in this topic
                       </button>
                     </li>
                   </ul>
@@ -459,7 +444,7 @@ export function ProjectView({
           </button>
         </div>
         {sortedLooseItems.length === 0 ? (
-          <p className="empty-hint">No Quick Items outside temi.</p>
+          <p className="empty-hint">No Quick Items outside topics.</p>
         ) : (
           <ul className="moc-items flat">
             {sortedLooseItems.map((item) => (

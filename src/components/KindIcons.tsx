@@ -58,7 +58,7 @@ export function IconAccount(props: IconProps) {
   )
 }
 
-/** Project — box. Hot projects use IconHotFlame instead. */
+/** Project — box. */
 export function IconProject(props: IconProps) {
   return (
     <Line {...props}>
@@ -86,11 +86,11 @@ export function IconTema(props: IconProps) {
 /**
  * Item status icon — always a circle (no priority rings).
  * todo: red ring; in_progress: blue ring; done: grey filled; suspended: amber ring.
- * Priority uses IconPriority1/2/3 diamonds instead.
+ * Priority uses IconPriority1/2/3 carets instead.
  */
 export function IconItem({
   status = 'todo',
-  /** @deprecated Priority is a separate diamond icon; ignored for rendering. */
+  /** @deprecated Priority is a separate caret; ignored for rendering. */
   priority: _priority,
   ...props
 }: IconProps & { status?: string; priority?: ItemPriority }) {
@@ -111,48 +111,38 @@ export function IconItem({
   )
 }
 
-/** Shared diamond path — Icons8 flat-color / SVG Repo priority icons. */
-const PRIORITY_DIAMOND =
-  'M21.2,44.8l-18-18c-1.6-1.6-1.6-4.1,0-5.7l18-18c1.6-1.6,4.1-1.6,5.7,0l18,18c1.6,1.6,1.6,4.1,0,5.7l-18,18 C25.3,46.4,22.7,46.4,21.2,44.8z'
-
-/** Priority 1 (top) — red diamond + white exclamation (priority-level-1-user.png) */
-export function IconPriority1(props: IconProps) {
+function PriorityCaret({
+  color,
+  d,
+  ...props
+}: IconProps & { color: string; d: string }) {
   return (
     <Svg {...props} viewBox="0 0 48 48" size={props.size ?? 16}>
-      <path fill="#F44336" d={PRIORITY_DIAMOND} />
       <path
-        fill="#fff"
-        d="M21.6,32.7c0-0.3,0.1-0.6,0.2-0.9c0.1-0.3,0.3-0.5,0.5-0.7c0.2-0.2,0.5-0.4,0.8-0.5s0.6-0.2,1-0.2 s0.7,0.1,1,0.2c0.3,0.1,0.6,0.3,0.8,0.5c0.2,0.2,0.4,0.4,0.5,0.7c0.1,0.3,0.2,0.6,0.2,0.9s-0.1,0.6-0.2,0.9s-0.3,0.5-0.5,0.7 c-0.2,0.2-0.5,0.4-0.8,0.5c-0.3,0.1-0.6,0.2-1,0.2s-0.7-0.1-1-0.2s-0.5-0.3-0.8-0.5c-0.2-0.2-0.4-0.4-0.5-0.7S21.6,33.1,21.6,32.7z M25.8,28.1h-3.6L21.7,13h4.6L25.8,28.1z"
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </Svg>
   )
 }
 
-/** Priority 2 (default) — yellow diamond + three dark dots (priority-level-2-user.png) */
-export function IconPriority2(props: IconProps) {
-  return (
-    <Svg {...props} viewBox="0 0 48 48" size={props.size ?? 16}>
-      <path fill="#FFC107" d={PRIORITY_DIAMOND} />
-      <g fill="#37474F">
-        <circle cx="24" cy="24" r="2" />
-        <circle cx="32" cy="24" r="2" />
-        <circle cx="16" cy="24" r="2" />
-      </g>
-    </Svg>
-  )
+/** Priority 1 (top) — red double caret */
+export function IconPriority1(props: IconProps) {
+  return <PriorityCaret {...props} color="#F44336" d="M12 25 24 13 36 25M12 37 24 25 36 37" />
 }
 
-/** Priority 3 (lowest) — green diamond + yellow down arrow (priority-level-3-user.png) */
+/** Priority 2 (default) — yellow dash */
+export function IconPriority2(props: IconProps) {
+  return <PriorityCaret {...props} color="#FFC107" d="M13 24h22" />
+}
+
+/** Priority 3 (lowest) — green caret, pointing down */
 export function IconPriority3(props: IconProps) {
-  return (
-    <Svg {...props} viewBox="0 0 48 48" size={props.size ?? 16}>
-      <path fill="#4CAF50" d={PRIORITY_DIAMOND} />
-      <g fill="#FFEB3B">
-        <polygon points="24,33.4 17,25 31,25" />
-        <rect x="22" y="14.8" width="4" height="12.3" />
-      </g>
-    </Svg>
-  )
+  return <PriorityCaret {...props} color="#4CAF50" d="M12 19 24 31 36 19" />
 }
 
 /** Pickup nav — loop arrow (pick up where you left) */
@@ -405,18 +395,6 @@ export function IconQuickItems(props: IconProps) {
   )
 }
 
-/** Hot — flame (drawn larger than the rest: its shape is narrow, and it should stand out) */
-export function IconHotFlame(props: IconProps) {
-  return (
-    <Line {...props}>
-      <path
-        transform="translate(12 12) scale(1.55) translate(-12.2 -9.85)"
-        strokeWidth={1.75 / 1.55}
-        d="M12 3c.7 3.3-3.8 5-3.8 9.5a4.2 4.2 0 0 0 8.4 0c0-1.7-.8-3.1-1.8-4.4-.2 1.4-.9 2.3-1.8 2.7.4-2.7-.2-5.3-1-7.8Z"
-      />
-    </Line>
-  )
-}
 /** Plus / add */
 export function IconPlus(props: IconProps) {
   return (
@@ -442,17 +420,6 @@ export function IconTrash(props: IconProps) {
     <Line {...props}>
       <path d="M6.5 7.5l.9 11.2a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-11.2Z" />
       <path d="M4.5 7.5h15M9.5 7.5V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5v2M10.5 11.5v5M13.5 11.5v5" />
-    </Line>
-  )
-}
-
-/** Online — globe */
-export function IconGlobe(props: IconProps) {
-  return (
-    <Line {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18" />
-      <path d="M12 3c2.5 2.5 3.5 5.6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.6-3.5-9S9.5 5.5 12 3Z" />
     </Line>
   )
 }
@@ -499,6 +466,26 @@ export function IconImport(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5" />
+    </Line>
+  )
+}
+
+/** Clock */
+export function IconClock(props: IconProps) {
+  return (
+    <Line {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </Line>
+  )
+}
+
+/** Lock */
+export function IconLock(props: IconProps) {
+  return (
+    <Line {...props}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
     </Line>
   )
 }

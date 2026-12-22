@@ -7,6 +7,7 @@ import {
   normalizeCalendarDay,
   storedDueHasTime,
 } from '../lib/calendarDates'
+import { IconClock } from './KindIcons'
 
 type Props = {
   startDate: string | null
@@ -72,6 +73,11 @@ export function CalendarDateFields({
             onChange={(e) => {
               const day = e.target.value
               setDraftDay(day)
+              // The picker's own Clear empties the field: the time goes with it.
+              if (!day) {
+                setWithTime(false)
+                setDraftTime('00:00')
+              }
               commitDue(day, draftTime, withTime)
             }}
             onBlur={() => {
@@ -79,19 +85,20 @@ export function CalendarDateFields({
               commitDue(draftDay, draftTime, withTime)
             }}
           />
-          <label className="due-time-toggle">
-            <input
-              type="checkbox"
-              checked={withTime}
-              aria-label="Include due time"
-              onChange={(e) => {
-                const next = e.target.checked
-                setWithTime(next)
-                if (draftDay) commitDue(draftDay, draftTime, next)
-              }}
-            />
-            time
-          </label>
+          <button
+            type="button"
+            className={`due-time-toggle${withTime ? ' on' : ''}`}
+            aria-pressed={withTime}
+            aria-label="Include due time"
+            title={withTime ? 'Remove the time' : 'Add a time'}
+            onClick={() => {
+              const next = !withTime
+              setWithTime(next)
+              if (draftDay) commitDue(draftDay, draftTime, next)
+            }}
+          >
+            <IconClock className="kind-icon" />
+          </button>
           {withTime ? (
             <input
               type="time"
@@ -110,20 +117,6 @@ export function CalendarDateFields({
                 commitDue(draftDay, draftTime, true)
               }}
             />
-          ) : null}
-          {dueAt ? (
-            <button
-              type="button"
-              className="linkish tema-due-clear"
-              onClick={() => {
-                setDraftDay('')
-                setDraftTime('00:00')
-                setWithTime(false)
-                onDueChange(null)
-              }}
-            >
-              Clear
-            </button>
           ) : null}
         </div>
       </div>

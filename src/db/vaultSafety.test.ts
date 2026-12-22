@@ -198,6 +198,40 @@ test('switching to an unreadable vault keeps the current one open', async () => 
   assert.ok(hasAccount(again, 'after'))
 })
 
+test('a new password opens the vault and the old one does not', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  await client.enableVaultEncryption('old')
+  await assert.rejects(client.changeVaultPassword('wrong', 'new'), /Wrong password/)
+  await client.changeVaultPassword('old', 'new')
+
+  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
+  clearSessionKey('default')
+  const again = await launch()
+  await again.openDatabase()
+  await assert.rejects(again.unlockVaultWithPassword('old'), /Wrong password/)
+  await again.unlockVaultWithPassword('new')
+  assert.ok(hasAccount(again, 'mine'))
+})
+
+test('a password change that cannot be saved keeps the old one', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  await client.enableVaultEncryption('old')
+  writeError = 'disk full'
+  await assert.rejects(client.changeVaultPassword('old', 'new'), /disk full/)
+  writeError = null
+
+  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
+  clearSessionKey('default')
+  const again = await launch()
+  await again.openDatabase()
+  await again.unlockVaultWithPassword('old')
+  assert.ok(hasAccount(again, 'mine'))
+})
+
 test('an encrypted vault still locks, unlocks and saves', async () => {
   await savedVault()
   const client = await launch()

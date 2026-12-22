@@ -20,15 +20,15 @@ export function liveCopyTime(iso: string): string {
   return today ? full.slice(-5) : full
 }
 
-/** Sidebar line with the time of the last live copy; hidden when it is off. */
+/** Sidebar line with the time of the last live backup; hidden when it is off. */
 export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
   const status = useLiveCopyStatus()
   if (!status.enabled) return null
   const state = status.lastError ? 'failed' : status.waiting ? 'waiting' : 'ok'
   const title = {
-    failed: `The live copy is not up to date: ${status.lastError}`,
+    failed: `The live backup is not up to date: ${status.lastError}`,
     waiting: 'The latest changes are saved on this PC and will be copied shortly',
-    ok: 'The live copy has all your changes',
+    ok: 'The live backup has all your changes',
   }[state]
   return (
     <button
@@ -49,7 +49,7 @@ export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** Shown when the live copy starts failing, until it works or is hidden. */
+/** Shown when the live backup starts failing, until it works or is hidden. */
 export function LiveCopyErrorBanner({ onOpen }: { onOpen: () => void }) {
   const { enabled, lastError, lastCopyAt } = useLiveCopyStatus()
   const [hidden, setHidden] = useState(false)
@@ -67,7 +67,7 @@ export function LiveCopyErrorBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="save-error" role="alert">
       <div className="save-error-text">
-        <strong>The live copy is not up to date.</strong> Your changes are saved
+        <strong>The live backup is not up to date.</strong> Your changes are saved
         on this PC.{' '}
         {lastCopyAt ? `Last copy: ${liveCopyTime(lastCopyAt)}. ` : null}
         TWICE keeps trying every minute.

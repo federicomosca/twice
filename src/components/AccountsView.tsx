@@ -17,6 +17,9 @@ type ListProps = {
   showTimeTrackingUi?: boolean
 }
 
+/** Beyond these, a “+N” label opens the account. */
+const MAX_PROJECT_LABELS = 5
+
 export function AccountsListView({
   tree,
   onBack,
@@ -50,62 +53,67 @@ export function AccountsListView({
       {tree.length === 0 ? (
         <p className="empty-hint">No accounts yet. Create one to get started.</p>
       ) : (
-        <div className="acc-list">
+        <ul className="prj-rows acc-rows">
           {tree.map((account) => (
-            <section
+            <li
               key={account.id}
-              className="acc-card"
+              className="prj-row"
               style={{ ['--c']: account.color } as CSSProperties}
             >
-              <div className="acc-card-head">
-                <button
-                  type="button"
-                  className="acc-card-open"
-                  onClick={() => onOpen(account.id)}
-                >
-                  <span className="acc-badge">
-                    <IconAccount className="kind-icon" />
-                  </span>
-                  <strong className="acc-name">{account.name}</strong>
-                </button>
-                <span className="acc-meta muted small">
-                  <span>
-                    {account.projects.length}{' '}
-                    {account.projects.length === 1 ? 'project' : 'projects'}
-                  </span>
-                  {showTimeTrackingUi ? (
-                    <span className="acc-time">
-                      <IconTimeline className="kind-icon" />
-                      {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
-                    </span>
-                  ) : null}
+              <button
+                type="button"
+                className="acc-row-open"
+                onClick={() => onOpen(account.id)}
+              >
+                <span className="prj-row-icon acc-row-icon">
+                  <IconAccount className="kind-icon" />
                 </span>
-                <AccountColorPicker
-                  value={account.color}
-                  label={`${account.name} color`}
-                  onChange={(color) => onColorChange(account.id, color)}
-                />
-              </div>
-              {account.projects.length === 0 ? (
-                <p className="muted small acc-empty">No projects yet.</p>
-              ) : (
-                <div className="acc-chips">
-                  {account.projects.map((project) => (
-                    <button
-                      key={project.id}
-                      type="button"
-                      className="acc-chip"
-                      onClick={() => (onOpenProject ?? (() => onOpen(account.id)))(project.id)}
-                    >
-                      <i aria-hidden />
-                      {project.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </section>
+                <span className="prj-row-name">{account.name}</span>
+              </button>
+              <span className="acc-row-projects">
+                {account.projects.slice(0, MAX_PROJECT_LABELS).map((project) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    className="prj-row-account"
+                    onClick={() => (onOpenProject ?? (() => onOpen(account.id)))(project.id)}
+                  >
+                    {project.name}
+                  </button>
+                ))}
+                {account.projects.length > MAX_PROJECT_LABELS ? (
+                  <button
+                    type="button"
+                    className="prj-row-account"
+                    title={account.projects
+                      .slice(MAX_PROJECT_LABELS)
+                      .map((project) => project.name)
+                      .join(', ')}
+                    aria-label={`${account.projects.length - MAX_PROJECT_LABELS} more projects in ${account.name}`}
+                    onClick={() => onOpen(account.id)}
+                  >
+                    +{account.projects.length - MAX_PROJECT_LABELS}
+                  </button>
+                ) : null}
+              </span>
+              <span className="prj-row-stat muted small">
+                {account.projects.length}{' '}
+                {account.projects.length === 1 ? 'project' : 'projects'}
+              </span>
+              {showTimeTrackingUi ? (
+                <span className="prj-row-stat prj-row-time muted small">
+                  <IconTimeline className="kind-icon" />
+                  {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+                </span>
+              ) : null}
+              <AccountColorPicker
+                value={account.color}
+                label={`${account.name} color`}
+                onChange={(color) => onColorChange(account.id, color)}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

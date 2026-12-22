@@ -27,7 +27,12 @@ export function TeamRows(props: Props) {
         ? peopleOnItem(props.owner, people)
         : people.filter((p) => p.is_me)
     const names = inherited.map((p) => (p.is_me ? 'you' : p.name)).join(', ')
-    if (names) hint = `Nobody ticked: ${names}`
+    if (names) hint = `Nobody chosen: ${names}`
+  }
+
+  const assign = (personId: string, on: boolean) => {
+    setAssignee(kind, owner.id, personId, on)
+    onChanged?.()
   }
 
   return (
@@ -36,19 +41,40 @@ export function TeamRows(props: Props) {
         <div className="prop-row" role="group" aria-label="People">
           <div className="prop-key">people</div>
           <div className="prop-val">
-            {people.map((p) => (
-              <label key={p.id} className="check">
-                <input
-                  type="checkbox"
-                  checked={assigned.includes(p.id)}
-                  onChange={(e) => {
-                    setAssignee(kind, owner.id, p.id, e.target.checked)
-                    onChanged?.()
-                  }}
-                />
-                {p.name}
-              </label>
-            ))}
+            {people
+              .filter((p) => assigned.includes(p.id))
+              .map((p) => (
+                <span key={p.id} className="person-chip">
+                  {p.name}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${p.name}`}
+                    title="Remove"
+                    onClick={() => assign(p.id, false)}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            {assigned.length < people.length ? (
+              <select
+                className="person-picklist"
+                aria-label="Add a person"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) assign(e.target.value, true)
+                }}
+              >
+                <option value="">Add a person…</option>
+                {people
+                  .filter((p) => !assigned.includes(p.id))
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </select>
+            ) : null}
             {hint ? <span className="muted small">{hint}</span> : null}
           </div>
         </div>

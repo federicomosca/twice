@@ -82,7 +82,7 @@ export function exportProjectAsMarkdown(projectId: string): { filename: string; 
   parts.push('')
 
   for (const tema of temi) {
-    parts.push(`## Tema · ${tema.title}`)
+    parts.push(`## Topic · ${tema.title}`)
     parts.push('')
     parts.push('---')
     parts.push(`project: "[[_${project.name}]]"`)

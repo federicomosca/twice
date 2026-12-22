@@ -737,7 +737,7 @@ export function updateTema(
   >,
 ): Tema {
   const current = getTema(id)
-  if (!current) throw new Error('Tema not found')
+  if (!current) throw new Error('Topic not found')
   const next = { ...current, ...patch, updated_at: nowIso() }
   if (next.tema_type === 'mixed') next.tema_type = null
   // Type inherit is create-only (createItem). Do not rewrite child item_type.
@@ -813,7 +813,7 @@ function stampTemaEndIfComplete(temaId: string, stampAt: string): void {
 
 /** Delete tema and its items (time entries cascade). */
 export function deleteTema(id: string): void {
-  if (!getTema(id)) throw new Error('Tema not found')
+  if (!getTema(id)) throw new Error('Topic not found')
   const db = getDatabase()
   const itemIds = allRows(`SELECT id FROM items WHERE tema_id = :id`, {
     ':id': id,
@@ -1453,7 +1453,7 @@ export function moveProject(
 export function moveTema(temaId: string, projectId: string): Tema {
   const tema = getTema(temaId)
   const project = getProject(projectId)
-  if (!tema) throw new Error('Tema not found')
+  if (!tema) throw new Error('Topic not found')
   if (!project) throw new Error('Project not found')
   if (tema.project_id === projectId) return tema
   const db = getDatabase()
@@ -1486,9 +1486,9 @@ export function moveItem(
   if (!project) throw new Error('Project not found')
   if (temaId) {
     const tema = getTema(temaId)
-    if (!tema) throw new Error('Tema not found')
+    if (!tema) throw new Error('Topic not found')
     if (tema.project_id !== projectId) {
-      throw new Error('Tema does not belong to target project')
+      throw new Error('Topic does not belong to target project')
     }
   }
   if (item.project_id === projectId && item.tema_id === temaId) return item

@@ -6,6 +6,24 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.3.0 — 2026-12-22
+
+Vault lock and password change, configurable shortcuts, a narrow-window sidebar, and Tema renamed to Topic.
+
+- **Added** Lock an encrypted vault with the round button at the bottom right. In Vault settings → Security it can also lock when Windows locks, or after 1 to 60 minutes of inactivity.
+- **Added** Change the password of an encrypted vault from Vault settings → Security. After encrypting or changing password, TWICE offers to delete the older backups, which still open without the new password.
+- **Added** Keyboard shortcuts can be changed in Settings → Shortcuts. They moved there from Home; a combination already in use can be swapped.
+- **Added** In a narrow window the sidebar shrinks to a column of buttons, with the timer floating next to it.
+- **Improved** Tema is now called Topic throughout the app. Your data does not change.
+- **Improved** Vault settings are organised in Security (encryption and lock) and Data (backup, import and export). The “live copy” is now called “live backup”.
+- **Improved** If the backup folder you chose does not exist, TWICE asks whether to create it.
+- **Improved** Projects and Accounts are now simple lists: each client is a label on its project’s row, and each account shows its projects on one row.
+- **Improved** HOT, ONLINE and OFFLINE are written out instead of drawn as icons. Priority has new, clearer marks.
+- **Improved** Turning URLs or Local Paths off on a project now also hides them on its Topics and Items. Nothing is deleted.
+- **Improved** Project, Topic and Item pages share the same boxed layout. People are picked from a list, and a due time is added with a clock button.
+- **Fixed** Two backups made within the same minute no longer overwrite each other.
+- **Fixed** Temporary copies of documents opened from the vault are removed when the vault locks or is deleted, and when TWICE starts or closes.
+
 ## 2.2.0 — 2026-12-22
 
 PDF export of the team dashboard, Items shown there by default, and Items that inherit their Tema’s due date.

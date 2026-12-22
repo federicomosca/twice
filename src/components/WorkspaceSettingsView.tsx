@@ -8,6 +8,7 @@ import {
   IconImport,
   IconWorkspace,
 } from './KindIcons'
+import { ConfirmDialog } from './ConfirmDialog'
 import { PaneBackNav } from './PaneBackNav'
 import { SettingsChipGroup } from './SettingsChips'
 import { SettingsPageActions, SettingsSectionCard, SettingsSections, useSectionDraft } from './settingsSection'
@@ -18,6 +19,8 @@ import {
 } from './VaultBackupSection'
 import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
+import { VaultLockSettings } from './VaultLockSettings'
+import { VaultSecurityStatus } from './VaultSecurityStatus'
 
 type Props = {
   workspaceName: string
@@ -184,7 +187,7 @@ export function WorkspaceSettingsView({
 
   const entityDirty = project.dirty || tema.dirty || custom.dirty || core.dirty
   const pageDirty = nav.dirty || entityDirty || auto.dirty || team.dirty
-  const savePage = () => {
+  const commitPage = () => {
     if (nav.dirty) nav.save((d) => onChange(d))
     if (entityDirty) {
       // One patch for every entity section: separate saves would overwrite each other.
@@ -202,6 +205,10 @@ export function WorkspaceSettingsView({
     }
     if (auto.dirty) auto.save()
     if (team.dirty) team.save()
+  }
+  // Nothing is saved while the backup folder is missing or wrong.
+  const savePage = async () => {
+    if (await auto.checkFolder()) commitPage()
   }
   const cancelPage = () => {
     nav.cancel()
@@ -247,7 +254,7 @@ export function WorkspaceSettingsView({
       kind: 'nav',
       key: 'nav_calendar',
       label: t('workspaces.nav.calendar'),
-      hint: 'Calendar of Temi and Items.',
+      hint: 'Calendar of Topics and Items.',
     },
   ]
 
@@ -280,13 +287,13 @@ export function WorkspaceSettingsView({
   }> = [
     {
       key: 'tema_custom_stage',
-      label: 'Tema · custom stage',
-      hint: 'Free-text stage on Temi.',
+      label: 'Topic · custom stage',
+      hint: 'Free-text stage on Topics.',
     },
     {
       key: 'tema_custom_type',
-      label: 'Tema · custom type',
-      hint: 'Free-text type on Temi.',
+      label: 'Topic · custom type',
+      hint: 'Free-text type on Topics.',
     },
     {
       key: 'item_custom_stage',
@@ -400,7 +407,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'tema',
-            label: 'Tema & Item',
+            label: 'Topic & Item',
             dirty: tema.dirty || custom.dirty,
             content: (
               <>
@@ -420,7 +427,7 @@ export function WorkspaceSettingsView({
                   />
                   <ToggleRow
                     label={t('workspaces.entity.priority')}
-                    hint="Priority on Temi, inherited by new Items."
+                    hint="Priority on Topics, inherited by new Items."
                     value={tema.draft.tema_priority}
                     disabled={busy}
                     onChange={(on) =>
@@ -464,10 +471,44 @@ export function WorkspaceSettingsView({
             ) : null,
           },
           {
-            id: 'data',
-            label: t('settings.data'),
+            id: 'security',
+            label: 'Security',
+            instant: true,
             content: (
               <>
+                <VaultSecurityStatus />
+                <SettingsSectionCard
+                  title={t('settings.encrypt')}
+                  showActions={false}
+                  hideHeading
+                >
+                  <VaultEncryptSection
+                    workspaceName={workspaceName}
+                    busy={busy}
+                    onEncryptionChange={onEncryptionChange}
+                  />
+                </SettingsSectionCard>
+                <VaultLockSettings />
+              </>
+            ),
+          },
+          {
+            id: 'data',
+            label: 'Data',
+            dirty: auto.dirty,
+            content:
+              onSettingsRestored && onFlash ? (
+                <>
+                  <VaultSettingsBackupSection
+                    busy={busy}
+                    onSettingsRestored={onSettingsRestored}
+                    onFlash={onFlash}
+                  />
+                  <AutoBackupSection
+                    busy={busy}
+                    onFlash={onFlash}
+                    controller={auto}
+                  />
                 <SettingsSectionCard
                   title={t('nav.importExport')}
                   showActions={false}
@@ -497,37 +538,6 @@ export function WorkspaceSettingsView({
                     ) : null}
                   </div>
                 </SettingsSectionCard>
-                <SettingsSectionCard
-                  title={t('settings.encrypt')}
-                  showActions={false}
-                  hideHeading
-                >
-                  <VaultEncryptSection
-                    workspaceName={workspaceName}
-                    busy={busy}
-                    onEncryptionChange={onEncryptionChange}
-                  />
-                </SettingsSectionCard>
-              </>
-            ),
-          },
-          {
-            id: 'backup',
-            label: 'Backup',
-            dirty: auto.dirty,
-            content:
-              onSettingsRestored && onFlash ? (
-                <>
-                  <VaultSettingsBackupSection
-                    busy={busy}
-                    onSettingsRestored={onSettingsRestored}
-                    onFlash={onFlash}
-                  />
-                  <AutoBackupSection
-                    busy={busy}
-                    onFlash={onFlash}
-                    controller={auto}
-                  />
                 </>
               ) : null,
           },
@@ -536,9 +546,23 @@ export function WorkspaceSettingsView({
       <SettingsPageActions
         dirty={pageDirty}
         busy={busy}
-        onSave={savePage}
+        onSave={() => void savePage()}
         onCancel={cancelPage}
       />
+      {auto.missing ? (
+        <ConfirmDialog
+          title="Create the folder?"
+          message={`This folder does not exist: ${auto.missing.folder}`}
+          confirmLabel="Create"
+          danger={false}
+          onCancel={auto.dismissMissing}
+          onConfirm={() =>
+            void auto.createMissing().then((ok) => {
+              if (ok) commitPage()
+            })
+          }
+        />
+      ) : null}
     </div>
   )
 }

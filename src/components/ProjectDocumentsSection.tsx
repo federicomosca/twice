@@ -163,7 +163,7 @@ export function ProjectDocumentsSection({
         />
       </div>
       <p className="empty-hint project-docs-hint">
-        Local files only — stored in this vault, never uploaded.
+        Stored inside the vault, never uploaded (max 5 MB each). Large files make saves and backups heavier: for big ones, keep them in a folder and note the path here.
       </p>
       {docs.length === 0 ? (
         <p className="empty-hint">No documents imported yet.</p>

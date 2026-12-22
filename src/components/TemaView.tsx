@@ -18,6 +18,7 @@ import {
   loadTemaNotesOpenPref,
   saveTemaNotesOpenPref,
 } from '../lib/temaNotesOpenPref'
+import { linkSections } from '../db/linkSections'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { CustomOptionRadios } from './CustomOptionRadios'
@@ -116,7 +117,7 @@ export function TemaView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Tema"
+            kind="Topic"
             kindIcon={<IconTema className={temaStatusIconClass(items)} />}
             backLabel={backLabel}
             onBack={onBack}
@@ -132,7 +133,7 @@ export function TemaView({
           />
           <TitleInput
             value={tema.title}
-            aria-label="Tema title"
+            aria-label="Topic title"
             onChange={(title) => onChange({ title })}
           />
         </div>
@@ -250,6 +251,8 @@ export function TemaView({
         />
       </section>
       <EntityLinksSection
+        // The Project's section switches apply to its Temi and Items too.
+        {...linkSections(project)}
         ownerKind="tema"
         ownerId={tema.id}
         tick={linksTick}
@@ -281,8 +284,8 @@ export function TemaView({
             <NotesEditor
               value={tema.notes}
               rows={8}
-              placeholder="Tema notes…"
-              aria-label="Tema notes"
+              placeholder="Topic notes…"
+              aria-label="Topic notes"
               onChange={(notes) => onChange({ notes })}
             />
           </div>

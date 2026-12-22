@@ -10,7 +10,13 @@ import {
 } from '../db/settingsBackup'
 import { runBackupNow } from '../db/autoBackup'
 import { applyLiveCopySettings, copyNow } from '../db/liveCopy'
-import { isDesktopApp, revealInFolder, saveExportFile } from '../db/desktopStore'
+import {
+  createFolder,
+  getFolderState,
+  isDesktopApp,
+  revealInFolder,
+  saveExportFile,
+} from '../db/desktopStore'
 import { downloadJsonFile } from '../db/exportJson'
 import {
   clampKeep,
@@ -147,7 +153,7 @@ export function VaultSettingsBackupSection({
 
 type AutoDraft = {
   enabled: boolean
-  /** Live copy; it shares the folder with the automatic backup. */
+  /** Live backup; it shares the folder with the automatic backup. */
   live: boolean
   frequency: AutoBackupFrequency
   folder: string
@@ -184,7 +190,59 @@ export function useAutoBackupDraft() {
       setSaved(savedAutoDraft())
       setInfo(next)
     })
-  return { draft, info, setInfo, save, dirty: draft.dirty, cancel: draft.cancel }
+  /** Folder waiting for the user to say whether to create it. */
+  const [missing, setMissing] = useState<{ folder: string } | null>(null)
+  const [folderError, setFolderError] = useState<string | null>(null)
+
+  /** True when the page can be saved now. */
+  const checkFolder = async (): Promise<boolean> => {
+    setFolderError(null)
+    const d = draft.draft
+    const folder = d.folder.trim()
+    if (!draft.dirty || !isDesktopApp() || !(d.enabled || d.live) || !folder) {
+      return true
+    }
+    try {
+      const state = await getFolderState(folder)
+      if (state === 'ok') return true
+      if (state === 'missing') setMissing({ folder })
+      else if (state === 'file') setFolderError(`This is a file, not a folder: ${folder}`)
+      else setFolderError(`Enter the full path of the folder: ${folder}`)
+    } catch (err) {
+      setFolderError(err instanceof Error ? err.message : String(err))
+    }
+    return false
+  }
+
+  /** True when the folder now exists. */
+  const createMissing = async (): Promise<boolean> => {
+    if (!missing) return false
+    setMissing(null)
+    try {
+      await createFolder(missing.folder)
+      return true
+    } catch (err) {
+      setFolderError(err instanceof Error ? err.message : String(err))
+      return false
+    }
+  }
+
+  return {
+    draft,
+    info,
+    setInfo,
+    save,
+    dirty: draft.dirty,
+    cancel: () => {
+      setFolderError(null)
+      draft.cancel()
+    },
+    checkFolder,
+    createMissing,
+    missing,
+    dismissMissing: () => setMissing(null),
+    folderError,
+  }
 }
 
 /** Automatic vault backup (desktop only). */
@@ -258,10 +316,10 @@ export function AutoBackupSection({
             checked={d.live}
             onChange={(e) => draft.setDraft({ ...d, live: e.target.checked })}
           />
-          <span>Keep a live copy</span>
+          <span>Keep a live backup</span>
         </label>
         <p className="muted small">
-          The live copy is one file, updated about 30 seconds after a change (up
+          The live backup is one file, updated about 30 seconds after a change (up
           to 5 minutes for large vaults). Choose a folder synced by your drive to
           have it outside this PC. It follows every change, deletions included:
           dated backups are what lets you go back.
@@ -297,7 +355,7 @@ export function AutoBackupSection({
           <label className="vault-backup-folder">
             <span className="muted small">
               {d.live
-                ? 'Folder (required for the live copy)'
+                ? 'Folder (required for the live backup)'
                 : 'Folder (empty = app data / backups)'}
             </span>
             <input
@@ -309,6 +367,11 @@ export function AutoBackupSection({
             />
           </label>
         </div>
+        {controller.folderError ? (
+          <p className="vault-backup-error" role="alert">
+            {controller.folderError}
+          </p>
+        ) : null}
         {inSharedFolder ? (
           <p className="vault-backup-error" role="alert">
             Colleagues can open this folder: it holds the team dashboard. A
@@ -334,7 +397,7 @@ export function AutoBackupSection({
               disabled={busy || draft.dirty}
               onClick={() => void copyNow()}
             >
-              Update live copy now
+              Update live backup now
             </button>
           ) : null}
           {live.enabled && live.lastPath ? (
@@ -347,7 +410,7 @@ export function AutoBackupSection({
                 )
               }}
             >
-              Show live copy
+              Show live backup
             </button>
           ) : null}
         </div>
@@ -364,14 +427,14 @@ export function AutoBackupSection({
         {live.enabled ? (
           <p className="muted small">
             {live.lastCopyAt
-              ? `Last live copy: ${liveCopyTime(live.lastCopyAt)}.`
-              : 'No live copy yet.'}{' '}
+              ? `Last live backup: ${liveCopyTime(live.lastCopyAt)}.`
+              : 'No live backup yet.'}{' '}
             To restore it, use Data → Import and choose that file.
           </p>
         ) : null}
         {live.enabled && live.lastError ? (
           <p className="vault-backup-error" role="alert">
-            Live copy failed: {live.lastError}
+            Live backup failed: {live.lastError}
           </p>
         ) : null}
         {error ? (

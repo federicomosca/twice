@@ -319,7 +319,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
       if (!group) {
         const title = entry.item_id
           ? (getItem(entry.item_id)?.title ?? 'Item')
-          : (getTema(subject.id)?.title ?? 'Tema')
+          : (getTema(subject.id)?.title ?? 'Topic')
         group = { key, title, entries: [], totalMs: 0, latest: '' }
         byKey.set(key, group)
       }

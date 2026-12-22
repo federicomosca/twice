@@ -91,7 +91,7 @@ function describeSubject(subject: TimeSubject): { title: string; context: string
   }
   const tema = getTema(subject.id)
   const project = tema ? getProject(tema.project_id) : null
-  return { title: tema?.title?.trim() || 'Tema', context: project?.name ?? '' }
+  return { title: tema?.title?.trim() || 'Topic', context: project?.name ?? '' }
 }
 
 function describeDraftItem(itemId: string | null): { itemTitle: string; context: string } {

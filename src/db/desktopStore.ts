@@ -195,6 +195,47 @@ export async function queueLiveCopy(target: LiveCopyTarget): Promise<void> {
   }
 }
 
+/** Remove the clear copies of documents opened from a vault. */
+export async function clearOpenedDocuments(): Promise<void> {
+  if (!isDesktopApp()) return
+  await invokeDesktop('clear_opened_documents')
+}
+
+/** Tell the desktop side when to ask for a lock; 0 minutes = never. */
+export async function setAutoLock(
+  onWindowsLock: boolean,
+  idleMinutes: number,
+): Promise<void> {
+  await invokeDesktop('set_auto_lock', { onWindowsLock, idleMinutes })
+}
+
+export type FolderState = 'ok' | 'missing' | 'file' | 'relative'
+
+export function getFolderState(path: string): Promise<FolderState> {
+  return invokeDesktop<FolderState>('folder_state', { path })
+}
+
+export async function createFolder(path: string): Promise<void> {
+  await invokeDesktop('create_folder', { path })
+}
+
+/** Dated backups of a vault; with `remove`, delete them. Returns their paths. */
+export function vaultBackups(input: {
+  workspaceId: string
+  folder: string
+  prefix: string
+  encrypted: boolean
+  keepPath?: string
+  remove?: boolean
+}): Promise<string[]> {
+  return invokeDesktop<string[]>('vault_backups', {
+    ...input,
+    workspaceId: workspaceFolderName(input.workspaceId),
+    keepPath: input.keepPath ?? '',
+    remove: input.remove ?? false,
+  })
+}
+
 /** Forget a queued live copy. The file already written stays. */
 export async function cancelLiveCopy(workspaceId: string): Promise<void> {
   try {

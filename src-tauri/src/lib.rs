@@ -3,6 +3,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::panic;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard};
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
@@ -253,6 +254,7 @@ fn save_db_dump(app: AppHandle, data: String, workspace_id: String) -> Result<()
 fn delete_db_dump(app: AppHandle, workspace_id: String) -> Result<(), String> {
     let id = sanitize_workspace_id(&workspace_id);
     let dir = app_data_dir(&app)?.join(WORKSPACES_DIR).join(&id);
+    remove_opened_documents(&app);
     if dir.exists() {
         fs::remove_dir_all(&dir).map_err(|e| format!("remove workspace dir: {e}"))?;
     }
@@ -340,7 +342,13 @@ fn save_backup_file(
     } else {
         normalize_local_path(&folder)
     };
-    fs::create_dir_all(&dir).map_err(|e| format!("create backup dir: {e}"))?;
+    // A chosen folder is created only when the user confirms it in Settings: one
+    // that disappears later usually means a drive that is not connected.
+    if folder.trim().is_empty() {
+        fs::create_dir_all(&dir).map_err(|e| format!("create backup dir: {e}"))?;
+    } else if !dir.is_dir() {
+        return Err(format!("folder not found: {}", dir.display()));
+    }
 
     let name = sanitize_export_filename(&filename);
     let path = dir.join(&name);
@@ -371,7 +379,234 @@ fn save_backup_file(
     Ok(path.to_string_lossy().into_owned())
 }
 
-/// Where the live copy of a vault goes.
+/// "ok", "missing", "file" or "relative", for a folder typed in Settings.
+fn folder_state_of(path: &str) -> &'static str {
+    let dir = normalize_local_path(path);
+    if !dir.is_absolute() {
+        "relative"
+    } else if dir.is_dir() {
+        "ok"
+    } else if dir.exists() {
+        "file"
+    } else {
+        "missing"
+    }
+}
+
+#[tauri::command(async)]
+fn folder_state(path: String) -> &'static str {
+    folder_state_of(&path)
+}
+
+#[tauri::command(async)]
+fn create_folder(path: String) -> Result<(), String> {
+    if folder_state_of(&path) == "relative" {
+        return Err("enter the full path of the folder".into());
+    }
+    fs::create_dir_all(normalize_local_path(&path)).map_err(|e| format!("create folder: {e}"))
+}
+
+/// Dated backups in `dir` that are encrypted (or readable), except `keep_path`.
+fn backup_copies_in(dir: &Path, prefix: &str, encrypted: bool, keep_path: &str) -> Vec<PathBuf> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .filter(|path| path.is_file() && path.to_string_lossy() != keep_path)
+        .filter(|path| {
+            path.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                let is_encrypted = n.ends_with(".twiceenc.json") || n.ends_with(".mtcoenc.json");
+                n.starts_with(prefix) && (is_encrypted || n.ends_with(".b64")) && is_encrypted == encrypted
+            })
+        })
+        .collect()
+}
+
+/// List (or delete) the dated backups of a vault, in the default folder and in
+/// the chosen one. The live backup has another name and is not touched.
+#[tauri::command(async)]
+fn vault_backups(
+    app: AppHandle,
+    workspace_id: String,
+    folder: String,
+    prefix: String,
+    encrypted: bool,
+    keep_path: String,
+    remove: bool,
+) -> Result<Vec<String>, String> {
+    let prefix = sanitize_export_filename(&prefix);
+    let mut dirs = vec![app_data_dir(&app)?
+        .join("backups")
+        .join(sanitize_workspace_id(&workspace_id))];
+    if !folder.trim().is_empty() {
+        let chosen = normalize_local_path(&folder);
+        if !dirs.contains(&chosen) {
+            dirs.push(chosen);
+        }
+    }
+    let mut found = Vec::new();
+    for dir in dirs {
+        for path in backup_copies_in(&dir, &prefix, encrypted, &keep_path) {
+            if remove {
+                fs::remove_file(&path)
+                    .map_err(|e| format!("delete backup {}: {e}", path.display()))?;
+            }
+            found.push(path.to_string_lossy().into_owned());
+        }
+    }
+    Ok(found)
+}
+
+/// Documents opened from a vault are written out in clear: remove them. A file
+/// still open in another app stays until the next launch or quit.
+fn remove_opened_documents(app: &AppHandle) {
+    if let Ok(dir) = app_data_dir(app) {
+        let _ = fs::remove_dir_all(dir.join("opened-docs"));
+    }
+}
+
+#[tauri::command]
+fn clear_opened_documents(app: AppHandle) {
+    remove_opened_documents(&app);
+}
+
+/// When to ask the page to lock the vault.
+#[derive(Default)]
+struct AutoLockState {
+    on_windows_lock: AtomicBool,
+    /// 0 = never.
+    idle_minutes: AtomicU32,
+}
+
+#[tauri::command]
+fn set_auto_lock(app: AppHandle, on_windows_lock: bool, idle_minutes: u32) {
+    let state = app.state::<AutoLockState>();
+    state.on_windows_lock.store(on_windows_lock, Ordering::Relaxed);
+    state.idle_minutes.store(idle_minutes, Ordering::Relaxed);
+}
+
+/// Asks once when the session gets locked, and once when the idle time is
+/// reached, not again until the PC is used.
+#[derive(Default)]
+struct LockWatch {
+    was_locked: bool,
+    was_idle: bool,
+}
+
+impl LockWatch {
+    fn step(&mut self, on_lock: bool, minutes: u32, locked: bool, idle_secs: u64) -> bool {
+        let idle = minutes > 0 && idle_secs >= u64::from(minutes) * 60;
+        let due = (on_lock && locked && !self.was_locked) || (idle && !self.was_idle);
+        self.was_locked = locked;
+        self.was_idle = idle;
+        due
+    }
+}
+
+#[cfg(windows)]
+mod session {
+    #[repr(C)]
+    struct LastInputInfo {
+        size: u32,
+        time: u32,
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetLastInputInfo(info: *mut LastInputInfo) -> i32;
+    }
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetTickCount() -> u32;
+    }
+
+    #[link(name = "wtsapi32")]
+    extern "system" {
+        fn WTSQuerySessionInformationW(
+            server: *mut core::ffi::c_void,
+            session: u32,
+            class: i32,
+            buffer: *mut *mut u8,
+            bytes: *mut u32,
+        ) -> i32;
+        fn WTSFreeMemory(memory: *mut u8);
+    }
+
+    /// Seconds since the last keyboard or mouse input, anywhere in Windows.
+    pub fn idle_seconds() -> u64 {
+        let mut info = LastInputInfo {
+            size: std::mem::size_of::<LastInputInfo>() as u32,
+            time: 0,
+        };
+        // SAFETY: `info` is a valid LASTINPUTINFO with its size set.
+        unsafe {
+            if GetLastInputInfo(&mut info) == 0 {
+                return 0;
+            }
+            u64::from(GetTickCount().wrapping_sub(info.time)) / 1000
+        }
+    }
+
+    /// Whether the Windows session is locked; `None` when it cannot be told.
+    pub fn is_locked() -> Option<bool> {
+        const CURRENT_SESSION: u32 = u32::MAX;
+        const SESSION_INFO_EX: i32 = 25;
+        // WTSINFOEXW: Level, padding, SessionId, SessionState, SessionFlags.
+        const FLAGS_OFFSET: usize = 16;
+        let mut buffer: *mut u8 = std::ptr::null_mut();
+        let mut bytes = 0u32;
+        // SAFETY: Windows allocates `buffer` with `bytes` bytes; it is read
+        // within that size and freed.
+        unsafe {
+            if WTSQuerySessionInformationW(
+                std::ptr::null_mut(),
+                CURRENT_SESSION,
+                SESSION_INFO_EX,
+                &mut buffer,
+                &mut bytes,
+            ) == 0
+            {
+                return None;
+            }
+            let flags = (bytes as usize >= FLAGS_OFFSET + 4)
+                .then(|| buffer.add(FLAGS_OFFSET).cast::<i32>().read_unaligned());
+            WTSFreeMemory(buffer);
+            match flags {
+                Some(0) => Some(true),
+                Some(1) => Some(false),
+                _ => None,
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn watch_for_auto_lock(app: AppHandle) {
+    std::thread::spawn(move || {
+        let mut watch = LockWatch::default();
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            let state = app.state::<AutoLockState>();
+            let due = watch.step(
+                state.on_windows_lock.load(Ordering::Relaxed),
+                state.idle_minutes.load(Ordering::Relaxed),
+                session::is_locked().unwrap_or(false),
+                session::idle_seconds(),
+            );
+            if due {
+                if let Some(webview) = app.get_webview_window("main") {
+                    let _ = webview
+                        .eval("window.dispatchEvent(new CustomEvent('twice-lock-requested'));");
+                }
+            }
+        }
+    });
+}
+
+/// Where the live backup of a vault goes.
 #[derive(Clone)]
 struct LiveCopyTarget {
     folder: String,
@@ -400,10 +635,10 @@ struct LiveCopyResult {
     bytes: u64,
 }
 
-/// Write `data` as the live copy in `target`, replacing the previous one.
+/// Write `data` as the live backup in `target`, replacing the previous one.
 fn write_live_copy(data: &str, target: &LiveCopyTarget) -> Result<PathBuf, String> {
     if target.folder.trim().is_empty() {
-        return Err("choose a folder for the live copy".into());
+        return Err("choose a folder for the live backup".into());
     }
     let dir = normalize_local_path(&target.folder);
     // Never create it: a missing folder usually means that the drive is not
@@ -428,9 +663,9 @@ fn write_live_copy(data: &str, target: &LiveCopyTarget) -> Result<PathBuf, Strin
     if !unchanged {
         let tmp = dir.join(format!("{stem}.{ext}.tmp"));
         let result = fs::write(&tmp, data.as_bytes())
-            .map_err(|e| format!("write live copy: {e}"))
+            .map_err(|e| format!("write live backup: {e}"))
             .and_then(|()| {
-                replace_with_retry(&tmp, &path).map_err(|e| format!("replace live copy: {e}"))
+                replace_with_retry(&tmp, &path).map_err(|e| format!("replace live backup: {e}"))
             });
         if let Err(e) = result {
             let _ = fs::remove_file(&tmp);
@@ -441,7 +676,7 @@ fn write_live_copy(data: &str, target: &LiveCopyTarget) -> Result<PathBuf, Strin
     let other = dir.join(format!("{stem}.{other_ext}"));
     if other.exists() {
         fs::remove_file(&other)
-            .map_err(|e| format!("remove old live copy {}: {e}", other.display()))?;
+            .map_err(|e| format!("remove old live backup {}: {e}", other.display()))?;
     }
     Ok(path)
 }
@@ -480,7 +715,7 @@ fn copy_vault(
     })
 }
 
-/// Refresh the live copy of a vault. Off the main thread: the folder can be slow.
+/// Refresh the live backup of a vault. Off the main thread: the folder can be slow.
 #[tauri::command(async)]
 fn save_live_copy(
     app: AppHandle,
@@ -519,7 +754,7 @@ fn finish_live_copies(app: &AppHandle) {
     let pending = std::mem::take(&mut *lock(&live.pending));
     for (workspace_id, target) in pending {
         if let Err(e) = copy_vault(app, &workspace_id, &target) {
-            append_log_for_app(app, "ERROR", &format!("live copy on quit: {e}"));
+            append_log_for_app(app, "ERROR", &format!("live backup on quit: {e}"));
         }
     }
 }
@@ -1355,6 +1590,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .manage(AppCloseState::default())
         .manage(LiveCopyState::default())
+        .manage(AutoLockState::default())
         .manage(DashboardState::default())
         .invoke_handler(tauri::generate_handler![
             get_data_dir,
@@ -1366,6 +1602,11 @@ pub fn run() {
             get_app_version,
             save_export_file,
             save_backup_file,
+            folder_state,
+            create_folder,
+            vault_backups,
+            clear_opened_documents,
+            set_auto_lock,
             save_live_copy,
             queue_live_copy,
             cancel_live_copy,
@@ -1436,6 +1677,10 @@ pub fn run() {
             }
 
             let handle = app.handle().clone();
+            #[cfg(windows)]
+            watch_for_auto_lock(handle.clone());
+            // Left behind by a crash.
+            remove_opened_documents(&handle);
             if let Ok(path) = log_file_path(&handle) {
                 set_cached_log_path(path.clone());
                 append_log_to_path(
@@ -1528,6 +1773,7 @@ pub fn run() {
         if let RunEvent::Exit = event {
             finish_live_copies(app_handle);
             finish_dashboards(app_handle);
+            remove_opened_documents(app_handle);
             append_log_for_app(app_handle, "INFO", "Exited");
         }
     });
@@ -1543,6 +1789,49 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir.join(DB_DUMP_FILE)
+    }
+
+    #[test]
+    fn auto_lock_asks_once_per_event() {
+        let mut watch = LockWatch::default();
+        assert!(!watch.step(true, 1, false, 30));
+        assert!(watch.step(true, 1, false, 60));
+        assert!(!watch.step(true, 1, false, 90));
+        assert!(!watch.step(true, 1, false, 0));
+        assert!(watch.step(true, 1, true, 0));
+        assert!(!watch.step(true, 1, true, 5));
+        assert!(!LockWatch::default().step(false, 0, true, 9999));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn session_state_can_be_read() {
+        assert!(session::is_locked().is_some());
+    }
+
+    #[test]
+    fn folder_state_tells_missing_from_wrong() {
+        let file = vault_path("folder-state");
+        let dir = file.parent().unwrap();
+        fs::write(&file, "x").unwrap();
+        assert_eq!(folder_state_of(&dir.to_string_lossy()), "ok");
+        assert_eq!(folder_state_of(&dir.join("nope").to_string_lossy()), "missing");
+        assert_eq!(folder_state_of(&file.to_string_lossy()), "file");
+        assert_eq!(folder_state_of("backups"), "relative");
+    }
+
+    #[test]
+    fn backup_copies_are_matched_by_vault_and_encryption() {
+        let dir = vault_path("copies").parent().unwrap().to_path_buf();
+        for name in ["v-1.b64", "v-2.twiceenc.json", "v-3.twiceenc.json", "other-1.b64", "v-note.txt"] {
+            fs::write(dir.join(name), "x").unwrap();
+        }
+        assert_eq!(backup_copies_in(&dir, "v-", false, ""), vec![dir.join("v-1.b64")]);
+        let kept = dir.join("v-3.twiceenc.json");
+        assert_eq!(
+            backup_copies_in(&dir, "v-", true, &kept.to_string_lossy()),
+            vec![dir.join("v-2.twiceenc.json")]
+        );
     }
 
     #[test]
@@ -1580,7 +1869,7 @@ mod tests {
     const PLAIN_DATA: &str = "U1FMaXRlIGZvcm1hdCAz";
     const ENCRYPTED_DATA: &str = r#"{"magic":"x"}"#;
 
-    /// Empty folder with a live copy target in it.
+    /// Empty folder with a live backup target in it.
     fn live_target(test: &str) -> (PathBuf, LiveCopyTarget) {
         let dir = vault_path(test).parent().unwrap().to_path_buf();
         let target = LiveCopyTarget {

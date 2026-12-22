@@ -13,7 +13,7 @@ export function ItemListSortControls({ value, onChange }: Props) {
   return (
     <div className="item-list-sort" role="group" aria-label="Sort Items">
       <label className="inline-field">
-        <span>Sort</span>
+        <span>Sort items</span>
         <select
           value={value.field}
           aria-label="Sort field"

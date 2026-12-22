@@ -23,6 +23,65 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.3.0',
+    date: '2026-12-22',
+    summary: 'Vault lock and password change, configurable shortcuts, a narrow-window sidebar, and Tema renamed to Topic.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Lock an encrypted vault with the round button at the bottom right. In Vault settings → Security it can also lock when Windows locks, or after 1 to 60 minutes of inactivity.',
+      },
+      {
+        kind: 'feature',
+        text: 'Change the password of an encrypted vault from Vault settings → Security. After encrypting or changing password, TWICE offers to delete the older backups, which still open without the new password.',
+      },
+      {
+        kind: 'feature',
+        text: 'Keyboard shortcuts can be changed in Settings → Shortcuts. They moved there from Home; a combination already in use can be swapped.',
+      },
+      {
+        kind: 'feature',
+        text: 'In a narrow window the sidebar shrinks to a column of buttons, with the timer floating next to it.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Tema is now called Topic throughout the app. Your data does not change.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Vault settings are organised in Security (encryption and lock) and Data (backup, import and export). The “live copy” is now called “live backup”.',
+      },
+      {
+        kind: 'improvement',
+        text: 'If the backup folder you chose does not exist, TWICE asks whether to create it.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Projects and Accounts are now simple lists: each client is a label on its project’s row, and each account shows its projects on one row.',
+      },
+      {
+        kind: 'improvement',
+        text: 'HOT, ONLINE and OFFLINE are written out instead of drawn as icons. Priority has new, clearer marks.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Turning URLs or Local Paths off on a project now also hides them on its Topics and Items. Nothing is deleted.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Project, Topic and Item pages share the same boxed layout. People are picked from a list, and a due time is added with a clock button.',
+      },
+      {
+        kind: 'fix',
+        text: 'Two backups made within the same minute no longer overwrite each other.',
+      },
+      {
+        kind: 'fix',
+        text: 'Temporary copies of documents opened from the vault are removed when the vault locks or is deleted, and when TWICE starts or closes.',
+      },
+    ],
+  },
+  {
     version: '2.2.0',
     date: '2026-12-22',
     summary: 'PDF export of the team dashboard, Items shown there by default, and Items that inherit their Tema’s due date.',

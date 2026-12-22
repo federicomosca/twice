@@ -41,7 +41,7 @@ function resolveTitle(subject: TimeSubject): string {
   if (subject.kind === 'item') {
     return getItem(subject.id)?.title?.trim() || 'Item'
   }
-  return getTema(subject.id)?.title?.trim() || 'Tema'
+  return getTema(subject.id)?.title?.trim() || 'Topic'
 }
 
 type ActiveState = {
@@ -120,7 +120,7 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
   const liveMs = active.running ? timeEntryMs(active.running, now) : 0
   const elapsedMs = active.session.accumulatedMs + liveMs
   const elapsedLabel = formatElapsed(elapsedMs)
-  const kindLabel = active.subject.kind === 'item' ? 'Item' : 'Tema'
+  const kindLabel = active.subject.kind === 'item' ? 'Item' : 'Topic'
 
   const notify = () => {
     onChanged?.()
