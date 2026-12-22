@@ -58,7 +58,7 @@ export function AccountsListView({
                 <IconAccount className="kind-icon" />
                 <span className="list-row-name">{account.name}</span>
               </button>
-              <span className="muted small">
+              <span className="list-row-count muted small">
                 {account.projects.length}{' '}
                 {account.projects.length === 1 ? 'project' : 'projects'}
               </span>

@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.3.2',
+    date: '2026-12-22',
+    summary: 'Aligned columns on the Projects and Accounts pages.',
+    items: [
+      {
+        kind: 'fix',
+        text: 'Project count, tracked time and HOT now line up from row to row on the Projects and Accounts pages.',
+      },
+    ],
+  },
+  {
     version: '2.3.1',
     date: '2026-12-22',
     summary: 'Clearer Projects and Accounts pages.',

@@ -7093,3 +7093,18 @@ button.due-time-toggle.on {
   border-radius: 4px;
   padding: 0.05rem 0.4rem;
 }
+
+/* Same-width right columns, so nothing is staggered from row to row.
+   Minimum widths: a longer text widens its column instead of overflowing. */
+.list-row-time {
+  min-width: 8rem;
+  white-space: nowrap;
+}
+
+.list-row-count {
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

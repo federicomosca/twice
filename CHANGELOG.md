@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.3.2 — 2026-12-22
+
+Aligned columns on the Projects and Accounts pages.
+
+- **Fixed** Project count, tracked time and HOT now line up from row to row on the Projects and Accounts pages.
+
 ## 2.3.1 — 2026-12-22
 
 Clearer Projects and Accounts pages.
