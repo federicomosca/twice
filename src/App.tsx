@@ -15,6 +15,7 @@ import {
 import { DeleteWorkspaceDialog } from './components/DeleteWorkspaceDialog'
 import { ImportExportDialog } from './components/ImportExportDialog'
 import { runBackupIfDue } from './db/autoBackup'
+import { startLiveCopy } from './db/liveCopy'
 import { ItemEditor } from './components/ItemEditor'
 import { AccountView } from './components/AccountView'
 import { TemaView } from './components/TemaView'
@@ -210,6 +211,7 @@ import {
 import { useTheme } from './hooks/useTheme'
 import { IconSidebarToggle } from './components/KindIcons'
 import { SaveErrorBanner } from './components/SaveErrorBanner'
+import { LiveCopyErrorBanner } from './components/LiveCopyIndicator'
 import { ShellTimer } from './components/ShellTimer'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import { useBoolPref } from './hooks/useBoolPref'
@@ -856,6 +858,12 @@ const handleRenameWorkspace = useCallback(
       AUTO_BACKUP_CHECK_MS,
     )
     return () => window.clearInterval(id)
+  }, [ready, locked, activeWorkspaceId])
+
+  // Live copy: catch up on open; later changes are copied as they are saved.
+  useEffect(() => {
+    if (!ready || locked) return
+    void startLiveCopy()
   }, [ready, locked, activeWorkspaceId])
 
   // Remember the last page of this vault for “Open at start: Last page”.
@@ -2297,6 +2305,9 @@ const handleRenameWorkspace = useCallback(
       <SaveErrorBanner
         onSaved={() => showFlash('Changes saved')}
         onExport={exportVault}
+      />
+      <LiveCopyErrorBanner
+        onOpen={() => navigate({ kind: 'workspace-settings' })}
       />
 
       {flash && (
