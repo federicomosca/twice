@@ -6,6 +6,19 @@ Source: https://github.com/federicomosca/measure-twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.1.0 — 2026-12-22
+
+Safer vault files, a live copy in your backup folder, and a read-only dashboard for your team.
+
+- **Fixed** A vault file that is locked, empty or damaged is no longer replaced by an older copy or the demo data. TWICE stops at start-up, leaves the file untouched and explains what to do.
+- **Fixed** When a save fails, a banner stays on screen until your changes are saved, with Try again and Export a copy. Switching vaults is blocked meanwhile, so unsaved changes are not dropped.
+- **Fixed** Importing a damaged file no longer replaces the open vault, and exporting all vaults names those it could not read.
+- **Added** Vault settings → Backup: “Keep a live copy” mirrors the vault file to your backup folder about 30 seconds after a change (a few minutes for large vaults). The sidebar shows the time of the last copy, and a banner tells you if it fails. Off by default.
+- **Added** Vault settings → Team: a small address book of colleagues. Temi and items can be assigned to one or more people.
+- **Added** Vault settings → Team: an optional read-only page for colleagues, written to a shared folder such as OneDrive. It lists only the items you tick as “on dashboard”, never notes, documents or hours. It is not encrypted, even if the vault is. Off by default.
+- **Improved** The Inter font is now included in the app, so TWICE no longer contacts Google at start-up.
+- **Improved** TWICE is now open source under the MIT license. The license and the third-party notices are installed next to the program.
+
 ## 2.0.0 — 2026-12-21
 
 New icons, grouped Accounts and Projects, a restyled Project page, “Last page” on start and a core-only vault mode.
