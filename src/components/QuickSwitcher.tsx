@@ -330,7 +330,7 @@ export function QuickSwitcher({
           ref={inputRef}
           className="quick-switcher-input"
           type="search"
-          placeholder="Find account, project, tema, item, note…"
+          placeholder="Find account, project, tema, Item, note…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-autocomplete="list"

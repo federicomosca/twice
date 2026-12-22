@@ -568,8 +568,8 @@ export function CalendarView({
         {dayList.length === 0 ? (
           <p className="empty-hint">
             {selectedDay
-              ? 'No Temi or items dated on this day.'
-              : 'No Temi or items with dates in this month.'}
+              ? 'No Temi or Items dated on this day.'
+              : 'No Temi or Items with dates in this month.'}
           </p>
         ) : (
           <ul className="moc-items flat cal-tema-list">

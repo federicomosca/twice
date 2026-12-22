@@ -720,7 +720,7 @@ export function TimelineView({
 
   const empty = (
     <p className="empty-hint">
-      No tracked time in this range. Start a timer on an item or Tema, or widen the filters.
+      No tracked time in this range. Start a timer on an Item or Tema, or widen the filters.
     </p>
   )
 

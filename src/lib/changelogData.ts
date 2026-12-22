@@ -23,6 +23,33 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.2.0',
+    date: '2026-12-22',
+    summary: 'PDF export of the team dashboard, Items shown there by default, and Items that inherit their Tema’s due date.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Export the team dashboard as a PDF from Vault settings → Team: it opens the print dialog, where you choose “Save as PDF”.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The team dashboard now shows every To do, In progress and Suspended Item by default, plus those finished in the last 7 days. Press “Hide from dashboard” on an Item or a Tema to keep it off. Existing vaults now show all their Items.',
+      },
+      {
+        kind: 'improvement',
+        text: 'A new Item takes the due date of its Tema, unless you give it its own.',
+      },
+      {
+        kind: 'improvement',
+        text: '“Release” and “Hide from dashboard” are now on/off buttons without captions, instead of checkboxes.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item is now written with a capital letter everywhere, like Tema.',
+      },
+    ],
+  },
+  {
     version: '2.1.0',
     date: '2026-12-22',
     summary: 'Safer vault files, a live copy in your backup folder, and a read-only dashboard for your team.',

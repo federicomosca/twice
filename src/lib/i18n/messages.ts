@@ -118,7 +118,7 @@ const EN = {
     'A Tema is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Tema.',
   'tutorial.pipeline.title': 'Pipeline: what still has to move',
   'tutorial.pipeline.body':
-    'Not every finished Item is a component of the software. Tick To release on the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Tema, until you promote them from Dev to UAT to Production — then they disappear.',
+    'Not every finished Item is a component of the software. Turn on Release for the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Tema, until you promote them from Dev to UAT to Production — then they disappear.',
   'tutorial.sal.title': 'SAL: the overview of all projects',
   'tutorial.sal.body':
     'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good (Alt+S).',
@@ -186,17 +186,17 @@ const EN = {
   // Home
   'home.title': 'Home',
   'home.lead':
-    'Local work hub for accounts, projects, Temi, and items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
+    'Local work hub for accounts, projects, Temi, and Items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
   'home.features': 'How it works',
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
   'home.shortcuts': 'Shortcuts',
   'home.feature.tree.title': 'Accounts → Projects → Temi → Items',
   'home.feature.tree.body':
-    'Organize client work in a tree. Temi group related items; items carry status and priority.',
+    'Organize client work in a tree. Temi group related Items; Items carry status and priority.',
   'home.feature.pickup.title': 'Pickup',
   'home.feature.pickup.body':
-    'To do and in-progress items across projects, grouped by Tema — Hot first. Suspended at the bottom.',
+    'To do and in-progress Items across projects, grouped by Tema — Hot first. Suspended at the bottom.',
   'home.feature.pipeline.title': 'Pipeline',
   'home.feature.pipeline.body':
     'Board of Temi in Think, DEV, and UAT — change stage on the Tema page.',
@@ -205,10 +205,10 @@ const EN = {
     'Daily status for projects: Hot, online/offline, phase (when the project type enables it), and notes for the day.',
   'home.feature.time.title': 'Time',
   'home.feature.time.body':
-    'Track time on items and Temi; filter by account, project, and period in grid or list.',
+    'Track time on Items and Temi; filter by account, project, and period in grid or list.',
   'home.feature.notes.title': 'Notes, Learn & Calendar',
   'home.feature.notes.body':
-    'Daily and free notes (knowledge / question flags), Learn copies from knowledge notes or items, and Tema due dates.',
+    'Daily and free notes (knowledge / question flags), Learn copies from knowledge notes or Items, and Tema due dates.',
   'home.feature.workspaces.title': 'Vaults',
   'home.feature.workspaces.body':
     'Local-only data. Manage vaults from Vault settings (vault icon next to app Settings); export/import a .b64 dump there. Optional encryption per vault. App Settings can export all vaults.',
@@ -250,7 +250,7 @@ const EN = {
     'Time tracking: timer, badges, and the Time page (feature and nav together).',
   'workspaces.nav.learn': 'Learn',
   'workspaces.nav.learnHint':
-    'Lessons you copy from notes and items — an ordered Learn list.',
+    'Lessons you copy from notes and Items — an ordered Learn list.',
   'workspaces.nav.accounts': 'Account',
   'workspaces.nav.accountsHint':
     'Client accounts for projects (feature and nav together). Off = solo projects without Account.',
@@ -282,7 +282,7 @@ const EN = {
     'Due dates and priority on Temi. Stage, type, status, artifact, and priority labels are in Properties Editor.',
   'workspaces.entity.item': 'Item Editor',
   'workspaces.entity.itemHint':
-    'Four statuses (labels only). Types and stages match Tema plus a Custom free-text option. Artifacts are vault-wide tags with autocomplete. New items inherit Tema type and stage; changing the Tema does not rewrite existing items.',
+    'Four statuses (labels only). Types and stages match Tema plus a Custom free-text option. Artifacts are vault-wide tags with autocomplete. New Items inherit Tema type and stage; changing the Tema does not rewrite existing Items.',
   'workspaces.entity.propertiesEditor': 'Properties Editor',
   'workspaces.entity.propertiesEditorHint':
     'Edit labels for the fixed stages, types, statuses, and priorities. Manage artifact tags (add, rename, remove). Logical names stay fixed. Custom stage/type text lives on each Tema and Item. Save or Cancel before leaving.',
@@ -302,7 +302,7 @@ const EN = {
   'workspaces.entity.artifacts': 'Artifacts',
   'workspaces.entity.artifactTags': 'Artifact tags',
   'workspaces.entity.artifactTagsHint':
-    'Vault-wide tags for the Item artifact field. Rename updates items that use the tag; remove clears it on those items.',
+    'Vault-wide tags for the Item artifact field. Rename updates Items that use the tag; remove clears it on those Items.',
   'workspaces.entity.addTag': 'Add tag',
   'workspaces.entity.noTags': 'No tags yet.',
   'workspaces.entity.tagPlaceholder': 'Tag',

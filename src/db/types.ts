@@ -246,8 +246,8 @@ export type Tema = {
   end_date: string | null
   /** Local datetime; date-only stored as T00:00:00. Manual. */
   due_at: string | null
-  /** Shown on the team dashboard; new items inherit it. */
-  shared: boolean
+  /** Kept off the team dashboard; new items inherit it. */
+  dashboard_hidden: boolean
   created_at: string
   updated_at: string
 }
@@ -279,8 +279,8 @@ export type Item = {
   end_date: string | null
   /** Manual due datetime; cannot be later than the parent Tema due. */
   due_at: string | null
-  /** Shown on the team dashboard. */
-  shared: boolean
+  /** Kept off the team dashboard. */
+  dashboard_hidden: boolean
   created_at: string
   updated_at: string
 }

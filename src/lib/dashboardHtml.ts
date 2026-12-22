@@ -42,14 +42,14 @@ const TEXT = {
     changed: 'Modificato',
     with: 'Con',
     high: 'Priorità alta',
-    empty: 'Nessun task condiviso in corso',
+    empty: 'Nessun task in corso',
     none: 'Niente da mostrare',
     lastDays: 'ultimi 7 giorni',
     days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
     source: (owner: string) =>
       `Pagina di sola lettura creata da Twice sul PC di ${owner}. Finché Twice è aperto si aggiorna a ogni modifica e almeno ogni ora: se l’ora in alto è vecchia, Twice è chiuso o la cartella non si sta sincronizzando. Ricarica la pagina per vedere le novità.`,
     scope:
-      'Contiene solo i task scelti per la condivisione. Appunti, documenti, collegamenti, clienti, email e ore di lavoro non vengono inclusi.',
+      'Contiene solo i task non nascosti dalla dashboard. Appunti, documenti, collegamenti, clienti, email e ore di lavoro non vengono inclusi.',
   },
   en: {
     title: 'What we are working on',
@@ -60,14 +60,14 @@ const TEXT = {
     changed: 'Changed',
     with: 'With',
     high: 'High priority',
-    empty: 'No shared task in progress',
+    empty: 'No task in progress',
     none: 'Nothing to show',
     lastDays: 'last 7 days',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     source: (owner: string) =>
       `Read-only page made by Twice on ${owner}’s PC. While Twice is open it updates after every change and at least every hour: if the time above is old, Twice is closed or the folder is not syncing. Reload the page to see what is new.`,
     scope:
-      'It only holds the tasks chosen for sharing. Notes, documents, links, clients, emails and hours are not included.',
+      'It only holds the tasks not hidden from the dashboard. Notes, documents, links, clients, emails and hours are not included.',
   },
 }
 
@@ -102,7 +102,7 @@ small{display:block;color:var(--muted);font-size:13px}.who{display:grid;gap:4px}
 footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:90ch}
 @media(max-width:900px){.lists{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){li,.side li{grid-template-columns:17px minmax(0,1fr) auto}.text{grid-column:2/4}.who{grid-column:2}.when{grid-column:3}}
-@media print{body{background:#fff}.person,.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+@page{margin:12mm}@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.person,.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
 `
 
 const LOGO = `<svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><defs><radialGradient id="r" cx="64" cy="64" r="57" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#3a9a70"/><stop offset="1" stop-color="#92d0b3"/></radialGradient><radialGradient id="b" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="#b5f5d8"/><stop offset=".35" stop-color="#45ad80"/><stop offset="1" stop-color="#22593f"/></radialGradient></defs><g fill="none" stroke="url(#r)" stroke-width="11"><circle cx="64" cy="64" r="57"/><circle cx="64" cy="64" r="36"/></g><circle cx="64" cy="64" r="20" fill="url(#b)"/></svg>`

@@ -6,6 +6,16 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.2.0 — 2026-12-22
+
+PDF export of the team dashboard, Items shown there by default, and Items that inherit their Tema’s due date.
+
+- **Added** Export the team dashboard as a PDF from Vault settings → Team: it opens the print dialog, where you choose “Save as PDF”.
+- **Improved** The team dashboard now shows every To do, In progress and Suspended Item by default, plus those finished in the last 7 days. Press “Hide from dashboard” on an Item or a Tema to keep it off. Existing vaults now show all their Items.
+- **Improved** A new Item takes the due date of its Tema, unless you give it its own.
+- **Improved** “Release” and “Hide from dashboard” are now on/off buttons without captions, instead of checkboxes.
+- **Improved** Item is now written with a capital letter everywhere, like Tema.
+
 ## 2.1.0 — 2026-12-22
 
 Safer vault files, a live copy in your backup folder, and a read-only dashboard for your team.

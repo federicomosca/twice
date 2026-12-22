@@ -273,7 +273,7 @@ export function ShellTimer({
       return false
     }
     clearDraft()
-    onFlash?.(`Saved ${formatElapsed(draft.accumulatedMs)} on “${getItem(itemId)?.title ?? 'item'}”`)
+    onFlash?.(`Saved ${formatElapsed(draft.accumulatedMs)} on “${getItem(itemId)?.title ?? 'Item'}”`)
     changed()
     return true
   }
@@ -299,7 +299,7 @@ export function ShellTimer({
     <>
       {dialog?.type === 'save' && view.kind === 'draft' ? (
         <ItemPickerDialog
-          title="Which item gets this time?"
+          title="Which Item gets this time?"
           subtitle={formatElapsed(view.elapsedMs)}
           confirmHint="Cancel keeps the timer paused: nothing is lost."
           onPick={(id) => {
@@ -347,7 +347,7 @@ export function ShellTimer({
                 <h2 id="draft-conflict-title">A free timer is running</h2>
                 <p className="confirm-message">
                   {view.kind === 'draft'
-                    ? `${formatElapsed(view.elapsedMs)} are not on any item yet. `
+                    ? `${formatElapsed(view.elapsedMs)} are not on any Item yet. `
                     : ''}
                   Save them on an item or discard them, then the new timer starts.
                 </p>
@@ -375,7 +375,7 @@ export function ShellTimer({
                       setDialog({ ...dialog, picking: true })
                     }}
                   >
-                    Save on an item…
+                    Save on an Item…
                   </button>
                 </div>
               </div>
@@ -385,7 +385,7 @@ export function ShellTimer({
         : null}
       {dialog?.type === 'conflict' && dialog.picking ? (
         <ItemPickerDialog
-          title="Which item gets this time?"
+          title="Which Item gets this time?"
           subtitle={view.kind === 'draft' ? formatElapsed(view.elapsedMs) : undefined}
           confirmHint="After saving, the new timer starts."
           onPick={(id) => {
@@ -422,8 +422,8 @@ export function ShellTimer({
             type="button"
             className="shell-timer-btn primary"
             onClick={save}
-            title={view.kind === 'draft' ? 'Save on an item' : 'Stop and save'}
-            aria-label={view.kind === 'draft' ? 'Save on an item' : 'Stop and save'}
+            title={view.kind === 'draft' ? 'Save on an Item' : 'Stop and save'}
+            aria-label={view.kind === 'draft' ? 'Save on an Item' : 'Stop and save'}
           >
             {view.kind === 'draft' ? '✓' : '■'}
           </button>
@@ -474,9 +474,9 @@ export function ShellTimer({
                   type="button"
                   className="shell-timer-chip"
                   onClick={() => setDialog({ type: 'assign' })}
-                  title={view.itemId ? view.context : 'Choose the item'}
+                  title={view.itemId ? view.context : 'Choose the Item'}
                 >
-                  {view.itemTitle || 'No item — choose'}
+                  {view.itemTitle || 'No Item — choose'}
                 </button>
               )}
               {buttons}
@@ -528,7 +528,7 @@ export function ShellTimer({
                 >
                   {view.itemId
                     ? `${view.itemTitle}${view.context ? ` · ${view.context}` : ''}`
-                    : 'No item yet — choose one'}
+                    : 'No Item yet — choose one'}
                 </button>
               ) : (
                 view.context

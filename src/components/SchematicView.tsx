@@ -210,7 +210,7 @@ function SchematicProject({
         </div>
       </header>
       {group.sections.length === 0 ? (
-        <p className="muted small">No open items</p>
+        <p className="muted small">No open Items</p>
       ) : (
         <div className="schematic-tema-list">
           {group.sections.map((section) => (
@@ -297,7 +297,7 @@ function SchematicTemaBlock({
               onClick={() => onCreateItem(projectId, section.temaId)}
             >
               <IconPlus className="kind-icon" />
-              New item
+              New Item
             </button>
           </li>
         ) : null}

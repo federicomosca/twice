@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import {
   getDashboardVersion,
+  exportDashboardPdf,
   refreshDashboard,
   stopDashboard,
   subscribeDashboard,
@@ -96,7 +97,7 @@ export function PeopleSection({
   return (
     <SettingsSectionCard
       title="People"
-      hint="Who you can assign Temi and items to. It is an address book: nobody gets an account or a message."
+      hint="Who you can assign Temi and Items to. It is an address book: nobody gets an account or a message."
       showActions={false}
     >
       <ul className="team-people">
@@ -175,7 +176,7 @@ export function PeopleSection({
         </button>
       </div>
       <p className="muted small">
-        Removing someone also removes them from their Temi and items.
+        Removing someone also removes them from their Temi and Items.
       </p>
     </SettingsSectionCard>
   )
@@ -218,8 +219,9 @@ export function DashboardSection({
         </label>
         <p className="muted small">
           Colleagues open the page in their browser from a folder synced by
-          OneDrive, without TWICE. It lists only the items you tick as “on
-          dashboard”: title, project, tema, people, status, type, stage,
+          OneDrive, without TWICE. It lists every Item that is To do, In
+          progress or Suspended, plus those finished in the last 7 days, unless
+          you press “Hide from dashboard”: title, project, tema, people, status, type, stage,
           priority and dates. Notes, documents, links, accounts, emails and
           hours stay out. The page is not encrypted, even if this vault is.
         </p>
@@ -262,6 +264,17 @@ export function DashboardSection({
                 onClick={() => void refreshDashboard()}
               >
                 Update page now
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() =>
+                  exportDashboardPdf().catch((err) =>
+                    onFlash(err instanceof Error ? err.message : String(err)),
+                  )
+                }
+              >
+                Export PDF
               </button>
               {pref.lastPath ? (
                 <button

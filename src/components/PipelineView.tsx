@@ -143,7 +143,7 @@ export function PipelineView({
 
       {total === 0 ? (
         <p className="muted empty-hint">
-          Nothing to promote. Mark an Item as <strong>To release</strong> and set
+          Nothing to promote. Mark an Item as <strong>Release</strong> and set
           it to Done: it will show up here until it reaches production.
         </p>
       ) : null}
@@ -163,7 +163,7 @@ export function PipelineView({
               </header>
               {col === 'custom' && !customStageAllowed ? (
                 <p className="muted small pipeline-col-note">
-                  Custom stage is off for items. This column goes away once these
+                  Custom stage is off for Items. This column goes away once these
                   move to another stage: open one to change it.
                 </p>
               ) : null}

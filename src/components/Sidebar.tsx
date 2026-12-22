@@ -333,8 +333,8 @@ function ProjectBranch({
                   <button
                     type="button"
                     className="ghost tiny"
-                    title="New item"
-                    aria-label="New item"
+                    title="New Item"
+                    aria-label="New Item"
                     onClick={() => onCreateItem(project.id, tema.id)}
                   >
                     <IconPlus className="kind-icon" />

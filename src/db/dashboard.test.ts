@@ -93,24 +93,23 @@ beforeEach(async () => {
   await settle()
 })
 
-test('the page holds shared items only, without private fields', async () => {
+test('the page holds every item but hidden ones, without private fields', async () => {
   const p = project()
   const t = q.createTema(p.id, 'Orders', 'PRIVATE tema notes')
   const yes = q.createItem({ project_id: p.id, tema_id: t.id, title: '<b>Fix</b> & ship', body: 'PRIVATE body', status: 'in_progress' })
-  q.createItem({ project_id: p.id, title: 'PRIVATE title' })
+  const no = q.createItem({ project_id: p.id, title: 'HIDDEN title' })
   q.addEntityLink('item', yes.id, 'url', 'https://PRIVATE.example')
-  q.updateItem(yes.id, { shared: true })
+  q.updateItem(no.id, { dashboard_hidden: true })
   await turnOn()
   assert.match(page(), /&lt;b&gt;Fix&lt;\/b&gt; &amp; ship/)
   assert.match(page(), /Portal › Orders/)
-  for (const secret of ['PRIVATE', 'Secret client', 'private.example', '<script', 'http://', 'https://']) {
+  for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', 'private.example', '<script', 'http://', 'https://']) {
     assert.ok(!page().includes(secret), secret)
   }
 })
 
 test('credentials in a title are hidden', async () => {
-  const i = q.createItem({ project_id: project().id, title: 'Login password: hunter2' })
-  q.updateItem(i.id, { shared: true })
+  q.createItem({ project_id: project().id, title: 'Login password: hunter2' })
   await turnOn()
   assert.ok(!page().includes('hunter2'))
 })
@@ -140,24 +139,24 @@ test('deleting work leaves no assignments behind', () => {
   assert.equal(client.getDatabase().exec('SELECT * FROM assignments').length, 0)
 })
 
-test('the Tema switch covers its items and the new ones', () => {
+test('the Tema hide switch covers its items and the new ones', () => {
   const p = project()
   const t = q.createTema(p.id, 'T')
   const old = q.createItem({ project_id: p.id, tema_id: t.id, title: 'old' })
-  q.updateTema(t.id, { shared: true })
-  assert.equal(q.getItem(old.id)!.shared, true)
+  q.updateTema(t.id, { dashboard_hidden: true })
+  assert.equal(q.getItem(old.id)!.dashboard_hidden, true)
   const fresh = q.createItem({ project_id: p.id, tema_id: t.id, title: 'new' })
-  assert.equal(fresh.shared, true)
-  q.updateItem(fresh.id, { shared: false })
+  assert.equal(fresh.dashboard_hidden, true)
+  q.updateItem(fresh.id, { dashboard_hidden: false })
   q.updateTema(t.id, { title: 'renamed' })
-  assert.equal(q.getItem(fresh.id)!.shared, false)
+  assert.equal(q.getItem(fresh.id)!.dashboard_hidden, false)
 })
 
 test('old finished work and archived projects are left out', () => {
   const p = project()
   for (const title of ['recent', 'old']) {
     const i = q.createItem({ project_id: p.id, title })
-    q.updateItem(i.id, { status: 'done', shared: true })
+    q.updateItem(i.id, { status: 'done' })
   }
   client.getDatabase().run(`UPDATE items SET end_date = '2020-01-01T10:00:00' WHERE title = 'old'`)
   const titles = () => dashboard.collectDashboard('it').items.map((i) => i.title)
@@ -168,7 +167,6 @@ test('old finished work and archived projects are left out', () => {
 
 test('a change reaches the page after the wait', async () => {
   const i = q.createItem({ project_id: project().id, title: 'First' })
-  q.updateItem(i.id, { shared: true })
   await settle()
   await turnOn()
   q.updateItem(i.id, { title: 'Second' })
@@ -216,13 +214,13 @@ test('no page without the owner name, or next to a backup', async () => {
   assert.ok(!isInsideFolder('/teammates', '/team'))
 })
 
-test('a vault from before this feature opens with nothing shared or lost', async () => {
+test('a vault from before this feature opens with everything shown and nothing lost', async () => {
   const p = project()
   const t = q.createTema(p.id, 'T', 'notes')
   const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'kept', body: 'text' })
   const db = client.getDatabase()
-  db.run('ALTER TABLE items DROP COLUMN shared')
-  db.run('ALTER TABLE temi DROP COLUMN shared')
+  db.run('ALTER TABLE items DROP COLUMN dashboard_hidden')
+  db.run('ALTER TABLE temi DROP COLUMN dashboard_hidden')
   db.run('DROP TABLE people')
   db.run('DROP TABLE assignments')
   client.persistDatabase()
@@ -230,13 +228,26 @@ test('a vault from before this feature opens with nothing shared or lost', async
   const { content } = await client.exportVaultFileContent()
   await client.loadDatabaseFromImportText(content)
   assert.equal(q.getItem(i.id)!.body, 'text')
-  assert.equal(q.getItem(i.id)!.shared, false)
+  assert.equal(q.getItem(i.id)!.dashboard_hidden, false)
   assert.equal(q.getTema(t.id)!.notes, 'notes')
   assert.deepEqual(people.listPeople(), [])
   // And the new data survives a save and reopen.
-  q.updateItem(i.id, { shared: true })
+  q.updateItem(i.id, { dashboard_hidden: true })
   people.savePeople([person('Ada', true)])
   await client.loadDatabaseFromImportText((await client.exportVaultFileContent()).content)
-  assert.equal(q.getItem(i.id)!.shared, true)
+  assert.equal(q.getItem(i.id)!.dashboard_hidden, true)
   assert.equal(people.listPeople()[0]!.name, 'Ada')
+})
+
+test('a new item takes the Tema due date unless it is given one', () => {
+  const p = project()
+  const t = q.createTema(p.id, 'T')
+  q.updateTema(t.id, { due_at: '2030-05-20' })
+  const inherited = q.createItem({ project_id: p.id, tema_id: t.id, title: 'a' })
+  assert.equal(inherited.due_at, q.getTema(t.id)!.due_at)
+  assert.ok(inherited.due_at)
+  const own = q.createItem({ project_id: p.id, tema_id: t.id, title: 'b', due_at: '2030-05-10' })
+  assert.match(own.due_at!, /^2030-05-10/)
+  const loose = q.createItem({ project_id: p.id, title: 'c' })
+  assert.equal(loose.due_at, null)
 })

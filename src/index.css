@@ -5824,10 +5824,26 @@ kbd {
   flex: 1;
 }
 
-.item-to-release-check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.toggle-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.toggle-btn:hover {
+  background: var(--paper-2);
+}
+
+.toggle-btn-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 /* Pipeline: components waiting to be promoted */

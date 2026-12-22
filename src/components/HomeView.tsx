@@ -31,7 +31,7 @@ const SHORTCUTS: Array<{
   calendarOnly?: boolean
 }> = [
   { keys: ['Alt', 'K'], label: 'New tema' },
-  { keys: ['Alt', 'I'], label: 'New item' },
+  { keys: ['Alt', 'I'], label: 'New Item' },
   { keys: ['Alt', 'P'], labelKey: 'nav.pickup' },
   { keys: ['Alt', 'A'], label: 'New account', accountsOnly: true },
   { keys: ['Alt', 'S'], label: 'Today’s SAL' },

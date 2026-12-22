@@ -70,8 +70,8 @@ CREATE TABLE IF NOT EXISTS temi (
   end_date TEXT,
   /** Local datetime; date-only stored as T00:00:00. Manual. */
   due_at TEXT,
-  /** 1 = shown on the team dashboard; new items inherit it. */
-  shared INTEGER NOT NULL DEFAULT 0,
+  /** 1 = kept off the team dashboard; new items inherit it. */
+  dashboard_hidden INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT ''
 );
@@ -102,8 +102,8 @@ CREATE TABLE IF NOT EXISTS items (
   end_date TEXT,
   /** Manual due datetime; date-only is T00:00:00; not later than parent Tema due. */
   due_at TEXT,
-  /** 1 = shown on the team dashboard. */
-  shared INTEGER NOT NULL DEFAULT 0,
+  /** 1 = kept off the team dashboard. */
+  dashboard_hidden INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

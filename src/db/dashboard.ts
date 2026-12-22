@@ -1,5 +1,5 @@
 /**
- * Team dashboard: after each save, the items marked as shared are written as a
+ * Team dashboard: after each save, the items not hidden are written as a
  * read-only page to a folder colleagues can open. The page is plain text even
  * when the vault is encrypted, so only the fields below ever reach it.
  */
@@ -11,7 +11,7 @@ import {
   writeDashboard,
 } from './desktopStore'
 import { listPeople, peopleOnItem } from './people'
-import { getWorkspaceEntityConfig, listSharedItems } from './queries'
+import { getWorkspaceEntityConfig, listDashboardItems } from './queries'
 import {
   renderDashboard,
   type DashboardData,
@@ -27,6 +27,7 @@ import {
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
 import type { LabeledOption } from '../lib/projectConfig'
+import { printHtml } from '../lib/printHtml'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/vaultErrors'
 import { getActiveWorkspaceId } from '../lib/workspaces'
@@ -67,7 +68,7 @@ export function collectDashboard(
   })
 
   const items: DashboardItem[] = []
-  for (const { item, tema, project } of listSharedItems()) {
+  for (const { item, tema, project } of listDashboardItems()) {
     const doneOn = item.end_date?.slice(0, 10) ?? null
     if (item.status === 'done' && (!doneOn || doneOn < firstDay)) continue
     items.push({
@@ -230,6 +231,13 @@ export async function refreshDashboard(): Promise<void> {
   if (!(await queue(workspaceId))) return
   clearTimer(workspaceId)
   return enqueue(() => write(workspaceId))
+}
+
+/** Print the current page: the print dialog offers “Save as PDF”. */
+export async function exportDashboardPdf(): Promise<void> {
+  const { language } = loadDashboardPref(getActiveWorkspaceId())
+  const now = new Date()
+  await printHtml(renderDashboard(collectDashboard(language, now), language, now))
 }
 
 /** Stop sharing: remove the page. Returns false when it could not be removed. */

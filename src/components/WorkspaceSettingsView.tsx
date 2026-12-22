@@ -247,7 +247,7 @@ export function WorkspaceSettingsView({
       kind: 'nav',
       key: 'nav_calendar',
       label: t('workspaces.nav.calendar'),
-      hint: 'Calendar of Temi and items.',
+      hint: 'Calendar of Temi and Items.',
     },
   ]
 
@@ -291,12 +291,12 @@ export function WorkspaceSettingsView({
     {
       key: 'item_custom_stage',
       label: 'Item · custom stage',
-      hint: 'Free-text stage on items, and the Custom column on the Pipeline.',
+      hint: 'Free-text stage on Items, and the Custom column on the Pipeline.',
     },
     {
       key: 'item_custom_type',
       label: 'Item · custom type',
-      hint: 'Free-text type on items.',
+      hint: 'Free-text type on Items.',
     },
   ]
 
@@ -400,7 +400,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'tema',
-            label: 'Tema & item',
+            label: 'Tema & Item',
             dirty: tema.dirty || custom.dirty,
             content: (
               <>
@@ -420,7 +420,7 @@ export function WorkspaceSettingsView({
                   />
                   <ToggleRow
                     label={t('workspaces.entity.priority')}
-                    hint="Priority on Temi, inherited by new items."
+                    hint="Priority on Temi, inherited by new Items."
                     value={tema.draft.tema_priority}
                     disabled={busy}
                     onChange={(on) =>

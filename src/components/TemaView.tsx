@@ -55,7 +55,7 @@ type Props = {
   onDelete?: () => void
   onChange: (
     patch: Partial<
-      Pick<Tema, 'title' | 'notes' | 'stage' | 'tema_type' | 'due_at' | 'priority' | 'shared'>
+      Pick<Tema, 'title' | 'notes' | 'stage' | 'tema_type' | 'due_at' | 'priority' | 'dashboard_hidden'>
     >,
   ) => void
   onTimeChanged?: () => void
@@ -245,7 +245,7 @@ export function TemaView({
         <TeamRows
           kind="tema"
           owner={tema}
-          onShare={(shared) => onChange({ shared })}
+          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
           onChanged={onLinksChanged}
         />
       </section>

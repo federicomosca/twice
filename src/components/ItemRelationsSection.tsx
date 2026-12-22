@@ -72,7 +72,7 @@ export function ItemRelationsSection({
     try {
       addItemRelation(item.id, otherId, pickMode)
     } catch (err) {
-      onFlash?.(err instanceof Error ? err.message : 'Could not relate items')
+      onFlash?.(err instanceof Error ? err.message : 'Could not relate Items')
       return
     }
     setPicking(false)
@@ -114,10 +114,10 @@ export function ItemRelationsSection({
             type="button"
             className="add-action"
             onClick={onCreateRelated}
-            title="Create a new item in this project, already related to this one"
+            title="Create a new Item in this project, already related to this one"
           >
             <IconPlus className="kind-icon" />
-            New related item
+            New related Item
           </button>
         </span>
       </div>
@@ -140,8 +140,8 @@ export function ItemRelationsSection({
               type="text"
               autoFocus
               value={query}
-              placeholder="Search items in this project…"
-              aria-label="Search items"
+              placeholder="Search Items in this project…"
+              aria-label="Search Items"
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setPicking(false)
@@ -150,7 +150,7 @@ export function ItemRelationsSection({
             />
           </div>
           {candidates.length === 0 ? (
-            <p className="empty-hint">No matching items.</p>
+            <p className="empty-hint">No matching Items.</p>
           ) : (
             <ul className="item-relation-candidates">
               {candidates.map((c) => (
@@ -171,7 +171,7 @@ export function ItemRelationsSection({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="empty-hint entity-links-empty">No related items yet.</p>
+        <p className="empty-hint entity-links-empty">No related Items yet.</p>
       ) : (
         groups.map((group) => {
           const groupRows = rows.filter((r) => group.modes.includes(r.mode))

@@ -288,7 +288,7 @@ function migrateSchema(database: Database): void {
   // Last: earlier items-table rebuilds copy explicit columns and would drop it.
   ensureItemToReleaseColumn(database)
   ensureLessonBookColumn(database)
-  ensureSharedColumns(database)
+  ensureDashboardHiddenColumns(database)
 }
 
 /**
@@ -399,12 +399,13 @@ function normalizeWorkspaceEntityLists(database: Database): void {
   }
 }
 
-/** Team dashboard flag. Off for everything that existed before it. */
-function ensureSharedColumns(database: Database): void {
+/** Team dashboard opt-out flag. Older vaults get 0: everything is shown. */
+function ensureDashboardHiddenColumns(database: Database): void {
+  // Everything is on the dashboard unless hidden, so older vaults show all.
   for (const table of ['temi', 'items']) {
-    if (tableHasColumn(database, table, 'shared')) continue
+    if (tableHasColumn(database, table, 'dashboard_hidden')) continue
     database.run(
-      `ALTER TABLE ${table} ADD COLUMN shared INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE ${table} ADD COLUMN dashboard_hidden INTEGER NOT NULL DEFAULT 0`,
     )
   }
 }

@@ -58,7 +58,7 @@ export function LessonsListView({
             ← Home
           </button>
           <h1>Learn</h1>
-          <p className="muted small">Edu — lessons written here or copied from items, grouped in Books.</p>
+          <p className="muted small">Edu — lessons written here or copied from Items, grouped in Books.</p>
         </div>
         <div className="pane-actions">
           <button
@@ -93,7 +93,7 @@ export function LessonsListView({
       </form>
 
       {lessons.length === 0 && books.length === 0 ? (
-        <p className="empty-hint">Nothing in Learn yet. Create a lesson, or mark an item as one.</p>
+        <p className="empty-hint">Nothing in Learn yet. Create a lesson, or mark an Item as one.</p>
       ) : null}
 
       {books.map((book) => {
@@ -239,7 +239,7 @@ export function LessonEditorView({
               Source item: {sourceItem.title}
             </button>
           ) : (
-            <span className="muted small">Source item no longer available</span>
+            <span className="muted small">Source Item no longer available</span>
           )}
         </p>
       ) : null}

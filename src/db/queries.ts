@@ -394,7 +394,7 @@ function mapTema(r: Record<string, SqlValue>): Tema {
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
     due_at: mapDueDay(r.due_at),
-    shared: Number(r.shared ?? 0) === 1,
+    dashboard_hidden: Number(r.dashboard_hidden ?? 0) === 1,
     created_at,
     updated_at: updated,
   }
@@ -419,7 +419,7 @@ function mapItem(r: Record<string, SqlValue>): Item {
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
     due_at: mapDueDay(r.due_at),
-    shared: Number(r.shared ?? 0) === 1,
+    dashboard_hidden: Number(r.dashboard_hidden ?? 0) === 1,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
@@ -732,7 +732,7 @@ export function updateTema(
       | 'tema_type'
       | 'due_at'
       | 'priority'
-      | 'shared'
+      | 'dashboard_hidden'
     >
   >,
 ): Tema {
@@ -747,7 +747,7 @@ export function updateTema(
   next.due_at = normalizeCalendarDateTime(next.due_at)
   const db = getDatabase()
   db.run(
-    `UPDATE temi SET title = :title, notes = :notes, stage = :stage, tema_type = :tema_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, shared = :shared, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE temi SET title = :title, notes = :notes, stage = :stage, tema_type = :tema_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, dashboard_hidden = :dashboard_hidden, updated_at = :updated_at WHERE id = :id`,
     {
       ':id': id,
       ':title': next.title,
@@ -758,14 +758,14 @@ export function updateTema(
       ':start_date': next.start_date,
       ':end_date': next.end_date,
       ':due_at': next.due_at,
-      ':shared': next.shared ? 1 : 0,
+      ':dashboard_hidden': next.dashboard_hidden ? 1 : 0,
       ':updated_at': next.updated_at,
     },
   )
-  if (patch.shared !== undefined) {
+  if (patch.dashboard_hidden !== undefined) {
     // The Tema switch covers every item in it; single items can still differ.
-    db.run(`UPDATE items SET shared = :shared WHERE tema_id = :id`, {
-      ':shared': next.shared ? 1 : 0,
+    db.run(`UPDATE items SET dashboard_hidden = :dashboard_hidden WHERE tema_id = :id`, {
+      ':dashboard_hidden': next.dashboard_hidden ? 1 : 0,
       ':id': id,
     })
   }
@@ -881,10 +881,10 @@ export function createItem(input: {
   db.run(
     `INSERT INTO items (
       id, project_id, tema_id, title, body, status,
-      item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, shared, created_at, updated_at
+      item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, dashboard_hidden, created_at, updated_at
     ) VALUES (
       :id, :project_id, :tema_id, :title, :body, :status,
-      :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :shared, :created_at, :updated_at
+      :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :dashboard_hidden, :created_at, :updated_at
     )`,
     {
       ':id': id,
@@ -900,8 +900,12 @@ export function createItem(input: {
       ':priority': priorityToInt(priority),
       ':source_item_id': input.source_item_id ?? null,
       ':start_at': created_at,
-      ':due_at': clampDueToParent(input.due_at, tema?.due_at ?? null),
-      ':shared': tema?.shared ? 1 : 0,
+      // Unless one is given, a new item takes the Tema's due date.
+      ':due_at': clampDueToParent(
+        input.due_at === undefined ? (tema?.due_at ?? null) : input.due_at,
+        tema?.due_at ?? null,
+      ),
+      ':dashboard_hidden': tema?.dashboard_hidden ? 1 : 0,
       ':created_at': created_at,
       ':updated_at': created_at,
     },
@@ -910,8 +914,8 @@ export function createItem(input: {
   return getItem(id)!
 }
 
-/** Items marked for the team dashboard, with where they belong. */
-export function listSharedItems(): Array<{
+/** Items not hidden from the team dashboard, with where they belong. */
+export function listDashboardItems(): Array<{
   item: Item
   tema: Tema | null
   project: Project
@@ -919,7 +923,7 @@ export function listSharedItems(): Array<{
   const items = allRows(
     `SELECT items.* FROM items
      JOIN projects ON projects.id = items.project_id
-     WHERE items.shared = 1 AND projects.archived = 0`,
+     WHERE items.dashboard_hidden = 0 AND projects.archived = 0`,
   ).map(mapItem)
   return sortItems(items).map((item) => ({
     item,
@@ -944,7 +948,7 @@ export function updateItem(
       | 'tema_id'
       | 'end_at'
       | 'due_at'
-      | 'shared'
+      | 'dashboard_hidden'
     >
   >,
 ): Item {
@@ -996,7 +1000,7 @@ export function updateItem(
       start_date = :start_date,
       end_date = :end_date,
       due_at = :due_at,
-      shared = :shared,
+      dashboard_hidden = :dashboard_hidden,
       updated_at = :updated_at
      WHERE id = :id`,
     {
@@ -1014,7 +1018,7 @@ export function updateItem(
       ':start_date': next.start_date,
       ':end_date': next.end_date,
       ':due_at': next.due_at,
-      ':shared': next.shared ? 1 : 0,
+      ':dashboard_hidden': next.dashboard_hidden ? 1 : 0,
       ':updated_at': next.updated_at,
     },
   )
@@ -2908,7 +2912,7 @@ export function addItemRelation(
   otherId: string,
   mode: ItemRelationMode = 'related',
 ): ItemRelation {
-  if (itemId === otherId) throw new Error('An item cannot relate to itself')
+  if (itemId === otherId) throw new Error('An Item cannot relate to itself')
   const item = getItem(itemId)
   const other = getItem(otherId)
   if (!item || !other) throw new Error('Item not found')
@@ -2916,7 +2920,7 @@ export function addItemRelation(
     throw new Error('Items must belong to the same project')
   }
   if (relationPairExists(itemId, otherId)) {
-    throw new Error('These items are already related')
+    throw new Error('These Items are already related')
   }
   const { a, b, kind } = relationColumns(itemId, otherId, mode)
   const id = uuid()

@@ -1381,14 +1381,14 @@ const handleRenameWorkspace = useCallback(
         project_id: projectId,
         tema_id: temaId,
         title: value,
-        due_at: dialog.dueAt ?? null,
+        due_at: dialog.dueAt ?? undefined,
       })
       if (dialog.relateToItemId) {
         try {
           addItemRelation(dialog.relateToItemId, itm.id, 'related')
         } catch (err) {
           showFlash(
-            err instanceof Error ? err.message : 'Could not relate items',
+            err instanceof Error ? err.message : 'Could not relate Items',
           )
         }
       }
@@ -1900,7 +1900,7 @@ const handleRenameWorkspace = useCallback(
                 id: lesson.id,
                 title: `Delete lesson “${lesson.title}”?`,
                 message:
-                  'This permanently removes the lesson. The source item is left untouched.',
+                  'This permanently removes the lesson. The source Item is left untouched.',
                 after: { kind: 'lessons' },
               })
             }}
@@ -2003,7 +2003,7 @@ const handleRenameWorkspace = useCallback(
                 kind: 'account',
                 id: selectedAccount.id,
                 title: `Delete account “${selectedAccount.name}”?`,
-                message: `This permanently removes the account and ${plural(c.projects, 'project', 'projects')}, ${plural(c.temi, 'tema', 'temi')}, and ${plural(c.items, 'item', 'items')}.`,
+                message: `This permanently removes the account and ${plural(c.projects, 'project', 'projects')}, ${plural(c.temi, 'tema', 'temi')}, and ${plural(c.items, 'Item', 'Items')}.`,
                 after: { kind: 'accounts' },
               })
             }}
@@ -2072,7 +2072,7 @@ const handleRenameWorkspace = useCallback(
                 kind: 'project',
                 id: projectBundle.project.id,
                 title: `Delete project “${projectBundle.project.name}”?`,
-                message: `This permanently removes the project and ${plural(c.temi, 'tema', 'temi')} and ${plural(c.items, 'item', 'items')}.`,
+                message: `This permanently removes the project and ${plural(c.temi, 'tema', 'temi')} and ${plural(c.items, 'Item', 'Items')}.`,
                 after: projectBundle.account
                   ? { kind: 'account', id: projectBundle.account.id }
                   : { kind: 'projects' },
@@ -2217,7 +2217,7 @@ const handleRenameWorkspace = useCallback(
                 kind: 'tema',
                 id: selectedTema.id,
                 title: `Delete tema “${selectedTema.title}”?`,
-                message: `This permanently removes the tema and ${plural(c.items, 'item', 'items')} inside it.`,
+                message: `This permanently removes the tema and ${plural(c.items, 'Item', 'Items')} inside it.`,
                 after: {
                   kind: 'project',
                   id: selectedTema.project_id,
@@ -2286,8 +2286,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'item',
                 id: selectedItem.id,
-                title: `Delete item “${selectedItem.title}”?`,
-                message: 'This permanently removes the item and its tracked time.',
+                title: `Delete Item “${selectedItem.title}”?`,
+                message: 'This permanently removes the Item and its tracked time.',
                 after,
               })
             }}
@@ -2477,7 +2477,7 @@ const handleRenameWorkspace = useCallback(
                   ? 'New tema'
                   : dialog.type === 'note'
                     ? 'New note'
-                    : 'New item'
+                    : 'New Item'
           }
           label={
             dialog.type === 'account'

@@ -1,19 +1,20 @@
 import { listAssigneeIds, listPeople, peopleOnItem, setAssignee } from '../db/people'
 import type { Item, Tema } from '../db/types'
+import { ToggleButton } from './ToggleButton'
 import { useDashboardPref } from './TeamSection'
 
 type Props = {
-  onShare: (shared: boolean) => void
+  onHide: (hidden: boolean) => void
   /** People changed: re-read them. */
   onChanged?: () => void
 } & ({ kind: 'item'; owner: Item } | { kind: 'tema'; owner: Tema })
 
 /**
- * Properties rows “people” and “on dashboard”. Each one shows only once the
+ * Properties rows “people” and “dashboard”. Each one shows only once the
  * matching Team setting is in use, so working alone stays as it was.
  */
 export function TeamRows(props: Props) {
-  const { kind, owner, onShare, onChanged } = props
+  const { kind, owner, onHide, onChanged } = props
   const dashboard = useDashboardPref()
   const people = listPeople()
   const assigned = listAssigneeIds(kind, owner.id)
@@ -54,23 +55,15 @@ export function TeamRows(props: Props) {
       ) : null}
       {dashboard.enabled ? (
         <div className="prop-row">
-          <label className="prop-key" htmlFor={`${kind}-shared-${owner.id}`}>
-            on dashboard
-          </label>
+          <div className="prop-key">dashboard</div>
           <div className="prop-val">
-            <label className="item-to-release-check">
-              <input
-                id={`${kind}-shared-${owner.id}`}
-                type="checkbox"
-                checked={owner.shared}
-                onChange={(e) => onShare(e.target.checked)}
-              />
-              <span className="muted small">
-                {kind === 'tema'
-                  ? 'Applies to every item in this Tema, new ones included. You can still change single items.'
-                  : 'Colleagues see the title, not the notes.'}
-              </span>
-            </label>
+            <ToggleButton
+              id={`${kind}-hidden-${owner.id}`}
+              pressed={owner.dashboard_hidden}
+              onChange={onHide}
+            >
+              Hide from dashboard
+            </ToggleButton>
           </div>
         </div>
       ) : null}

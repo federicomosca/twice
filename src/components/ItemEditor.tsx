@@ -27,6 +27,7 @@ import { PaneBackNav } from './PaneBackNav'
 import { PromptDialog } from './PromptDialog'
 import { PriorityMark } from './PriorityMark'
 import { TeamRows } from './TeamRows'
+import { ToggleButton } from './ToggleButton'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
@@ -200,7 +201,7 @@ export function ItemEditor({
               <button
                 type="button"
                 className="ghost icon-action"
-                title="Learnt something — copy this item to Learn as a lesson"
+                title="Learnt something — copy this Item to Learn as a lesson"
                 aria-label="Learnt something"
                 onClick={onMarkAsLesson}
               >
@@ -233,7 +234,7 @@ export function ItemEditor({
               Source item: {sourceItem.title}
             </button>
           ) : (
-            <span className="muted small">Source item linked</span>
+            <span className="muted small">Source Item linked</span>
           )}
         </p>
       ) : null}
@@ -296,32 +297,25 @@ export function ItemEditor({
         </div>
 
         <div className="prop-row item-to-release-row">
-          <label className="prop-key" htmlFor={`item-to-release-${item.id}`}>
-            to release
-          </label>
+          <div className="prop-key">flags</div>
           <div className="prop-val">
-            <label className="item-to-release-check">
-              <input
-                id={`item-to-release-${item.id}`}
-                type="checkbox"
-                checked={item.to_release}
-                onChange={(e) => {
-                  if (!e.target.checked) {
-                    onChange({ to_release: false })
-                  } else if (item.crm_artifact?.trim()) {
-                    onChange({ to_release: true })
-                  } else {
-                    // Needs a component name (artifact) before it can be released.
-                    setReleaseDraft(null)
-                    setReleasePromptOpen(true)
-                  }
-                }}
-              />
-              <span className="muted small">
-                A component to promote Dev → UAT → Production. Once Done it
-                appears in Pipeline.
-              </span>
-            </label>
+            <ToggleButton
+              id={`item-to-release-${item.id}`}
+              pressed={item.to_release}
+              onChange={(on) => {
+                if (!on) {
+                  onChange({ to_release: false })
+                } else if (item.crm_artifact?.trim()) {
+                  onChange({ to_release: true })
+                } else {
+                  // Needs a component name (artifact) before it can be released.
+                  setReleaseDraft(null)
+                  setReleasePromptOpen(true)
+                }
+              }}
+            >
+              Release
+            </ToggleButton>
           </div>
         </div>
 
@@ -410,7 +404,7 @@ export function ItemEditor({
         <TeamRows
           kind="item"
           owner={item}
-          onShare={(shared) => onChange({ shared })}
+          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
           onChanged={onLinksChanged}
         />
       </section>
@@ -460,7 +454,7 @@ export function ItemEditor({
       {releasePromptOpen ? (
         <PromptDialog
           title="Component to release"
-          message="Which component are you releasing (e.g. “script”)? It becomes the item's artifact and is the name shown in Pipeline."
+          message="Which component are you releasing (e.g. “script”)? It becomes the Item's artifact and is the name shown in Pipeline."
           confirmLabel="Flag to release"
           canConfirm={Boolean(releaseDraft?.trim())}
           onCancel={() => setReleasePromptOpen(false)}

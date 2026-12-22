@@ -86,8 +86,8 @@ export function ItemPickerDialog({
           autoFocus
           className="item-picker-search"
           value={query}
-          placeholder="Search items…"
-          aria-label="Search items"
+          placeholder="Search Items…"
+          aria-label="Search Items"
           onChange={(e) => {
             setQuery(e.target.value)
             setIndex(0)
@@ -107,7 +107,7 @@ export function ItemPickerDialog({
           }}
         />
         {rows.length === 0 ? (
-          <p className="empty-hint">No matching items.</p>
+          <p className="empty-hint">No matching Items.</p>
         ) : (
           <ul className="item-picker-list">
             {rows.map((r, i) => (

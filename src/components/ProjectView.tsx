@@ -355,7 +355,7 @@ export function ProjectView({
         </div>
 
         {temi.length === 0 && (
-          <p className="empty-hint">No temi yet. Create one to group items.</p>
+          <p className="empty-hint">No temi yet. Create one to group Items.</p>
         )}
 
         <ul className="moc-list">
@@ -378,8 +378,8 @@ export function ProjectView({
                     aria-expanded={itemsOpen}
                     aria-label={
                       itemsOpen
-                        ? `Collapse items in ${tema.title}`
-                        : `Expand items in ${tema.title}`
+                        ? `Collapse Items in ${tema.title}`
+                        : `Expand Items in ${tema.title}`
                     }
                     onClick={() => toggleTema(tema.id)}
                   >
@@ -432,7 +432,7 @@ export function ProjectView({
                         onClick={() => onCreateItem(tema.id)}
                       >
                         <IconPlus className="kind-icon" />
-                        item in this tema
+                        Item in this tema
                       </button>
                     </li>
                   </ul>

@@ -173,7 +173,7 @@ export function useAppShortcuts({
       if (key === 'i') {
         const projectId = resolveProjectId(selection)
         if (!projectId) {
-          onFlash?.('Open a project or tema to create an item (Alt+I).')
+          onFlash?.('Open a project or tema to create an Item (Alt+I).')
           return
         }
         onCreate({
