@@ -232,6 +232,7 @@ export function SettingsView({
           ? await createCryptoFromPassword(exportPassword)
           : null
       let count = 0
+      const unreadable: string[] = []
       for (const w of workspaces) {
         let content: string | null = null
         let filename: string
@@ -240,7 +241,12 @@ export function SettingsView({
           content = file.content
           filename = file.filename
         } else if (desktop) {
-          content = await loadDesktopDbDump(w.id)
+          try {
+            content = await loadDesktopDbDump(w.id)
+          } catch {
+            unreadable.push(w.name)
+            continue
+          }
           filename = `twice-${w.id}-${stamp}.b64`
           if (content && content.trimStart().startsWith('{')) {
             filename = `twice-${w.id}-${stamp}.twiceenc.json`
@@ -264,10 +270,13 @@ export function SettingsView({
         }
         count += 1
       }
+      const done = count
+        ? t('settings.exportAllDone').replace('{n}', String(count))
+        : t('settings.exportAllEmpty')
       setLoadMsg(
-        count
-          ? t('settings.exportAllDone').replace('{n}', String(count))
-          : t('settings.exportAllEmpty'),
+        unreadable.length
+          ? `${done} Not exported, could not be read: ${unreadable.join(', ')}.`
+          : done,
       )
     } catch (err) {
       setLoadMsg(err instanceof Error ? err.message : 'Export failed')

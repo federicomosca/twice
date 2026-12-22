@@ -1,5 +1,5 @@
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::panic;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -202,15 +202,26 @@ fn append_log(app: AppHandle, level: String, message: String) -> Result<(), Stri
     Ok(())
 }
 
-fn read_dump_file(path: &PathBuf) -> Result<Option<String>, String> {
-    if !path.exists() {
-        return Ok(None);
-    }
-    let data = fs::read_to_string(path).map_err(|e| format!("read db dump: {e}"))?;
+/// `None` only when the file does not exist. A file that is there but cannot be
+/// read (locked, damaged, empty) is an error: treating it as missing would start
+/// a new vault and overwrite it.
+fn read_dump_file(path: &Path) -> Result<Option<String>, String> {
+    let data = match fs::read_to_string(path) {
+        Ok(data) => data,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("read db dump: {e}")),
+    };
     if data.trim().is_empty() {
-        return Ok(None);
+        return Err("read db dump: the file is empty".into());
     }
     Ok(Some(data))
+}
+
+/// Write next to the target and rename, so a failed write keeps the old file.
+fn write_dump_file(path: &Path, data: &str) -> Result<(), String> {
+    let tmp = path.with_extension("b64.tmp");
+    fs::write(&tmp, data.as_bytes()).map_err(|e| format!("write db dump temp: {e}"))?;
+    fs::rename(&tmp, path).map_err(|e| format!("replace db dump: {e}"))
 }
 
 /// Load the sql.js base64 dump for a workspace (falls back to legacy root dump for `default`).
@@ -231,11 +242,7 @@ fn load_db_dump(app: AppHandle, workspace_id: String) -> Result<Option<String>, 
 /// Persist the sql.js base64 dump under the workspace folder in AppData.
 #[tauri::command]
 fn save_db_dump(app: AppHandle, data: String, workspace_id: String) -> Result<(), String> {
-    let path = workspace_dump_path(&app, &workspace_id)?;
-    let tmp = path.with_extension("b64.tmp");
-    fs::write(&tmp, data.as_bytes()).map_err(|e| format!("write db dump temp: {e}"))?;
-    fs::rename(&tmp, &path).map_err(|e| format!("replace db dump: {e}"))?;
-    Ok(())
+    write_dump_file(&workspace_dump_path(&app, &workspace_id)?, &data)
 }
 
 /// Delete a workspace vault folder under AppData (and legacy root dump for `default`).
@@ -1241,4 +1248,62 @@ pub fn run() {
             append_log_for_app(app_handle, "INFO", "Exited");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Empty folder for one test; returns the vault file path inside it.
+    fn vault_path(test: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("twice-{test}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir.join(DB_DUMP_FILE)
+    }
+
+    #[test]
+    fn missing_file_is_a_first_launch() {
+        assert_eq!(read_dump_file(&vault_path("missing")), Ok(None));
+    }
+
+    #[test]
+    fn saved_file_reads_back() {
+        let path = vault_path("saved");
+        write_dump_file(&path, "old").unwrap();
+        write_dump_file(&path, "new").unwrap();
+        assert_eq!(read_dump_file(&path), Ok(Some("new".into())));
+    }
+
+    #[test]
+    fn empty_or_damaged_file_is_an_error() {
+        let path = vault_path("damaged");
+        for content in [&b""[..], b"\n", b"\xff\xfe"] {
+            fs::write(&path, content).unwrap();
+            assert!(read_dump_file(&path).is_err());
+        }
+    }
+
+    #[test]
+    fn failed_write_is_an_error_and_keeps_the_old_file() {
+        let path = vault_path("failed-write");
+        write_dump_file(&path, "good").unwrap();
+        // A folder in place of the temporary file makes the write fail.
+        fs::create_dir(path.with_extension("b64.tmp")).unwrap();
+        assert!(write_dump_file(&path, "next").is_err());
+        assert_eq!(read_dump_file(&path), Ok(Some("good".into())));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn file_locked_by_another_program_is_an_error() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let path = vault_path("locked");
+        write_dump_file(&path, "good").unwrap();
+        let lock = OpenOptions::new().read(true).share_mode(0).open(&path).unwrap();
+        assert!(read_dump_file(&path).is_err());
+        assert!(write_dump_file(&path, "next").is_err());
+        drop(lock);
+        assert_eq!(read_dump_file(&path), Ok(Some("good".into())));
+    }
 }

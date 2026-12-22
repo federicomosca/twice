@@ -202,6 +202,42 @@ a {
   color: var(--muted);
 }
 
+/* Vault that cannot be read at start-up */
+.vault-error {
+  max-width: 34rem;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.vault-error h1 {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.vault-error ul {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+}
+
+.vault-error li {
+  margin-bottom: 0.35rem;
+}
+
+.vault-error-detail {
+  margin: 0.2rem 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.vault-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 .boot-brand {
   font-size: 1.6rem;
   font-weight: 600;
@@ -5248,6 +5284,44 @@ kbd {
   border-radius: 3px;
   padding: 0.05rem 0.28rem;
   color: var(--ink);
+}
+
+/* Latest changes not on disk: stays until a save succeeds */
+.save-error {
+  position: fixed;
+  top: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(720px, 92vw);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--priority);
+  border-left-width: 5px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+}
+
+.save-error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.save-error-detail {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.save-error button {
+  flex: none;
 }
 
 .flash-toast {
