@@ -80,6 +80,8 @@ jobs:
             **Data:** `%APPDATA%\it.dogs.twice\twice.sqlite.v5.b64`
             **Crash log:** `%APPDATA%\it.dogs.twice\twice.log`
             **Updates:** Settings → Check for updates (public signed releases; no GitHub token).
+            **Uninstall:** Windows Settings → Apps → TWICE ([details](https://github.com/federicomosca/twice#uninstall)).
+            **Code signing policy:** roles, signing status and privacy are in the [README](https://github.com/federicomosca/twice#code-signing-policy).
           releaseDraft: false
           prerelease: false
           updaterJsonPreferNsis: true
