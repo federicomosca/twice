@@ -7,6 +7,7 @@ import {
   DEFAULT_WORKSPACE_SETTINGS,
   workspaceShowsTimeNav,
 } from '../db/queries'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   importHint?: boolean
@@ -48,25 +49,18 @@ export function HomeView({
 
       {importHint ? (
         <div className="desktop-import-hint" role="status">
-          <p>
-            Desktop starts with a <strong>demo vault</strong>. Browser (Vite)
+          <p>{tr('Desktop starts with a ')}<strong>{tr('demo vault')}</strong>. Browser (Vite)
             data lives in a separate store and is not copied automatically.
           </p>
-          <p className="muted small">
-            To restore your trial data: open Vite in the same browser → Export
-            (downloads <code>.b64</code>) → here use <strong>Import</strong>. Or
+          <p className="muted small">{tr('To restore your trial data: open Vite in the same browser → Export (downloads ')}<code>.b64</code>{tr(') → here use ')}<strong>{tr('Import')}</strong>. Or
             copy the dump to{' '}
-            <code>workspaces\default\twice.sqlite.v5.b64</code> inside the
-            data folder shown in Settings → Data, and restart.
-          </p>
+            <code>{tr('workspaces\\default\\twice.sqlite.v5.b64')}</code>{tr(' inside the data folder shown in Settings → Data, and restart.')}</p>
           {onDismissImportHint ? (
             <button
               type="button"
               className="ghost"
               onClick={onDismissImportHint}
-            >
-              Dismiss
-            </button>
+            >{tr('Dismiss')}</button>
           ) : null}
         </div>
       ) : null}
@@ -86,8 +80,7 @@ export function HomeView({
       <section className="home-updates" aria-labelledby="home-updates-title">
         <h2 id="home-updates-title">{t('home.updates')}</h2>
         {latest ? (
-          <p className="home-updates-teaser muted small">
-            Latest: v{latest.version}
+          <p className="home-updates-teaser muted small">{tr('Latest: v')}{latest.version}
             {latest.date ? ` · ${formatDate(latest.date)}` : ''}
             {latest.summary ? ` — ${latest.summary}` : ''}
           </p>

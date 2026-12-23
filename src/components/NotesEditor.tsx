@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n/tr'
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import { useSpellcheck } from '../hooks/useSpellcheck'
 import { shortcutFor } from '../lib/shortcutPref'
@@ -258,9 +259,9 @@ function setHeadingLevel(root: HTMLElement, level: 1 | 2 | 3): boolean {
 export function NotesEditor({
   value,
   onChange,
-  placeholder = 'Note…',
+  placeholder = tr('Note…'),
   rows = 8,
-  'aria-label': ariaLabel = 'Note',
+  'aria-label': ariaLabel = tr('Note'),
   autoFocus = false,
 }: Props) {
   const { spellcheck } = useSpellcheck()

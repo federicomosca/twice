@@ -39,6 +39,7 @@ import { TeamRows } from './TeamRows'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   tema: Tema
@@ -74,7 +75,7 @@ export function TemaView({
   itemSort,
   onItemSortChange,
   onBack,
-  backLabel = 'Project',
+  backLabel = tr('Project'),
   onOpenAccount,
   onOpenProject,
   onOpenItem,
@@ -103,12 +104,12 @@ export function TemaView({
       label: opt
         ? optionLabel(opt, status)
         : status === 'in_progress'
-          ? 'In progress'
+          ? tr('In progress')
           : status === 'todo'
-            ? 'To do'
+            ? tr('To do')
             : status === 'suspended'
-              ? 'Suspended'
-              : 'Done',
+              ? tr('Suspended')
+              : tr('Done'),
     }
   })
 
@@ -117,7 +118,7 @@ export function TemaView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Topic"
+            kind={tr('Topic')}
             kindIcon={<IconTema className={temaStatusIconClass(items)} />}
             backLabel={backLabel}
             onBack={onBack}
@@ -133,7 +134,7 @@ export function TemaView({
           />
           <TitleInput
             value={tema.title}
-            aria-label="Topic title"
+            aria-label={tr('Topic title')}
             onChange={(title) => onChange({ title })}
           />
         </div>
@@ -142,8 +143,8 @@ export function TemaView({
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete"
-              aria-label="Delete"
+              title={tr('Delete')}
+              aria-label={tr('Delete')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -152,15 +153,15 @@ export function TemaView({
         </div>
       </header>
       <p className="tema-timestamps">
-        <span>created {formatDateTime(tema.created_at)}</span>
-        <span>updated {formatDateTime(tema.updated_at)}</span>
+        <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
+        <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
       </p>
       {showTimeTrackingUi ? (
         <>
           <div
             className="tema-tracked-tile"
-            title="Tracked time"
-            aria-label={`Tracked time ${formatTrackedDuration(trackedMs)}`}
+            title={tr('Tracked time')}
+            aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
           >
             <IconTimeline className="kind-icon tema-tracked-clock" />
             <span className="tracked-total">
@@ -173,37 +174,17 @@ export function TemaView({
           />
         </>
       ) : null}
-      <section className="props" aria-label="Properties">
+      <section className="props" aria-label={tr('Properties')}>
         <div className="props-head">
-          <span>Properties</span>
-        </div>
-        {entity.tema_due_dates ? (
-          <CalendarDateFields
-            startDate={tema.start_date}
-            endDate={tema.end_date}
-            dueAt={tema.due_at}
-            onDueChange={(due_at) => onChange({ due_at })}
-          />
-        ) : null}
-        <div className="prop-row tema-stage-row" role="group" aria-label="Stage">
-          <div className="prop-key">stage</div>
-          <div className="prop-val">
-            <CustomOptionRadios
-              name={`tema-stage-${tema.id}`}
-              value={tema.stage}
-              options={stageOpts}
-              allowCustom={entity.tema_custom_stage}
-              onChange={(stage) => onChange({ stage })}
-            />
-          </div>
+          <span>{tr('Properties')}</span>
         </div>
         {temaCfg.dimensions.type ? (
           <div
             className="prop-row tema-type-row"
             role="radiogroup"
-            aria-label="Type"
+            aria-label={tr('Type')}
           >
-            <div className="prop-key">type</div>
+            <div className="prop-key">{tr('type')}</div>
             <div className="prop-val">
               <CustomOptionRadios
                 name={`tema-type-${tema.id}`}
@@ -216,13 +197,31 @@ export function TemaView({
             </div>
           </div>
         ) : null}
+        <div className="prop-row tema-stage-row" role="group" aria-label={tr('Stage')}>
+          <div className="prop-key">{tr('stage')}</div>
+          <div className="prop-val">
+            <CustomOptionRadios
+              name={`tema-stage-${tema.id}`}
+              value={tema.stage}
+              options={stageOpts}
+              allowCustom={entity.tema_custom_stage}
+              onChange={(stage) => onChange({ stage })}
+            />
+          </div>
+        </div>
+        <TeamRows
+          kind="tema"
+          owner={tema}
+          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+          onChanged={onLinksChanged}
+        />
         {showTemaPriority ? (
           <div
             className="prop-row tema-priority-row"
             role="group"
-            aria-label="Priority"
+            aria-label={tr('Priority')}
           >
-            <div className="prop-key">priority</div>
+            <div className="prop-key">{tr('priority')}</div>
             <div className="prop-val">
               {temaCfg.priorities.map((p) => (
                 <label key={p.value} className="check item-priority-option">
@@ -243,12 +242,14 @@ export function TemaView({
             </div>
           </div>
         ) : null}
-        <TeamRows
-          kind="tema"
-          owner={tema}
-          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
-          onChanged={onLinksChanged}
-        />
+        {entity.tema_due_dates ? (
+          <CalendarDateFields
+            startDate={tema.start_date}
+            endDate={tema.end_date}
+            dueAt={tema.due_at}
+            onDueChange={(due_at) => onChange({ due_at })}
+          />
+        ) : null}
       </section>
       <EntityLinksSection
         // The Project's section switches apply to its Temi and Items too.
@@ -277,15 +278,15 @@ export function TemaView({
           ) : (
             <IconTreeCollapsed className="chevron kind-icon" />
           )}
-          <span>Notes</span>
+          <span>{tr('Notes')}</span>
         </button>
         {notesOpen ? (
           <div id={`tema-notes-${tema.id}`}>
             <NotesEditor
               value={tema.notes}
               rows={8}
-              placeholder="Topic notes…"
-              aria-label="Topic notes"
+              placeholder={tr('Topic notes…')}
+              aria-label={tr('Topic notes')}
               onChange={(notes) => onChange({ notes })}
             />
           </div>
@@ -334,9 +335,7 @@ export function TemaView({
                       className="add-inline add-action"
                       onClick={onCreateItem}
                     >
-                      <IconPlus className="kind-icon" />
-                      Item
-                    </button>
+                      <IconPlus className="kind-icon" />{tr('Item')}</button>
                   </li>
                 ) : null}
               </ul>

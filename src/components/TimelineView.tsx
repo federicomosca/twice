@@ -6,7 +6,7 @@ import {
   timeEntryMs,
   type TimeEntry,
 } from '../db/timeAndActivity'
-import { formatDate, formatLocalDate, MONTH_ABBR } from '../lib/formatDate'
+import { formatDate, formatLocalDate, monthAbbr } from '../lib/formatDate'
 import {
   loadTimeDashPref,
   saveTimeDashPref,
@@ -16,6 +16,7 @@ import {
   type TimeViewMode,
 } from '../lib/timeDashPref'
 import { ActiveTimerBar } from './ActiveTimerBar'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   tree: TreeAccount[]
@@ -166,7 +167,7 @@ function formatPeriodHeading(period: TimePeriod, start: Date, end: Date): string
     return `${formatLocalDate(start)} – ${formatLocalDate(last)}`
   }
   if (period === 'month') {
-    const mon = MONTH_ABBR[start.getMonth()] ?? 'jan'
+    const mon = monthAbbr(start.getMonth())
     return `${start.getFullYear()} ${mon}`
   }
   return String(start.getFullYear())
@@ -215,7 +216,7 @@ function indexProjectEntries(
       accountName,
       accountColor,
       temaId: null,
-      temaTitle: 'Quick Items',
+      temaTitle: tr('Quick Items'),
       open: { kind: 'item', id: item.id },
     })
   }
@@ -266,7 +267,7 @@ function dayKeyLocal(iso: string): string {
 }
 
 function formatDays(n: number): string {
-  return n === 1 ? '1 day' : `${n} days`
+  return `${n} ${tr(n === 1 ? 'day' : 'days')}`
 }
 
 function filterEntries(
@@ -465,7 +466,7 @@ function buildWeekBuckets(
     )
     return {
       key: ymd(start),
-      label,
+      label: tr(label),
       sublabel: String(start.getDate()),
       start,
       end,
@@ -525,7 +526,7 @@ function buildYearBuckets(
     )
     return {
       key: `${year}-${pad2(month + 1)}`,
-      label: MONTH_ABBR[month] ?? 'jan',
+      label: monthAbbr(month),
       start,
       end,
       ms,
@@ -719,9 +720,7 @@ export function TimelineView({
   const lastYear = new Date(today.getFullYear() - 1, 0, 1)
 
   const empty = (
-    <p className="empty-hint">
-      No tracked time in this range. Start a timer on an Item or Topic, or widen the filters.
-    </p>
+    <p className="empty-hint">{tr('No tracked time in this range. Start a timer on an Item or Topic, or widen the filters.')}</p>
   )
 
   const heading = formatPeriodHeading(pref.period, bounds.start, bounds.end)
@@ -730,20 +729,18 @@ export function TimelineView({
     <div className="pane timeline-pane time-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>Time</h1>
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Time')}</h1>
         </div>
         <div
           className="timeline-mode-bar time-view-toggle"
           role="tablist"
-          aria-label="Time view"
+          aria-label={tr('Time view')}
         >
           {(
             [
-              { id: 'grid' as TimeViewMode, label: 'Grid' },
-              { id: 'list' as TimeViewMode, label: 'List' },
+              { id: 'grid' as TimeViewMode, label: tr('Grid') },
+              { id: 'list' as TimeViewMode, label: tr('List') },
             ] as const
           ).map((m) => (
             <button
@@ -756,7 +753,7 @@ export function TimelineView({
               }
               onClick={() => patchPref({ view: m.id })}
             >
-              {m.label}
+              {tr(m.label)}
             </button>
           ))}
         </div>
@@ -771,12 +768,12 @@ export function TimelineView({
       <div className="time-filters">
         {accountsEnabled ? (
           <label className="time-filter">
-            <span className="muted small">Account</span>
+            <span className="muted small">{tr('Account')}</span>
             <select
               value={pref.accountId}
               onChange={(e) => patchPref({ accountId: e.target.value })}
             >
-              <option value="">All</option>
+              <option value="">{tr('All')}</option>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -786,12 +783,12 @@ export function TimelineView({
           </label>
         ) : null}
         <label className="time-filter">
-          <span className="muted small">Project</span>
+          <span className="muted small">{tr('Project')}</span>
           <select
             value={pref.projectId}
             onChange={(e) => patchPref({ projectId: e.target.value })}
           >
-            <option value="">All</option>
+            <option value="">{tr('All')}</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -800,14 +797,14 @@ export function TimelineView({
           </select>
         </label>
         <label className="time-filter">
-          <span className="muted small">Topic</span>
+          <span className="muted small">{tr('Topic')}</span>
           <select
             value={pref.temaId}
             onChange={(e) => patchPref({ temaId: e.target.value })}
           >
-            <option value="">All</option>
+            <option value="">{tr('All')}</option>
             {pref.projectId ? (
-              <option value="__loose__">Quick Items</option>
+              <option value="__loose__">{tr('Quick Items')}</option>
             ) : null}
             {temi.map((t) => (
               <option key={t.id} value={t.id}>
@@ -822,7 +819,7 @@ export function TimelineView({
         <div
           className="timeline-mode-bar"
           role="tablist"
-          aria-label="Period"
+          aria-label={tr('Period')}
         >
           {PERIODS.map((p) => (
             <button
@@ -837,7 +834,7 @@ export function TimelineView({
               }
               onClick={() => patchPref({ period: p.id })}
             >
-              {p.label}
+              {tr(p.label)}
             </button>
           ))}
         </div>
@@ -845,7 +842,7 @@ export function TimelineView({
           <button
             type="button"
             className="ghost time-nav-btn"
-            aria-label="Previous"
+            aria-label={tr('Previous')}
             onClick={() => patchPref({ anchor: shiftPeriod(pref.period, pref.anchor, -1) })}
           >
             ‹
@@ -854,7 +851,7 @@ export function TimelineView({
           <button
             type="button"
             className="ghost time-nav-btn"
-            aria-label="Next"
+            aria-label={tr('Next')}
             onClick={() => patchPref({ anchor: shiftPeriod(pref.period, pref.anchor, 1) })}
           >
             ›
@@ -862,36 +859,24 @@ export function TimelineView({
         </div>
       </div>
 
-      <div className="time-quick-picks" aria-label="Quick period picks">
-        <button type="button" className="ghost small" onClick={() => setQuick('day', ymd(today))}>
-          Today
-        </button>
-        <button type="button" className="ghost small" onClick={() => setQuick('week', ymd(thisWeek))}>
-          This week
-        </button>
+      <div className="time-quick-picks" aria-label={tr('Quick period picks')}>
+        <button type="button" className="ghost small" onClick={() => setQuick('day', ymd(today))}>{tr('Today')}</button>
+        <button type="button" className="ghost small" onClick={() => setQuick('week', ymd(thisWeek))}>{tr('This week')}</button>
         <button
           type="button"
           className="ghost small"
           onClick={() => setQuick('month', ymd(thisMonth))}
-        >
-          This month
-        </button>
-        <button type="button" className="ghost small" onClick={() => setQuick('year', ymd(thisYear))}>
-          This year
-        </button>
+        >{tr('This month')}</button>
+        <button type="button" className="ghost small" onClick={() => setQuick('year', ymd(thisYear))}>{tr('This year')}</button>
         <button
           type="button"
           className="ghost small"
           onClick={() => setQuick('month', ymd(lastMonth))}
-        >
-          Last month
-        </button>
-        <button type="button" className="ghost small" onClick={() => setQuick('year', ymd(lastYear))}>
-          Last year
-        </button>
+        >{tr('Last month')}</button>
+        <button type="button" className="ghost small" onClick={() => setQuick('year', ymd(lastYear))}>{tr('Last year')}</button>
         {pref.period === 'day' && (
           <label className="time-specific">
-            <span className="muted small">Day</span>
+            <span className="muted small">{tr('Day')}</span>
             <input
               type="date"
               value={pref.anchor}
@@ -903,7 +888,7 @@ export function TimelineView({
         )}
         {pref.period === 'week' && (
           <label className="time-specific">
-            <span className="muted small">Week of</span>
+            <span className="muted small">{tr('Week of')}</span>
             <input
               type="date"
               value={pref.anchor}
@@ -915,7 +900,7 @@ export function TimelineView({
         )}
         {pref.period === 'month' && (
           <label className="time-specific">
-            <span className="muted small">Month</span>
+            <span className="muted small">{tr('Month')}</span>
             <input
               type="month"
               value={pref.anchor.slice(0, 7)}
@@ -927,7 +912,7 @@ export function TimelineView({
         )}
         {pref.period === 'year' && (
           <label className="time-specific">
-            <span className="muted small">Year</span>
+            <span className="muted small">{tr('Year')}</span>
             <input
               type="number"
               min={2000}
@@ -946,16 +931,16 @@ export function TimelineView({
 
       <div className="time-total" aria-live="polite">
         <strong>{formatTrackedDuration(totalMs)}</strong>
-        <span className="muted small">in range</span>
+        <span className="muted small">{tr('in range')}</span>
       </div>
 
       {pref.view === 'grid' && (
-        <section className="time-grid-section" aria-label="Time grid">
+        <section className="time-grid-section" aria-label={tr('Time grid')}>
           {pref.period === 'month' && (
             <div className="time-grid time-grid-month-head" aria-hidden>
               {WEEKDAYS.map((d) => (
                 <span key={d} className="time-grid-head">
-                  {d}
+                  {tr(d)}
                 </span>
               ))}
             </div>
@@ -1011,12 +996,10 @@ export function TimelineView({
                   {drill.sublabel ? ` · ${drill.sublabel}` : ''}
                 </strong>
                 <span className="muted small">{formatTrackedDuration(drill.ms)}</span>
-                <button type="button" className="linkish" onClick={() => setDrill(null)}>
-                  Clear
-                </button>
+                <button type="button" className="linkish" onClick={() => setDrill(null)}>{tr('Clear')}</button>
               </div>
               {drillEntries.length === 0 ? (
-                <p className="empty-hint">No entries in this bucket.</p>
+                <p className="empty-hint">{tr('No entries in this bucket.')}</p>
               ) : (
                 <ul className="moc-items flat time-entry-list">
                   {drillEntries.map((entry) => {
@@ -1072,11 +1055,11 @@ export function TimelineView({
       )}
 
       {pref.view === 'list' && (
-        <section className="time-list-section" aria-label="Time list">
+        <section className="time-list-section" aria-label={tr('Time list')}>
           <div
             className="timeline-mode-bar"
             role="tablist"
-            aria-label="List grouping"
+            aria-label={tr('List grouping')}
           >
             {LIST_MODES.map((m) => (
               <button
@@ -1091,7 +1074,7 @@ export function TimelineView({
                 }
                 onClick={() => patchPref({ listMode: m.id })}
               >
-                {m.label}
+                {tr(m.label)}
               </button>
             ))}
           </div>

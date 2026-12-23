@@ -3,6 +3,7 @@ import {
   type ItemListSortDir,
   type ItemListSortPref,
 } from '../lib/itemListSortPref'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   value: ItemListSortPref
@@ -11,12 +12,12 @@ type Props = {
 
 export function ItemListSortControls({ value, onChange }: Props) {
   return (
-    <div className="item-list-sort" role="group" aria-label="Sort Items">
+    <div className="item-list-sort" role="group" aria-label={tr('Sort Items')}>
       <label className="inline-field">
-        <span>Sort items</span>
+        <span>{tr('Sort items')}</span>
         <select
           value={value.field}
-          aria-label="Sort field"
+          aria-label={tr('Sort field')}
           onChange={(e) =>
             onChange({
               ...value,
@@ -26,16 +27,16 @@ export function ItemListSortControls({ value, onChange }: Props) {
         >
           {ITEM_LIST_SORT_FIELDS.map((f) => (
             <option key={f.value} value={f.value}>
-              {f.label}
+              {tr(f.label)}
             </option>
           ))}
         </select>
       </label>
       <label className="inline-field">
-        <span>Order</span>
+        <span>{tr('Order')}</span>
         <select
           value={value.dir}
-          aria-label="Sort direction"
+          aria-label={tr('Sort direction')}
           onChange={(e) =>
             onChange({
               ...value,
@@ -43,8 +44,8 @@ export function ItemListSortControls({ value, onChange }: Props) {
             })
           }
         >
-          <option value="asc">Ascending</option>
-          <option value="desc">Descending</option>
+          <option value="asc">{tr('Ascending')}</option>
+          <option value="desc">{tr('Descending')}</option>
         </select>
       </label>
     </div>

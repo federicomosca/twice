@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { listTree, listUnassignedTreeProjects } from '../db/queries'
 import type { Item, TreeProject } from '../db/types'
 import { StatusMark } from './StatusMark'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   title: string
@@ -86,8 +87,8 @@ export function ItemPickerDialog({
           autoFocus
           className="item-picker-search"
           value={query}
-          placeholder="Search Items…"
-          aria-label="Search Items"
+          placeholder={tr('Search Items…')}
+          aria-label={tr('Search Items')}
           onChange={(e) => {
             setQuery(e.target.value)
             setIndex(0)
@@ -107,7 +108,7 @@ export function ItemPickerDialog({
           }}
         />
         {rows.length === 0 ? (
-          <p className="empty-hint">No matching Items.</p>
+          <p className="empty-hint">{tr('No matching Items.')}</p>
         ) : (
           <ul className="item-picker-list">
             {rows.map((r, i) => (
@@ -133,9 +134,7 @@ export function ItemPickerDialog({
         )}
         {confirmHint ? <p className="muted small">{confirmHint}</p> : null}
         <div className="modal-actions">
-          <button type="button" className="ghost" onClick={onCancel}>
-            Cancel
-          </button>
+          <button type="button" className="ghost" onClick={onCancel}>{tr('Cancel')}</button>
         </div>
       </div>
     </div>,

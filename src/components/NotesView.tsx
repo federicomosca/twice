@@ -23,6 +23,7 @@ import { NoteDocumentsSection } from './NoteDocumentsSection'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
+import { tr } from '../lib/i18n/tr'
 
 type DailyProps = {
   note: Note
@@ -42,17 +43,17 @@ function applyListFilter(notes: Note[], filter: NotesListFilter): Note[] {
 }
 
 function emptyHintForFilter(filter: NotesListFilter): string {
-  if (filter.length === 0) return 'No other Notes yet.'
+  if (filter.length === 0) return tr('No other Notes yet.')
   if (filter.length === 1) {
     const kind = filter[0]
     if (kind === 'knowledge') {
-      return 'No knowledge notes yet. Mark a note as knowledge from its editor.'
+      return tr('No knowledge notes yet. Mark a note as knowledge from its editor.')
     }
     if (kind === 'question') {
-      return 'No question notes yet. Mark a note as question from its editor.'
+      return tr('No question notes yet. Mark a note as question from its editor.')
     }
-    if (kind === 'quick') return 'No quick notes yet.'
-    if (kind === 'daily') return 'No daily notes yet.'
+    if (kind === 'quick') return tr('No quick notes yet.')
+    if (kind === 'daily') return tr('No daily notes yet.')
   }
   const labels = filter.map((k) => {
     if (k === 'knowledge') return 'knowledge'
@@ -61,9 +62,9 @@ function emptyHintForFilter(filter: NotesListFilter): string {
     return 'daily'
   })
   if (labels.length === 2) {
-    return `No ${labels[0]} or ${labels[1]} notes yet.`
+    return tr('No {0} or {1} notes yet.', tr(labels[0]!), tr(labels[1]!))
   }
-  return `No notes matching the selected filters yet.`
+  return tr('No notes matching the selected filters yet.')
 }
 
 type KindChip = {
@@ -108,11 +109,12 @@ function chipTitle(kind: NoteKind, on: boolean, selectedCount: number): string {
         : kind === 'quick'
           ? 'quick'
           : 'daily'
-  if (!on) return `Show ${name} notes`
+  const shown = tr(name)
+  if (!on) return tr('Show {0} notes', shown)
   if (selectedCount === 1) {
-    return `Showing ${name} notes only — click to show all`
+    return tr('Showing {0} notes only — click to show all', shown)
   }
-  return `${name[0]!.toUpperCase()}${name.slice(1)} included — click to hide ${name} notes`
+  return tr('{0} included — click to hide {1} notes', shown[0]!.toUpperCase() + shown.slice(1), shown)
 }
 
 /** Notes page: today’s Daily Note textarea + note list (incl. knowledge/question). */
@@ -145,12 +147,12 @@ export function DailyNotesView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Notes"
+            kind={tr('Notes')}
             kindIcon={<IconPenLine className="kind-icon" />}
-            backLabel="Home"
+            backLabel={tr('Home')}
             onBack={onBack}
           />
-          <h1>Notes</h1>
+          <h1>{tr('Notes')}</h1>
         </div>
       </header>
 
@@ -158,8 +160,8 @@ export function DailyNotesView({
         <NotesEditor
           value={note.body}
           rows={12}
-          placeholder="Today’s Daily Note…"
-          aria-label="Today’s Daily Note"
+          placeholder={tr('Today’s Daily Note…')}
+          aria-label={tr('Today’s Daily Note')}
           autoFocus
           onChange={onChangeBody}
         />
@@ -172,15 +174,13 @@ export function DailyNotesView({
           disabled={!canSaveAsQuick}
           title={
             canSaveAsQuick
-              ? 'Save today’s Daily Note as a Quick Note now and start a fresh Daily Note'
-              : 'Write something in today’s Daily Note first'
+              ? tr('Save today’s Daily Note as a Quick Note now and start a fresh Daily Note')
+              : tr('Write something in today’s Daily Note first')
           }
-          aria-label="Save as Quick Note"
+          aria-label={tr('Save as Quick Note')}
           onClick={onSaveAsQuickNote}
         >
-          <IconDailyNote className="kind-icon" />
-          Save as Quick Note
-        </button>
+          <IconDailyNote className="kind-icon" />{tr('Save as Quick Note')}</button>
       </div>
 
       <div className="notes-list-top">
@@ -190,10 +190,8 @@ export function DailyNotesView({
             className="ghost add-action notes-new-btn"
             onClick={onCreateNote}
           >
-            <IconPlus className="kind-icon" />
-            New note
-          </button>
-          <div className="notes-list-filters" role="group" aria-label="Note kind filters">
+            <IconPlus className="kind-icon" />{tr('New note')}</button>
+          <div className="notes-list-filters" role="group" aria-label={tr('Note kind filters')}>
             {KIND_CHIPS.map((chip) => {
               const on = notesFilterIncludes(listFilter, chip.kind)
               return (
@@ -212,15 +210,15 @@ export function DailyNotesView({
                   aria-pressed={on}
                   aria-label={
                     on
-                      ? `${chip.label} filter on`
-                      : `Filter to ${chip.label.toLowerCase()} notes`
+                      ? tr('{0} filter on', tr(chip.label))
+                      : tr('Filter to {0} notes', tr(chip.label).toLowerCase())
                   }
                   onClick={() =>
                     setFilter(toggleNotesFilterKind(listFilter, chip.kind))
                   }
                 >
                   {chip.icon}
-                  <span>{chip.label}</span>
+                  <span>{tr(chip.label)}</span>
                 </button>
               )
             })}
@@ -258,24 +256,24 @@ export function DailyNotesView({
                   </span>
                   <span className="notes-list-title">{n.title}</span>
                   {isKnowledge ? (
-                    <span className="notes-knowledge-badge" title="Knowledge">
+                    <span className="notes-knowledge-badge" title={tr('Knowledge')}>
                       <IconKnowledge className="kind-icon" />
-                      <span>Knowledge</span>
+                      <span>{tr('Knowledge')}</span>
                     </span>
                   ) : isQuestion ? (
-                    <span className="notes-question-badge" title="Question">
+                    <span className="notes-question-badge" title={tr('Question')}>
                       <IconQuestion className="kind-icon" />
-                      <span>Question</span>
+                      <span>{tr('Question')}</span>
                     </span>
                   ) : isDaily ? (
-                    <span className="notes-daily-badge" title="Daily note">
+                    <span className="notes-daily-badge" title={tr('Daily note')}>
                       <IconDailyNote className="kind-icon" />
-                      <span>Daily</span>
+                      <span>{tr('Daily')}</span>
                     </span>
                   ) : isQuick ? (
-                    <span className="notes-quick-badge" title="Quick note">
+                    <span className="notes-quick-badge" title={tr('Quick note')}>
                       <IconPage className="kind-icon" />
-                      <span>Quick</span>
+                      <span>{tr('Quick')}</span>
                     </span>
                   ) : null}
                 </button>
@@ -306,7 +304,7 @@ export function NoteEditorView({
   note,
   onChange,
   onBack,
-  backLabel = 'Notes',
+  backLabel = tr('Notes'),
   onDelete,
   onMarkAsLesson,
   focusBody = false,
@@ -321,10 +319,10 @@ export function NoteEditorView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind="Note" backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav kind={tr('Note')} backLabel={backLabel} onBack={onBack} />
           <TitleInput
             value={note.title}
-            aria-label="Note title"
+            aria-label={tr('Note title')}
             onChange={(title) => onChange({ title })}
           />
         </div>
@@ -333,7 +331,7 @@ export function NoteEditorView({
             type="button"
             className={`ghost ${isKnowledge ? 'notes-knowledge-toggle active' : 'notes-knowledge-toggle'}`}
             title={
-              isKnowledge ? 'Unmark as knowledge' : 'Mark as knowledge'
+              isKnowledge ? tr('Unmark as knowledge') : tr('Mark as knowledge')
             }
             aria-pressed={isKnowledge}
             onClick={() =>
@@ -345,12 +343,12 @@ export function NoteEditorView({
             }
           >
             <IconKnowledge className="kind-icon" />
-            {isKnowledge ? 'Knowledge' : 'Mark as knowledge'}
+            {isKnowledge ? tr('Knowledge') : tr('Mark as knowledge')}
           </button>
           <button
             type="button"
             className={`ghost ${isQuestion ? 'notes-question-toggle active' : 'notes-question-toggle'}`}
-            title={isQuestion ? 'Unmark as question' : 'Mark as question'}
+            title={isQuestion ? tr('Unmark as question') : tr('Mark as question')}
             aria-pressed={isQuestion}
             onClick={() =>
               onChange({
@@ -361,14 +359,14 @@ export function NoteEditorView({
             }
           >
             <IconQuestion className="kind-icon" />
-            {isQuestion ? 'Question' : 'Mark as question'}
+            {isQuestion ? tr('Question') : tr('Mark as question')}
           </button>
           {isKnowledge && onMarkAsLesson ? (
             <button
               type="button"
               className="ghost notes-lesson-toggle icon-action"
-              title="Learnt something — copy to Learn and leave Notes"
-              aria-label="Learnt something"
+              title={tr('Learnt something — copy to Learn and leave Notes')}
+              aria-label={tr('Learnt something')}
               onClick={onMarkAsLesson}
             >
               <IconBook className="kind-icon" />
@@ -378,8 +376,8 @@ export function NoteEditorView({
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete"
-              aria-label="Delete"
+              title={tr('Delete')}
+              aria-label={tr('Delete')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -387,8 +385,7 @@ export function NoteEditorView({
           ) : null}
         </div>
       </header>
-      <p className="muted small">
-        created {formatDateTime(note.created_at)} · updated{' '}
+      <p className="muted small">{tr('created ')}{formatDateTime(note.created_at)}{tr(' · updated')}{' '}
         {formatDateTime(note.updated_at)}
       </p>
 
@@ -396,8 +393,8 @@ export function NoteEditorView({
         <NotesEditor
           value={note.body}
           rows={16}
-          placeholder="Capture the thought…"
-          aria-label="Note body"
+          placeholder={tr('Capture the thought…')}
+          aria-label={tr('Note body')}
           autoFocus={focusBody}
           onChange={(body) => onChange({ body })}
         />

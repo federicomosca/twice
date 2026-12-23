@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { IconExport, IconImport } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   onExport: () => void
@@ -32,33 +33,28 @@ export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
         aria-labelledby="import-export-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="import-export-title">Import / Export</h2>
-        <p className="muted small import-export-lead">
-          Move this vault between PCs with a dump file (USB or file copy).
-          Export downloads plaintext <code>.b64</code> or an encrypted blob when
-          Encrypt data is on; Import replaces the current vault (asks for the
-          password if the file is encrypted).
-        </p>
+        <h2 id="import-export-title">{tr('Import / Export')}</h2>
+        <p className="muted small import-export-lead">{tr('Move this vault between PCs with a dump file (USB or file copy). Export downloads plaintext ')}<code>.b64</code>{tr(' or an encrypted blob when Encrypt data is on; Import replaces the current vault (asks for the password if the file is encrypted).')}</p>
         <div className="import-export-actions">
           <button
             type="button"
             className="ghost nav-icon-btn home-nav-icon import-export-action"
             onClick={onExport}
-            title="Export vault (.b64)"
-            aria-label="Export"
+            title={tr('Export vault (.b64)')}
+            aria-label={tr('Export')}
           >
             <IconExport />
-            <span className="home-nav-label">Export</span>
+            <span className="home-nav-label">{tr('Export')}</span>
           </button>
           <button
             type="button"
             className="ghost nav-icon-btn home-nav-icon import-export-action"
             onClick={onImport}
-            title="Import vault (.b64)"
-            aria-label="Import"
+            title={tr('Import vault (.b64)')}
+            aria-label={tr('Import')}
           >
             <IconImport />
-            <span className="home-nav-label">Import</span>
+            <span className="home-nav-label">{tr('Import')}</span>
           </button>
         </div>
         <div className="modal-actions">
@@ -67,9 +63,7 @@ export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
             type="button"
             className="ghost"
             onClick={onClose}
-          >
-            Close
-          </button>
+          >{tr('Close')}</button>
         </div>
       </div>
     </div>

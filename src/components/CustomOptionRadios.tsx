@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { LabeledOption } from '../lib/projectConfig'
 import { optionLabel } from '../lib/projectConfig'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   name: string
@@ -64,12 +65,10 @@ export function CustomOptionRadios({
               setPickedCustom(false)
               onChange(opt.id)
             }}
-            onClick={(e) => {
-              if (!customOn && value === opt.id) {
-                e.preventDefault()
-                setPickedCustom(false)
-                onChange(null)
-              }
+            // Clicking the selected one clears it. No preventDefault: it would
+            // tick the radio again after React has cleared it.
+            onClick={() => {
+              if (!customOn && value === opt.id) onChange(null)
             }}
           />
           {iconFor?.(opt.id)}
@@ -87,17 +86,21 @@ export function CustomOptionRadios({
             queueMicrotask(() => textRef.current?.focus())
             commitDraft(draft)
           }}
-        />
-        Custom
-        <input
+          onClick={() => {
+            if (!customOn) return
+            setPickedCustom(false)
+            setDraft('')
+            onChange(null)
+          }}
+        />{tr('Custom')}<input
           ref={textRef}
           id={textId}
           type="text"
           className="custom-option-input"
           value={customOn ? draft : ''}
           disabled={!customOn}
-          aria-label="Custom label"
-          placeholder="Type a label"
+          aria-label={tr('Custom label')}
+          placeholder={tr('Type a label')}
           onChange={(e) => {
             const next = e.target.value
             setDraft(next)

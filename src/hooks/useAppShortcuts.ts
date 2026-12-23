@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { getItem, getTema } from '../db/queries'
 import type { NavSelection, NoteKind } from '../db/types'
 import { shortcutFor, shortcutLabel } from '../lib/shortcutPref'
+import { tr } from '../lib/i18n/tr'
 
 export type ShortcutCreate =
   | { type: 'account' }
@@ -38,6 +39,8 @@ type Options = {
   onCalendar?: () => void
   /** Open Time dashboard — Alt+T. */
   onTime?: () => void
+  /** Open what the timer is tracking — Alt+R. */
+  onGoToTimer?: () => void
   /** Open Pickup (ex-Schematic) — Alt+P. Projects: sidebar icon only. */
   onPickup?: () => void
   /** Open Obsidian-like quick switcher (Alt+E). */
@@ -76,6 +79,7 @@ export function useAppShortcuts({
   onQuickNote,
   onCalendar,
   onTime,
+  onGoToTimer,
   onPickup,
   onQuickSwitcher,
   onNavBack,
@@ -115,7 +119,7 @@ export function useAppShortcuts({
       if (dialogOpen) return
       // The editor's own shortcuts are handled by the editor.
       if (
-        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time'].includes(action)
+        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time', 'goToTimer'].includes(action)
       ) {
         return
       }
@@ -148,6 +152,11 @@ export function useAppShortcuts({
         return
       }
 
+      if (action === 'goToTimer') {
+        onGoToTimer?.()
+        return
+      }
+
       if (action === 'pickup') {
         onPickup?.()
         return
@@ -161,7 +170,7 @@ export function useAppShortcuts({
       if (action === 'newTopic') {
         const projectId = resolveProjectId(selection)
         if (!projectId) {
-          onFlash?.(`Open a project to create a topic (${shortcutLabel('newTopic')}).`)
+          onFlash?.(tr('Open a project to create a topic ({0}).', shortcutLabel('newTopic')))
           return
         }
         onCreate({ type: 'tema', projectId })
@@ -171,13 +180,17 @@ export function useAppShortcuts({
       if (action === 'newItem') {
         const projectId = resolveProjectId(selection)
         if (!projectId) {
-          onFlash?.(`Open a project or topic to create an Item (${shortcutLabel('newItem')}).`)
+          onFlash?.(tr('Open a project or topic to create an Item ({0}).', shortcutLabel('newItem')))
           return
         }
         onCreate({
           type: 'item',
           projectId,
           temaId: resolveTemaId(selection),
+          // From an Item's page the new one is offered as related to it.
+          ...(selection.kind === 'item'
+            ? { relateToItemId: selection.id }
+            : {}),
         })
       }
     }
@@ -195,6 +208,7 @@ export function useAppShortcuts({
     onQuickNote,
     onCalendar,
     onTime,
+    onGoToTimer,
     onPickup,
     onQuickSwitcher,
     onNavBack,

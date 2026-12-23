@@ -41,8 +41,10 @@ import { WorkspaceSettingsView } from './components/WorkspaceSettingsView'
 import { PropertiesEditorView } from './components/PropertiesEditorView'
 import {
   parseWorkspaceEntityConfig,
+  serializeWorkspaceEntityConfig,
   type WorkspaceEntityConfig,
 } from './lib/workspaceEntityConfig'
+import { saveAutoLockPref } from './lib/autoLockPref'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
@@ -215,12 +217,15 @@ import { IconSidebarToggle } from './components/KindIcons'
 import { SaveErrorBanner } from './components/SaveErrorBanner'
 import { LiveCopyErrorBanner } from './components/LiveCopyIndicator'
 import { ShellTimer } from './components/ShellTimer'
+import { timerTarget } from './lib/timerTarget'
+import { readVaultSettings, type CopiedSettings } from './db/vaultSettings'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import { useBoolPref } from './hooks/useBoolPref'
 import { useNarrowWindow } from './hooks/useNarrowWindow'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
 import { formatNoteTitleNow } from './lib/formatDate'
 import { navKey, navTitle } from './lib/navLabel'
+import { tr } from './lib/i18n/tr'
 type DialogState = ShortcutCreate | null
 
 /** How often the open app re-checks whether an automatic backup is due. */
@@ -236,7 +241,7 @@ type DeletePrompt = {
 }
 
 function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`
+  return `${n} ${tr(n === 1 ? one : many)}`
 }
 
 function resolveStartupSelection(
@@ -310,7 +315,7 @@ async function createAndOpenVault(name: string): Promise<WorkspaceMeta> {
 
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useBoolPref(sidebarCollapsedPref)
-  const { t: tr } = useI18n()
+  const { t: tk } = useI18n()
   // Icons only when the window is narrow or the user collapsed the sidebar. In a
   // narrow window the full one opens over the page.
   const narrow = useNarrowWindow()
@@ -533,7 +538,7 @@ export default function App() {
         showFlash(
           err instanceof Error
             ? err.message
-            : 'Could not update entity config',
+            : tr('Could not update entity config'),
         )
       }
     },
@@ -568,10 +573,10 @@ export default function App() {
         setReady(true)
         const name =
           listWorkspaces().find((w) => w.id === id)?.name ?? 'Vault'
-        showFlash(`Switched to ${name}`)
+        showFlash(tr('Switched to {0}', name))
       } catch (e) {
         const msg =
-          e instanceof Error ? e.message : 'Failed to switch vault'
+          e instanceof Error ? e.message : tr('Failed to switch vault')
         showFlash(msg)
         void appendCrashLog('ERROR', `switchWorkspace failed: ${msg}`)
       } finally {
@@ -593,19 +598,44 @@ export default function App() {
     [applyWorkspaceSettingsPatch],
   )
 
+  /** Settings taken from another vault; the dialog's toggles win over them. */
+  const applyCopiedSettings = useCallback(
+    (nav: NewWorkspaceNavChoices, copy: CopiedSettings | null) => {
+      if (!copy) return
+      const config = parseWorkspaceEntityConfig(
+        copy.settings.entity_config_json,
+      )
+      applyWorkspaceSettingsPatch({
+        default_project_template_id: null,
+        entity_config_json: serializeWorkspaceEntityConfig({
+          ...config,
+          // Turning a feature on means not keeping the core ones only.
+          core_only: config.core_only && !Object.values(nav).some(Boolean),
+        }),
+      })
+      saveAutoLockPref(copy.autoLock)
+    },
+    [applyWorkspaceSettingsPatch],
+  )
+
   const handleCreateWorkspace = useCallback(
-    async (name: string, nav: NewWorkspaceNavChoices) => {
+    async (
+      name: string,
+      nav: NewWorkspaceNavChoices,
+      copy: CopiedSettings | null,
+    ) => {
       if (workspaceBusy) return
       setWorkspaceDialogOpen(false)
       setWorkspaceBusy(true)
       try {
         const meta = await createAndOpenVault(name)
+        applyCopiedSettings(nav, copy)
         applyNewWorkspaceNav(nav)
         reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
-        showFlash(`Created vault “${meta.name}”`)
+        showFlash(tr('Created vault “{0}”', meta.name))
       } catch (e) {
         const msg =
-          e instanceof Error ? e.message : 'Failed to create vault'
+          e instanceof Error ? e.message : tr('Failed to create vault')
         showFlash(msg)
         void appendCrashLog('ERROR', `createWorkspace failed: ${msg}`)
       } finally {
@@ -613,6 +643,7 @@ export default function App() {
       }
     },
     [
+      applyCopiedSettings,
       applyNewWorkspaceNav,
       reloadWorkspaceUi,
       showFlash,
@@ -620,7 +651,11 @@ export default function App() {
     ],
   )
 
-  const pendingCreateNavRef = useRef<NewWorkspaceNavChoices | null>(null)
+  /** Choices of “create and import”, applied again over the imported file. */
+  const pendingCreateNavRef = useRef<{
+    nav: NewWorkspaceNavChoices
+    copy: CopiedSettings | null
+  } | null>(null)
 
 const handleRenameWorkspace = useCallback(
     (id: string, name: string) => {
@@ -629,10 +664,10 @@ const handleRenameWorkspace = useCallback(
       try {
         const meta = renameWorkspace(id, name)
         setWorkspaces(listWorkspaces())
-        showFlash(`Renamed vault to “${meta.name}”`)
+        showFlash(tr('Renamed vault to “{0}”', meta.name))
       } catch (e) {
         const msg =
-          e instanceof Error ? e.message : 'Failed to rename vault'
+          e instanceof Error ? e.message : tr('Failed to rename vault')
         showFlash(msg)
         void appendCrashLog('ERROR', `renameWorkspace failed: ${msg}`)
       }
@@ -658,7 +693,7 @@ const handleRenameWorkspace = useCallback(
       if (listWorkspaces().length <= 1) {
         setDeleteWorkspacePrompt(null)
         setDeleteWorkspaceError(null)
-        showFlash('Create another vault before deleting this one')
+        showFlash(tr('Create another vault before deleting this one'))
         return
       }
 
@@ -668,12 +703,12 @@ const handleRenameWorkspace = useCallback(
       try {
         if (encrypted) {
           if (!password) {
-            setDeleteWorkspaceError('Encryption password is required')
+            setDeleteWorkspaceError(tr('Encryption password is required'))
             return
           }
           const ok = await verifyWorkspacePassword(id, password)
           if (!ok) {
-            setDeleteWorkspaceError('Wrong password')
+            setDeleteWorkspaceError(tr('Wrong password'))
             return
           }
         }
@@ -704,12 +739,12 @@ const handleRenameWorkspace = useCallback(
         const pageGone = await stopDashboard(id)
         showFlash(
           pageGone
-            ? `Deleted vault “${target.name}”`
-            : `Deleted vault “${target.name}”, but its team dashboard page could not be removed from the shared folder`,
+            ? tr('Deleted vault “{0}”', target.name)
+            : tr('Deleted vault “{0}”, but its team dashboard page could not be removed from the shared folder', target.name),
         )
       } catch (e) {
         const msg =
-          e instanceof Error ? e.message : 'Failed to delete vault'
+          e instanceof Error ? e.message : tr('Failed to delete vault')
         showFlash(msg)
         void appendCrashLog('ERROR', `deleteWorkspace failed: ${msg}`)
         // Registry may already have dropped the workspace — refresh UI.
@@ -839,7 +874,7 @@ const handleRenameWorkspace = useCallback(
           setImportHint(true)
         }
       } catch (e) {
-        const msg = e instanceof Error ? e.message : 'Failed to load database'
+        const msg = e instanceof Error ? e.message : tr('Failed to load database')
         setVaultUnreadable(e instanceof VaultUnreadableError)
         setError(msg)
         void appendCrashLog('ERROR', `openDatabase failed: ${msg}`)
@@ -1052,9 +1087,9 @@ const handleRenameWorkspace = useCallback(
         reloadWorkspaceUi(result.workspaceId)
         setLocked(false)
         setReady(true)
-        showFlash('Vault unlocked')
+        showFlash(tr('Vault unlocked'))
       } catch (e) {
-        setUnlockError(e instanceof Error ? e.message : 'Unlock failed')
+        setUnlockError(e instanceof Error ? e.message : tr('Unlock failed'))
       } finally {
         setUnlockBusy(false)
       }
@@ -1068,13 +1103,13 @@ const handleRenameWorkspace = useCallback(
         const { filename, content } = await exportWorkspaceDumpAsync()
         if (isDesktopApp()) {
           const path = await saveExportFile(filename, content)
-          showFlash(`Exported ${filename}`, path)
+          showFlash(tr('Exported {0}', filename), path)
         } else {
           downloadJsonFile(filename, content)
-          showFlash(`Exported ${filename}`)
+          showFlash(tr('Exported {0}', filename))
         }
       } catch (err) {
-        showFlash(err instanceof Error ? err.message : 'Export failed')
+        showFlash(err instanceof Error ? err.message : tr('Export failed'))
       }
     })()
   }, [showFlash])
@@ -1083,8 +1118,10 @@ const handleRenameWorkspace = useCallback(
     (fileName: string, encrypted: boolean) => {
       const fix = repairImportedAccounts()
       const sal = migrateLeftoverSalProjects()
-      const pendingNav = pendingCreateNavRef.current
-      if (pendingNav) {
+      const pending = pendingCreateNavRef.current
+      const pendingNav = pending?.nav
+      if (pending && pendingNav) {
+        applyCopiedSettings(pendingNav, pending.copy)
         applyWorkspaceSettingsPatch({
           ...pendingNav,
           show_time_tracking: pendingNav.nav_time,
@@ -1105,21 +1142,27 @@ const handleRenameWorkspace = useCallback(
       }
       const bits = [
         isDesktopApp()
-          ? `Imported ${fileName} into AppData`
-          : `Imported ${fileName} (this browser only)`,
+          ? tr('Imported {0} into AppData', fileName)
+          : tr('Imported {0} (this browser only)', fileName),
       ]
-      if (encrypted) bits.push('encrypted')
+      if (encrypted) bits.push(tr('encrypted'))
       if (fix.moved) {
         bits.push(`moved ${fix.moved} project(s) off Imported`)
       }
       if (sal.salsCreated) {
         bits.push(
-          `migrated ${sal.salsCreated} SAL · removed ${sal.projectsRemoved} fake project(s)`,
+          `migrated ${sal.salsCreated} Progress · removed ${sal.projectsRemoved} fake project(s)`,
         )
       }
       showFlash(bits.join(' · '))
     },
-    [applyWorkspaceSettingsPatch, refresh, replaceNav, showFlash],
+    [
+      applyCopiedSettings,
+      applyWorkspaceSettingsPatch,
+      refresh,
+      replaceNav,
+      showFlash,
+    ],
   )
 
   const importVaultFromText = useCallback(
@@ -1138,7 +1181,7 @@ const handleRenameWorkspace = useCallback(
         showFlash(
           err instanceof Error
             ? err.message
-            : 'Failed to import vault dump (.b64)',
+            : tr('Failed to import vault dump (.b64)'),
         )
       }
     },
@@ -1160,7 +1203,7 @@ const handleRenameWorkspace = useCallback(
         applyImportedVault('encrypted vault', result.encrypted)
       } catch (err) {
         setImportPasswordError(
-          err instanceof Error ? err.message : 'Import failed',
+          err instanceof Error ? err.message : tr('Import failed'),
         )
       } finally {
         setImportPasswordBusy(false)
@@ -1174,22 +1217,27 @@ const handleRenameWorkspace = useCallback(
   }, [])
 
   const handleCreateWorkspaceImport = useCallback(
-    (name: string, nav: NewWorkspaceNavChoices) => {
+    (
+      name: string,
+      nav: NewWorkspaceNavChoices,
+      copy: CopiedSettings | null,
+    ) => {
       if (workspaceBusy) return
-      pendingCreateNavRef.current = nav
+      pendingCreateNavRef.current = { nav, copy }
       setWorkspaceDialogOpen(false)
       void (async () => {
         setWorkspaceBusy(true)
         try {
           const meta = await createAndOpenVault(name)
+          applyCopiedSettings(nav, copy)
           applyNewWorkspaceNav(nav)
           reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
-          showFlash(`Created vault “${meta.name}” — pick a dump to import`)
+          showFlash(tr('Created vault “{0}” — pick a dump to import', meta.name))
           openImportPicker()
         } catch (e) {
           pendingCreateNavRef.current = null
           const msg =
-            e instanceof Error ? e.message : 'Failed to create vault'
+            e instanceof Error ? e.message : tr('Failed to create vault')
           showFlash(msg)
           void appendCrashLog('ERROR', `createWorkspace import failed: ${msg}`)
         } finally {
@@ -1198,6 +1246,7 @@ const handleRenameWorkspace = useCallback(
       })()
     },
     [
+      applyCopiedSettings,
       applyNewWorkspaceNav,
       openImportPicker,
       reloadWorkspaceUi,
@@ -1213,11 +1262,11 @@ const handleRenameWorkspace = useCallback(
     showFlash(
       created
         ? prefilled
-          ? 'Created today’s SAL (carried forward from previous)'
-          : 'Created today’s SAL'
+          ? tr('Created today’s Progress (carried forward from previous)')
+          : tr('Created today’s Progress')
         : prefilled
-          ? 'Opened today’s SAL (filled from previous)'
-          : 'Opened today’s SAL',
+          ? tr('Opened today’s Progress (filled from previous)')
+          : tr('Opened today’s Progress'),
     )
   }, [navigate, refresh, showFlash])
 
@@ -1225,7 +1274,7 @@ const handleRenameWorkspace = useCallback(
     const { rolled } = rollDailyNoteIfNeeded()
     refresh()
     navigate({ kind: 'notes' })
-    if (rolled) showFlash('New day — Daily Note rolled over')
+    if (rolled) showFlash(tr('New day — Daily Note rolled over'))
   }, [navigate, refresh, showFlash])
 
   useEffect(() => {
@@ -1263,7 +1312,7 @@ const handleRenameWorkspace = useCallback(
       importExportOpen,
     onCreate: (action) => {
       if (action.type === 'account' && !accountsEnabled) {
-        showFlash('Accounts are disabled for this vault')
+        showFlash(tr('Accounts are disabled for this vault'))
         return
       }
       setDialog(action)
@@ -1278,6 +1327,18 @@ const handleRenameWorkspace = useCallback(
       ? () => navigate({ kind: 'calendar' })
       : undefined,
     onTime: showTimeNav ? () => navigate({ kind: 'timeline' }) : undefined,
+    onGoToTimer: workspaceSettings.show_time_tracking
+      ? () => {
+          const target = timerTarget()
+          if (target === 'free-without-item') {
+            showFlash(tr('The timer has no Item yet'))
+          } else if (!target) {
+            showFlash(tr('No timer to go to'))
+          } else {
+            navigate({ kind: target.kind, id: target.id })
+          }
+        }
+      : undefined,
     onPickup: () => navigate({ kind: 'schematic' }),
     onQuickSwitcher: () => {
       if (dialog != null || deletePrompt != null || importExportOpen) {
@@ -1390,17 +1451,18 @@ const handleRenameWorkspace = useCallback(
         title: value,
         due_at: dialog.dueAt ?? undefined,
       })
-      if (dialog.relateToItemId) {
+      const relate = dialog.relateToItemId && parent?.related !== false
+      if (dialog.relateToItemId && relate) {
         try {
           addItemRelation(dialog.relateToItemId, itm.id, 'related')
         } catch (err) {
           showFlash(
-            err instanceof Error ? err.message : 'Could not relate Items',
+            err instanceof Error ? err.message : tr('Could not relate Items'),
           )
         }
       }
       refresh()
-      if (openCreated || dialog.relateToItemId) {
+      if (openCreated || relate) {
         navigate({ kind: 'item', id: itm.id })
       }
     } else if (dialog.type === 'note') {
@@ -1421,7 +1483,7 @@ const handleRenameWorkspace = useCallback(
     if (vaultUnreadable) return <VaultErrorScreen detail={error} />
     return (
       <div className="boot-error">
-        <h1>TWICE</h1>
+        <h1>{tr('TWICE')}</h1>
         <p>{error}</p>
       </div>
     )
@@ -1444,8 +1506,8 @@ const handleRenameWorkspace = useCallback(
   if (!ready) {
     return (
       <div className="boot">
-        <div className="boot-brand">TWICE</div>
-        <p>Opening vault…</p>
+        <div className="boot-brand">{tr('TWICE')}</div>
+        <p>{tr('Opening vault…')}</p>
       </div>
     )
   }
@@ -1466,8 +1528,8 @@ const handleRenameWorkspace = useCallback(
           type="button"
           className="nav-icon-btn sidebar-reopen"
           onClick={toggleSidebar}
-          title="Expand sidebar"
-          aria-label="Expand sidebar"
+          title={tr('Expand sidebar')}
+          aria-label={tr('Expand sidebar')}
           aria-expanded={false}
         >
           <IconSidebarToggle />
@@ -1507,12 +1569,12 @@ const handleRenameWorkspace = useCallback(
         onMoveTema={(temaId, projectId) => {
           moveTema(temaId, projectId)
           refresh()
-          showFlash('Topic moved')
+          showFlash(tr('Topic moved'))
         }}
         onMoveItem={(itemId, projectId, temaId) => {
           moveItem(itemId, projectId, temaId)
           refresh()
-          showFlash(temaId ? 'Item moved' : 'Item moved to Quick Items')
+          showFlash(temaId ? tr('Item moved') : tr('Item moved to Quick Items'))
         }}
         lessonsCount={lessons.length}
         onOpenNotes={openNotes}
@@ -1520,18 +1582,13 @@ const handleRenameWorkspace = useCallback(
         updateAvailableVersion={availableUpdate?.version ?? null}
         onUpdateAvailableClick={() => setUpdatePromptOpen(true)}
         workspaceSettings={workspaceSettings}
-        workspaceMode={workspaceMode}
-        workspaces={workspaces}
-        activeWorkspaceId={activeWorkspaceId}
-        onSwitchWorkspace={(id) => {
+        vaults={workspaceMode === 'multi' ? workspaces : undefined}
+        activeVaultId={activeWorkspaceId}
+        vaultBusy={workspaceBusy}
+        onSwitchVault={(id) => {
           void handleSwitchWorkspace(id)
         }}
-        onCreateWorkspace={
-          workspaceMode === 'multi'
-            ? () => setWorkspaceDialogOpen(true)
-            : undefined
-        }
-        workspaceBusy={workspaceBusy}
+        onCreateVault={() => setWorkspaceDialogOpen(true)}
       />
 
       <input
@@ -1588,7 +1645,7 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'updates' && (
           <UpdatesView
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
-            backLabel={historyBackLabel ?? 'Home'}
+            backLabel={historyBackLabel ?? tr('Home')}
           />
         )}
 
@@ -1619,8 +1676,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'sal',
                 id: sal.id,
-                title: 'Delete SAL',
-                message: `Delete “${sal.title}”? Project tiles and notes for that day will be removed.`,
+                title: tr('Delete Progress'),
+                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', sal.title),
                 after: { kind: 'sals' },
               })
             }
@@ -1633,15 +1690,15 @@ const handleRenameWorkspace = useCallback(
             tree={tree}
             tick={tick}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? 'Pickup'}
+            backLabel={historyBackLabel ?? tr('Pickup')}
             onOpenHistory={() => navigate({ kind: 'sals' })}
             onDelete={() => {
               const sal = getSal(selection.id)!
               setDeletePrompt({
                 kind: 'sal',
                 id: sal.id,
-                title: 'Delete SAL',
-                message: `Delete “${sal.title}”? Project tiles and notes for that day will be removed.`,
+                title: tr('Delete Progress'),
+                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', sal.title),
                 after: { kind: 'sals' },
               })
             }}
@@ -1713,7 +1770,8 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'workspace-settings' && (
+        {(selection.kind === 'workspace-settings' ||
+          selection.kind === 'workspaces') && (
           <WorkspaceSettingsView
             key={activeWorkspaceId}
             workspaceName={getActiveWorkspace().name}
@@ -1721,7 +1779,7 @@ const handleRenameWorkspace = useCallback(
             busy={workspaceBusy}
             onChange={applyWorkspaceSettingsPatch}
             onChangeEntityConfig={applyEntityConfig}
-            backLabel={historyBackLabel ?? tr('nav.home')}
+            backLabel={historyBackLabel ?? tk('nav.home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onExport={() => {
               exportVault()
@@ -1730,8 +1788,37 @@ const handleRenameWorkspace = useCallback(
               pendingCreateNavRef.current = null
               openImportPicker()
             }}
-            workspaceMode={workspaceMode}
-            onOpenWorkspaces={() => navigate({ kind: 'workspaces' })}
+            vaultsSection={
+            <WorkspacesView
+              workspaces={workspaces}
+              activeId={activeWorkspaceId}
+              busy={workspaceBusy}
+              workspaceMode={workspaceMode}
+              onSwitch={(id) => {
+                void handleSwitchWorkspace(id)
+              }}
+              onCreate={() => setWorkspaceDialogOpen(true)}
+              onRename={(id) => setRenameWorkspaceId(id)}
+              onDelete={(id) => {
+                const w = workspaces.find((x) => x.id === id)
+                if (!w) return
+                if (workspaces.length <= 1) {
+                  showFlash(tr('Create another vault before deleting this one'))
+                  return
+                }
+                setDeleteWorkspaceError(null)
+                setDeleteWorkspacePrompt({
+                  id: w.id,
+                  name: w.name,
+                  encrypted: isWorkspaceEncrypted(w.id),
+                })
+              }}
+              onOpenImportExport={() => {
+                pendingCreateNavRef.current = null
+                setImportExportOpen(true)
+              }}
+            />
+            }
             onSettingsRestored={() => {
               setWorkspaceSettings(getWorkspaceSettings())
               refresh()
@@ -1746,43 +1833,8 @@ const handleRenameWorkspace = useCallback(
             settings={workspaceSettings}
             busy={workspaceBusy}
             onChangeEntityConfig={applyEntityConfig}
-            backLabel={historyBackLabel ?? tr('nav.home')}
+            backLabel={historyBackLabel ?? tk('nav.home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
-          />
-        )}
-
-        {selection.kind === 'workspaces' && (
-          <WorkspacesView
-            key={activeWorkspaceId}
-            workspaces={workspaces}
-            activeId={activeWorkspaceId}
-            busy={workspaceBusy}
-            workspaceMode={workspaceMode}
-            backLabel={historyBackLabel ?? tr('nav.home')}
-            onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
-            onSwitch={(id) => {
-              void handleSwitchWorkspace(id)
-            }}
-            onCreate={() => setWorkspaceDialogOpen(true)}
-            onRename={(id) => setRenameWorkspaceId(id)}
-            onDelete={(id) => {
-              const w = workspaces.find((x) => x.id === id)
-              if (!w) return
-              if (workspaces.length <= 1) {
-                showFlash('Create another vault before deleting this one')
-                return
-              }
-              setDeleteWorkspaceError(null)
-              setDeleteWorkspacePrompt({
-                id: w.id,
-                name: w.name,
-                encrypted: isWorkspaceEncrypted(w.id),
-              })
-            }}
-            onOpenImportExport={() => {
-              pendingCreateNavRef.current = null
-              setImportExportOpen(true)
-            }}
           />
         )}
 
@@ -1805,10 +1857,10 @@ const handleRenameWorkspace = useCallback(
               const { quickNote, reason } = saveTodayDailyAsQuickNote()
               refresh()
               if (reason === 'empty' || !quickNote) {
-                showFlash('Write something in today’s Daily Note first')
+                showFlash(tr('Write something in today’s Daily Note first'))
                 return
               }
-              showFlash('Saved as Quick Note — fresh Daily Note ready')
+              showFlash(tr('Saved as Quick Note — fresh Daily Note ready'))
             }}
           />
         )}
@@ -1824,14 +1876,14 @@ const handleRenameWorkspace = useCallback(
               setNoteFocusBody(false)
               goBack(() => replaceNav({ kind: 'notes' }))
             }}
-            backLabel={historyBackLabel ?? 'Notes'}
+            backLabel={historyBackLabel ?? tr('Notes')}
             onDelete={() => {
               const note = getNote(selection.id)!
               setDeletePrompt({
                 kind: 'note',
                 id: note.id,
-                title: `Delete note “${note.title}”?`,
-                message: 'This permanently removes the note.',
+                title: tr('Delete note “{0}”?', note.title),
+                message: tr('This permanently removes the note.'),
                 after: { kind: 'notes' },
               })
             }}
@@ -1840,7 +1892,7 @@ const handleRenameWorkspace = useCallback(
               if (!note || note.kind !== 'knowledge') return
               const lesson = markNoteAsLesson(note)
               refresh()
-              showFlash('Lesson created — left Notes')
+              showFlash(tr('Lesson created — left Notes'))
               setNoteFocusBody(false)
               if (loadOpenOnCreatePref()) {
                 replaceNav({ kind: 'lesson', id: lesson.id })
@@ -1907,16 +1959,16 @@ const handleRenameWorkspace = useCallback(
                 : null
             }
             onBack={() => goBack(() => replaceNav({ kind: 'lessons' }))}
-            backLabel={historyBackLabel ?? 'Learn'}
+            backLabel={historyBackLabel ?? tr('Learn')}
             onOpenSourceItem={(id) => navigate({ kind: 'item', id })}
             onDelete={() => {
               const lesson = getLesson(selection.id)!
               setDeletePrompt({
                 kind: 'lesson',
                 id: lesson.id,
-                title: `Delete lesson “${lesson.title}”?`,
+                title: tr('Delete lesson “{0}”?', lesson.title),
                 message:
-                  'This permanently removes the lesson. The source Item is left untouched.',
+                  tr('This permanently removes the lesson. The source Item is left untouched.'),
                 after: { kind: 'lessons' },
               })
             }}
@@ -1931,7 +1983,7 @@ const handleRenameWorkspace = useCallback(
           <AccountsListView
             tree={tree}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tr('nav.pickup')}
+            backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'account', id })}
             onCreate={() => setDialog({ type: 'account' })}
             onColorChange={(id, color) => {
@@ -1946,7 +1998,7 @@ const handleRenameWorkspace = useCallback(
           <ProjectsListView
             projects={projectsBrowseList}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tr('nav.pickup')}
+            backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
             showAccounts={accountsEnabled}
@@ -1958,13 +2010,14 @@ const handleRenameWorkspace = useCallback(
           <ArchiveView
             projects={archivedProjects}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tr('nav.pickup')}
+            backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onRestore={(id) => {
               setProjectArchived(id, false)
               refresh()
-              showFlash('Project restored')
+              showFlash(tr('Project restored'))
             }}
+            showAccounts={accountsEnabled}
             showTimeTrackingUi={showTimeTrackingUi}
           />
         )}
@@ -1978,7 +2031,7 @@ const handleRenameWorkspace = useCallback(
               accountsEnabled ? selection.accountId ?? '' : ''
             }
             onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
-            backLabel={historyBackLabel ?? tr('nav.projects')}
+            backLabel={historyBackLabel ?? tk('nav.projects')}
             onCreate={({ name, accountId }) => {
               const prj = createProject({
                 account_id: accountsEnabled ? accountId : null,
@@ -2003,7 +2056,7 @@ const handleRenameWorkspace = useCallback(
               tree.find((a) => a.id === selectedAccount.id)?.projects ?? []
             }
             onBack={() => goBack(() => replaceNav({ kind: 'accounts' }))}
-            backLabel={historyBackLabel ?? 'Accounts'}
+            backLabel={historyBackLabel ?? tr('Accounts')}
             onNameChange={(name) => {
               updateAccount(selectedAccount.id, { name })
               refresh()
@@ -2017,8 +2070,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'account',
                 id: selectedAccount.id,
-                title: `Delete account “${selectedAccount.name}”?`,
-                message: `This permanently removes the account and ${plural(c.projects, 'project', 'projects')}, ${plural(c.temi, 'tema', 'temi')}, and ${plural(c.items, 'Item', 'Items')}.`,
+                title: tr('Delete account “{0}”?', selectedAccount.name),
+                message: tr('This permanently removes the account and {0}, {1}, and {2}.', plural(c.projects, 'project', 'projects'), plural(c.temi, 'topic', 'topics'), plural(c.items, 'Item', 'Items')),
                 after: { kind: 'accounts' },
               })
             }}
@@ -2057,7 +2110,7 @@ const handleRenameWorkspace = useCallback(
             backLabel={
               historyBackLabel ??
               (accountsEnabled ? projectBundle.account?.name : undefined) ??
-              tr('nav.projects')
+              tk('nav.projects')
             }
             accountsEnabled={accountsEnabled}
             onOpenAccount={
@@ -2086,8 +2139,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'project',
                 id: projectBundle.project.id,
-                title: `Delete project “${projectBundle.project.name}”?`,
-                message: `This permanently removes the project and ${plural(c.temi, 'tema', 'temi')} and ${plural(c.items, 'Item', 'Items')}.`,
+                title: tr('Delete project “{0}”?', projectBundle.project.name),
+                message: tr('This permanently removes the project and {0} and {1}.', plural(c.temi, 'topic', 'topics'), plural(c.items, 'Item', 'Items')),
                 after: projectBundle.account
                   ? { kind: 'account', id: projectBundle.account.id }
                   : { kind: 'projects' },
@@ -2104,14 +2157,14 @@ const handleRenameWorkspace = useCallback(
                       file.filename,
                       file.content,
                     )
-                    showFlash(`Exported ${file.filename}`, path)
+                    showFlash(tr('Exported {0}', file.filename), path)
                   } else {
                     downloadTextFile(file.filename, file.content)
-                    showFlash(`Exported ${file.filename}`)
+                    showFlash(tr('Exported {0}', file.filename))
                   }
                 } catch (err) {
                   showFlash(
-                    err instanceof Error ? err.message : 'Export failed',
+                    err instanceof Error ? err.message : tr('Export failed'),
                   )
                 }
               })()
@@ -2119,19 +2172,19 @@ const handleRenameWorkspace = useCallback(
             onArchive={() => {
               setProjectArchived(projectBundle.project.id, true)
               refresh()
-              showFlash('Project archived')
+              showFlash(tr('Project archived'))
               replaceNav({ kind: 'archive' })
             }}
             onUnarchive={() => {
               setProjectArchived(projectBundle.project.id, false)
               refresh()
-              showFlash('Project restored')
+              showFlash(tr('Project restored'))
             }}
             onToggleHot={() => {
               const next = !projectBundle.project.hot
               setProjectHot(projectBundle.project.id, next)
               refresh()
-              showFlash(next ? 'Marked Hot' : 'Unmarked Hot')
+              showFlash(next ? tr('Marked Hot') : tr('Unmarked Hot'))
             }}
             projectConfig={getProjectConfig(projectBundle.project)}
             onNameChange={(name) => {
@@ -2151,7 +2204,7 @@ const handleRenameWorkspace = useCallback(
             onAccountChange={(accountId) => {
               moveProject(projectBundle.project.id, accountId)
               refresh()
-              showFlash(accountId ? 'Account updated' : 'Account cleared')
+              showFlash(accountId ? tr('Account updated') : tr('Account cleared'))
             }}
             showTimeTrackingUi={showTimeTrackingUi}
             {...(() => {
@@ -2170,7 +2223,7 @@ const handleRenameWorkspace = useCallback(
                 showFlash(
                   err instanceof Error
                     ? err.message
-                    : 'Could not update project sections',
+                    : tr('Could not update project sections'),
                 )
               }
             }}
@@ -2231,8 +2284,8 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'tema',
                 id: selectedTema.id,
-                title: `Delete topic “${selectedTema.title}”?`,
-                message: `This permanently removes the topic and ${plural(c.items, 'Item', 'Items')} inside it.`,
+                title: tr('Delete topic “{0}”?', selectedTema.title),
+                message: tr('This permanently removes the topic and {0} inside it.', plural(c.items, 'Item', 'Items')),
                 after: {
                   kind: 'project',
                   id: selectedTema.project_id,
@@ -2301,15 +2354,15 @@ const handleRenameWorkspace = useCallback(
               setDeletePrompt({
                 kind: 'item',
                 id: selectedItem.id,
-                title: `Delete Item “${selectedItem.title}”?`,
-                message: 'This permanently removes the Item and its tracked time.',
+                title: tr('Delete Item “{0}”?', selectedItem.title),
+                message: tr('This permanently removes the Item and its tracked time.'),
                 after,
               })
             }}
             onMarkAsLesson={() => {
               const lesson = markItemAsLesson(selectedItem)
               refresh()
-              showFlash('Lesson created')
+              showFlash(tr('Lesson created'))
               if (loadOpenOnCreatePref()) {
                 navigate({ kind: 'lesson', id: lesson.id })
               }
@@ -2337,7 +2390,7 @@ const handleRenameWorkspace = useCallback(
       </main>
 
       <SaveErrorBanner
-        onSaved={() => showFlash('Changes saved')}
+        onSaved={() => showFlash(tr('Changes saved'))}
         onExport={exportVault}
       />
       <LiveCopyErrorBanner
@@ -2357,30 +2410,28 @@ const handleRenameWorkspace = useCallback(
               onClick={() => {
                 void revealInFolder(flash.openPath!)
               }}
-            >
-              Open
-            </button>
+            >{tr('Open')}</button>
           ) : null}
         </div>
       )}
 
       {updatePromptOpen && availableUpdate ? (
         <ConfirmDialog
-          title="Update available"
-          message={`Version ${availableUpdate.version} is ready (you have ${availableUpdate.currentVersion}). Download and install now? The app will relaunch when finished.`}
-          confirmLabel={updateInstalling ? 'Installing…' : 'Download & install'}
-          cancelLabel="Later"
+          title={tr('Update available')}
+          message={tr('Version {0} is ready (you have {1}). Download and install now? The app will relaunch when finished.', availableUpdate.version, availableUpdate.currentVersion)}
+          confirmLabel={updateInstalling ? tr('Installing…') : tr('Download & install')}
+          cancelLabel={tr('Later')}
           danger={false}
           onCancel={() => {
             if (!updateInstalling) setUpdatePromptOpen(false)
           }}
           onConfirm={() => {
             if (updateInstalling) return
-            showFlash('Downloading and installing…')
+            showFlash(tr('Downloading and installing…'))
             void installAvailableUpdate().then((result) => {
               if (!result.ok) {
                 setUpdatePromptOpen(false)
-                showFlash(`Install failed: ${result.message}`)
+                showFlash(tr('Install failed: {0}', result.message))
               }
             })
           }}
@@ -2391,7 +2442,7 @@ const handleRenameWorkspace = useCallback(
         <ConfirmDialog
           title={deletePrompt.title}
           message={deletePrompt.message}
-          confirmLabel="Delete"
+          confirmLabel={tr('Delete')}
           onCancel={() => setDeletePrompt(null)}
           onConfirm={() => {
             const { kind, id, after } = deletePrompt
@@ -2407,18 +2458,18 @@ const handleRenameWorkspace = useCallback(
             replaceNav(after)
             showFlash(
               kind === 'account'
-                ? 'Account deleted'
+                ? tr('Account deleted')
                 : kind === 'project'
-                  ? 'Project deleted'
+                  ? tr('Project deleted')
                   : kind === 'tema'
-                    ? 'Topic deleted'
+                    ? tr('Topic deleted')
                     : kind === 'note'
-                      ? 'Note deleted'
+                      ? tr('Note deleted')
                       : kind === 'lesson'
-                        ? 'Lesson deleted'
+                        ? tr('Lesson deleted')
                         : kind === 'sal'
-                          ? 'SAL deleted'
-                          : 'Item deleted',
+                          ? tr('Progress deleted')
+                          : tr('Item deleted'),
             )
           }}
         />
@@ -2458,7 +2509,7 @@ const handleRenameWorkspace = useCallback(
             officeArrivalSkippedRef.current = false
             setOfficeArrivalOpen(false)
             refresh()
-            showFlash(tr('officeArrival.saved'))
+            showFlash(tk('officeArrival.saved'))
           }}
         />
       ) : null}
@@ -2487,28 +2538,28 @@ const handleRenameWorkspace = useCallback(
           key={`${dialog.type}:${dialog.type === 'project' ? dialog.accountId ?? '' : ''}:${dialog.type === 'tema' || dialog.type === 'item' ? `${dialog.startDate ?? ''}:${dialog.dueAt ?? ''}` : ''}`}
           title={
             dialog.type === 'account'
-              ? 'New account'
+              ? tr('New account')
               : dialog.type === 'project'
-                ? 'New project'
+                ? tr('New project')
                 : dialog.type === 'tema'
-                  ? 'New topic'
+                  ? tr('New topic')
                   : dialog.type === 'note'
-                    ? 'New note'
-                    : 'New Item'
+                    ? tr('New note')
+                    : tr('New Item')
           }
           label={
             dialog.type === 'account'
-              ? 'Account name'
+              ? tr('Account name')
               : dialog.type === 'project'
-                ? 'Project name'
+                ? tr('Project name')
                 : dialog.type === 'tema'
-                  ? 'Topic title'
+                  ? tr('Topic title')
                   : dialog.type === 'note'
-                    ? 'Note title'
-                    : 'Item title'
+                    ? tr('Note title')
+                    : tr('Item title')
           }
           placeholder={
-            dialog.type === 'item' ? 'e.g. prepare customer demo' : undefined
+            dialog.type === 'item' ? tr('e.g. prepare customer demo') : undefined
           }
           initialValue={
             dialog.type === 'note' ? formatNoteTitleNow() : undefined
@@ -2573,6 +2624,11 @@ const handleRenameWorkspace = useCallback(
             (dialog.type === 'item' && dialog.pickParent)
           }
           pickTema={dialog.type === 'item' && dialog.pickParent}
+          relatedTitle={
+            dialog.type === 'item' && dialog.relateToItemId
+              ? getItem(dialog.relateToItemId)?.title
+              : undefined
+          }
           onCancel={() => setDialog(null)}
           onConfirm={handleCreateConfirm}
         />
@@ -2582,21 +2638,23 @@ const handleRenameWorkspace = useCallback(
         <CreateWorkspaceDialog
           busy={workspaceBusy}
           onCancel={() => setWorkspaceDialogOpen(false)}
-          onCreate={(name, nav) => {
-            void handleCreateWorkspace(name, nav)
+          vaults={workspaces}
+          loadSettings={readVaultSettings}
+          onCreate={(name, nav, copy) => {
+            void handleCreateWorkspace(name, nav, copy)
           }}
-          onImport={(name, nav) => {
-            handleCreateWorkspaceImport(name, nav)
+          onImport={(name, nav, copy) => {
+            handleCreateWorkspaceImport(name, nav, copy)
           }}
         />
       )}
 
       {renameWorkspaceId && (
         <CreateDialog
-          title="Rename vault"
-          label="Vault name"
-          placeholder="Vault name"
-          confirmLabel="Rename"
+          title={tr('Rename vault')}
+          label={tr('Vault name')}
+          placeholder={tr('Vault name')}
+          confirmLabel={tr('Rename')}
           initialValue={
             workspaces.find((w) => w.id === renameWorkspaceId)?.name ?? ''
           }

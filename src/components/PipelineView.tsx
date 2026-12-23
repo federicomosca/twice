@@ -4,6 +4,7 @@ import { getWorkspaceEntityConfig, updateItem } from '../db/queries'
 import { visiblePipelineColumns, type PipelineColumn } from '../lib/pipelineColumns'
 import { optionLabel } from '../lib/projectConfig'
 import { IconItem, IconTema } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   tree: TreeAccount[]
@@ -79,7 +80,7 @@ function collect(
       add(
         columnOf(item),
         tema?.id ?? null,
-        tema?.title ?? 'Quick Items',
+        tema?.title ?? tr('Quick Items'),
         context,
         item,
       )
@@ -129,23 +130,17 @@ export function PipelineView({
     <div className="pane pipeline-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>Pipeline</h1>
-          <p className="muted small">
-            Finished components still to promote · {stageLabel('sviluppo')} →{' '}
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Pipeline')}</h1>
+          <p className="muted small">{tr('Finished components still to promote · ')}{stageLabel('sviluppo')} →{' '}
             {stageLabel('collaudo')} → {stageLabel('produzione')}
-            {inProduction > 0 ? ` · ${inProduction} already in production` : ''}
+            {inProduction > 0 ? tr(' · {0} already in production', inProduction) : ''}
           </p>
         </div>
       </header>
 
       {total === 0 ? (
-        <p className="muted empty-hint">
-          Nothing to promote. Mark an Item as <strong>Release</strong> and set
-          it to Done: it will show up here until it reaches production.
-        </p>
+        <p className="muted empty-hint">{tr('Nothing to promote. Mark an Item as ')}<strong>{tr('Release')}</strong>{tr(' and set it to Done: it will show up here until it reaches production.')}</p>
       ) : null}
 
       <div
@@ -154,7 +149,7 @@ export function PipelineView({
       >
         {visible.map((col) => {
           const groups = columns[col]
-          const heading = col === 'custom' ? 'Custom' : stageLabel(col)
+          const heading = col === 'custom' ? tr('Custom') : stageLabel(col)
           return (
             <section key={col} className="pipeline-col" data-stage={col}>
               <header>
@@ -162,10 +157,7 @@ export function PipelineView({
                 <span className="muted small">{countIn(col)}</span>
               </header>
               {col === 'custom' && !customStageAllowed ? (
-                <p className="muted small pipeline-col-note">
-                  Custom stage is off for Items. This column goes away once these
-                  move to another stage: open one to change it.
-                </p>
+                <p className="muted small pipeline-col-note">{tr('Custom stage is off for Items. This column goes away once these move to another stage: open one to change it.')}</p>
               ) : null}
               <ul>
                 {groups.map((group) => (
@@ -216,8 +208,8 @@ export function PipelineView({
                               <button
                                 type="button"
                                 className="pipeline-promote"
-                                title={`Move to ${stageLabel(next)}`}
-                                aria-label={`Move ${item.crm_artifact?.trim() || item.title} to ${stageLabel(next)}`}
+                                title={tr('Move to {0}', stageLabel(next))}
+                                aria-label={tr('Move {0} to {1}', item.crm_artifact?.trim() || item.title, stageLabel(next))}
                                 onClick={() => promote(item)}
                               >
                                 →
@@ -230,7 +222,7 @@ export function PipelineView({
                   </li>
                 ))}
                 {groups.length === 0 && (
-                  <li className="empty-hint">Nothing waiting</li>
+                  <li className="empty-hint">{tr('Nothing waiting')}</li>
                 )}
               </ul>
             </section>

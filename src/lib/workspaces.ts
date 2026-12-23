@@ -1,4 +1,5 @@
 import { v4 as uuid } from 'uuid'
+import { tr } from './i18n/tr'
 
 /** Registry of local workspaces (vaults). App-level; not inside any vault DB. */
 export const WORKSPACE_REGISTRY_KEY = 'twice.workspaces.v1'
@@ -117,7 +118,7 @@ export function listWorkspaces(): WorkspaceMeta[] {
 export function setActiveWorkspaceId(id: string): WorkspaceRegistry {
   const reg = loadWorkspaceRegistry()
   if (!reg.workspaces.some((w) => w.id === id)) {
-    throw new Error(`Unknown workspace: ${id}`)
+    throw new Error(tr('Unknown workspace: {0}', id))
   }
   const next = { ...reg, activeId: id }
   saveWorkspaceRegistry(next)
@@ -127,7 +128,7 @@ export function setActiveWorkspaceId(id: string): WorkspaceRegistry {
 /** Create a new workspace entry and make it active. Caller opens the empty vault. */
 export function createWorkspace(name: string): WorkspaceMeta {
   const trimmed = name.trim()
-  if (!trimmed) throw new Error('Workspace name is required')
+  if (!trimmed) throw new Error(tr('Workspace name is required'))
   const reg = loadWorkspaceRegistry()
   const meta: WorkspaceMeta = {
     id: uuid(),
@@ -146,10 +147,10 @@ export function createWorkspace(name: string): WorkspaceMeta {
 /** Rename a workspace in the registry (vault data unchanged). */
 export function renameWorkspace(id: string, name: string): WorkspaceMeta {
   const trimmed = name.trim()
-  if (!trimmed) throw new Error('Workspace name is required')
+  if (!trimmed) throw new Error(tr('Workspace name is required'))
   const reg = loadWorkspaceRegistry()
   const idx = reg.workspaces.findIndex((w) => w.id === id)
-  if (idx < 0) throw new Error(`Unknown workspace: ${id}`)
+  if (idx < 0) throw new Error(tr('Unknown workspace: {0}', id))
   const updated: WorkspaceMeta = { ...reg.workspaces[idx]!, name: trimmed }
   const next: WorkspaceRegistry = {
     ...reg,
@@ -168,10 +169,10 @@ export function renameWorkspace(id: string, name: string): WorkspaceMeta {
 export function deleteWorkspace(id: string): { nextActiveId: string } {
   const reg = loadWorkspaceRegistry()
   if (reg.workspaces.length <= 1) {
-    throw new Error('Cannot delete the last vault')
+    throw new Error(tr('Cannot delete the last vault'))
   }
   if (!reg.workspaces.some((w) => w.id === id)) {
-    throw new Error(`Unknown workspace: ${id}`)
+    throw new Error(tr('Unknown workspace: {0}', id))
   }
   const remaining = reg.workspaces.filter((w) => w.id !== id)
   const sorted = [...remaining].sort((a, b) =>

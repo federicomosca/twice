@@ -2,6 +2,7 @@
  * The team dashboard may only hold what was chosen for sharing, must follow
  * the vault, and must not outlive its settings. The Tauri side is in memory.
  */
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { beforeEach, mock, test } from 'node:test'
 import type { Person } from './types.ts'
@@ -103,9 +104,14 @@ test('the page holds every item but hidden ones, without private fields', async 
   await turnOn()
   assert.match(page(), /&lt;b&gt;Fix&lt;\/b&gt; &amp; ship/)
   assert.match(page(), /Portal › Orders/)
-  for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', 'private.example', '<script', 'http://', 'https://']) {
+  for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', 'private.example', 'http://', 'https://']) {
     assert.ok(!page().includes(secret), secret)
   }
+  // The only script is the print button's, and the policy allows just that one.
+  const scripts = [...page().matchAll(/<script>(.*?)<\/script>/g)]
+  assert.equal(page().split('<script').length - 1, 1)
+  const hash = createHash('sha256').update(scripts[0]![1]!).digest('base64')
+  assert.ok(page().includes(`script-src 'sha256-${hash}'`))
 })
 
 test('credentials in a title are hidden', async () => {
@@ -127,6 +133,24 @@ test('people: item, then tema, then the owner', () => {
   assert.deepEqual(names(), ['Ada', 'Eve'])
   people.savePeople([person('Ada', true), person('Bob')])
   assert.deepEqual(names(), ['Ada'])
+})
+
+test('an Item can drop its Topic’s person and take another', () => {
+  const p = project()
+  const t = q.createTema(p.id, 'T')
+  const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'I' })
+  const names = () => people.peopleOnItem(i).map((x) => x.name)
+  people.setAssignee('tema', t.id, 'Bob', true)
+
+  // What the picker does: the inherited person is copied, then removed.
+  people.setAssignee('item', i.id, 'Bob', true)
+  people.setAssignee('item', i.id, 'Bob', false)
+  assert.equal(people.inheritsPeople(i.id), false)
+  assert.deepEqual(people.listAssigneeIds('item', i.id), [])
+  assert.deepEqual(names(), ['Ada'])
+
+  people.setAssignee('item', i.id, 'Eve', true)
+  assert.deepEqual(names(), ['Eve'])
 })
 
 test('deleting work leaves no assignments behind', () => {

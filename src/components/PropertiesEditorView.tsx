@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n/tr'
 import { useMemo, useState } from 'react'
 import type { WorkspaceSettings } from '../db/types'
 import {
@@ -95,10 +96,12 @@ function rowsToLabeled(
 ): LabeledOption[] {
   return rows.map((row) => {
     const prev = previous.find((o) => o.id === row.logicalName)
+    // An untouched row keeps both languages: what is shown may be a translation.
+    const same = prev && row.label === optionLabel(prev, prev.id)
     return {
       id: row.logicalName,
-      label_en: row.label,
-      label_it: row.label,
+      label_en: same ? prev.label_en : row.label,
+      label_it: same ? prev.label_it : row.label,
       group: prev?.group,
     }
   })
@@ -189,6 +192,10 @@ function rowsToPriorities(
     const value = Number(row.logicalName)
     if (value !== 1 && value !== 2 && value !== 3) continue
     const prev = previous.find((p) => p.value === value)
+    if (prev && row.label === optionLabel(prev, String(value))) {
+      out.push(prev)
+      continue
+    }
     out.push({
       value,
       label_en: row.label || prev?.label_en || String(value),
@@ -230,7 +237,7 @@ export function PropertiesEditorView({
   busy = false,
   onChangeEntityConfig,
   onBack,
-  backLabel = 'Vault settings',
+  backLabel = tr('Vault settings'),
 }: Props) {
   const { t } = useI18n()
   const entity = useMemo(

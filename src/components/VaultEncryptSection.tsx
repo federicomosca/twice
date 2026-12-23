@@ -13,6 +13,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { notifySecurityChanged } from '../lib/autoLockPref'
 import { PasswordDialog, type PasswordDialogMode } from './PasswordDialog'
 import { SettingsChipGroup } from './SettingsChips'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   workspaceName: string
@@ -49,7 +50,7 @@ export function VaultEncryptSection({
       const count = (await activeVaultBackups(encryptedCopies)).length
       if (count > 0) setStale({ count, encrypted: encryptedCopies })
     } catch (err) {
-      setCryptoMsg(`Could not check the old backups: ${String(err)}`)
+      setCryptoMsg(tr('Could not check the old backups: {0}', String(err)))
     }
   }
 
@@ -59,15 +60,15 @@ export function VaultEncryptSection({
     setCryptoBusy(true)
     try {
       const path = await runBackupNow()
-      if (!path) throw new Error('a backup is already running')
+      if (!path) throw new Error(tr('a backup is already running'))
       const removed = await activeVaultBackups(encryptedCopies, {
         keepPath: path,
         remove: true,
       })
-      setCryptoMsg(`New backup saved, ${removed.length} old one(s) deleted.`)
+      setCryptoMsg(tr('New backup saved, {0} old one(s) deleted.', removed.length))
     } catch (err) {
       setCryptoMsg(
-        `Old backups not deleted: ${err instanceof Error ? err.message : String(err)}`,
+        tr('Old backups not deleted: {0}', err instanceof Error ? err.message : String(err)),
       )
     } finally {
       setCryptoBusy(false)
@@ -90,25 +91,25 @@ export function VaultEncryptSection({
       if (passwordMode === 'enable') {
         await enableVaultEncryption(password)
         setEncrypted(true)
-        setCryptoMsg('Vault encrypted at rest. Exports will be ciphertext.')
+        setCryptoMsg(tr('Vault encrypted at rest. Exports will be ciphertext.'))
         onEncryptionChange?.(true)
         await askAboutBackups(false)
       } else if (passwordMode === 'change') {
         await changeVaultPassword(current, password)
-        setCryptoMsg('Password changed.')
+        setCryptoMsg(tr('Password changed.'))
         void copyNow()
         await askAboutBackups(true)
       } else if (passwordMode === 'disable') {
         await disableVaultEncryption(password)
         setEncrypted(false)
-        setCryptoMsg('Encryption turned off. Vault stored as plaintext.')
+        setCryptoMsg(tr('Encryption turned off. Vault stored as plaintext.'))
         onEncryptionChange?.(false)
       }
       setPasswordMode(null)
       notifySecurityChanged()
     } catch (err) {
       setPasswordError(
-        err instanceof Error ? err.message : 'Password action failed',
+        err instanceof Error ? err.message : tr('Password action failed'),
       )
     } finally {
       setCryptoBusy(false)
@@ -121,16 +122,16 @@ export function VaultEncryptSection({
         <ConfirmDialog
           title={
             stale.encrypted
-              ? 'Backups with the old password'
-              : 'Unencrypted backups'
+              ? tr('Backups with the old password')
+              : tr('Unencrypted backups')
           }
           message={
             stale.encrypted
-              ? `${stale.count} backup(s) still open with the old password. Delete them and make a new backup, or keep them and remember that password.`
-              : `${stale.count} backup(s) of this vault can be read without a password. Delete them and make a new encrypted backup?`
+              ? tr('{0} backup(s) still open with the old password. Delete them and make a new backup, or keep them and remember that password.', stale.count)
+              : tr('{0} backup(s) of this vault can be read without a password. Delete them and make a new encrypted backup?', stale.count)
           }
-          confirmLabel="Delete and back up"
-          cancelLabel="Keep them"
+          confirmLabel={tr('Delete and back up')}
+          cancelLabel={tr('Keep them')}
           onCancel={() => setStale(null)}
           onConfirm={() => void replaceBackups(stale.encrypted)}
         />
@@ -179,9 +180,7 @@ export function VaultEncryptSection({
             setPasswordError(null)
             setPasswordMode('change')
           }}
-        >
-          Change password
-        </button>
+        >{tr('Change password')}</button>
       ) : null}
       {cryptoMsg ? <p className="muted small">{cryptoMsg}</p> : null}
     </>

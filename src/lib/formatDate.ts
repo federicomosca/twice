@@ -30,7 +30,7 @@ export const MONTH_ABBR_IT = [
   'dic',
 ] as const
 
-function monthAbbr(monthIndex: number): string {
+export function monthAbbr(monthIndex: number): string {
   let lang: 'en' | 'it' = 'en'
   try {
     // Lazy import avoided — read pref key directly to keep formatDate free of cycles.

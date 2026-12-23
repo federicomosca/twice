@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   onBackground: () => void
@@ -36,26 +37,16 @@ export function CloseBehaviorDialog({
         aria-describedby="close-behavior-body"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="close-behavior-title">Keep running in the background?</h2>
-        <p id="close-behavior-body" className="confirm-message">
-          Closing the window can hide TWICE to the system tray, or quit
-          the app completely. Your choice is remembered — change it anytime in
-          Settings.
-        </p>
+        <h2 id="close-behavior-title">{tr('Keep running in the background?')}</h2>
+        <p id="close-behavior-body" className="confirm-message">{tr('Closing the window can hide TWICE to the system tray, or quit the app completely. Your choice is remembered — change it anytime in Settings.')}</p>
         <div className="modal-actions">
-          <button type="button" className="ghost" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="button" className="ghost" onClick={onQuit}>
-            Quit
-          </button>
+          <button type="button" className="ghost" onClick={onCancel}>{tr('Cancel')}</button>
+          <button type="button" className="ghost" onClick={onQuit}>{tr('Quit')}</button>
           <button
             ref={backgroundRef}
             type="button"
             onClick={onBackground}
-          >
-            Keep in background
-          </button>
+          >{tr('Keep in background')}</button>
         </div>
       </div>
     </div>

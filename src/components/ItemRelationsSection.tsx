@@ -9,6 +9,7 @@ import {
 import type { Item, ItemRelation, ItemRelationMode } from '../db/types'
 import { IconPlus, IconTrash } from './KindIcons'
 import { StatusMark } from './StatusMark'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   item: Item
@@ -72,7 +73,7 @@ export function ItemRelationsSection({
     try {
       addItemRelation(item.id, otherId, pickMode)
     } catch (err) {
-      onFlash?.(err instanceof Error ? err.message : 'Could not relate Items')
+      onFlash?.(err instanceof Error ? err.message : tr('Could not relate Items'))
       return
     }
     setPicking(false)
@@ -91,15 +92,15 @@ export function ItemRelationsSection({
   }
 
   const groups: { title: string; modes: ItemRelationMode[] }[] = [
-    { title: 'Related', modes: ['related'] },
-    { title: 'Depends on', modes: ['depends_on'] },
-    { title: 'Blocks', modes: ['blocks'] },
+    { title: tr('Related'), modes: ['related'] },
+    { title: tr('Depends on'), modes: ['depends_on'] },
+    { title: tr('Blocks'), modes: ['blocks'] },
   ]
 
   return (
-    <section className="entity-links-block item-relations" aria-label="Relations">
+    <section className="entity-links-block item-relations" aria-label={tr('Relations')}>
       <div className="section-head entity-links-head">
-        <h2 className="entity-links-title">Relations</h2>
+        <h2 className="entity-links-title">{tr('Relations')}</h2>
         <span className="item-relations-actions">
           <button
             type="button"
@@ -107,18 +108,14 @@ export function ItemRelationsSection({
             onClick={() => setPicking((v) => !v)}
             aria-expanded={picking}
           >
-            <IconPlus className="kind-icon" />
-            Relate
-          </button>
+            <IconPlus className="kind-icon" />{tr('Add related Item')}</button>
           <button
             type="button"
             className="add-action"
             onClick={onCreateRelated}
-            title="Create a new Item in this project, already related to this one"
+            title={tr('Create a new Item in this project, already related to this one')}
           >
-            <IconPlus className="kind-icon" />
-            New related Item
-          </button>
+            <IconPlus className="kind-icon" />{tr('Create related Item')}</button>
         </span>
       </div>
 
@@ -127,12 +124,12 @@ export function ItemRelationsSection({
           <div className="item-relation-picker-bar">
             <select
               value={pickMode}
-              aria-label="Relation type"
+              aria-label={tr('Relation type')}
               onChange={(e) => setPickMode(e.target.value as ItemRelationMode)}
             >
               {MODES.map((m) => (
                 <option key={m} value={m}>
-                  {MODE_LABEL[m]}
+                  {tr(MODE_LABEL[m])}
                 </option>
               ))}
             </select>
@@ -140,8 +137,8 @@ export function ItemRelationsSection({
               type="text"
               autoFocus
               value={query}
-              placeholder="Search Items in this project…"
-              aria-label="Search Items"
+              placeholder={tr('Search Items in this project…')}
+              aria-label={tr('Search Items')}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setPicking(false)
@@ -150,7 +147,7 @@ export function ItemRelationsSection({
             />
           </div>
           {candidates.length === 0 ? (
-            <p className="empty-hint">No matching Items.</p>
+            <p className="empty-hint">{tr('No matching Items.')}</p>
           ) : (
             <ul className="item-relation-candidates">
               {candidates.map((c) => (
@@ -171,7 +168,7 @@ export function ItemRelationsSection({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="empty-hint entity-links-empty">No related Items yet.</p>
+        <p className="empty-hint entity-links-empty">{tr('No related Items yet.')}</p>
       ) : (
         groups.map((group) => {
           const groupRows = rows.filter((r) => group.modes.includes(r.mode))
@@ -196,22 +193,22 @@ export function ItemRelationsSection({
                     </button>
                     <select
                       value={row.mode}
-                      aria-label={`Relation with ${row.other.title}`}
+                      aria-label={tr('Relation with {0}', row.other.title)}
                       onChange={(e) =>
                         changeMode(row.id, e.target.value as ItemRelationMode)
                       }
                     >
                       {MODES.map((m) => (
                         <option key={m} value={m}>
-                          {MODE_LABEL[m]}
+                          {tr(MODE_LABEL[m])}
                         </option>
                       ))}
                     </select>
                     <button
                       type="button"
                       className="ghost danger icon-action"
-                      title="Remove relation"
-                      aria-label="Remove relation"
+                      title={tr('Remove relation')}
+                      aria-label={tr('Remove relation')}
                       onClick={() => remove(row.id)}
                     >
                       <IconTrash className="kind-icon" />

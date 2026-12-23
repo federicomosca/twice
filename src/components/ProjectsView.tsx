@@ -7,6 +7,7 @@ import {
   IconClock,
 } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
+import { tr } from '../lib/i18n/tr'
 
 export type ProjectListRow = {
   id: string
@@ -33,7 +34,7 @@ type ListProps = {
 export function ProjectsListView({
   projects,
   onBack,
-  backLabel = 'Pickup',
+  backLabel = tr('Pickup'),
   onOpen,
   onCreate,
   showAccounts = true,
@@ -102,7 +103,7 @@ export function ProjectsListView({
                     >
                       <IconProject className="kind-icon" />
                       <span className="list-row-name">{project.name}</span>
-                      {project.hot ? <span className="hot-tag">HOT</span> : null}
+                      {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                     </button>
                     {showTimeTrackingUi ? (
                       <span className="list-row-time muted small">

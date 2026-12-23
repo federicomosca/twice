@@ -1,6 +1,7 @@
 import type { ChangelogEntry, ChangelogKind } from '../lib/changelogData'
 import { formatDate } from '../lib/formatDate'
 import type { WhatsNewPayload } from '../lib/whatsNewPrefs'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   payload: WhatsNewPayload
@@ -10,11 +11,11 @@ type Props = {
 function kindLabel(kind: ChangelogKind): string {
   switch (kind) {
     case 'feature':
-      return 'New'
+      return tr('New')
     case 'fix':
-      return 'Fix'
+      return tr('Fix')
     case 'improvement':
-      return 'Improved'
+      return tr('Improved')
   }
 }
 
@@ -22,8 +23,7 @@ function VersionBlock({ entry }: { entry: ChangelogEntry }) {
   return (
     <section className="whats-new-version" aria-labelledby={`wn-${entry.version}`}>
       <header className="whats-new-version-head">
-        <h2 id={`wn-${entry.version}`}>
-          Version {entry.version}
+        <h2 id={`wn-${entry.version}`}>{tr('Version ')}{entry.version}
         </h2>
         <time className="muted small" dateTime={entry.date}>
           {formatDate(entry.date)}
@@ -57,8 +57,8 @@ export function WhatsNewView({ payload, onDismiss }: Props) {
     <div className="pane whats-new-pane">
       <header className="pane-header">
         <div>
-          <p className="eyebrow">Update</p>
-          <h1>What’s new</h1>
+          <p className="eyebrow">{tr('Update')}</p>
+          <h1>{tr('What’s new')}</h1>
           <p className="muted small whats-new-sub">
             v{payload.currentVersion} · {fromLabel}
           </p>
@@ -72,9 +72,7 @@ export function WhatsNewView({ payload, onDismiss }: Props) {
       </div>
 
       <div className="whats-new-actions">
-        <button type="button" className="whats-new-continue" onClick={onDismiss}>
-          Continue to Pickup
-        </button>
+        <button type="button" className="whats-new-continue" onClick={onDismiss}>{tr('Continue to Pickup')}</button>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { shortcutLabel, type ShortcutId } from '../shortcutPref'
 import type { AppLanguage } from '../languagePref'
 import type { DefaultPageKind } from '../defaultPagePref'
+import { MESSAGES_IT } from './messagesIt'
 
 export type MessageKey = keyof typeof EN
 
@@ -17,7 +18,7 @@ const EN = {
   'nav.notes': 'Notes',
   'nav.note': 'Note',
   'nav.learn': 'Learn',
-  'nav.sal': 'SAL',
+  'nav.sal': 'Progress',
   'nav.accounts': 'Accounts',
   'nav.account': 'Account',
   'nav.projects': 'Projects',
@@ -71,7 +72,7 @@ const EN = {
   'settings.appearance': 'Appearance',
   'settings.appearanceHint': 'Light or dark theme for this browser.',
   'settings.language': 'Language',
-  'settings.languageHint': 'App UI is English only.',
+  'settings.languageHint': 'Language of the app.',
   'settings.language.en': 'English',
   'settings.language.it': 'Italian',
   'settings.defaultPage': 'Open at start',
@@ -103,7 +104,7 @@ const EN = {
   'tutorial.step': 'Step',
   'tutorial.welcome.title': 'Welcome to TWICE',
   'tutorial.welcome.body':
-    'A short tour of a normal working day: open the app, see what is pending, work with a timer, take notes, prepare the SAL. The demo vault is only an example — nothing here changes your data.',
+    'A short tour of a normal working day: open the app, see what is pending, work with a timer, take notes, prepare your Progress. The demo vault is only an example — nothing here changes your data.',
   'tutorial.arrival.title': 'Start with your arrival time',
   'tutorial.arrival.body':
     'Each morning the app can ask when you clocked in. Knowing it, you also know when your day ends: arriving at 8:15 with 8 hours plus a 1-hour break means leaving at 17:15.',
@@ -120,12 +121,12 @@ const EN = {
   'tutorial.pipeline.title': 'Pipeline: what still has to move',
   'tutorial.pipeline.body':
     'Not every finished Item is a component of the software. Turn on Release for the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Topic, until you promote them from Dev to UAT to Production — then they disappear.',
-  'tutorial.sal.title': 'SAL: the overview of all projects',
+  'tutorial.sal.title': 'Progress: the overview of all projects',
   'tutorial.sal.body':
     'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good ({key:sal}).',
-  'tutorial.salMemo.title': 'SAL as your memo',
+  'tutorial.salMemo.title': 'Progress as your memo',
   'tutorial.salMemo.body':
-    'Before meeting your manager, review the SAL page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Topics and Items.',
+    'Before meeting your manager, review the Progress page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Topics and Items.',
   'tutorial.time.title': 'Track time on every activity',
   'tutorial.time.body':
     'Start a timer on what you are doing. The Time dashboard then shows how long each project took ({key:time}).',
@@ -140,7 +141,7 @@ const EN = {
     'Whatever you learn while working goes here. From an Item, make it a lesson: the link remembers why the lesson exists — the problem you hit and solved.',
   'tutorial.finish.title': 'You are ready',
   'tutorial.finish.body':
-    'Open the app, check Pickup, Calendar and SAL, work with a timer, keep notes and lessons. You can read the same flow again on the Home page.',
+    'Open the app, check Pickup, Calendar and Progress, work with a timer, keep notes and lessons. You can read the same flow again on the Home page.',
   'settings.timeTracking': 'Time tracking UI',
   'settings.timeTrackingHint':
     'Moved to Vault settings — each vault controls Time tracking and additional nav.',
@@ -187,7 +188,7 @@ const EN = {
   // Home
   'home.title': 'Home',
   'home.lead':
-    'Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, SAL, time tracking, notes, and Learn.',
+    'Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, Progress, time tracking, notes, and Learn.',
   'home.features': 'How it works',
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
@@ -201,7 +202,7 @@ const EN = {
   'home.feature.pipeline.title': 'Pipeline',
   'home.feature.pipeline.body':
     'Board of Topics in Think, DEV, and UAT — change stage on the Topic page.',
-  'home.feature.sal.title': 'SAL',
+  'home.feature.sal.title': 'Progress',
   'home.feature.sal.body':
     'Daily status for projects: Hot, online/offline, phase (when the project type enables it), and notes for the day.',
   'home.feature.time.title': 'Time',
@@ -242,7 +243,7 @@ const EN = {
     'On = Account nav and account fields. Off = solo projects (no Account required); disables the feature and its nav together.',
   'workspaces.navAdditional': 'Additional features',
   'workspaces.navAdditionalHint':
-    'Core Home grid (always on): SAL, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Learn, and Calendar are nav-only.',
+    'Core Home grid (always on): Progress, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Learn, and Calendar are nav-only.',
   'workspaces.nav.pipeline': 'Pipeline',
   'workspaces.nav.pipelineHint':
     'Board of Topics by stage — THINK, DEV, and UAT columns. Change stage on the Topic page.',
@@ -269,9 +270,6 @@ const EN = {
     'Export or import this vault as a .b64 dump (encrypted when Encrypt data is on).',
   'workspaces.export': 'Export',
   'workspaces.import': 'Import',
-  'workspaces.manageVaults': 'Manage vaults…',
-  'workspaces.manageVaultsHint':
-    'Switch, rename, delete, or encrypt vaults on the Vaults page.',
   'workspaces.entity.project': 'Project Settings',
   'workspaces.entity.projectHint':
     'Default show/hide for URLs, local paths, and documents on new projects. Each project can override these on its page.',
@@ -307,18 +305,19 @@ const EN = {
   'workspaces.entity.addTag': 'Add tag',
   'workspaces.entity.noTags': 'No tags yet.',
   'workspaces.entity.tagPlaceholder': 'Tag',
-  'nav.workspacePick': 'Switch vault',
   'nav.workspaceSettings': 'Vault settings',
+  'nav.workspacePick': 'Switch vault',
+  'nav.workspaceAdd': '+ Create new vault',
   'nav.propertiesEditor': 'Properties Editor',
   'nav.templates': 'Templates',
-  'nav.workspaceAdd': '+ Create new vault',
   'templates.lead':
     'Edit standard and custom project templates here. On a project page you only pick a type.',
 } as const
 
-export function translate(_lang: AppLanguage, key: MessageKey): string {
+export function translate(lang: AppLanguage, key: MessageKey): string {
+  const italian = lang === 'it' ? MESSAGES_IT[key] : undefined
   // {key:id} shows the user's own shortcut for that action.
-  return (EN[key] ?? key).replace(/\{key:(\w+)\}/g, (_, id: ShortcutId) =>
+  return (italian ?? EN[key] ?? key).replace(/\{key:(\w+)\}/g, (_, id: ShortcutId) =>
     shortcutLabel(id),
   )
 }

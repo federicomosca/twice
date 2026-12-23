@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 type AccountOption = { id: string; name: string }
 type ProjectOption = { id: string; name: string }
@@ -8,6 +9,8 @@ export type CreateParent = {
   accountId?: string
   projectId?: string
   temaId?: string | null
+  /** False when the “Related to” box was unticked. */
+  related?: boolean
 }
 
 type Props = {
@@ -28,6 +31,8 @@ type Props = {
   initialTemaId?: string | null
   pickProject?: boolean
   pickTema?: boolean
+  /** Offers to relate the new Item to this one (ticked). */
+  relatedTitle?: string
   onConfirm: (value: string, parent?: CreateParent) => void
   onCancel: () => void
 }
@@ -36,7 +41,7 @@ export function CreateDialog({
   title,
   label,
   placeholder,
-  confirmLabel = 'Create',
+  confirmLabel = tr('Create'),
   initialValue = '',
   allowEmptyUseInitial = false,
   accountOptions,
@@ -47,6 +52,7 @@ export function CreateDialog({
   initialTemaId = null,
   pickProject = false,
   pickTema = false,
+  relatedTitle,
   onConfirm,
   onCancel,
 }: Props) {
@@ -54,6 +60,7 @@ export function CreateDialog({
   const [accountId, setAccountId] = useState(initialAccountId)
   const [projectId, setProjectId] = useState(initialProjectId)
   const [temaId, setTemaId] = useState(initialTemaId ?? '')
+  const [related, setRelated] = useState(true)
   const inputRef = useRef<HTMLInputElement>(null)
   const showAccount = accountOptions != null
   const temiForProject = (temaOptions ?? []).filter(
@@ -82,6 +89,7 @@ export function CreateDialog({
       accountId: showAccount ? accountId || undefined : undefined,
       projectId: pickProject || pickTema ? projectId || undefined : undefined,
       temaId: pickTema ? (temaId ? temaId : null) : undefined,
+      related: relatedTitle != null ? related : undefined,
     })
   }
 
@@ -101,12 +109,12 @@ export function CreateDialog({
         <h2 id="create-dialog-title">{title}</h2>
         {showAccount ? (
           <label>
-            <span>Account (optional)</span>
+            <span>{tr('Account (optional)')}</span>
             <select
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
             >
-              <option value="">— None —</option>
+              <option value="">{tr('— None —')}</option>
               {accountOptions!.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -117,16 +125,16 @@ export function CreateDialog({
         ) : null}
         {pickProject ? (
           <label>
-            <span>Project</span>
+            <span>{tr('Project')}</span>
             <select
               value={projectId}
-              aria-label="Project"
+              aria-label={tr('Project')}
               onChange={(e) => {
                 setProjectId(e.target.value)
                 setTemaId('')
               }}
             >
-              <option value="">— Select project —</option>
+              <option value="">{tr('— Select project —')}</option>
               {(projectOptions ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -137,14 +145,14 @@ export function CreateDialog({
         ) : null}
         {pickTema ? (
           <label>
-            <span>Topic</span>
+            <span>{tr('Topic')}</span>
             <select
               value={temaId}
-              aria-label="Topic"
+              aria-label={tr('Topic')}
               disabled={!projectId}
               onChange={(e) => setTemaId(e.target.value)}
             >
-              <option value="">— Quick Item —</option>
+              <option value="">{tr('— Quick Item —')}</option>
               {temiForProject.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title}
@@ -165,10 +173,18 @@ export function CreateDialog({
             }}
           />
         </label>
+        {relatedTitle != null ? (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={related}
+              onChange={(e) => setRelated(e.target.checked)}
+            />
+            <span>{tr('Related to “')}{relatedTitle}”</span>
+          </label>
+        ) : null}
         <div className="modal-actions">
-          <button type="button" className="ghost" onClick={onCancel}>
-            Cancel
-          </button>
+          <button type="button" className="ghost" onClick={onCancel}>{tr('Cancel')}</button>
           <button type="submit" disabled={!canSubmit}>
             {confirmLabel}
           </button>

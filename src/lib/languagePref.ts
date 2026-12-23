@@ -1,27 +1,19 @@
-/** UI language. English only (Italian removed 2026-12-12). */
-export type AppLanguage = 'en'
+/** UI language, machine-local. English unless Italian was chosen. */
+export type AppLanguage = 'en' | 'it'
 
 const KEY = 'twice.language.v1'
 
-/**
- * UI language. Always English — legacy `it` prefs are coerced to `en`.
- */
 export function loadLanguagePref(): AppLanguage {
   try {
-    // Clear legacy Italian preference so Settings / html lang stay EN.
-    const raw = localStorage.getItem(KEY)
-    if (raw === 'it' || raw === 'en') {
-      localStorage.setItem(KEY, 'en')
-    }
+    return localStorage.getItem(KEY) === 'it' ? 'it' : 'en'
   } catch {
-    /* ignore */
+    return 'en'
   }
-  return 'en'
 }
 
-export function saveLanguagePref(_lang: AppLanguage): void {
+export function saveLanguagePref(lang: AppLanguage): void {
   try {
-    localStorage.setItem(KEY, 'en')
+    localStorage.setItem(KEY, lang)
   } catch {
     /* ignore */
   }

@@ -38,6 +38,7 @@ import { SettingsChipGroup } from './SettingsChips'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { TitleInput } from './TitleInput'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   project: Project
@@ -162,7 +163,7 @@ export function ProjectView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Project"
+            kind={tr('Project')}
             kindIcon={
               <IconProject className="kind-icon" />
             }
@@ -176,7 +177,7 @@ export function ProjectView({
           />
           <TitleInput
             value={project.name}
-            aria-label="Project name"
+            aria-label={tr('Project name')}
             onChange={onNameChange}
           />
         </div>
@@ -185,34 +186,26 @@ export function ProjectView({
             <button
               type="button"
               className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
-              title={project.hot ? 'Unmark HOT' : 'Mark HOT'}
-              aria-label={project.hot ? 'Unmark HOT' : 'Mark HOT'}
+              title={project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
+              aria-label={project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
               aria-pressed={project.hot}
               onClick={onToggleHot}
-            >
-              HOT
-            </button>
+            >{tr('HOT')}</button>
           ) : null}
-          <button type="button" className="ghost" onClick={onExport}>
-            Export Markdown
-          </button>
+          <button type="button" className="ghost" onClick={onExport}>{tr('Export Markdown')}</button>
           {project.archived
             ? onUnarchive && (
-                <button type="button" className="ghost" onClick={onUnarchive}>
-                  Unarchive
-                </button>
+                <button type="button" className="ghost" onClick={onUnarchive}>{tr('Unarchive')}</button>
               )
             : onArchive && (
-                <button type="button" className="ghost" onClick={onArchive}>
-                  Archive
-                </button>
+                <button type="button" className="ghost" onClick={onArchive}>{tr('Archive')}</button>
               )}
           {onDelete ? (
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete"
-              aria-label="Delete"
+              title={tr('Delete')}
+              aria-label={tr('Delete')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -222,9 +215,9 @@ export function ProjectView({
       </header>
 
       {showTimeTrackingUi ? (
-        <div className="project-tracked" title="Tracked time">
+        <div className="project-tracked" title={tr('Tracked time')}>
           <IconClock className="kind-icon" />
-          <span className="tracked-total" aria-label="Tracked time">
+          <span className="tracked-total" aria-label={tr('Tracked time')}>
             {formatTrackedDuration(projectTrackedMs)}
           </span>
         </div>
@@ -233,15 +226,15 @@ export function ProjectView({
       <div className="meta-row meta-row-edit">
         {accountsEnabled ? (
           <label className="inline-field">
-            <span>Account</span>
+            <span>{tr('Account')}</span>
             <select
               value={project.account_id ?? ''}
-              aria-label="Project account"
+              aria-label={tr('Project account')}
               onChange={(e) =>
                 onAccountChange(e.target.value ? e.target.value : null)
               }
             >
-              <option value="">— None —</option>
+              <option value="">{tr('— None —')}</option>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -251,7 +244,7 @@ export function ProjectView({
           </label>
         ) : null}
         <label className="inline-field">
-          <span>Start</span>
+          <span>{tr('Start')}</span>
           <input
             type="date"
             value={project.start_date ? project.start_date.slice(0, 10) : ''}
@@ -263,17 +256,17 @@ export function ProjectView({
               [
                 {
                   key: 'project_urls' as const,
-                  label: 'URLs',
+                  label: tr('URLs'),
                   value: showUrls,
                 },
                 {
                   key: 'project_local_paths' as const,
-                  label: 'Local paths',
+                  label: tr('Local paths'),
                   value: showLocalPaths,
                 },
                 {
                   key: 'project_documents' as const,
-                  label: 'Documents',
+                  label: tr('Documents'),
                   value: showDocuments,
                 },
               ] as const
@@ -286,8 +279,8 @@ export function ProjectView({
                   onChange={(on) => onSectionFlagsChange({ [row.key]: on })}
                   options={
                     [
-                      { value: true, label: 'On' },
-                      { value: false, label: 'Off' },
+                      { value: true, label: tr('On') },
+                      { value: false, label: tr('Off') },
                     ] as const
                   }
                 />
@@ -307,12 +300,12 @@ export function ProjectView({
       />
 
       <label className="summary-field">
-        <span>Notes</span>
+        <span>{tr('Notes')}</span>
         <NotesEditor
           value={project.summary}
           rows={3}
-          placeholder="Project notes…"
-          aria-label="Project notes"
+          placeholder={tr('Project notes…')}
+          aria-label={tr('Project notes')}
           onChange={onNotesChange}
         />
       </label>
@@ -332,15 +325,13 @@ export function ProjectView({
 
       <section className="moc-section">
         <div className="section-head">
-          <h2>Topics</h2>
+          <h2>{tr('Topics')}</h2>
           <button type="button" className="add-action" onClick={onCreateTema}>
-            <IconPlus className="kind-icon" />
-            Topic
-          </button>
+            <IconPlus className="kind-icon" />{tr('Topic')}</button>
         </div>
 
         {temi.length === 0 && (
-          <p className="empty-hint">No topics yet. Create one to group Items.</p>
+          <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
         )}
 
         <ul className="moc-list">
@@ -359,12 +350,12 @@ export function ProjectView({
                   <button
                     type="button"
                     className="ghost tiny twisty"
-                    title={itemsOpen ? 'Collapse' : 'Expand'}
+                    title={itemsOpen ? tr('Collapse') : tr('Expand')}
                     aria-expanded={itemsOpen}
                     aria-label={
                       itemsOpen
-                        ? `Collapse Items in ${tema.title}`
-                        : `Expand Items in ${tema.title}`
+                        ? tr('Collapse Items in {0}', tema.title)
+                        : tr('Expand Items in {0}', tema.title)
                     }
                     onClick={() => toggleTema(tema.id)}
                   >
@@ -386,9 +377,8 @@ export function ProjectView({
                     </strong>
                     <span>
                       {tema.items.length}{' '}
-                      {tema.items.length === 1 ? 'item' : 'items'} · {open} open
-                      {showTimeTrackingUi
-                        ? ` · tracked ${formatTrackedDuration(temaMs)}`
+                      {tema.items.length === 1 ? tr('item') : tr('items')} · {open}{tr(' open')}{showTimeTrackingUi
+                        ? tr(' · tracked {0}', formatTrackedDuration(temaMs))
                         : ''}
                     </span>
                   </button>
@@ -416,9 +406,7 @@ export function ProjectView({
                         className="add-inline add-action"
                         onClick={() => onCreateItem(tema.id)}
                       >
-                        <IconPlus className="kind-icon" />
-                        Item in this topic
-                      </button>
+                        <IconPlus className="kind-icon" />{tr('Item in this topic')}</button>
                     </li>
                   </ul>
                 ) : null}
@@ -431,20 +419,16 @@ export function ProjectView({
       <section className="moc-section">
         <div className="section-head">
           <h2 className="section-head-title">
-            <IconQuickItems className="kind-icon" />
-            Quick Items
-          </h2>
+            <IconQuickItems className="kind-icon" />{tr('Quick Items')}</h2>
           <button
             type="button"
             className="ghost add-action"
             onClick={() => onCreateItem(null)}
           >
-            <IconPlus className="kind-icon" />
-            Quick Item
-          </button>
+            <IconPlus className="kind-icon" />{tr('Quick Item')}</button>
         </div>
         {sortedLooseItems.length === 0 ? (
-          <p className="empty-hint">No Quick Items outside topics.</p>
+          <p className="empty-hint">{tr('No Quick Items outside topics.')}</p>
         ) : (
           <ul className="moc-items flat">
             {sortedLooseItems.map((item) => (

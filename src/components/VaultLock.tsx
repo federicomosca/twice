@@ -3,6 +3,7 @@ import { isDesktopApp, setAutoLock } from '../db/desktopStore'
 import { lockVault } from '../db/lockVault'
 import { useVaultSecurity } from '../hooks/useVaultSecurity'
 import { IconLock } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 /** Round lock button, and the automatic lock. Only for encrypted vaults. */
 export function VaultLock({ onError }: { onError: (message: string) => void }) {
@@ -33,8 +34,8 @@ export function VaultLock({ onError }: { onError: (message: string) => void }) {
     <button
       type="button"
       className="vault-lock-btn"
-      title="Lock vault"
-      aria-label="Lock vault"
+      title={tr('Lock vault')}
+      aria-label={tr('Lock vault')}
       onClick={lock}
     >
       <IconLock className="kind-icon" />

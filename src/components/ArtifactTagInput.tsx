@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   id: string
@@ -46,8 +47,8 @@ export function ArtifactTagInput({
         <button
           type="button"
           className="artifact-chip-label"
-          aria-label={`Artifact ${committed}`}
-          title="Click to edit"
+          aria-label={tr('Artifact {0}', committed)}
+          title={tr('Click to edit')}
           onClick={() => {
             setDraft(committed)
             setEditing(true)
@@ -58,8 +59,8 @@ export function ArtifactTagInput({
         <button
           type="button"
           className="artifact-chip-remove"
-          aria-label="Remove artifact tag"
-          title="Remove"
+          aria-label={tr('Remove artifact tag')}
+          title={tr('Remove')}
           onClick={() => {
             onChange(null)
             setDraft('')
@@ -78,8 +79,8 @@ export function ArtifactTagInput({
         id={id}
         type="text"
         value={draft}
-        aria-label="Artifact"
-        placeholder="Tag… then Enter"
+        aria-label={tr('Artifact')}
+        placeholder={tr('Tag… then Enter')}
         autoComplete="off"
         autoFocus={Boolean(committed)}
         onChange={(e) => setDraft(e.target.value)}

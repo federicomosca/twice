@@ -34,6 +34,7 @@ import { useBoolPref } from '../hooks/useBoolPref'
 import { timeLogOpenPref } from '../lib/sidebarCollapsedPref'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconPause, IconTracking, IconTrash } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type TimeGroup = {
   key: string
@@ -211,18 +212,18 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
   const saveEdit = (entryId: string) => {
     const started_at = fromDatetimeLocalValue(editStart)
     if (!started_at) {
-      setEditError('Start is required')
+      setEditError(tr('Start is required'))
       return
     }
     if (entryId === 'new') {
       const ended_at = fromDatetimeLocalValue(editEnd)
       if (!ended_at) {
-        setEditError('End is required')
+        setEditError(tr('End is required'))
         return
       }
       const created = createTimeEntry(subject, { started_at, ended_at })
       if (!created) {
-        setEditError('End must be after start')
+        setEditError(tr('End must be after start'))
         return
       }
     } else {
@@ -230,12 +231,12 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
         ? fromDatetimeLocalValue(editEnd)
         : null
       if (editEnd.trim() && !ended_at) {
-        setEditError('End datetime is invalid')
+        setEditError(tr('End datetime is invalid'))
         return
       }
       const updated = updateTimeEntry(entryId, { started_at, ended_at })
       if (!updated) {
-        setEditError('End must be after start')
+        setEditError(tr('End must be after start'))
         return
       }
     }
@@ -248,7 +249,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
   const renderEditForm = (saveId: string) => (
     <div className="timer-edit">
       <label>
-        <span>Start</span>
+        <span>{tr('Start')}</span>
         <input
           type="datetime-local"
           value={editStart}
@@ -259,7 +260,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
         />
       </label>
       <label>
-        <span>End</span>
+        <span>{tr('End')}</span>
         <input
           type="datetime-local"
           value={editEnd}
@@ -271,12 +272,8 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
       </label>
       {editError ? <p className="timer-edit-error">{editError}</p> : null}
       <div className="timer-edit-actions">
-        <button type="button" className="ghost" onClick={cancelEdit}>
-          Cancel
-        </button>
-        <button type="button" onClick={() => saveEdit(saveId)}>
-          Save
-        </button>
+        <button type="button" className="ghost" onClick={cancelEdit}>{tr('Cancel')}</button>
+        <button type="button" onClick={() => saveEdit(saveId)}>{tr('Save')}</button>
       </div>
     </div>
   )
@@ -318,8 +315,8 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
       let group = byKey.get(key)
       if (!group) {
         const title = entry.item_id
-          ? (getItem(entry.item_id)?.title ?? 'Item')
-          : (getTema(subject.id)?.title ?? 'Topic')
+          ? (getItem(entry.item_id)?.title ?? tr('Item'))
+          : (getTema(subject.id)?.title ?? tr('Topic'))
         group = { key, title, entries: [], totalMs: 0, latest: '' }
         byKey.set(key, group)
       }
@@ -375,16 +372,14 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
                         className="ghost tiny-label"
                         onClick={() => beginEdit(entry)}
                         disabled={isAdding}
-                      >
-                        Edit
-                      </button>
+                      >{tr('Edit')}</button>
                         <button
                           type="button"
                           className="ghost tiny-label danger"
                           onClick={() => setPendingDelete(entry)}
                           disabled={isAdding}
-                          title="Delete"
-                          aria-label="Delete"
+                          title={tr('Delete')}
+                          aria-label={tr('Delete')}
                         >
                           <IconTrash className="kind-icon" />
                         </button>
@@ -406,7 +401,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
             onClick={() => setLogOpen(!logOpen)}
             aria-expanded={logOpen}
           >
-            {logOpen ? 'Hide' : 'Show'} log ({history.length})
+            {logOpen ? tr('Hide') : tr('Show')}{tr(' log (')}{history.length})
           </button>
         ) : null}
       </div>
@@ -428,60 +423,50 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
         >
           {elapsedLabel}
         </span>
-        {paused ? <span className="timer-status-label">Paused</span> : null}
+        {paused ? <span className="timer-status-label">{tr('Paused')}</span> : null}
         <div className="timer-controls">
           {!active ? (
             <button
               type="button"
               className="ghost timer-toggle"
               onClick={handleStart}
-              title="Start timer"
+              title={tr('Start timer')}
             >
-              <IconTracking className="kind-icon" />
-              Start
-            </button>
+              <IconTracking className="kind-icon" />{tr('Start')}</button>
           ) : null}
           {running ? (
             <button
               type="button"
               className="ghost timer-toggle timer-on"
               onClick={handlePause}
-              title="Pause timer"
+              title={tr('Pause timer')}
             >
-              <IconPause className="kind-icon" />
-              Pause
-            </button>
+              <IconPause className="kind-icon" />{tr('Pause')}</button>
           ) : null}
           {paused ? (
             <button
               type="button"
               className="ghost timer-toggle timer-paused"
               onClick={handleResume}
-              title="Resume timer"
+              title={tr('Resume timer')}
             >
-              <IconTracking className="kind-icon" />
-              Resume
-            </button>
+              <IconTracking className="kind-icon" />{tr('Resume')}</button>
           ) : null}
           {active ? (
             <button
               type="button"
               className="ghost"
               onClick={handleStop}
-              title="Stop timer"
-            >
-              Stop
-            </button>
+              title={tr('Stop timer')}
+            >{tr('Stop')}</button>
           ) : null}
           <button
             type="button"
             className="ghost"
             onClick={beginAdd}
             disabled={isAdding}
-            title="Add a past time entry"
-          >
-            Add entry
-          </button>
+            title={tr('Add a past time entry')}
+          >{tr('Add entry')}</button>
         </div>
       </div>
       {(history.length > 0 || isAdding) && (logOpen || isAdding) && (
@@ -526,13 +511,11 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
       )}
       {pendingDelete ? (
         <ConfirmDialog
-          title="Delete time entry?"
-          message={`Remove the record from ${formatDateTime(pendingDelete.started_at)}${
-            pendingDelete.ended_at
+          title={tr('Delete time entry?')}
+          message={tr('Remove the record from {0}{1}?', formatDateTime(pendingDelete.started_at), pendingDelete.ended_at
               ? ` → ${formatDateTime(pendingDelete.ended_at)}`
-              : ' (running)'
-          }?`}
-          confirmLabel="Delete"
+              : tr(' (running)'))}
+          confirmLabel={tr('Delete')}
           onCancel={() => setPendingDelete(null)}
           onConfirm={confirmDeleteEntry}
         />

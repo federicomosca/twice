@@ -24,6 +24,7 @@ import {
   IconSal,
   IconTema,
 } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 export type SwitcherHit = {
   id: string
@@ -62,7 +63,7 @@ const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
   item: 'Item',
   note: 'Notes',
   lesson: 'Learn',
-  sal: 'SAL',
+  sal: 'Progress',
 }
 
 function normalize(s: string): string {
@@ -95,7 +96,7 @@ function pushProjectHits(
     id: `project:${project.id}`,
     kind: 'project',
     title: project.name,
-    subtitle: accountLabel || 'No account',
+    subtitle: accountLabel || tr('No account'),
     selection: { kind: 'project', id: project.id },
   })
   for (const tema of project.temi) {
@@ -124,7 +125,7 @@ function pushProjectHits(
       id: `item:${item.id}`,
       kind: 'item',
       title: item.title,
-      subtitle: `${project.name} · Quick Items`,
+      subtitle: tr('{0} · Quick Items', project.name),
       selection: { kind: 'item', id: item.id },
       itemSort: { item, stage: null },
     })
@@ -143,7 +144,7 @@ function buildHits(
         id: `account:${account.id}`,
         kind: 'account',
         title: account.name,
-        subtitle: 'Account',
+        subtitle: tr('Account'),
         selection: { kind: 'account', id: account.id },
       })
     }
@@ -163,17 +164,17 @@ function buildHits(
     hits.push({
       id: `note:${note.id}`,
       kind: 'note',
-      title: note.title || 'Untitled note',
+      title: note.title || tr('Untitled note'),
       subtitle:
         note.kind === 'knowledge'
-          ? 'Knowledge'
+          ? tr('Knowledge')
           : note.kind === 'question'
-            ? 'Question'
+            ? tr('Question')
             : note.kind === 'daily'
-              ? 'Daily note'
+              ? tr('Daily note')
               : note.kind === 'quick'
-                ? 'Quick note'
-                : 'Notes',
+                ? tr('Quick note')
+                : tr('Notes'),
       selection: { kind: 'note', id: note.id },
     })
   }
@@ -182,8 +183,8 @@ function buildHits(
     hits.push({
       id: `lesson:${lesson.id}`,
       kind: 'lesson',
-      title: lesson.title || 'Untitled lesson',
-      subtitle: 'Learn',
+      title: lesson.title || tr('Untitled lesson'),
+      subtitle: tr('Learn'),
       selection: { kind: 'lesson', id: lesson.id },
     })
   }
@@ -193,7 +194,7 @@ function buildHits(
       id: `sal:${sal.id}`,
       kind: 'sal',
       title: sal.day,
-      subtitle: 'SAL',
+      subtitle: tr('Progress'),
       selection: { kind: 'sal', id: sal.id },
     })
   }
@@ -324,14 +325,14 @@ export function QuickSwitcher({
         className="quick-switcher"
         role="dialog"
         aria-modal="true"
-        aria-label="Quick switcher"
+        aria-label={tr('Quick switcher')}
         onKeyDown={onKeyDown}
       >
         <input
           ref={inputRef}
           className="quick-switcher-input"
           type="search"
-          placeholder="Find account, project, topic, Item, note…"
+          placeholder={tr('Find account, project, topic, Item, note…')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-autocomplete="list"
@@ -346,7 +347,7 @@ export function QuickSwitcher({
           ref={listRef}
         >
           {results.length === 0 ? (
-            <li className="quick-switcher-empty muted">No matches</li>
+            <li className="quick-switcher-empty muted">{tr('No matches')}</li>
           ) : (
             results.map((hit, index) => (
               <li key={hit.id} role="option" aria-selected={index === active}>
@@ -361,10 +362,10 @@ export function QuickSwitcher({
                   onMouseEnter={() => setActive(index)}
                   onClick={() => choose(hit)}
                 >
-                  <span className="quick-switcher-kind" title={KIND_LABEL[hit.kind]}>
+                  <span className="quick-switcher-kind" title={tr(KIND_LABEL[hit.kind])}>
                     <KindIcon kind={hit.kind} />
                     <span className="quick-switcher-kind-label">
-                      {KIND_LABEL[hit.kind]}
+                      {tr(KIND_LABEL[hit.kind])}
                     </span>
                   </span>
                   <span className="quick-switcher-text">
@@ -378,8 +379,7 @@ export function QuickSwitcher({
             ))
           )}
         </ul>
-        <p className="quick-switcher-hint muted small">
-          ↑↓ navigate · Enter open · Esc close · {shortcutLabel('quickSwitcher')}
+        <p className="quick-switcher-hint muted small">{tr('↑↓ navigate · Enter open · Esc close · ')}{shortcutLabel('quickSwitcher')}
         </p>
       </div>
     </div>

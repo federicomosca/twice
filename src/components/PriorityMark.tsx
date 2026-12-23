@@ -1,5 +1,6 @@
 import type { ItemPriority } from '../db/types'
 import { IconPriority1, IconPriority2, IconPriority3 } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   className?: string
@@ -55,7 +56,7 @@ export function ListPriorityMark({
       className={className ?? 'priority-mark status-priority-diamond list-priority-mark'}
       size={12}
       level={1}
-      title="Priority 1"
+      title={tr('Priority 1')}
     />
   )
 }

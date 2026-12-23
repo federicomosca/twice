@@ -1,5 +1,6 @@
 import { useVaultSecurity } from '../hooks/useVaultSecurity'
 import { SettingsSectionCard } from './settingsSection'
+import { tr } from '../lib/i18n/tr'
 
 /** What protects this vault. */
 export function VaultSecurityStatus() {
@@ -9,15 +10,13 @@ export function VaultSecurityStatus() {
     idleMinutes ? `after ${idleMinutes} min of inactivity` : null,
   ].filter(Boolean)
   return (
-    <SettingsSectionCard title="Status" showActions={false}>
+    <SettingsSectionCard title={tr('Status')} showActions={false}>
       <ul className="muted small">
-        <li>
-          Encryption:{' '}
-          {encrypted ? 'on' : 'off, the vault can be read without a password'}
+        <li>{tr('Encryption:')}{' '}
+          {encrypted ? tr('on') : tr('off, the vault can be read without a password')}
         </li>
-        <li>
-          Automatic lock:{' '}
-          {encrypted && triggers.length ? triggers.join(' and ') : 'off'}
+        <li>{tr('Automatic lock:')}{' '}
+          {encrypted && triggers.length ? triggers.join(' and ') : tr('off')}
         </li>
       </ul>
     </SettingsSectionCard>

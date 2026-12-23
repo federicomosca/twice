@@ -27,10 +27,10 @@ import {
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
 import type { LabeledOption } from '../lib/projectConfig'
-import { printHtml } from '../lib/printHtml'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/vaultErrors'
 import { getActiveWorkspaceId } from '../lib/workspaces'
+import { tr } from '../lib/i18n/tr'
 
 const WRITE_DELAY_MS = 30_000
 const RETRY_MS = 60_000
@@ -56,7 +56,7 @@ export function collectDashboard(
 ): DashboardData {
   const people = listPeople()
   const owner = people.find((p) => p.is_me)
-  if (!owner) throw new Error('Add your own name under People first')
+  if (!owner) throw new Error(tr('Add your own name under People first'))
   const config = getWorkspaceEntityConfig()
   const oldest = new Date(now)
   oldest.setDate(oldest.getDate() - DONE_DAYS)
@@ -160,10 +160,10 @@ async function queue(workspaceId: string): Promise<boolean> {
   if (getOpenVaultId() !== workspaceId) return false
   const { folder, filename, language } = loadDashboardPref(workspaceId)
   try {
-    if (!folder.trim()) throw new Error('Choose the shared folder')
+    if (!folder.trim()) throw new Error(tr('Choose the shared folder'))
     if (hasBackupInside(folder)) {
       throw new Error(
-        'Backups are saved in this folder too: colleagues could open the whole vault. Choose another folder for one of them',
+        tr('Backups are saved in this folder too: colleagues could open the whole vault. Choose another folder for one of them'),
       )
     }
     const now = new Date()
@@ -231,13 +231,6 @@ export async function refreshDashboard(): Promise<void> {
   if (!(await queue(workspaceId))) return
   clearTimer(workspaceId)
   return enqueue(() => write(workspaceId))
-}
-
-/** Print the current page: the print dialog offers “Save as PDF”. */
-export async function exportDashboardPdf(): Promise<void> {
-  const { language } = loadDashboardPref(getActiveWorkspaceId())
-  const now = new Date()
-  await printHtml(renderDashboard(collectDashboard(language, now), language, now))
 }
 
 /** Stop sharing: remove the page. Returns false when it could not be removed. */

@@ -22,10 +22,10 @@ export function getLanguage(): AppLanguage {
 }
 
 export function setLanguage(lang: AppLanguage): void {
-  cached = 'en'
+  cached = lang
   saveLanguagePref(lang)
   try {
-    document.documentElement.lang = 'en'
+    document.documentElement.lang = lang
   } catch {
     /* ignore */
   }
@@ -34,9 +34,9 @@ export function setLanguage(lang: AppLanguage): void {
 
 /** Sync `<html lang>` with stored preference (call once at boot). */
 export function applyDocumentLanguage(): void {
-  void getLanguage()
+  const lang = getLanguage()
   try {
-    document.documentElement.lang = 'en'
+    document.documentElement.lang = lang
   } catch {
     /* ignore */
   }

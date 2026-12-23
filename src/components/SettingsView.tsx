@@ -74,6 +74,7 @@ import {
   loadShortcuts,
   saveShortcuts,
 } from '../lib/shortcutPref'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   onBack: () => void
@@ -92,7 +93,7 @@ export function SettingsView({
   onUpdateCheckResult,
   workspaceSettings,
 }: Props) {
-  const { lang, t } = useI18n()
+  const { lang, setLang, t } = useI18n()
   const { spellcheck: savedSpellcheck, setSpellcheck: applySpellcheck } =
     useSpellcheck()
   const { openOnCreate: savedOpenOnCreate, setOpenOnCreate: applyOpenOnCreate } =
@@ -131,6 +132,7 @@ export function SettingsView({
   // Every preference on this page is a draft: nothing applies until Save.
   const saved = {
     theme: savedTheme,
+    lang,
     spellcheck: savedSpellcheck,
     openOnCreate: savedOpenOnCreate,
     closeBehavior: savedCloseBehavior,
@@ -175,6 +177,7 @@ export function SettingsView({
   const savePrefs = () =>
     prefs.save((d) => {
       if (d.theme !== saved.theme) applyTheme(d.theme)
+      if (d.lang !== saved.lang) setLang(d.lang)
       if (d.spellcheck !== saved.spellcheck) applySpellcheck(d.spellcheck)
       if (d.openOnCreate !== saved.openOnCreate) applyOpenOnCreate(d.openOnCreate)
       if (d.closeBehavior && d.closeBehavior !== saved.closeBehavior)
@@ -208,14 +211,14 @@ export function SettingsView({
     setPendingUpdate(result)
     onUpdateCheckResult?.(result)
     if (result.status === 'up-to-date') {
-      setUpdateMsg(`Up to date (v${result.currentVersion}).`)
+      setUpdateMsg(tr('Up to date (v{0}).', result.currentVersion))
     } else if (result.status === 'available') {
       setUpdateMsg(
-        `Update available: v${result.version} (current v${result.currentVersion}).`,
+        tr('Update available: v{0} (current v{1}).', result.version, result.currentVersion),
       )
     } else if (result.status === 'error') {
       setUpdateMsg(
-        `Check failed: ${result.message}. Open Releases manually if needed.`,
+        tr('Check failed: {0}. Open Releases manually if needed.', result.message),
       )
     }
     setUpdateBusy(false)
@@ -223,10 +226,10 @@ export function SettingsView({
 
   const runInstallUpdate = async () => {
     setUpdateBusy(true)
-    setUpdateMsg('Downloading and installing…')
+    setUpdateMsg(tr('Downloading and installing…'))
     const result = await installAppUpdate()
     if (!result.ok) {
-      setUpdateMsg(`Install failed: ${result.message}`)
+      setUpdateMsg(tr('Install failed: {0}', result.message))
       setUpdateBusy(false)
     }
     // On success the app relaunches.
@@ -291,7 +294,7 @@ export function SettingsView({
           : done,
       )
     } catch (err) {
-      setLoadMsg(err instanceof Error ? err.message : 'Export failed')
+      setLoadMsg(err instanceof Error ? err.message : tr('Export failed'))
     } finally {
       setExportBusy(false)
     }
@@ -341,13 +344,13 @@ export function SettingsView({
           sections={[
             {
               id: 'general',
-              label: 'General',
+              label: tr('General'),
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.about')}</h2>
                   <p className="muted small">
-                    <strong>TWICE</strong>
+                    <strong>{tr('TWICE')}</strong>
                     {desktop ? (
                       <>
                         {' '}
@@ -472,6 +475,18 @@ export function SettingsView({
                   </div>
                 </div>
                 <div className="settings-block workspaces-settings-card">
+                  <h2>{t('settings.language')}</h2>
+                  <SettingsChipGroup
+                    label={t('settings.language')}
+                    value={prefs.draft.lang}
+                    onChange={(v) => patch({ lang: v })}
+                    options={[
+                      { value: 'en', label: 'English' },
+                      { value: 'it', label: 'Italiano' },
+                    ]}
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.spellcheck')}</h2>
                   <SettingsChipGroup
                     label={t('settings.spellcheck')}
@@ -498,7 +513,7 @@ export function SettingsView({
             },
             {
               id: 'behaviour',
-              label: 'Behaviour',
+              label: tr('Behaviour'),
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
@@ -591,8 +606,7 @@ export function SettingsView({
                 {desktop ? (
                   <div className="settings-block workspaces-settings-card">
                     <h2>{t('settings.updates')}</h2>
-                    <p className="muted small">
-                      App version <code>v{appVersion}</code>
+                    <p className="muted small">{tr('App version ')}<code>v{appVersion}</code>
                     </p>
                     <div className="settings-data-actions">
                       <button
@@ -600,27 +614,21 @@ export function SettingsView({
                         disabled={updateBusy}
                         onClick={() => void runUpdateCheck()}
                       >
-                        {updateBusy ? 'Checking…' : 'Check for updates'}
+                        {updateBusy ? tr('Checking…') : tr('Check for updates')}
                       </button>
                       {pendingUpdate?.status === 'available' ? (
                         <button
                           type="button"
                           disabled={updateBusy}
                           onClick={() => void runInstallUpdate()}
-                        >
-                          Download &amp; install
-                        </button>
+                        >{tr('Download & install')}</button>
                       ) : null}
-                      <button type="button" className="ghost" onClick={openReleasesPage}>
-                        Open Releases…
-                      </button>
+                      <button type="button" className="ghost" onClick={openReleasesPage}>{tr('Open Releases…')}</button>
                     </div>
                     {updateMsg ? <p className="muted small">{updateMsg}</p> : null}
-                    <p className="muted small" style={{ marginTop: '0.75rem' }}>
-                      Check on startup
-                    </p>
+                    <p className="muted small" style={{ marginTop: '0.75rem' }}>{tr('Check on startup')}</p>
                     <SettingsChipGroup
-                      label="Check on startup"
+                      label={tr('Check on startup')}
                       value={checkOnStartup}
                       onChange={(on) => {
                         setCheckOnStartup(on)
@@ -639,27 +647,24 @@ export function SettingsView({
             },
             {
               id: 'security',
-              label: 'Security',
+              label: tr('Security'),
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>Status</h2>
+                  <h2>{tr('Status')}</h2>
                   <ul className="muted small">
                     {listWorkspaces().map((w) => (
                       <li key={w.id}>
-                        {w.name}: {isWorkspaceEncrypted(w.id) ? 'encrypted' : 'not encrypted'}
+                        {w.name}: {isWorkspaceEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
                       </li>
                     ))}
                   </ul>
-                  <p className="muted small">
-                    Encryption, password and lock are set in each vault&rsquo;s
-                    settings, under Security.
-                  </p>
+                  <p className="muted small">{tr('Encryption, password and lock are set in each vault’s settings, under Security.')}</p>
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>Encrypt the all-vaults export</h2>
+                  <h2>{tr('Encrypt the all-vaults export')}</h2>
                   <SettingsChipGroup
-                    label="Encrypt the all-vaults export"
+                    label={tr('Encrypt the all-vaults export')}
                     value={exportAllEncrypt}
                     onChange={(on) => {
                       setExportAllEncrypt(on)
@@ -683,19 +688,12 @@ export function SettingsView({
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.data')}</h2>
                   {desktop && dataDir ? (
-                    <p className="muted small">
-                      Data folder: <code>{dataDir}</code>
-                      <br />
-                      Active vault: <code>{getActiveWorkspace().name}</code>
-                      <br />
-                      Database file:{' '}
-                      <code>
-                        workspaces\{workspaceFolderName(getActiveWorkspace().id)}
-                        \twice.sqlite.v5.b64
-                      </code>
-                      <br />
-                      Crash log:{' '}
-                      <code>{logPath ?? `${dataDir}\\twice.log`}</code>
+                    <p className="muted small">{tr('Data folder: ')}<code>{dataDir}</code>
+                      <br />{tr('Active vault: ')}<code>{getActiveWorkspace().name}</code>
+                      <br />{tr('Database file:')}{' '}
+                      <code>{tr('workspaces\\')}{workspaceFolderName(getActiveWorkspace().id)}{tr('\\twice.sqlite.v5.b64')}</code>
+                      <br />{tr('Crash log:')}{' '}
+                      <code>{logPath ?? tr('{0}\\twice.log', dataDir)}</code>
                     </p>
                   ) : null}
 
@@ -734,9 +732,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => patch({ shortcuts: defaultShortcuts() })}
-            >
-              Restore defaults
-            </button>
+            >{tr('Restore defaults')}</button>
           ) : null
         }
       />

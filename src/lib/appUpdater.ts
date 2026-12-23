@@ -1,6 +1,7 @@
 import { isDesktopApp } from '../db/desktopStore'
 import { appendCrashLog } from './crashLog'
 import { markWhatsNewPendingFrom } from './whatsNewPrefs'
+import { tr } from './i18n/tr'
 
 export type UpdateCheckResult =
   | { status: 'unavailable' }
@@ -43,7 +44,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
   if (!isDesktopApp()) {
     return {
       status: 'error',
-      message: 'Updates are only available in the desktop app.',
+      message: tr('Updates are only available in the desktop app.'),
     }
   }
   try {
@@ -72,14 +73,14 @@ export async function installAppUpdate(): Promise<
   { ok: true } | { ok: false; message: string }
 > {
   if (!isDesktopApp()) {
-    return { ok: false, message: 'Desktop only' }
+    return { ok: false, message: tr('Desktop only') }
   }
   try {
     const { check } = await import('@tauri-apps/plugin-updater')
     const { relaunch } = await import('@tauri-apps/plugin-process')
     const update = await check()
     if (!update) {
-      return { ok: false, message: 'No update available' }
+      return { ok: false, message: tr('No update available') }
     }
     const currentVersion = await currentAppVersion()
     markWhatsNewPendingFrom(currentVersion)

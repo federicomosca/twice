@@ -30,6 +30,7 @@ import { ToggleButton } from './ToggleButton'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   item: Item
@@ -107,7 +108,7 @@ export function ItemEditor({
           value: s.id as ItemStatus,
           label: optionLabel(s, s.id),
         }))
-      : FALLBACK_STATUSES
+      : FALLBACK_STATUSES.map((s) => ({ ...s, label: tr(s.label) }))
   const customTypeAllowed = getWorkspaceEntityConfig().item_custom_type
   const customStageAllowed = getWorkspaceEntityConfig().item_custom_stage
   const typeOptions = config.item_types.filter((t) => t.id !== 'mixed')
@@ -115,7 +116,7 @@ export function ItemEditor({
   const parentTema = item.tema_id
     ? temi.find((t) => t.id === item.tema_id) ?? null
     : null
-  const treeBackLabel = parentTema?.title ?? project?.name ?? 'Project'
+  const treeBackLabel = parentTema?.title ?? project?.name ?? tr('Project')
   const backLabel = navigateBackLabel ?? treeBackLabel
   const onBack = () => {
     if (onNavigateBack) {
@@ -131,7 +132,7 @@ export function ItemEditor({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Item"
+            kind={tr('Item')}
             kindIcon={
               <IconItem
                 className={`kind-icon item-icon ${itemVisualStatus(item)}`}
@@ -177,7 +178,7 @@ export function ItemEditor({
             <TitleInput
               value={item.title}
               onChange={(title) => onChange({ title })}
-              aria-label="Item title"
+              aria-label={tr('Item title')}
             />
           </div>
         </div>
@@ -187,8 +188,8 @@ export function ItemEditor({
               <button
                 type="button"
                 className="ghost icon-action"
-                title="Learnt something — copy this Item to Learn as a lesson"
-                aria-label="Learnt something"
+                title={tr('Learnt something — copy this Item to Learn as a lesson')}
+                aria-label={tr('Learnt something')}
                 onClick={onMarkAsLesson}
               >
                 <IconBook className="kind-icon" />
@@ -198,8 +199,8 @@ export function ItemEditor({
               <button
                 type="button"
                 className="ghost danger icon-action"
-                title="Delete"
-                aria-label="Delete"
+                title={tr('Delete')}
+                aria-label={tr('Delete')}
                 onClick={onDelete}
               >
                 <IconTrash className="kind-icon" />
@@ -216,42 +217,61 @@ export function ItemEditor({
               type="button"
               className="linkish"
               onClick={() => onOpenSourceItem(item.source_item_id!)}
-            >
-              Source item: {sourceItem.title}
+            >{tr('Source item: ')}{sourceItem.title}
             </button>
           ) : (
-            <span className="muted small">Source Item linked</span>
+            <span className="muted small">{tr('Source Item linked')}</span>
           )}
         </p>
       ) : null}
 
-      <section className="props" aria-label="Properties">
+      <section className="props" aria-label={tr('Properties')}>
         <div className="props-head">
-          <span>Properties</span>
+          <span>{tr('Properties')}</span>
         </div>
 
-        {showStatus ? (
-          <div className="prop-row" role="radiogroup" aria-label="Status">
-            <div className="prop-key">status</div>
-            <div className="prop-val">
-              {statusOptions.map((s) => (
-                <label key={s.value} className="check">
-                  <input
-                    type="radio"
-                    name={`item-status-${item.id}`}
-                    checked={item.status === s.value}
-                    onChange={() => onChange({ status: s.value })}
-                  />
-                  {s.label}
-                </label>
+        <div className="prop-row">
+          <div className="prop-key">{tr('topic')}</div>
+          <div className="prop-val">
+            <select
+              value={item.tema_id ?? ''}
+              onChange={(e) =>
+                onChange({ tema_id: e.target.value ? e.target.value : null })
+              }
+            >
+              <option value="">{tr('— Quick Item —')}</option>
+              {temi.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
-        ) : null}
+        </div>
+
+        <div className="prop-row item-status-row" role="group" aria-label={tr('Status')}>
+          <div className="prop-key">{tr('status')}</div>
+          <div className="prop-val">
+            {showStatus
+              ? statusOptions.map((s) => (
+                  <ToggleButton
+                    key={s.value}
+                    pressed={item.status === s.value}
+                    // One status is always on: pressing it again changes nothing.
+                    onChange={(on) => {
+                      if (on) onChange({ status: s.value })
+                    }}
+                  >
+                    {s.label}
+                  </ToggleButton>
+                ))
+              : null}
+          </div>
+        </div>
 
         {showType ? (
-          <div className="prop-row" role="radiogroup" aria-label="Type">
-            <div className="prop-key">type</div>
+          <div className="prop-row" role="radiogroup" aria-label={tr('Type')}>
+            <div className="prop-key">{tr('type')}</div>
             <div className="prop-val">
               <CustomOptionRadios
                 name={`item-type-${item.id}`}
@@ -268,9 +288,9 @@ export function ItemEditor({
         <div
           className="prop-row item-stage-row"
           role="radiogroup"
-          aria-label="Stage"
+          aria-label={tr('Stage')}
         >
-          <div className="prop-key">stage</div>
+          <div className="prop-key">{tr('stage')}</div>
           <div className="prop-val">
             <CustomOptionRadios
               name={`item-stage-${item.id}`}
@@ -282,33 +302,8 @@ export function ItemEditor({
           </div>
         </div>
 
-        <div className="prop-row item-to-release-row">
-          <div className="prop-key">flags</div>
-          <div className="prop-val">
-            <ToggleButton
-              id={`item-to-release-${item.id}`}
-              pressed={item.to_release}
-              onChange={(on) => {
-                if (!on) {
-                  onChange({ to_release: false })
-                } else if (item.crm_artifact?.trim()) {
-                  onChange({ to_release: true })
-                } else {
-                  // Needs a component name (artifact) before it can be released.
-                  setReleaseDraft(null)
-                  setReleasePromptOpen(true)
-                }
-              }}
-            >
-              Release
-            </ToggleButton>
-          </div>
-        </div>
-
         <div className="prop-row item-crm-artifact-row">
-            <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>
-              artifact
-            </label>
+            <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>{tr('artifact')}</label>
             <div className="prop-val">
               <ArtifactTagInput
                 // Remount when the value is set from outside (release prompt),
@@ -322,35 +317,41 @@ export function ItemEditor({
                 }
                 onRemember={rememberArtifactTag}
               />
+            {/* A flag of its own: it stays on whatever the status. */}
+            <span className="item-release">
+              <ToggleButton
+                id={`item-to-release-${item.id}`}
+                pressed={item.to_release}
+                onChange={(on) => {
+                  if (!on) {
+                    onChange({ to_release: false })
+                  } else if (item.crm_artifact?.trim()) {
+                    onChange({ to_release: true })
+                  } else {
+                    // Needs a component name (artifact) before it can be released.
+                    setReleaseDraft(null)
+                    setReleasePromptOpen(true)
+                  }
+                }}
+              >{tr('Release')}</ToggleButton>
+            </span>
             </div>
           </div>
 
-        <div className="prop-row">
-          <div className="prop-key">topic</div>
-          <div className="prop-val">
-            <select
-              value={item.tema_id ?? ''}
-              onChange={(e) =>
-                onChange({ tema_id: e.target.value ? e.target.value : null })
-              }
-            >
-              <option value="">— Quick Item —</option>
-              {temi.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <TeamRows
+          kind="item"
+          owner={item}
+          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+          onChanged={onLinksChanged}
+        />
 
         {showPriority ? (
           <div
             className="prop-row"
             role="radiogroup"
-            aria-label="Priority"
+            aria-label={tr('Priority')}
           >
-            <div className="prop-key">priority</div>
+            <div className="prop-key">{tr('priority')}</div>
             <div className="prop-val">
               {(config.priorities.length > 0
                 ? config.priorities
@@ -386,13 +387,6 @@ export function ItemEditor({
           dueMax={parentTema?.due_at}
           onDueChange={(due_at) => onChange({ due_at })}
         />
-
-        <TeamRows
-          kind="item"
-          owner={item}
-          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
-          onChanged={onLinksChanged}
-        />
       </section>
 
       {showTimeTrackingUi ? (
@@ -424,26 +418,26 @@ export function ItemEditor({
       ) : null}
 
       <label className="body-field">
-        <span>Notes</span>
+        <span>{tr('Notes')}</span>
         <NotesEditor
           value={item.body}
           rows={14}
-          placeholder="Free text… Use - for lists, Tab to indent"
-          aria-label="Item notes"
+          placeholder={tr('Free text… Use - for lists, Tab to indent')}
+          aria-label={tr('Item notes')}
           onChange={(body) => onChange({ body })}
         />
       </label>
 
       <footer className="editor-meta">
-        <span>created {formatDateTime(item.created_at)}</span>
-        <span>updated {formatDateTime(item.updated_at)}</span>
+        <span>{tr('created ')}{formatDateTime(item.created_at)}</span>
+        <span>{tr('updated ')}{formatDateTime(item.updated_at)}</span>
       </footer>
 
       {releasePromptOpen ? (
         <PromptDialog
-          title="Component to release"
-          message="Which component are you releasing (e.g. “script”)? It becomes the Item's artifact and is the name shown in Pipeline."
-          confirmLabel="Flag to release"
+          title={tr('Component to release')}
+          message={tr('Which component are you releasing (e.g. “script”)? It becomes the Item\'s artifact and is the name shown in Pipeline.')}
+          confirmLabel={tr('Flag to release')}
           canConfirm={Boolean(releaseDraft?.trim())}
           onCancel={() => setReleasePromptOpen(false)}
           onConfirm={() => {

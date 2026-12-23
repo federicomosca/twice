@@ -1,3 +1,5 @@
+import { tr } from './i18n/tr'
+import { loadLanguagePref } from './languagePref'
 import type { ProjectTypeId } from './projectTypes'
 
 export type LabeledOption = {
@@ -332,7 +334,13 @@ export function optionLabel(
   id?: string,
 ): string {
   if (!opt) return id ?? ''
-  return opt.label_it || opt.label_en || id || ''
+  const { label_en: en, label_it: it } = opt
+  if (loadLanguagePref() !== 'it') return en || it || id || ''
+  // Several built-in options carry English in both fields: translate those.
+  if (it && it !== en) return it
+  // A data pipeline (ETL item type), not the Pipeline page.
+  if (en === 'Pipeline') return en
+  return (en && tr(en)) || id || ''
 }
 
 function asBool(v: unknown, fallback: boolean): boolean {

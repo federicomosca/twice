@@ -1,7 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import {
   getDashboardVersion,
-  exportDashboardPdf,
   refreshDashboard,
   stopDashboard,
   subscribeDashboard,
@@ -20,8 +19,11 @@ import {
   type DashboardPref,
 } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
+import { useMissingFolder } from '../hooks/useMissingFolder'
+import { ConfirmDialog } from './ConfirmDialog'
 import { IconPlus, IconTrash } from './KindIcons'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+import { tr } from '../lib/i18n/tr'
 
 /** Settings and outcome of the active vault's dashboard, kept up to date. */
 export function useDashboardPref(): DashboardPref {
@@ -65,7 +67,28 @@ export function useTeamDraft() {
       else if (wasEnabled) void stopDashboard()
       setSaved(savedTeamDraft())
     })
-  return { draft, save, dirty: draft.dirty, cancel: draft.cancel }
+  const folderCheck = useMissingFolder()
+
+  /** True when the page can be saved now. */
+  const checkFolder = async (): Promise<boolean> => {
+    folderCheck.clearError()
+    const d = draft.draft
+    const folder = d.folder.trim()
+    if (!draft.dirty || !isDesktopApp() || !d.enabled || !folder) return true
+    return folderCheck.check(folder)
+  }
+
+  return {
+    draft,
+    save,
+    dirty: draft.dirty,
+    cancel: () => {
+      folderCheck.clearError()
+      draft.cancel()
+    },
+    checkFolder,
+    folderCheck,
+  }
 }
 
 type Controller = ReturnType<typeof useTeamDraft>
@@ -96,61 +119,58 @@ export function PeopleSection({
 
   return (
     <SettingsSectionCard
-      title="People"
-      hint="Who you can assign Topics and Items to. It is an address book: nobody gets an account or a message."
+      title={tr('People')}
+      hint={tr('Who you can assign Topics and Items to. It is an address book: nobody gets an account or a message.')}
       showActions={false}
     >
       <ul className="team-people">
         {people.map((p) => {
-          const who = p.is_me ? 'Your' : 'Colleague'
           return (
             <li key={p.id}>
               <input
                 type="text"
                 value={p.name}
                 disabled={busy}
-                placeholder={p.is_me ? 'Your name' : 'Name'}
-                aria-label={`${who} name`}
+                placeholder={p.is_me ? tr('Your name') : tr('Name')}
+                aria-label={p.is_me ? tr('Your name') : tr('Colleague name')}
                 onChange={(e) => update(p.id, { name: e.target.value })}
               />
               <input
                 type="text"
                 value={p.role}
                 disabled={busy}
-                placeholder="Role (optional)"
-                aria-label={`${who} role`}
+                placeholder={tr('Role (optional)')}
+                aria-label={p.is_me ? tr('Your role') : tr('Colleague role')}
                 onChange={(e) => update(p.id, { role: e.target.value })}
               />
               <input
                 type="email"
                 value={p.email}
                 disabled={busy}
-                placeholder="Email (optional)"
-                aria-label={`${who} email`}
+                placeholder={tr('Email (optional)')}
+                aria-label={p.is_me ? tr('Your email') : tr('Colleague email')}
                 onChange={(e) => update(p.id, { email: e.target.value })}
               />
               {p.is_me ? (
-                <span className="muted small team-people-you">You</span>
+                <span className="muted small team-people-you">{tr('You')}</span>
               ) : (
                 <span className="team-people-actions">
                   <button
                     type="button"
                     className="ghost"
                     disabled={!EMAIL.test(p.email.trim())}
-                    title="Open a Teams chat with this person"
+                    title={tr('Open a Teams chat with this person')}
                     onClick={() => {
                       openTeamsChat(p.email.trim()).catch((err) =>
                         onFlash(err instanceof Error ? err.message : String(err)),
                       )
                     }}
-                  >
-                    Teams
-                  </button>
+                  >{tr('Teams')}</button>
                   <button
                     type="button"
                     className="ghost danger icon-action"
-                    title="Remove"
-                    aria-label={`Remove ${p.name || 'colleague'}`}
+                    title={tr('Remove')}
+                    aria-label={tr('Remove {0}', p.name || tr('colleague'))}
                     disabled={busy}
                     onClick={() =>
                       setPeople(people.filter((other) => other.id !== p.id))
@@ -171,13 +191,9 @@ export function PeopleSection({
           disabled={busy}
           onClick={() => setPeople([...people, newPerson()])}
         >
-          <IconPlus className="kind-icon" />
-          Colleague
-        </button>
+          <IconPlus className="kind-icon" />{tr('Colleague')}</button>
       </div>
-      <p className="muted small">
-        Removing someone also removes them from their Topics and Items.
-      </p>
+      <p className="muted small">{tr('Removing someone also removes them from their Topics and Items.')}</p>
     </SettingsSectionCard>
   )
 }
@@ -185,18 +201,24 @@ export function PeopleSection({
 export function DashboardSection({
   busy,
   onFlash,
-  controller: { draft },
+  controller: { draft, folderCheck: saveCheck },
 }: {
   busy?: boolean
   onFlash: (message: string) => void
   controller: Controller
 }) {
   const pref = useDashboardPref()
+  const updateCheck = useMissingFolder()
+  const update = async () => {
+    const folder = draft.draft.folder.trim()
+    // An empty folder is reported by the update itself.
+    if (!folder || (await updateCheck.check(folder))) await refreshDashboard()
+  }
   if (!isDesktopApp()) {
     return (
       <SettingsSectionCard
-        title="Team dashboard"
-        hint="Available in the desktop app only: the browser version cannot write to a folder."
+        title={tr('Team dashboard')}
+        hint={tr('Available in the desktop app only: the browser version cannot write to a folder.')}
         showActions={false}
       >
         {null}
@@ -206,7 +228,7 @@ export function DashboardSection({
 
   const d = draft.draft
   return (
-    <SettingsSectionCard title="Team dashboard" showActions={false}>
+    <SettingsSectionCard title={tr('Team dashboard')} showActions={false}>
       <div className="vault-backup">
         <label className="vault-backup-row">
           <input
@@ -215,29 +237,22 @@ export function DashboardSection({
             disabled={busy}
             onChange={(e) => draft.setDraft({ ...d, enabled: e.target.checked })}
           />
-          <span>Keep a read-only page for colleagues</span>
+          <span>{tr('Keep a read-only page for colleagues')}</span>
         </label>
-        <p className="muted small">
-          Colleagues open the page in their browser from a folder synced by
-          OneDrive, without TWICE. It lists every Item that is To do, In
-          progress or Suspended, plus those finished in the last 7 days, unless
-          you press “Hide from dashboard”: title, project, tema, people, status, type, stage,
-          priority and dates. Notes, documents, links, accounts, emails and
-          hours stay out. The page is not encrypted, even if this vault is.
-        </p>
+        <p className="muted small">{tr('Colleagues open the page in their browser from a folder synced by OneDrive, without TWICE. It lists every Item that is To do, In progress or Suspended, plus those finished in the last 7 days, unless you switch off its dashboard button: title, project, tema, people, status, type, stage, priority and dates. Notes, documents, links, accounts, emails and hours stay out. The page is not encrypted, even if this vault is.')}</p>
         <div className="vault-backup-fields">
           <label className="vault-backup-folder">
-            <span className="muted small">Shared folder (must exist)</span>
+            <span className="muted small">{tr('Shared folder (must exist)')}</span>
             <input
               type="text"
               value={d.folder}
               disabled={busy || !d.enabled}
-              placeholder="C:\Users\you\OneDrive\Team"
+              placeholder={tr('C:\\Users\\you\\OneDrive\\Team')}
               onChange={(e) => draft.setDraft({ ...d, folder: e.target.value })}
             />
           </label>
           <label>
-            <span className="muted small">Page language</span>
+            <span className="muted small">{tr('Page language')}</span>
             <select
               value={d.language}
               disabled={busy || !d.enabled}
@@ -248,8 +263,8 @@ export function DashboardSection({
                 })
               }
             >
-              <option value="it">Italiano</option>
-              <option value="en">English</option>
+              <option value="it">{tr('Italiano')}</option>
+              <option value="en">{tr('English')}</option>
             </select>
           </label>
         </div>
@@ -260,22 +275,9 @@ export function DashboardSection({
                 type="button"
                 className="ghost"
                 disabled={busy || draft.dirty}
-                title={draft.dirty ? 'Save first' : undefined}
-                onClick={() => void refreshDashboard()}
-              >
-                Update page now
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                onClick={() =>
-                  exportDashboardPdf().catch((err) =>
-                    onFlash(err instanceof Error ? err.message : String(err)),
-                  )
-                }
-              >
-                Export PDF
-              </button>
+                title={draft.dirty ? tr('Save first') : undefined}
+                onClick={() => void update()}
+              >{tr('Update page now')}</button>
               {pref.lastPath ? (
                 <button
                   type="button"
@@ -285,22 +287,36 @@ export function DashboardSection({
                       onFlash(err instanceof Error ? err.message : String(err)),
                     )
                   }}
-                >
-                  Show page in folder
-                </button>
+                >{tr('Show page in folder')}</button>
               ) : null}
             </div>
             <p className="muted small">
               {pref.lastWriteAt
-                ? `Last update: ${formatDateTime(pref.lastWriteAt)}. `
-                : 'Not written yet. '}
-              It follows your changes within 30 seconds while TWICE is open.
-            </p>
+                ? tr('Last update: {0}. ', formatDateTime(pref.lastWriteAt))
+                : tr('Not written yet. ')}{tr('It follows your changes within 30 seconds while TWICE is open.')}</p>
           </>
         ) : null}
-        {pref.lastError ? (
+        {saveCheck.error ?? updateCheck.error ? (
           <p className="vault-backup-error" role="alert">
-            Team dashboard: {pref.lastError}
+            {saveCheck.error ?? updateCheck.error}
+          </p>
+        ) : null}
+        {updateCheck.missing ? (
+          <ConfirmDialog
+            title={tr('Create the folder?')}
+            message={tr('This folder does not exist: {0}', updateCheck.missing)}
+            confirmLabel={tr('Create')}
+            danger={false}
+            onCancel={updateCheck.dismiss}
+            onConfirm={() =>
+              void updateCheck.create().then((ok) => {
+                if (ok) void refreshDashboard()
+              })
+            }
+          />
+        ) : null}
+        {pref.lastError ? (
+          <p className="vault-backup-error" role="alert">{tr('Team dashboard: ')}{pref.lastError}
           </p>
         ) : null}
       </div>

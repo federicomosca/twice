@@ -6,6 +6,7 @@ import {
   reservedReason,
   type ShortcutId,
 } from '../lib/shortcutPref'
+import { tr } from '../lib/i18n/tr'
 
 const GROUPS = [
   { id: 'app', title: 'App' },
@@ -43,7 +44,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
     const combo = comboFromEvent(e.nativeEvent)
     if (!combo) {
       if (!['Alt', 'Control', 'Shift'].includes(e.key)) {
-        setError('Use Alt or Ctrl together with a key.')
+        setError(tr('Use Alt or Ctrl together with a key.'))
       }
       return
     }
@@ -62,15 +63,15 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
     <>
       {GROUPS.map((group) => (
         <div key={group.id} className="settings-block workspaces-settings-card">
-          <h2>{group.title}</h2>
+          <h2>{tr(group.title)}</h2>
           <ul className="shortcut-rows">
             {SHORTCUT_ACTIONS.filter((a) => a.group === group.id).map((a) => (
               <li key={a.id}>
-                <span>{a.label}</span>
+                <span>{tr(a.label)}</span>
                 <button
                   type="button"
                   className={`shortcut-key ${recording === a.id ? 'recording' : ''}`}
-                  aria-label={`Change the shortcut for ${a.label}`}
+                  aria-label={tr('Change the shortcut for {0}', tr(a.label))}
                   onClick={() => {
                     setRecording(a.id)
                     setError(null)
@@ -82,7 +83,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
                   onKeyDown={(e) => onKeyDown(e, a.id)}
                 >
                   {recording === a.id
-                    ? 'Press keys… (Esc)'
+                    ? tr('Press keys… (Esc)')
                     : formatCombo(bound[a.id])
                         .split('+')
                         .map((part) => (
@@ -99,10 +100,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
                 {conflict?.id === a.id ? (
                   <div className="shortcut-conflict small" role="alert">
                     <span>
-                      {formatCombo(conflict.combo)} is already used by “
-                      {SHORTCUT_ACTIONS.find((x) => x.id === conflict.other)?.label}
-                      ”. Swapping gives it {formatCombo(bound[a.id])} instead.
-                    </span>
+                      {formatCombo(conflict.combo)}{tr(' is already used by “')}{tr(SHORTCUT_ACTIONS.find((x) => x.id === conflict.other)?.label ?? '')}{tr('”. Swapping gives it ')}{formatCombo(bound[a.id])}{tr(' instead.')}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -113,15 +111,11 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
                         })
                         setConflict(null)
                       }}
-                    >
-                      Swap
-                    </button>
+                    >{tr('Swap')}</button>
                     <button
                       type="button"
                       onClick={() => setConflict(null)}
-                    >
-                      Cancel
-                    </button>
+                    >{tr('Cancel')}</button>
                   </div>
                 ) : null}
               </li>

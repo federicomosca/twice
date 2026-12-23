@@ -83,6 +83,7 @@ import type {
   WorkspaceSettings,
 } from './types'
 import { ACCOUNT_COLORS, SAL_TILE_COLORS } from './types'
+import { tr } from '../lib/i18n/tr'
 
 /** Soft cap so imported docs stay light in the local vault. */
 export const MAX_PROJECT_DOCUMENT_BYTES = 5 * 1024 * 1024
@@ -168,7 +169,7 @@ export function updateProjectSectionFlags(
   }>,
 ): Project {
   const project = getProject(projectId)
-  if (!project) throw new Error('Project not found')
+  if (!project) throw new Error(tr('Project not found'))
   const entity = getWorkspaceEntityConfig()
   const snap = parseProjectConfig(project.config_json, project.project_type)
   const next = {
@@ -544,7 +545,7 @@ export function updateAccount(
   patch: Partial<Pick<Account, 'name' | 'notes' | 'active' | 'color'>>,
 ): Account {
   const current = getAccount(id)
-  if (!current) throw new Error('Account not found')
+  if (!current) throw new Error(tr('Account not found'))
   const next = { ...current, ...patch }
   const db = getDatabase()
   db.run(
@@ -615,7 +616,7 @@ export function countTemaChildren(temaId: string): { items: number } {
 
 /** Delete account and cascaded projects / temi / items / SAL tiles. */
 export function deleteAccount(id: string): void {
-  if (!getAccount(id)) throw new Error('Account not found')
+  if (!getAccount(id)) throw new Error(tr('Account not found'))
   const db = getDatabase()
   const projectIds = allRows(
     `SELECT id FROM projects WHERE account_id = :id`,
@@ -651,7 +652,7 @@ export function createProject(input: {
   const created_at = nowIso()
   const accountId = input.account_id?.trim() ? input.account_id.trim() : null
   if (accountId && !getAccount(accountId)) {
-    throw new Error('Account not found')
+    throw new Error(tr('Account not found'))
   }
   const project_type = parseProjectTypeId(
     input.project_type,
@@ -737,7 +738,7 @@ export function updateTema(
   >,
 ): Tema {
   const current = getTema(id)
-  if (!current) throw new Error('Topic not found')
+  if (!current) throw new Error(tr('Topic not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
   if (next.tema_type === 'mixed') next.tema_type = null
   // Type inherit is create-only (createItem). Do not rewrite child item_type.
@@ -813,7 +814,7 @@ function stampTemaEndIfComplete(temaId: string, stampAt: string): void {
 
 /** Delete tema and its items (time entries cascade). */
 export function deleteTema(id: string): void {
-  if (!getTema(id)) throw new Error('Topic not found')
+  if (!getTema(id)) throw new Error(tr('Topic not found'))
   const db = getDatabase()
   const itemIds = allRows(`SELECT id FROM items WHERE tema_id = :id`, {
     ':id': id,
@@ -953,7 +954,7 @@ export function updateItem(
   >,
 ): Item {
   const current = getItem(id)
-  if (!current) throw new Error('Item not found')
+  if (!current) throw new Error(tr('Item not found'))
 
   const next = {
     ...current,
@@ -1031,7 +1032,7 @@ export function updateItem(
 
 /** Delete a single item (time entries cascade; activity unlinks). */
 export function deleteItem(id: string): void {
-  if (!getItem(id)) throw new Error('Item not found')
+  if (!getItem(id)) throw new Error(tr('Item not found'))
   const db = getDatabase()
   db.run(
     `DELETE FROM entity_links WHERE owner_kind = 'item' AND owner_id = :id`,
@@ -1063,7 +1064,7 @@ export function updateProject(
   >,
 ): Project {
   const current = getProject(id)
-  if (!current) throw new Error('Project not found')
+  if (!current) throw new Error(tr('Project not found'))
   const next = { ...current, ...patch }
   if (patch.start_date !== undefined) {
     next.start_date = normalizeCalendarDateTime(patch.start_date)
@@ -1150,7 +1151,7 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   ),
 }
 
-function mapWorkspaceSettings(
+export function mapWorkspaceSettings(
   r: Record<string, SqlValue> | null | undefined,
 ): WorkspaceSettings {
   if (!r) return { ...DEFAULT_WORKSPACE_SETTINGS }
@@ -1213,7 +1214,7 @@ export function updateWorkspaceSettings(
   if (patch.default_project_template_id !== undefined) {
     const id = patch.default_project_template_id?.trim() || null
     if (id && !getProjectTemplate(id)) {
-      throw new Error('Template not found')
+      throw new Error(tr('Template not found'))
     }
     next.default_project_template_id = id
   }
@@ -1301,7 +1302,7 @@ function nextHotSortOrder(): number {
 /** Toggle project Hot and keep SAL tile Hot flags in sync (same project Hot). */
 export function setProjectHot(id: string, hot: boolean): Project {
   const current = getProject(id)
-  if (!current) throw new Error('Project not found')
+  if (!current) throw new Error(tr('Project not found'))
   const patch: Partial<Pick<Project, 'hot' | 'hot_sort_order'>> = { hot }
   // Newly Hot → append after existing Hot; unmark keeps prior order for re-Hot.
   if (hot && !current.hot) {
@@ -1396,7 +1397,7 @@ export function listArchivedProjects(): ArchivedProjectRow[] {
 
 /** Delete project (cascades temi/items/SAL entries/docs); unlinks notes + links. */
 export function deleteProject(id: string): void {
-  if (!getProject(id)) throw new Error('Project not found')
+  if (!getProject(id)) throw new Error(tr('Project not found'))
   const db = getDatabase()
   db.run(`UPDATE notes SET project_id = NULL WHERE project_id = :id`, {
     ':id': id,
@@ -1436,9 +1437,9 @@ export function moveProject(
   accountId: string | null,
 ): Project {
   const project = getProject(projectId)
-  if (!project) throw new Error('Project not found')
+  if (!project) throw new Error(tr('Project not found'))
   const nextId = accountId?.trim() ? accountId.trim() : null
-  if (nextId && !getAccount(nextId)) throw new Error('Account not found')
+  if (nextId && !getAccount(nextId)) throw new Error(tr('Account not found'))
   if (project.account_id === nextId) return project
   const db = getDatabase()
   db.run(`UPDATE projects SET account_id = :account_id WHERE id = :id`, {
@@ -1453,8 +1454,8 @@ export function moveProject(
 export function moveTema(temaId: string, projectId: string): Tema {
   const tema = getTema(temaId)
   const project = getProject(projectId)
-  if (!tema) throw new Error('Topic not found')
-  if (!project) throw new Error('Project not found')
+  if (!tema) throw new Error(tr('Topic not found'))
+  if (!project) throw new Error(tr('Project not found'))
   if (tema.project_id === projectId) return tema
   const db = getDatabase()
   db.run(`UPDATE temi SET project_id = :project_id, updated_at = :updated_at WHERE id = :id`, {
@@ -1482,13 +1483,13 @@ export function moveItem(
 ): Item {
   const item = getItem(itemId)
   const project = getProject(projectId)
-  if (!item) throw new Error('Item not found')
-  if (!project) throw new Error('Project not found')
+  if (!item) throw new Error(tr('Item not found'))
+  if (!project) throw new Error(tr('Project not found'))
   if (temaId) {
     const tema = getTema(temaId)
-    if (!tema) throw new Error('Topic not found')
+    if (!tema) throw new Error(tr('Topic not found'))
     if (tema.project_id !== projectId) {
-      throw new Error('Topic does not belong to target project')
+      throw new Error(tr('Topic does not belong to target project'))
     }
   }
   if (item.project_id === projectId && item.tema_id === temaId) return item
@@ -1663,7 +1664,7 @@ export function migrateLeftoverSalProjects(): {
         {
           ':id': salId,
           ':day': dayKey,
-          ':title': `${day} SAL`,
+          ':title': `${day} Progress`,
           ':body': parsed.body.slice(0, 20000),
           ':created_at': created,
           ':updated_at': created,
@@ -1884,7 +1885,8 @@ function mapSal(r: Record<string, SqlValue>): Sal {
   return {
     id: String(r.id),
     day: String(r.day),
-    title: String(r.title),
+    // Stored as “… SAL” or “… Progress”; shown in the UI language.
+    title: String(r.title).replace(/ (SAL|Progress)$/, ` ${tr('Progress')}`),
     body: String(r.body ?? ''),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
@@ -2112,7 +2114,7 @@ export function getOrCreateTodaySal(): {
 
   const id = uuid()
   const created_at = nowIso()
-  const title = `${day} SAL`
+  const title = `${day} Progress`
   getDatabase().run(
     `INSERT INTO sals (id, day, title, body, created_at, updated_at)
      VALUES (:id, :day, :title, :body, :created_at, :updated_at)`,
@@ -2138,7 +2140,7 @@ export function getOrCreateTodaySal(): {
 
 /** Delete a SAL day row (cascades sal_entries). */
 export function deleteSal(id: string): void {
-  if (!getSal(id)) throw new Error('SAL not found')
+  if (!getSal(id)) throw new Error(tr('Progress not found'))
   getDatabase().run(`DELETE FROM sals WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -2237,7 +2239,7 @@ export function updateSalEntry(
   >,
 ): SalEntry {
   const rows = allRows(`SELECT * FROM sal_entries WHERE id = :id`, { ':id': id })
-  if (!rows[0]) throw new Error('SAL entry not found')
+  if (!rows[0]) throw new Error(tr('Progress entry not found'))
   const current = mapSalEntry(rows[0])
   const phaseTouched =
     'think' in patch ||
@@ -2403,7 +2405,7 @@ function makeEphemeralDailyNote(day: string): Note {
   const created_at = nowIso()
   return {
     id: `${EPHEMERAL_DAILY_ID_PREFIX}${day}`,
-    title: `${day} Daily Note`,
+    title: tr('{0} Daily Note', day),
     body: '',
     project_id: null,
     kind: 'daily',
@@ -2597,7 +2599,7 @@ export function updateNote(
   patch: Partial<Pick<Note, 'title' | 'body' | 'project_id' | 'kind'>>,
 ): Note {
   const current = getNote(id)
-  if (!current) throw new Error('Note not found')
+  if (!current) throw new Error(tr('Note not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
   getDatabase().run(
     `UPDATE notes SET title = :title, body = :body, project_id = :project_id, kind = :kind, updated_at = :updated_at WHERE id = :id`,
@@ -2616,7 +2618,7 @@ export function updateNote(
 
 /** Delete a single note (and its imported documents). */
 export function deleteNote(id: string): void {
-  if (!getNote(id)) throw new Error('Note not found')
+  if (!getNote(id)) throw new Error(tr('Note not found'))
   const db = getDatabase()
   db.run(`DELETE FROM note_documents WHERE note_id = :id`, { ':id': id })
   db.run(`DELETE FROM notes WHERE id = :id`, { ':id': id })
@@ -2664,7 +2666,7 @@ export function updateLesson(
   patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>,
 ): Lesson {
   const current = getLesson(id)
-  if (!current) throw new Error('Lesson not found')
+  if (!current) throw new Error(tr('Lesson not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
   getDatabase().run(
     `UPDATE lessons SET title = :title, body = :body, book_id = :book_id, updated_at = :updated_at WHERE id = :id`,
@@ -2725,7 +2727,7 @@ export function deleteBook(id: string): void {
 
 /** Delete a lesson copy (source item is left untouched). */
 export function deleteLesson(id: string): void {
-  if (!getLesson(id)) throw new Error('Lesson not found')
+  if (!getLesson(id)) throw new Error(tr('Lesson not found'))
   getDatabase().run(`DELETE FROM lessons WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -2745,7 +2747,7 @@ export function markItemAsLesson(item: Item): Lesson {
  */
 export function markNoteAsLesson(note: Note): Lesson {
   if (note.kind !== 'knowledge') {
-    throw new Error('Only knowledge notes can be marked as lesson')
+    throw new Error(tr('Only knowledge notes can be marked as lesson'))
   }
   const lesson = createLesson({
     title: note.title,
@@ -2781,7 +2783,7 @@ export function getTodayOfficeDay(): OfficeDay | null {
  */
 export function upsertOfficeArrival(arrivedAt: string): OfficeDay {
   const arrived_at = normalizeOfficeArrivalInput(arrivedAt)
-  if (!arrived_at) throw new Error('Arrival time required')
+  if (!arrived_at) throw new Error(tr('Arrival time required'))
   const day = dayOfLocalDateTime(arrived_at)
   const existing = getOfficeDay(day)
   const updated_at = nowIso()
@@ -2912,15 +2914,15 @@ export function addItemRelation(
   otherId: string,
   mode: ItemRelationMode = 'related',
 ): ItemRelation {
-  if (itemId === otherId) throw new Error('An Item cannot relate to itself')
+  if (itemId === otherId) throw new Error(tr('An Item cannot relate to itself'))
   const item = getItem(itemId)
   const other = getItem(otherId)
-  if (!item || !other) throw new Error('Item not found')
+  if (!item || !other) throw new Error(tr('Item not found'))
   if (item.project_id !== other.project_id) {
-    throw new Error('Items must belong to the same project')
+    throw new Error(tr('Items must belong to the same project'))
   }
   if (relationPairExists(itemId, otherId)) {
-    throw new Error('These Items are already related')
+    throw new Error(tr('These Items are already related'))
   }
   const { a, b, kind } = relationColumns(itemId, otherId, mode)
   const id = uuid()
@@ -2943,7 +2945,7 @@ export function updateItemRelationMode(
   const row = oneRow(`SELECT * FROM item_relations WHERE id = :id`, {
     ':id': relationId,
   })
-  if (!row) throw new Error('Relation not found')
+  if (!row) throw new Error(tr('Relation not found'))
   const otherId =
     String(row.item_a_id) === itemId
       ? String(row.item_b_id)
@@ -3050,7 +3052,7 @@ export function updateEntityLink(
   const current = oneRow(`SELECT * FROM entity_links WHERE id = :id`, {
     ':id': id,
   })
-  if (!current) throw new Error('Link not found')
+  if (!current) throw new Error(tr('Link not found'))
   const link = mapEntityLink(current)
   const value = patch.value !== undefined ? patch.value : link.value
   const title = patch.title !== undefined ? patch.title : link.title
@@ -3108,10 +3110,10 @@ export function importProjectDocument(input: {
   content_b64: string
   size_bytes: number
 }): ProjectDocument {
-  if (!getProject(input.project_id)) throw new Error('Project not found')
+  if (!getProject(input.project_id)) throw new Error(tr('Project not found'))
   if (input.size_bytes > MAX_PROJECT_DOCUMENT_BYTES) {
     throw new Error(
-      `File too large (max ${Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))} MB)`,
+      tr('File too large (max {0} MB)', Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
     )
   }
   const db = getDatabase()
@@ -3168,10 +3170,10 @@ export function importNoteDocument(input: {
   content_b64: string
   size_bytes: number
 }): NoteDocument {
-  if (!getNote(input.note_id)) throw new Error('Note not found')
+  if (!getNote(input.note_id)) throw new Error(tr('Note not found'))
   if (input.size_bytes > MAX_NOTE_DOCUMENT_BYTES) {
     throw new Error(
-      `File too large (max ${Math.round(MAX_NOTE_DOCUMENT_BYTES / (1024 * 1024))} MB)`,
+      tr('File too large (max {0} MB)', Math.round(MAX_NOTE_DOCUMENT_BYTES / (1024 * 1024))),
     )
   }
   const db = getDatabase()

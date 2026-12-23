@@ -6,6 +6,7 @@ import { IconPlus, IconTrash } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
+import { tr } from '../lib/i18n/tr'
 
 type ListProps = {
   lessons: Lesson[]
@@ -54,11 +55,9 @@ export function LessonsListView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>Learn</h1>
-          <p className="muted small">Edu — lessons written here or copied from Items, grouped in Books.</p>
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Learn')}</h1>
+          <p className="muted small">{tr('Edu — lessons written here or copied from Items, grouped in Books.')}</p>
         </div>
         <div className="pane-actions">
           <button
@@ -66,9 +65,7 @@ export function LessonsListView({
             className="ghost add-action"
             onClick={() => onCreateLesson(null)}
           >
-            <IconPlus className="kind-icon" />
-            New lesson
-          </button>
+            <IconPlus className="kind-icon" />{tr('New lesson')}</button>
         </div>
       </header>
 
@@ -84,16 +81,14 @@ export function LessonsListView({
         <input
           value={newBook}
           onChange={(e) => setNewBook(e.target.value)}
-          placeholder="New Book…"
-          aria-label="New Book name"
+          placeholder={tr('New Book…')}
+          aria-label={tr('New Book name')}
         />
-        <button type="submit" disabled={!newBook.trim()}>
-          Add Book
-        </button>
+        <button type="submit" disabled={!newBook.trim()}>{tr('Add Book')}</button>
       </form>
 
       {lessons.length === 0 && books.length === 0 ? (
-        <p className="empty-hint">Nothing in Learn yet. Create a lesson, or mark an Item as one.</p>
+        <p className="empty-hint">{tr('Nothing in Learn yet. Create a lesson, or mark an Item as one.')}</p>
       ) : null}
 
       {books.map((book) => {
@@ -105,7 +100,7 @@ export function LessonsListView({
                 className="book-title"
                 key={book.title}
                 defaultValue={book.title}
-                aria-label="Book name"
+                aria-label={tr('Book name')}
                 onClick={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   e.stopPropagation()
@@ -121,8 +116,8 @@ export function LessonsListView({
               <button
                 type="button"
                 className="ghost icon-action"
-                title="New lesson in this Book"
-                aria-label={`New lesson in ${book.title}`}
+                title={tr('New lesson in this Book')}
+                aria-label={tr('New lesson in {0}', book.title)}
                 onClick={(e) => {
                   e.preventDefault()
                   onCreateLesson(book.id)
@@ -133,8 +128,8 @@ export function LessonsListView({
               <button
                 type="button"
                 className="ghost danger icon-action"
-                title="Delete Book"
-                aria-label="Delete Book"
+                title={tr('Delete Book')}
+                aria-label={tr('Delete Book')}
                 onClick={(e) => {
                   e.preventDefault()
                   setPendingDelete(book)
@@ -146,7 +141,7 @@ export function LessonsListView({
             {inBook.length ? (
               lessonRows(inBook)
             ) : (
-              <p className="empty-hint">Empty — add a lesson with +, or open one and pick this Book.</p>
+              <p className="empty-hint">{tr('Empty — add a lesson with +, or open one and pick this Book.')}</p>
             )}
           </details>
         )
@@ -156,7 +151,7 @@ export function LessonsListView({
         <details className="book-section" open>
           <summary>
             <span className="book-title-static">
-              {books.length ? 'No Book' : 'Lessons'}
+              {books.length ? tr('No Book') : tr('Lessons')}
             </span>
             <span className="muted small">{ungrouped.length}</span>
           </summary>
@@ -166,9 +161,9 @@ export function LessonsListView({
 
       {pendingDelete ? (
         <ConfirmDialog
-          title={`Delete Book “${pendingDelete.title}”?`}
-          message="Its lessons are kept and move to “No Book”."
-          confirmLabel="Delete"
+          title={tr('Delete Book “{0}”?', pendingDelete.title)}
+          message={tr('Its lessons are kept and move to “No Book”.')}
+          confirmLabel={tr('Delete')}
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => {
             onDeleteBook(pendingDelete.id)
@@ -197,7 +192,7 @@ export function LessonEditorView({
   sourceItem,
   onChange,
   onBack,
-  backLabel = 'Learn',
+  backLabel = tr('Learn'),
   onDelete,
   onOpenSourceItem,
 }: EditorProps) {
@@ -205,10 +200,10 @@ export function LessonEditorView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind="Learn" backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav kind={tr('Learn')} backLabel={backLabel} onBack={onBack} />
           <TitleInput
             value={lesson.title}
-            aria-label="Learn title"
+            aria-label={tr('Learn title')}
             selectOnMount={lesson.title === UNTITLED_LESSON}
             onChange={(title) => onChange({ title })}
           />
@@ -218,8 +213,8 @@ export function LessonEditorView({
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete"
-              aria-label="Delete"
+              title={tr('Delete')}
+              aria-label={tr('Delete')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -235,23 +230,22 @@ export function LessonEditorView({
               type="button"
               className="linkish"
               onClick={() => onOpenSourceItem(lesson.source_item_id!)}
-            >
-              Source item: {sourceItem.title}
+            >{tr('Source item: ')}{sourceItem.title}
             </button>
           ) : (
-            <span className="muted small">Source Item no longer available</span>
+            <span className="muted small">{tr('Source Item no longer available')}</span>
           )}
         </p>
       ) : null}
 
       <label className="book-pick">
-        <span className="muted small">Book</span>
+        <span className="muted small">{tr('Book')}</span>
         <select
           value={lesson.book_id ?? ''}
           onChange={(e) => onChange({ book_id: e.target.value || null })}
-          aria-label="Book"
+          aria-label={tr('Book')}
         >
-          <option value="">No Book</option>
+          <option value="">{tr('No Book')}</option>
           {books.map((b) => (
             <option key={b.id} value={b.id}>
               {b.title}
@@ -261,12 +255,12 @@ export function LessonEditorView({
       </label>
 
       <label className="body-field">
-        <span>Notes</span>
+        <span>{tr('Notes')}</span>
         <NotesEditor
           value={lesson.body}
           rows={16}
-          placeholder="Learn…"
-          aria-label="Learn body"
+          placeholder={tr('Learn…')}
+          aria-label={tr('Learn body')}
           onChange={(body) => onChange({ body })}
         />
       </label>

@@ -2,8 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { TreeAccount } from '../db/types'
 import { ACCOUNT_COLORS } from '../db/types'
 import { formatTrackedDuration, sumTrackedMsForAccount } from '../db/timeAndActivity'
-import { IconAccount, IconPlus, IconClock } from './KindIcons'
+import { IconAccount, IconPlus, IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
+import { tr } from '../lib/i18n/tr'
 
 type ListProps = {
   tree: TreeAccount[]
@@ -14,6 +15,8 @@ type ListProps = {
   onColorChange: (accountId: string, color: string) => void
   showTimeTrackingUi?: boolean
 }
+
+const projectCount = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
 
 export function AccountsListView({
   tree,
@@ -29,23 +32,21 @@ export function AccountsListView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Accounts"
+            kind={tr('Accounts')}
             kindIcon={<IconAccount className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>Accounts</h1>
+          <h1>{tr('Accounts')}</h1>
         </div>
         <div className="pane-actions">
           <button type="button" className="add-action" onClick={onCreate}>
-            <IconPlus className="kind-icon" />
-            Account
-          </button>
+            <IconPlus className="kind-icon" />{tr('Account')}</button>
         </div>
       </header>
 
       {tree.length === 0 ? (
-        <p className="empty-hint">No accounts yet. Create one to get started.</p>
+        <p className="empty-hint">{tr('No accounts yet. Create one to get started.')}</p>
       ) : (
         <ul className="list-rows">
           {tree.map((account) => (
@@ -58,9 +59,14 @@ export function AccountsListView({
                 <IconAccount className="kind-icon" />
                 <span className="list-row-name">{account.name}</span>
               </button>
-              <span className="list-row-count muted small">
-                {account.projects.length}{' '}
-                {account.projects.length === 1 ? 'project' : 'projects'}
+              <span
+                className="list-row-count muted small"
+                role="img"
+                title={projectCount(account.projects.length)}
+                aria-label={projectCount(account.projects.length)}
+              >
+                {account.projects.length}
+                <IconProject className="kind-icon" />
               </span>
               {showTimeTrackingUi ? (
                 <span className="list-row-time muted small">
@@ -70,7 +76,7 @@ export function AccountsListView({
               ) : null}
               <AccountColorPicker
                 value={account.color}
-                label={`${account.name} color`}
+                label={tr('{0} color', account.name)}
                 onChange={(color) => onColorChange(account.id, color)}
               />
             </li>
@@ -116,7 +122,7 @@ function AccountColorPicker({
       <button
         type="button"
         className="sal-color-swatch-btn"
-        title="Account color"
+        title={tr('Account color')}
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}

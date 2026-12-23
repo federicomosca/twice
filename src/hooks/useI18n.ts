@@ -8,7 +8,7 @@ import {
 } from '../lib/i18n'
 import type { AppLanguage } from '../lib/languagePref'
 
-/** Reactive UI language + `t()` helper. English only. */
+/** Reactive UI language + `t()` helper. */
 export function useI18n(): {
   lang: AppLanguage
   setLang: (lang: AppLanguage) => void

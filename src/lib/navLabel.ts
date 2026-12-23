@@ -1,3 +1,4 @@
+import { tr } from './i18n/tr'
 import {
   getAccount,
   getItem,
@@ -55,7 +56,7 @@ export function navTitle(sel: NavSelection): string {
       return t('nav.sal', lang)
     case 'sal': {
       const sal = getSal(sel.id)
-      return sal ? `SAL ${sal.day}` : t('nav.sal', lang)
+      return sal ? `${tr('Progress')} ${sal.day}` : t('nav.sal', lang)
     }
     case 'accounts':
       return t('nav.accounts', lang)

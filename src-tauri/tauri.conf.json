@@ -52,7 +52,7 @@
       }
     },
     "shortDescription": "TWICE \u2014 cut once",
-    "longDescription": "Personal local-first work app for accounts, projects, temi, items, SAL, time, and notes. Data stays on this PC only."
+    "longDescription": "Personal local-first work app for accounts, projects, temi, items, Progress, time, and notes. Data stays on this PC only."
   },
   "plugins": {
     "updater": {

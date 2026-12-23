@@ -1,6 +1,7 @@
 /**
  * Team address book and who works on what. A Tema or Item without people of
- * its own inherits: item → its Tema → the owner of the vault.
+ * its own inherits: item → its Tema → the owner of the vault. An Item whose
+ * inherited people were all removed stops inheriting.
  */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
@@ -72,16 +73,28 @@ export function savePeople(next: Person[]): void {
   persistDatabase()
 }
 
-/** People set on this Tema / Item itself, without what it inherits. */
-export function listAssigneeIds(
-  kind: AssignmentOwnerKind,
-  ownerId: string,
-): string[] {
+/** `person_id` of the row saying “do not inherit the Tema’s people”. */
+const NOBODY = ''
+
+function assignmentRows(kind: AssignmentOwnerKind, ownerId: string): string[] {
   return rows(
     `SELECT person_id FROM assignments
      WHERE owner_kind = :kind AND owner_id = :id`,
     { ':kind': kind, ':id': ownerId },
   ).map((r) => String(r.person_id))
+}
+
+/** People set on this Tema / Item itself, without what it inherits. */
+export function listAssigneeIds(
+  kind: AssignmentOwnerKind,
+  ownerId: string,
+): string[] {
+  return assignmentRows(kind, ownerId).filter((id) => id !== NOBODY)
+}
+
+/** Whether an Item still takes its Tema’s people. */
+export function inheritsPeople(itemId: string): boolean {
+  return assignmentRows('item', itemId).length === 0
 }
 
 export function setAssignee(
@@ -90,6 +103,15 @@ export function setAssignee(
   personId: string,
   on: boolean,
 ): void {
+  // Read before the change: an Item left empty must not fall back to these.
+  const inheritable =
+    kind === 'item' &&
+    rows(
+      `SELECT 1 FROM items i JOIN assignments a
+         ON a.owner_kind = 'tema' AND a.owner_id = i.tema_id
+       WHERE i.id = :id LIMIT 1`,
+      { ':id': ownerId },
+    ).length > 0
   getDatabase().run(
     on
       ? `INSERT OR IGNORE INTO assignments (owner_kind, owner_id, person_id)
@@ -98,6 +120,19 @@ export function setAssignee(
          WHERE owner_kind = :kind AND owner_id = :id AND person_id = :person`,
     { ':kind': kind, ':id': ownerId, ':person': personId },
   )
+  if (on) {
+    getDatabase().run(
+      `DELETE FROM assignments
+       WHERE owner_kind = :kind AND owner_id = :id AND person_id = :nobody`,
+      { ':kind': kind, ':id': ownerId, ':nobody': NOBODY },
+    )
+  } else if (inheritable && assignmentRows(kind, ownerId).length === 0) {
+    getDatabase().run(
+      `INSERT INTO assignments (owner_kind, owner_id, person_id)
+       VALUES (:kind, :id, :nobody)`,
+      { ':kind': kind, ':id': ownerId, ':nobody': NOBODY },
+    )
+  }
   persistDatabase()
 }
 
@@ -107,7 +142,7 @@ export function peopleOnItem(
   people = listPeople(),
 ): Person[] {
   let ids = listAssigneeIds('item', item.id)
-  if (ids.length === 0 && item.tema_id) {
+  if (inheritsPeople(item.id) && item.tema_id) {
     ids = listAssigneeIds('tema', item.tema_id)
   }
   return ids.length > 0

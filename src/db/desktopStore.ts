@@ -1,6 +1,7 @@
 import { appendCrashLog } from '../lib/crashLog'
 import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
 import { workspaceFolderName } from '../lib/workspaces'
+import { tr } from '../lib/i18n/tr'
 
 /** Tauri IPC without importing `@tauri-apps/api` (keeps Vite/browser recoverable). */
 type TauriInternals = {
@@ -29,7 +30,7 @@ async function invokeDesktop<T>(
 ): Promise<T> {
   const internals = getTauriInternals()
   if (!internals) {
-    throw new Error(`Tauri IPC unavailable for command: ${cmd}`)
+    throw new Error(tr('Tauri IPC unavailable for command: {0}', cmd))
   }
   return internals.invoke<T>(cmd, args)
 }
@@ -83,7 +84,7 @@ export async function deleteDesktopVault(workspaceId: string): Promise<void> {
     void logDesktopError('delete_db_dump', err)
     throw err instanceof Error
       ? err
-      : new Error('Failed to delete desktop vault')
+      : new Error(tr('Failed to delete desktop vault'))
   }
 }
 
@@ -116,7 +117,7 @@ export async function saveExportFile(
   content: string,
 ): Promise<string> {
   if (!isDesktopApp()) {
-    throw new Error('Desktop export path unavailable in browser')
+    throw new Error(tr('Desktop export path unavailable in browser'))
   }
   try {
     return await invokeDesktop<string>('save_export_file', {
@@ -125,7 +126,7 @@ export async function saveExportFile(
     })
   } catch (err) {
     void logDesktopError('save_export_file', err)
-    throw err instanceof Error ? err : new Error('Failed to save export file')
+    throw err instanceof Error ? err : new Error(tr('Failed to save export file'))
   }
 }
 
@@ -142,7 +143,7 @@ export async function saveBackupFile(input: {
   keep: number
 }): Promise<string> {
   if (!isDesktopApp()) {
-    throw new Error('Automatic backup needs the desktop app')
+    throw new Error(tr('Automatic backup needs the desktop app'))
   }
   try {
     return await invokeDesktop<string>('save_backup_file', {
@@ -157,7 +158,7 @@ export async function saveBackupFile(input: {
     void logDesktopError('save_backup_file', err)
     throw err instanceof Error
       ? err
-      : new Error(typeof err === 'string' ? err : 'Backup failed')
+      : new Error(typeof err === 'string' ? err : tr('Backup failed'))
   }
 }
 
@@ -279,7 +280,7 @@ export async function revealInFolder(path: string): Promise<void> {
   } catch (err) {
     console.error('TWICE: failed to reveal path', err)
     void logDesktopError('reveal_path', err)
-    throw err instanceof Error ? err : new Error('Failed to open path')
+    throw err instanceof Error ? err : new Error(tr('Failed to open path'))
   }
 }
 
@@ -296,7 +297,7 @@ export async function openExternalUrl(url: string): Promise<void> {
   } catch (err) {
     console.error('TWICE: failed to open url', err)
     void logDesktopError('open_url', err)
-    throw err instanceof Error ? err : new Error('Failed to open URL')
+    throw err instanceof Error ? err : new Error(tr('Failed to open URL'))
   }
 }
 
@@ -310,12 +311,12 @@ export async function openVaultDocument(input: {
   docId?: string
 }): Promise<string> {
   if (!isDesktopApp()) {
-    throw new Error('Desktop document open unavailable in browser')
+    throw new Error(tr('Desktop document open unavailable in browser'))
   }
   const filename = input.filename.trim() || 'document'
   const contentB64 = input.contentB64.trim()
   if (!contentB64) {
-    throw new Error('Empty document content')
+    throw new Error(tr('Empty document content'))
   }
   try {
     return await invokeDesktop<string>('open_vault_document', {
@@ -326,7 +327,7 @@ export async function openVaultDocument(input: {
   } catch (err) {
     console.error('TWICE: failed to open vault document', err)
     void logDesktopError('open_vault_document', err)
-    throw err instanceof Error ? err : new Error('Failed to open document')
+    throw err instanceof Error ? err : new Error(tr('Failed to open document'))
   }
 }
 

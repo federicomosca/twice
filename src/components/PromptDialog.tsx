@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n/tr'
 import { useEffect, type ReactNode } from 'react'
 
 type Props = {
@@ -17,8 +18,8 @@ type Props = {
 export function PromptDialog({
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = tr('Confirm'),
+  cancelLabel = tr('Cancel'),
   canConfirm,
   onConfirm,
   onCancel,

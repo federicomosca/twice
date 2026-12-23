@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   workspaceName: string
@@ -67,15 +68,15 @@ export function DeleteWorkspaceDialog({
         }}
       >
         <h2 id="delete-workspace-title">
-          {`Delete vault “${workspaceName}”?`}
+          {tr('Delete vault “{0}”?', workspaceName)}
         </h2>
         <p id="delete-workspace-body" className="confirm-message">
           {encrypted
-            ? 'This permanently removes this encrypted local vault and all data in it. Enter the vault name and encryption password to confirm. There is no recovery without the password.'
-            : 'This permanently removes this local vault and all data in it. Type the vault name to confirm. This cannot be undone.'}
+            ? tr('This permanently removes this encrypted local vault and all data in it. Enter the vault name and encryption password to confirm. There is no recovery without the password.')
+            : tr('This permanently removes this local vault and all data in it. Type the vault name to confirm. This cannot be undone.')}
         </p>
         <label>
-          <span>{`Type “${workspaceName}” to confirm`}</span>
+          <span>{tr('Type “{0}” to confirm', workspaceName)}</span>
           <input
             ref={nameRef}
             type="text"
@@ -88,7 +89,7 @@ export function DeleteWorkspaceDialog({
         </label>
         {encrypted ? (
           <label>
-            <span>Encryption password</span>
+            <span>{tr('Encryption password')}</span>
             <input
               type="password"
               autoComplete="off"
@@ -110,11 +111,9 @@ export function DeleteWorkspaceDialog({
             className="ghost"
             disabled={busy}
             onClick={onCancel}
-          >
-            Cancel
-          </button>
+          >{tr('Cancel')}</button>
           <button type="submit" className="danger" disabled={!canSubmit}>
-            {busy ? 'Deleting…' : 'Delete'}
+            {busy ? tr('Deleting…') : tr('Delete')}
           </button>
         </div>
       </form>

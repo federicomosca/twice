@@ -114,6 +114,17 @@ export function logActivity(kind: string, itemId: string | null, detail = ''): v
   persistDatabase()
 }
 
+/** The “In progress” Item whose time record is the most recent. */
+export function lastWorkedItemId(): string | null {
+  const rows = allRows(
+    `SELECT i.id AS id FROM time_entries t
+     JOIN items i ON i.id = t.item_id
+     WHERE i.status = 'in_progress'
+     ORDER BY datetime(COALESCE(t.ended_at, t.started_at)) DESC LIMIT 1`,
+  )
+  return rows[0] ? String(rows[0].id) : null
+}
+
 export function getRunningTimer(subject: TimeSubject): TimeEntry | null {
   const { clause, params } = subjectMatchSql(subject)
   const rows = allRows(

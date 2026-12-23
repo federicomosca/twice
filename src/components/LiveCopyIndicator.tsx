@@ -7,6 +7,7 @@ import {
   type LiveCopyStatus,
 } from '../db/liveCopy'
 import { formatDateTime, formatLocalDate, parseStoredDate } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
 
 export function useLiveCopyStatus(): LiveCopyStatus {
   return useSyncExternalStore(subscribeLiveCopy, getLiveCopyStatus)
@@ -26,9 +27,9 @@ export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
   if (!status.enabled) return null
   const state = status.lastError ? 'failed' : status.waiting ? 'waiting' : 'ok'
   const title = {
-    failed: `The live backup is not up to date: ${status.lastError}`,
-    waiting: 'The latest changes are saved on this PC and will be copied shortly',
-    ok: 'The live backup has all your changes',
+    failed: tr('The live backup is not up to date: {0}', status.lastError),
+    waiting: tr('The latest changes are saved on this PC and will be copied shortly'),
+    ok: tr('The live backup has all your changes'),
   }[state]
   return (
     <button
@@ -39,11 +40,11 @@ export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
     >
       <span className="live-copy-dot" aria-hidden />
       <span>
-        {state === 'failed' ? 'Copy failed · ' : null}
+        {state === 'failed' ? tr('Copy failed · ') : null}
         {status.lastCopyAt
-          ? `Last copy: ${liveCopyTime(status.lastCopyAt)}`
-          : 'No copy yet'}
-        {state === 'waiting' ? ' · updating soon' : null}
+          ? tr('Last copy: {0}', liveCopyTime(status.lastCopyAt))
+          : tr('No copy yet')}
+        {state === 'waiting' ? tr(' · updating soon') : null}
       </span>
     </button>
   )
@@ -67,21 +68,14 @@ export function LiveCopyErrorBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="save-error" role="alert">
       <div className="save-error-text">
-        <strong>The live backup is not up to date.</strong> Your changes are saved
-        on this PC.{' '}
-        {lastCopyAt ? `Last copy: ${liveCopyTime(lastCopyAt)}. ` : null}
-        TWICE keeps trying every minute.
-        <span className="save-error-detail">{lastError}</span>
+        <strong>{tr('The live backup is not up to date.')}</strong>{tr(' Your changes are saved on this PC.')}{' '}
+        {lastCopyAt ? tr('Last copy: {0}. ', liveCopyTime(lastCopyAt)) : null}{tr('TWICE keeps trying every minute.')}<span className="save-error-detail">{lastError}</span>
       </div>
       <button type="button" disabled={busy} onClick={() => void retry()}>
-        {busy ? 'Copying…' : 'Try again'}
+        {busy ? tr('Copying…') : tr('Try again')}
       </button>
-      <button type="button" className="ghost" onClick={onOpen}>
-        Settings
-      </button>
-      <button type="button" className="ghost" onClick={() => setHidden(true)}>
-        Hide
-      </button>
+      <button type="button" className="ghost" onClick={onOpen}>{tr('Settings')}</button>
+      <button type="button" className="ghost" onClick={() => setHidden(true)}>{tr('Hide')}</button>
     </div>
   )
 }

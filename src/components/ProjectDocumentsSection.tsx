@@ -8,6 +8,7 @@ import {
 import type { ProjectDocument } from '../db/types'
 import { isDesktopApp, openVaultDocument } from '../db/desktopStore'
 import { IconPlus, IconTrash } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   projectId: string
@@ -62,7 +63,7 @@ async function openDocument(
   onFlash?: (message: string) => void,
 ): Promise<void> {
   if (!doc.content_b64.trim()) {
-    onFlash?.('Document has no content')
+    onFlash?.(tr('Document has no content'))
     return
   }
   if (!isDesktopApp()) {
@@ -77,7 +78,7 @@ async function openDocument(
     })
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
-    onFlash?.(detail || 'Could not open document')
+    onFlash?.(detail || tr('Could not open document'))
   }
 }
 
@@ -111,7 +112,7 @@ export function ProjectDocumentsSection({
     for (const file of Array.from(files)) {
       if (file.size > MAX_PROJECT_DOCUMENT_BYTES) {
         onFlash?.(
-          `“${file.name}” is too large (max ${Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))} MB)`,
+          tr('“{0}” is too large (max {1} MB)', file.name, Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
         )
         continue
       }
@@ -128,7 +129,7 @@ export function ProjectDocumentsSection({
         imported += 1
       } catch (err) {
         const detail = err instanceof Error ? err.message : String(err)
-        onFlash?.(detail || `Could not import “${file.name}”`)
+        onFlash?.(detail || tr('Could not import “{0}”', file.name))
       }
     }
     if (inputRef.current) inputRef.current.value = ''
@@ -136,24 +137,22 @@ export function ProjectDocumentsSection({
       bump()
       onFlash?.(
         imported === 1
-          ? 'Document imported (local)'
-          : `${imported} documents imported (local)`,
+          ? tr('Document imported (local)')
+          : tr('{0} documents imported (local)', imported),
       )
     }
   }
 
   return (
-    <section className="moc-section project-docs-section" aria-label="Documents">
+    <section className="moc-section project-docs-section" aria-label={tr('Documents')}>
       <div className="section-head">
-        <h2>Documents</h2>
+        <h2>{tr('Documents')}</h2>
         <button
           type="button"
           className="add-action"
           onClick={() => inputRef.current?.click()}
         >
-          <IconPlus className="kind-icon" />
-          Import
-        </button>
+          <IconPlus className="kind-icon" />{tr('Import')}</button>
         <input
           ref={inputRef}
           type="file"
@@ -162,11 +161,9 @@ export function ProjectDocumentsSection({
           onChange={(e) => void onPickFiles(e.target.files)}
         />
       </div>
-      <p className="empty-hint project-docs-hint">
-        Stored inside the vault, never uploaded (max 5 MB each). Large files make saves and backups heavier: for big ones, keep them in a folder and note the path here.
-      </p>
+      <p className="empty-hint project-docs-hint">{tr('Stored inside the vault, never uploaded (max 5 MB each). Large files make saves and backups heavier: for big ones, keep them in a folder and note the path here.')}</p>
       {docs.length === 0 ? (
-        <p className="empty-hint">No documents imported yet.</p>
+        <p className="empty-hint">{tr('No documents imported yet.')}</p>
       ) : (
         <ul className="project-docs-list">
           {docs.map((doc) => (
@@ -175,7 +172,7 @@ export function ProjectDocumentsSection({
                 type="button"
                 className="project-doc-open"
                 onClick={() => void openDocument(doc, onFlash)}
-                title="Open with default app"
+                title={tr('Open with default app')}
               >
                 <strong>{doc.name}</strong>
                 <span className="muted small">{formatSize(doc.size_bytes)}</span>
@@ -183,8 +180,8 @@ export function ProjectDocumentsSection({
               <button
                 type="button"
                 className="ghost danger icon-action"
-                title="Delete"
-                aria-label={`Delete ${doc.name}`}
+                title={tr('Delete')}
+                aria-label={tr('Delete {0}', doc.name)}
                 onClick={() => {
                   deleteProjectDocument(doc.id)
                   bump()

@@ -1,5 +1,6 @@
 import { flushPersist, getPersistError, persistDatabase } from './client'
 import { clearOpenedDocuments } from './desktopStore'
+import { tr } from '../lib/i18n/tr'
 
 /**
  * Save, then reload the page: the key and every decrypted row leave memory and
@@ -12,7 +13,7 @@ export async function lockVault(): Promise<void> {
   persistDatabase()
   await flushPersist()
   const error = getPersistError()
-  if (error) throw new Error(`Not locked, changes are not saved: ${error}`)
+  if (error) throw new Error(tr('Not locked, changes are not saved: {0}', error))
   await clearOpenedDocuments()
   window.location.reload()
 }

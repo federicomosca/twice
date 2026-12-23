@@ -1,3 +1,4 @@
+import { tr } from './i18n/tr'
 /** Keyboard shortcuts: defaults plus the user's own bindings (machine-local). */
 
 export const SHORTCUT_ACTIONS = [
@@ -5,11 +6,12 @@ export const SHORTCUT_ACTIONS = [
   { id: 'newItem', label: 'New Item', keys: 'Alt+I', group: 'app' },
   { id: 'newAccount', label: 'New account', keys: 'Alt+A', group: 'app' },
   { id: 'pickup', label: 'Pickup', keys: 'Alt+P', group: 'app' },
-  { id: 'sal', label: 'Today’s SAL', keys: 'Alt+S', group: 'app' },
+  { id: 'sal', label: 'Today’s Progress', keys: 'Alt+S', group: 'app' },
   { id: 'learn', label: 'Learn', keys: 'Alt+L', group: 'app' },
   { id: 'notes', label: 'Notes', keys: 'Alt+N', group: 'app' },
   { id: 'calendar', label: 'Calendar', keys: 'Alt+C', group: 'app' },
   { id: 'time', label: 'Time', keys: 'Alt+T', group: 'app' },
+  { id: 'goToTimer', label: 'Go to timer', keys: 'Alt+R', group: 'app' },
   { id: 'quickSwitcher', label: 'Quick switcher', keys: 'Alt+E', group: 'app' },
   { id: 'back', label: 'Back', keys: 'Alt+ArrowLeft', group: 'app' },
   { id: 'forward', label: 'Forward', keys: 'Alt+ArrowRight', group: 'app' },
@@ -53,10 +55,10 @@ export function comboFromEvent(e: KeyLike): string | null {
 /** Why a combination cannot be assigned, or null if it can. */
 export function reservedReason(combo: string): string | null {
   if (combo.startsWith('Ctrl+Alt+')) {
-    return 'Ctrl+Alt is AltGr on many keyboards: it types symbols.'
+    return tr('Ctrl+Alt is AltGr on many keyboards: it types symbols.')
   }
-  if (/^Ctrl\+[ACVXYZ]$/.test(combo)) return 'Used for copy, paste and undo.'
-  if (combo === 'Alt+F4') return 'Closes the window.'
+  if (/^Ctrl\+[ACVXYZ]$/.test(combo)) return tr('Used for copy, paste and undo.')
+  if (combo === 'Alt+F4') return tr('Closes the window.')
   return null
 }
 

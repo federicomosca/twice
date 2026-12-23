@@ -22,7 +22,7 @@ import {
 import {
   formatDate,
   formatLocalDay,
-  MONTH_ABBR,
+  monthAbbr,
 } from '../lib/formatDate'
 import { isTemaListPriorityActive } from '../lib/itemStatus'
 import { getWorkspaceEntityConfig } from '../db/queries'
@@ -31,6 +31,7 @@ import { IconItem, IconPlus, IconTema } from './KindIcons'
 import { ListPriorityMark } from './PriorityMark'
 import { OfficeArrivalDialog } from './OfficeArrivalDialog'
 import { StatusMark } from './StatusMark'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   tree: TreeAccount[]
@@ -85,7 +86,7 @@ function shiftMonth(anchor: string, delta: number): string {
 
 function monthLabel(anchor: string): string {
   const d = parseYmd(monthAnchor(anchor))
-  const mon = MONTH_ABBR[d.getMonth()] ?? 'jan'
+  const mon = monthAbbr(d.getMonth())
   return `${d.getFullYear()} ${mon}`
 }
 
@@ -306,10 +307,8 @@ export function CalendarView({
     <div className="pane calendar-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>Calendar</h1>
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Calendar')}</h1>
         </div>
       </header>
 
@@ -318,7 +317,7 @@ export function CalendarView({
           <button
             type="button"
             className="ghost time-nav-btn"
-            aria-label="Previous month"
+            aria-label={tr('Previous month')}
             onClick={() => {
               setAnchor(shiftMonth(anchor, -1))
               setSelectedDay(null)
@@ -330,7 +329,7 @@ export function CalendarView({
           <button
             type="button"
             className="ghost time-nav-btn"
-            aria-label="Next month"
+            aria-label={tr('Next month')}
             onClick={() => {
               setAnchor(shiftMonth(anchor, 1))
               setSelectedDay(null)
@@ -347,11 +346,9 @@ export function CalendarView({
               setAnchor(monthAnchor(today))
               setSelectedDay(today)
             }}
-          >
-            Today
-          </button>
+          >{tr('Today')}</button>
           <label className="time-specific">
-            <span className="muted small">Month</span>
+            <span className="muted small">{tr('Month')}</span>
             <input
               type="month"
               value={anchor.slice(0, 7)}
@@ -369,11 +366,11 @@ export function CalendarView({
       <div className="cal-grid-head" aria-hidden>
         {WEEKDAYS.map((d) => (
           <span key={d} className="cal-grid-head-cell">
-            {d}
+            {tr(d)}
           </span>
         ))}
       </div>
-      <div className="cal-grid" role="grid" aria-label="Calendar">
+      <div className="cal-grid" role="grid" aria-label={tr('Calendar')}>
         {cells.map((cell) => {
           const list = byDay.get(cell.day) ?? []
           const markers = officeByDay.get(cell.day) ?? []
@@ -391,7 +388,7 @@ export function CalendarView({
               }
               aria-label={
                 hasContent
-                  ? `${formatDate(cell.day)}, ${list.length} dated${markers.length ? `, office ${markers.map((m) => m.kind).join(' ')}` : ''}`
+                  ? tr('{0}, {1} dated{2}', formatDate(cell.day), list.length, markers.length ? tr(', office {0}', markers.map((m) => m.kind).join(' ')) : '')
                   : formatDate(cell.day)
               }
             >
@@ -401,7 +398,7 @@ export function CalendarView({
                   {markers.map((m) => (
                     <li key={`${m.kind}-${m.officeDay.day}`}>
                       <span className={`cal-office-tag ${m.kind}`}>
-                        {m.kind === 'arrival' ? 'In' : 'Out'}{' '}
+                        {m.kind === 'arrival' ? tr('In') : tr('Out')}{' '}
                         {formatClock(m.at)}
                       </span>
                     </li>
@@ -450,12 +447,12 @@ export function CalendarView({
         })}
       </div>
 
-      <section className="cal-day-list" aria-label="Day details">
+      <section className="cal-day-list" aria-label={tr('Day details')}>
         <div className="cal-day-list-head">
           <strong>
             {selectedDay
               ? formatDate(selectedDay)
-              : `${monthLabel(anchor)} · ${monthDated.length} dated`}
+              : tr('{0} · {1} dated', monthLabel(anchor), monthDated.length)}
           </strong>
           {selectedDay ? (
             <div className="cal-day-head-actions">
@@ -464,24 +461,18 @@ export function CalendarView({
                 className="add-inline add-action"
                 onClick={() => onCreateTema(selectedDay)}
               >
-                <IconPlus className="kind-icon" />
-                New Topic
-              </button>
+                <IconPlus className="kind-icon" />{tr('New Topic')}</button>
               <button
                 type="button"
                 className="add-inline add-action"
                 onClick={() => onCreateItem(selectedDay)}
               >
-                <IconPlus className="kind-icon" />
-                New Item
-              </button>
+                <IconPlus className="kind-icon" />{tr('New Item')}</button>
               <button
                 type="button"
                 className="linkish"
                 onClick={() => setSelectedDay(null)}
-              >
-                Clear
-              </button>
+              >{tr('Clear')}</button>
             </div>
           ) : null}
         </div>
@@ -489,7 +480,7 @@ export function CalendarView({
         {selectedDay ? (
           <div className="cal-office-panel">
             <div className="cal-office-row">
-              <strong>Office</strong>
+              <strong>{tr('Office')}</strong>
               <div className="cal-office-actions">
                 {selectedOffice ? (
                   <>
@@ -497,9 +488,7 @@ export function CalendarView({
                       type="button"
                       className="ghost small"
                       onClick={() => setEditOpen(true)}
-                    >
-                      Edit arrival
-                    </button>
+                    >{tr('Edit arrival')}</button>
                     <button
                       type="button"
                       className="ghost small"
@@ -507,30 +496,26 @@ export function CalendarView({
                         deleteOfficeDay(selectedOffice.day)
                         onChanged?.()
                       }}
-                    >
-                      Clear
-                    </button>
+                    >{tr('Clear')}</button>
                   </>
                 ) : (
                   <button
                     type="button"
                     className="ghost small"
                     onClick={() => setEditOpen(true)}
-                  >
-                    Set arrival
-                  </button>
+                  >{tr('Set arrival')}</button>
                 )}
               </div>
             </div>
             {selectedOffice ? (
               <ul className="cal-office-detail">
                 <li>
-                  <span className="cal-office-tag arrival">Arrival</span>
+                  <span className="cal-office-tag arrival">{tr('Arrival')}</span>
                   <span>{formatOfficeDateTime(selectedOffice.arrived_at)}</span>
                 </li>
                 {selectedLeave ? (
                   <li>
-                    <span className="cal-office-tag leave">Expected leave</span>
+                    <span className="cal-office-tag leave">{tr('Expected leave')}</span>
                     <span>{formatOfficeDateTime(selectedLeave)}</span>
                     {dayOfLocalDateTime(selectedLeave) !== selectedDay ? (
                       <span className="muted small">
@@ -545,31 +530,28 @@ export function CalendarView({
                 {selectedMarkers.map((m) => (
                   <li key={`${m.kind}-${m.officeDay.day}`}>
                     <span className={`cal-office-tag ${m.kind}`}>
-                      {m.kind === 'arrival' ? 'Arrival' : 'Expected leave'}
+                      {m.kind === 'arrival' ? tr('Arrival') : tr('Expected leave')}
                     </span>
                     <span>{formatOfficeDateTime(m.at)}</span>
                     {m.kind === 'leave' && m.officeDay.day !== selectedDay ? (
-                      <span className="muted small">
-                        (from {m.officeDay.day})
+                      <span className="muted small">{tr('(from ')}{m.officeDay.day})
                       </span>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="muted small">No office arrival for this day.</p>
+              <p className="muted small">{tr('No office arrival for this day.')}</p>
             )}
-            <p className="muted small cal-office-hint">
-              Leave = arrival + 9 hours · Calendar marker only (no time track).
-            </p>
+            <p className="muted small cal-office-hint">{tr('Leave = arrival + 9 hours · Calendar marker only (no time track).')}</p>
           </div>
         ) : null}
 
         {dayList.length === 0 ? (
           <p className="empty-hint">
             {selectedDay
-              ? 'No Topics or Items dated on this day.'
-              : 'No Topics or Items with dates in this month.'}
+              ? tr('No Topics or Items dated on this day.')
+              : tr('No Topics or Items with dates in this month.')}
           </p>
         ) : (
           <ul className="moc-items flat cal-tema-list">
@@ -628,9 +610,9 @@ export function CalendarView({
 
       {editOpen && selectedDay ? (
         <OfficeArrivalDialog
-          title={selectedOffice ? 'Edit office arrival' : 'Set office arrival'}
-          lead="Saved as a Calendar marker. Expected leave is arrival + 9 hours — not a time-track entry."
-          confirmLabel="Save"
+          title={selectedOffice ? tr('Edit office arrival') : tr('Set office arrival')}
+          lead={tr('Saved as a Calendar marker. Expected leave is arrival + 9 hours — not a time-track entry.')}
+          confirmLabel={tr('Save')}
           initialArrivedAt={
             selectedOffice?.arrived_at ??
             `${selectedDay}T${defaultOfficeArrival().slice(11)}`

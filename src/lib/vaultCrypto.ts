@@ -1,3 +1,4 @@
+import { tr } from './i18n/tr'
 /**
  * Local vault at-rest encryption: WebCrypto PBKDF2-SHA256 + AES-GCM-256.
  * (Argon2id is not available in browsers without a heavy WASM dep; PBKDF2 is the light path.)
@@ -134,7 +135,7 @@ export function parseEncryptedVaultBlob(text: string): EncryptedVaultBlob {
     typeof data.iv !== 'string' ||
     typeof data.ciphertext !== 'string'
   ) {
-    throw new Error('Invalid encrypted vault file')
+    throw new Error(tr('Invalid encrypted vault file'))
   }
   return data
 }
@@ -215,7 +216,7 @@ async function aesGcmDecrypt(
 export async function createCryptoFromPassword(
   password: string,
 ): Promise<{ meta: VaultCryptoMeta; key: CryptoKey }> {
-  if (!password) throw new Error('Password is required')
+  if (!password) throw new Error(tr('Password is required'))
   const salt = randomBytes(16)
   const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
   const enc = new TextEncoder()
@@ -296,7 +297,7 @@ export async function decryptBlobWithPassword(
   const blob = parseEncryptedVaultBlob(text)
   const meta = metaFromEncryptedBlob(blob)
   const key = await unlockWithPassword(password, meta)
-  if (!key) throw new Error('Wrong password')
+  if (!key) throw new Error(tr('Wrong password'))
   const plaintextB64 = await decryptEncryptedDump(text, key)
   return { plaintextB64, meta, key }
 }

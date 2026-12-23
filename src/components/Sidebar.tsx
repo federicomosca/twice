@@ -12,8 +12,6 @@ import type {
   TreeProject,
   WorkspaceSettings,
 } from '../db/types'
-import type { WorkspaceMeta } from '../lib/workspaces'
-import type { WorkspaceMode } from '../lib/workspaceModePref'
 import {
   DEFAULT_WORKSPACE_SETTINGS,
   workspaceShowsAccountsNav,
@@ -45,6 +43,7 @@ import {
 } from './KindIcons'
 import { BrandMark } from './BrandMark'
 import { LiveCopyIndicator } from './LiveCopyIndicator'
+import { RailVaultPicker } from './RailVaultPicker'
 import { ShellTimer } from './ShellTimer'
 import { ListPriorityMark } from './PriorityMark'
 import { useI18n } from '../hooks/useI18n'
@@ -55,6 +54,7 @@ import {
   temaStatusRowClass,
 } from '../lib/itemStatus'
 import { compareTemiInProject } from '../lib/itemSort'
+import { tr } from '../lib/i18n/tr'
 
 type FlatProject = TreeProject
 
@@ -87,16 +87,15 @@ type Props = {
   onUpdateAvailableClick?: () => void
   /** Active vault settings — gates additional nav + accounts tree. */
   workspaceSettings?: WorkspaceSettings
-  workspaceMode?: WorkspaceMode
-  workspaces?: WorkspaceMeta[]
-  activeWorkspaceId?: string
-  onSwitchWorkspace?: (id: string) => void
-  /** Multi picklist “+ New workspace”. */
-  onCreateWorkspace?: () => void
+  /** Vault picker; `vaults` is set only when there can be more than one. */
+  vaults?: { id: string; name: string }[]
+  activeVaultId?: string
+  vaultBusy?: boolean
+  onSwitchVault?: (id: string) => void
+  onCreateVault?: () => void
   onToggleCollapse?: () => void
-  /** Icons only: no project tree, no vault picker. */
+  /** Icons only: no project tree. */
   rail?: boolean
-  workspaceBusy?: boolean
   /** Refresh the app after the shell timer changes data. */
   onTimerChanged?: () => void
   /** “Keep core features only”: additional nav tiles are removed, not greyed. */
@@ -104,7 +103,7 @@ type Props = {
   onFlash?: (message: string, openPath?: string) => void
 }
 
-const WORKSPACE_PICK_NEW = '__new__'
+const NEW_VAULT = '__new__'
 
 type DragPayload =
   | { kind: 'tema'; id: string }
@@ -256,7 +255,7 @@ function ProjectBranch({
         <button
           type="button"
           className="ghost tiny twisty"
-          title={projectOpen ? 'Collapse' : 'Expand'}
+          title={projectOpen ? tr('Collapse') : tr('Expand')}
           onClick={() => toggle(project.id)}
         >
           <Chevron open={projectOpen} />
@@ -272,8 +271,8 @@ function ProjectBranch({
         <button
           type="button"
           className="ghost tiny"
-          title="New topic"
-          aria-label="New topic"
+          title={tr('New topic')}
+          aria-label={tr('New topic')}
           data-tour="new-tema"
           onClick={() => onCreateTema(project.id)}
         >
@@ -300,7 +299,7 @@ function ProjectBranch({
                   <button
                     type="button"
                     className="ghost tiny twisty"
-                    title={temaOpen ? 'Collapse' : 'Expand'}
+                    title={temaOpen ? tr('Collapse') : tr('Expand')}
                     onClick={() => toggle(tema.id)}
                   >
                     <Chevron open={temaOpen} />
@@ -327,8 +326,8 @@ function ProjectBranch({
                   <button
                     type="button"
                     className="ghost tiny"
-                    title="New Item"
-                    aria-label="New Item"
+                    title={tr('New Item')}
+                    aria-label={tr('New Item')}
                     onClick={() => onCreateItem(project.id, tema.id)}
                   >
                     <IconPlus className="kind-icon" />
@@ -377,13 +376,13 @@ function ProjectBranch({
               <span className="tree-row-spacer" aria-hidden />
               <span className="tree-btn cluster tree-loose-label">
                 <IconQuickItems className="kind-icon" />
-                <span className="tree-label">Quick Items</span>
+                <span className="tree-label">{tr('Quick Items')}</span>
               </span>
               <button
                 type="button"
                 className="ghost tiny"
-                title="New Quick Item"
-                aria-label="New Quick Item"
+                title={tr('New Quick Item')}
+                aria-label={tr('New Quick Item')}
                 onClick={() => onCreateItem(project.id, null)}
               >
                 <IconPlus className="kind-icon" />
@@ -438,17 +437,16 @@ export function Sidebar({
   updateAvailableVersion,
   onUpdateAvailableClick,
   workspaceSettings = DEFAULT_WORKSPACE_SETTINGS,
-  workspaceMode = 'single',
-  workspaces = [],
-  activeWorkspaceId,
-  onSwitchWorkspace,
-  onCreateWorkspace,
+  vaults,
+  activeVaultId,
+  vaultBusy = false,
+  onSwitchVault,
+  onCreateVault,
   onToggleCollapse,
   rail = false,
   onTimerChanged,
   onFlash,
   coreOnly = false,
-  workspaceBusy = false,
 }: Props) {
   const { t } = useI18n()
   /** Only explicitly true ids are open — default / missing = collapsed (startup safe). */
@@ -457,11 +455,6 @@ export function Sidebar({
   const accountsEnabled = workspaceSettings.accounts_enabled
   const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
   const showAccountsNav = workspaceShowsAccountsNav(workspaceSettings)
-  const showMultiPick =
-    workspaceMode === 'multi' &&
-    workspaces.length > 0 &&
-    Boolean(onSwitchWorkspace || onCreateWorkspace)
-
   const allProjects = useMemo(
     () => [...tree.flatMap((account) => account.projects), ...unassignedProjects],
     [tree, unassignedProjects],
@@ -631,42 +624,12 @@ export function Sidebar({
               type="button"
               className="nav-icon-btn"
               onClick={onToggleCollapse}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
+              title={tr('Collapse sidebar')}
+              aria-label={tr('Collapse sidebar')}
               aria-expanded
             >
               <IconSidebarToggle />
             </button>
-          ) : null}
-          {showMultiPick ? (
-            <select
-              className="brand-workspace-select"
-              value={activeWorkspaceId ?? workspaces[0]?.id ?? ''}
-              disabled={workspaceBusy}
-              aria-label={t('nav.workspacePick')}
-              title={t('nav.workspacePick')}
-              onChange={(e) => {
-                const id = e.target.value
-                if (id === WORKSPACE_PICK_NEW) {
-                  onCreateWorkspace?.()
-                  e.target.value =
-                    activeWorkspaceId ?? workspaces[0]?.id ?? ''
-                  return
-                }
-                if (id) onSwitchWorkspace?.(id)
-              }}
-            >
-              {workspaces.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-              {onCreateWorkspace ? (
-                <option value={WORKSPACE_PICK_NEW}>
-                  {t('nav.workspaceAdd')}
-                </option>
-              ) : null}
-            </select>
           ) : null}
         </div>
         <div className="brand-nav">
@@ -675,8 +638,8 @@ export function Sidebar({
               type="button"
               className="nav-icon-btn update-available-btn"
               onClick={onUpdateAvailableClick}
-              title={`Update available: v${updateAvailableVersion}`}
-              aria-label={`Update available: version ${updateAvailableVersion}`}
+              title={tr('Update available: v{0}', updateAvailableVersion)}
+              aria-label={tr('Update available: version {0}', updateAvailableVersion)}
             >
               <IconUpdateAvailable />
             </button>
@@ -716,6 +679,42 @@ export function Sidebar({
         </div>
       </div>
 
+      {vaults && rail ? (
+        <RailVaultPicker
+          vaults={vaults}
+          activeId={activeVaultId}
+          busy={vaultBusy}
+          label={t('nav.workspacePick')}
+          createLabel={t('nav.workspaceAdd')}
+          onSwitch={onSwitchVault}
+          onCreate={onCreateVault}
+        />
+      ) : null}
+      {vaults && !rail ? (
+        <label className="sidebar-vault">
+          <span className="sidebar-vault-caption">{tr('Vault')}</span>
+          <select
+            className="sidebar-vault-select"
+            value={activeVaultId}
+            disabled={vaultBusy}
+            aria-label={t('nav.workspacePick')}
+            title={t('nav.workspacePick')}
+            onChange={(e) => {
+              // Controlled: it keeps showing the open vault until the switch.
+              if (e.target.value === NEW_VAULT) onCreateVault?.()
+              else onSwitchVault?.(e.target.value)
+            }}
+          >
+            {vaults.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+            <option value={NEW_VAULT}>{t('nav.workspaceAdd')}</option>
+          </select>
+        </label>
+      ) : null}
+
       {workspaceSettings.show_time_tracking ? (
         <div className="sidebar-timer">
           <ShellTimer
@@ -732,7 +731,7 @@ export function Sidebar({
       <div
         className={`sidebar-nav-grid${coreOnly ? ' core-only' : ''}`}
         role="navigation"
-        aria-label="Primary"
+        aria-label={tr('Primary')}
       >
         {/*
           3×3 Home shortcuts
@@ -823,8 +822,8 @@ export function Sidebar({
                 type="button"
                 className="ghost tiny-icon"
                 onClick={collapseAll}
-                title="Collapse all"
-                aria-label="Collapse all"
+                title={tr('Collapse all')}
+                aria-label={tr('Collapse all')}
               >
                 <IconCollapse className="toolbar-icon" />
               </button>
@@ -832,8 +831,8 @@ export function Sidebar({
                 type="button"
                 className="ghost tiny-icon"
                 onClick={expandAll}
-                title="Expand all"
-                aria-label="Expand all"
+                title={tr('Expand all')}
+                aria-label={tr('Expand all')}
               >
                 <IconExpand className="toolbar-icon" />
               </button>
@@ -862,7 +861,7 @@ export function Sidebar({
             {hotProjects.length > 0 && (
               <div className="tree-account-group tree-hot-group">
                 <div className="tree-account-heading tree-hot-heading">
-                  <span className="tree-account-heading-label">HOT</span>
+                  <span className="tree-account-heading-label">{tr('HOT')}</span>
                 </div>
                 {hotProjects.map((project) => (
                   <ProjectBranch
@@ -929,7 +928,7 @@ export function Sidebar({
                 {accountsEnabled ? (
                   <div className="tree-account-heading">
                     <IconProject className="kind-icon tree-account-heading-icon" />
-                    <span className="tree-account-heading-label">No account</span>
+                    <span className="tree-account-heading-label">{tr('No account')}</span>
                   </div>
                 ) : null}
                 {unassignedNonHot.map((project) => (
@@ -956,9 +955,7 @@ export function Sidebar({
               type="button"
               className={`tree-archive-link ${isSel('archive') ? 'active' : ''}`}
               onClick={() => onSelect({ kind: 'archive' })}
-            >
-              Archive
-            </button>
+            >{tr('Archive')}</button>
           </nav>
       <LiveCopyIndicator
         onOpen={() => onSelect({ kind: 'workspace-settings' })}

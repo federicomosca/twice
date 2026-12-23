@@ -1,4 +1,8 @@
-import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js'
+import initSqlJs, {
+  type Database,
+  type SqlJsStatic,
+  type SqlValue,
+} from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import {
   DEFAULT_WORKSPACE_ID,
@@ -48,6 +52,7 @@ import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
 import { loadTimeTrackingUiPref } from '../lib/timeTrackingUiPref'
 import { SCHEMA_SQL } from './schema'
 import { seedDatabase } from './seed'
+import { tr } from '../lib/i18n/tr'
 
 /** user_version ≥ 1: office_days.arrived_at is local wall clock (not UTC-shifted). */
 const OFFICE_ARRIVAL_WALL_CLOCK_USER_VERSION = 1
@@ -150,7 +155,7 @@ function openDump(sql: SqlJsStatic, b64: string): Database {
   try {
     const bytes = base64ToUint8(b64.replace(/\s+/g, ''))
     // sql.js turns an empty buffer into a new, empty database.
-    if (bytes.length === 0) throw new Error('the file is empty')
+    if (bytes.length === 0) throw new Error(tr('the file is empty'))
     database = new sql.Database(bytes)
     // SQLite reads lazily: the first query is what detects a damaged file.
     database.exec('SELECT count(*) FROM sqlite_master')
@@ -2022,7 +2027,7 @@ export async function switchDatabaseWorkspace(
     // Wait for any in-flight write before swapping files.
     await persistChain
     if (persistError) {
-      throw new Error(`The open vault is not saved yet: ${persistError}`)
+      throw new Error(tr('The open vault is not saved yet: {0}', persistError))
     }
   }
   const previous = { db, activeVaultId }
@@ -2049,7 +2054,7 @@ export async function switchDatabaseWorkspace(
  */
 export async function wipeWorkspaceVault(workspaceId: string): Promise<void> {
   if (activeVaultId === workspaceId) {
-    throw new Error('Cannot wipe the open workspace vault; switch away first')
+    throw new Error(tr('Cannot wipe the open workspace vault; switch away first'))
   }
   await persistChain
   wipeBrowserVaultStorage(workspaceId)
@@ -2074,9 +2079,43 @@ export async function verifyWorkspacePassword(
   password: string,
 ): Promise<boolean> {
   const meta = loadVaultCryptoMeta(workspaceId)
-  if (!meta) throw new Error('Vault is not encrypted')
+  if (!meta) throw new Error(tr('Vault is not encrypted'))
   const key = await unlockWithPassword(password, meta)
   return key != null
+}
+
+/**
+ * One row of a vault that is not the open one, read from a throwaway copy in
+ * memory. Nothing is migrated or written back.
+ */
+export async function readVaultRow(
+  workspaceId: string,
+  sql: string,
+  password?: string,
+): Promise<Record<string, SqlValue> | null> {
+  const { saved } = await loadVaultDump(workspaceId)
+  if (!saved) throw new Error(tr('That vault has not been saved yet'))
+  let plain = saved
+  if (looksLikeEncryptedVault(saved)) {
+    let key = getSessionKey(workspaceId)
+    if (!key) {
+      if (!password) throw new Error(tr('Password required'))
+      const meta = metaFromEncryptedBlob(parseEncryptedVaultBlob(saved))
+      key = await unlockWithPassword(password, meta)
+      if (!key) throw new Error(tr('Wrong password'))
+    }
+    plain = await decryptEncryptedDump(saved, key)
+  }
+  SQL ??= await initSqlJs({ locateFile: () => wasmUrl })
+  const database = openDump(SQL, plain)
+  try {
+    const statement = database.prepare(sql)
+    const row = statement.step() ? statement.getAsObject() : null
+    statement.free()
+    return row
+  } finally {
+    database.close()
+  }
 }
 
 /** SCHEMA_SQL is additive; never let a mid-script failure skip column migrations. */
@@ -2091,7 +2130,7 @@ function applySchemaAndMigrate(database: Database): void {
 }
 
 export function getDatabase(): Database {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   return db
 }
 
@@ -2148,7 +2187,7 @@ export async function flushPersist(): Promise<void> {
 
 /** Raw sql.js dump as base64 — plaintext bytes of the open DB. */
 export function exportDatabaseBase64(): string {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   return uint8ToBase64(db.export())
 }
 
@@ -2160,7 +2199,7 @@ export async function exportVaultFileContent(): Promise<{
   filename: string
   content: string
 }> {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   const stamp = new Date().toISOString().slice(0, 10)
   const plain = exportDatabaseBase64()
@@ -2189,14 +2228,14 @@ export async function unlockVaultWithPassword(
   password: string,
 ): Promise<OpenDatabaseResult> {
   const pending = pendingLockedDump
-  if (!pending) throw new Error('No locked vault to unlock')
+  if (!pending) throw new Error(tr('No locked vault to unlock'))
   // The file says which password opens it: the stored copy can be ahead of it
   // if the app stopped in the middle of a password change.
   const meta = metaFromEncryptedBlob(
     parseEncryptedVaultBlob(pending.ciphertext),
   )
   const key = await unlockWithPassword(password, meta)
-  if (!key) throw new Error('Wrong password')
+  if (!key) throw new Error(tr('Wrong password'))
   saveVaultCryptoMeta(pending.workspaceId, meta)
   setSessionKey(pending.workspaceId, key)
   const plain = await decryptEncryptedDump(pending.ciphertext, key)
@@ -2222,10 +2261,10 @@ export async function unlockVaultWithPassword(
 
 /** Turn on at-rest encryption for the open vault (password never stored). */
 export async function enableVaultEncryption(password: string): Promise<void> {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   if (isVaultEncryptionEnabled(workspaceId)) {
-    throw new Error('Vault is already encrypted')
+    throw new Error(tr('Vault is already encrypted'))
   }
   const { meta, key } = await createCryptoFromPassword(password)
   saveVaultCryptoMeta(workspaceId, meta)
@@ -2239,12 +2278,12 @@ export async function changeVaultPassword(
   current: string,
   next: string,
 ): Promise<void> {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   const meta = loadVaultCryptoMeta(workspaceId)
-  if (!meta) throw new Error('Vault is not encrypted')
+  if (!meta) throw new Error(tr('Vault is not encrypted'))
   const oldKey = await unlockWithPassword(current, meta)
-  if (!oldKey) throw new Error('Wrong password')
+  if (!oldKey) throw new Error(tr('Wrong password'))
   const created = await createCryptoFromPassword(next)
   saveVaultCryptoMeta(workspaceId, created.meta)
   setSessionKey(workspaceId, created.key)
@@ -2256,18 +2295,18 @@ export async function changeVaultPassword(
     setSessionKey(workspaceId, oldKey)
     persistDatabase()
     await flushPersist()
-    throw new Error(`Password not changed: ${reason}`)
+    throw new Error(tr('Password not changed: {0}', reason))
   }
 }
 
 /** Turn off encryption: verify password, then rewrite dump as plaintext. */
 export async function disableVaultEncryption(password: string): Promise<void> {
-  if (!db) throw new Error('Database not initialized')
+  if (!db) throw new Error(tr('Database not initialized'))
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   const meta = loadVaultCryptoMeta(workspaceId)
-  if (!meta) throw new Error('Vault is not encrypted')
+  if (!meta) throw new Error(tr('Vault is not encrypted'))
   const key = await unlockWithPassword(password, meta)
-  if (!key) throw new Error('Wrong password')
+  if (!key) throw new Error(tr('Wrong password'))
   clearSessionKey(workspaceId)
   clearVaultCryptoMeta(workspaceId)
   const plain = exportDatabaseBase64()
@@ -2283,12 +2322,12 @@ export async function loadDatabaseFromImportText(
   text: string,
   password?: string,
 ): Promise<{ encrypted: boolean }> {
-  if (!SQL) throw new Error('sql.js not loaded')
+  if (!SQL) throw new Error(tr('sql.js not loaded'))
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   const trimmed = text.trim()
 
   if (looksLikeEncryptedVault(trimmed)) {
-    if (!password) throw new Error('Password required for encrypted vault')
+    if (!password) throw new Error(tr('Password required for encrypted vault'))
     const { plaintextB64, meta, key } = await decryptBlobWithPassword(
       trimmed,
       password,
@@ -2318,7 +2357,7 @@ export async function loadDatabaseFromImportText(
  * Never commit those dumps.
  */
 export function loadDatabaseFromBase64(b64: string): Database {
-  if (!SQL) throw new Error('sql.js not loaded')
+  if (!SQL) throw new Error(tr('sql.js not loaded'))
   const opened = openDump(SQL, b64)
   if (db) db.close()
   db = opened

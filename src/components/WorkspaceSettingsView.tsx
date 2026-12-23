@@ -1,6 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { WorkspaceSettings } from '../db/types'
-import type { WorkspaceMode } from '../lib/workspaceModePref'
 import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
 import {
@@ -21,12 +20,14 @@ import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
 import { VaultLockSettings } from './VaultLockSettings'
 import { VaultSecurityStatus } from './VaultSecurityStatus'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   workspaceName: string
   settings: WorkspaceSettings
   busy?: boolean
-  workspaceMode?: WorkspaceMode
+  /** The vault list, shown as the first section. */
+  vaultsSection: ReactNode
   onChange: (patch: Partial<WorkspaceSettings>) => void
   onChangeEntityConfig: (
     patch: Partial<ReturnType<typeof parseWorkspaceEntityConfig>>,
@@ -35,7 +36,6 @@ type Props = {
   backLabel?: string
   onExport?: () => void
   onImport?: () => void
-  onOpenWorkspaces?: () => void
   onEncryptionChange?: (encrypted: boolean) => void
   /** Reload settings after a restore from a settings backup file. */
   onSettingsRestored?: () => void
@@ -132,14 +132,13 @@ export function WorkspaceSettingsView({
   workspaceName,
   settings,
   busy = false,
-  workspaceMode = 'single',
+  vaultsSection,
   onChange,
   onChangeEntityConfig,
   onBack,
   backLabel = 'Home',
   onExport,
   onImport,
-  onOpenWorkspaces,
   onEncryptionChange,
   onSettingsRestored,
   onFlash,
@@ -149,7 +148,6 @@ export function WorkspaceSettingsView({
     () => parseWorkspaceEntityConfig(settings.entity_config_json),
     [settings.entity_config_json],
   )
-  const multi = workspaceMode === 'multi'
 
   const savedNav: NavDraft = {
     show_time_tracking: settings.show_time_tracking,
@@ -206,9 +204,9 @@ export function WorkspaceSettingsView({
     if (auto.dirty) auto.save()
     if (team.dirty) team.save()
   }
-  // Nothing is saved while the backup folder is missing or wrong.
+  // Nothing is saved while a chosen folder is missing or wrong.
   const savePage = async () => {
-    if (await auto.checkFolder()) commitPage()
+    if ((await auto.checkFolder()) && (await team.checkFolder())) commitPage()
   }
   const cancelPage = () => {
     nav.cancel()
@@ -229,32 +227,32 @@ export function WorkspaceSettingsView({
       key: 'show_time_tracking',
       pairedNav: 'nav_time',
       label: t('workspaces.timeTracking'),
-      hint: 'Timer and the Time page.',
+      hint: tr('Timer and the Time page.'),
     },
     {
       kind: 'nav',
       key: 'nav_pipeline',
       label: t('workspaces.nav.pipeline'),
-      hint: 'Finished components waiting for release.',
+      hint: tr('Finished components waiting for release.'),
     },
     {
       kind: 'nav',
       key: 'nav_learn',
       label: t('workspaces.nav.learn'),
-      hint: 'Lessons and books you learnt.',
+      hint: tr('Lessons and books you learnt.'),
     },
     {
       kind: 'paired',
       key: 'accounts_enabled',
       pairedNav: 'nav_accounts',
       label: t('workspaces.accounts'),
-      hint: 'Group projects by client.',
+      hint: tr('Group projects by client.'),
     },
     {
       kind: 'nav',
       key: 'nav_calendar',
       label: t('workspaces.nav.calendar'),
-      hint: 'Calendar of Topics and Items.',
+      hint: tr('Calendar of Topics and Items.'),
     },
   ]
 
@@ -266,17 +264,17 @@ export function WorkspaceSettingsView({
     {
       key: 'project_urls',
       label: t('workspaces.entity.projectUrls'),
-      hint: 'Web links on the project page.',
+      hint: tr('Web links on the project page.'),
     },
     {
       key: 'project_local_paths',
       label: t('workspaces.entity.projectLocalPaths'),
-      hint: 'Folders on this PC.',
+      hint: tr('Folders on this PC.'),
     },
     {
       key: 'project_documents',
       label: t('workspaces.entity.projectDocuments'),
-      hint: 'Files attached to the project.',
+      hint: tr('Files attached to the project.'),
     },
   ]
 
@@ -287,23 +285,23 @@ export function WorkspaceSettingsView({
   }> = [
     {
       key: 'tema_custom_stage',
-      label: 'Topic · custom stage',
-      hint: 'Free-text stage on Topics.',
+      label: tr('Topic · custom stage'),
+      hint: tr('Free-text stage on Topics.'),
     },
     {
       key: 'tema_custom_type',
-      label: 'Topic · custom type',
-      hint: 'Free-text type on Topics.',
+      label: tr('Topic · custom type'),
+      hint: tr('Free-text type on Topics.'),
     },
     {
       key: 'item_custom_stage',
-      label: 'Item · custom stage',
-      hint: 'Free-text stage on Items, and the Custom column on the Pipeline.',
+      label: tr('Item · custom stage'),
+      hint: tr('Free-text stage on Items, and the Custom column on the Pipeline.'),
     },
     {
       key: 'item_custom_type',
-      label: 'Item · custom type',
-      hint: 'Free-text type on Items.',
+      label: tr('Item · custom type'),
+      hint: tr('Free-text type on Items.'),
     },
   ]
 
@@ -324,34 +322,25 @@ export function WorkspaceSettingsView({
       <SettingsSections
         sections={[
           {
+            id: 'vaults',
+            label: t('nav.workspaces'),
+            instant: true,
+            content: vaultsSection,
+          },
+          {
             id: 'features',
-            label: 'Features',
+            label: tr('Features'),
             dirty: nav.dirty || core.dirty,
             content: (
               <>
-                {multi && onOpenWorkspaces ? (
-                  <SettingsSectionCard
-                    title={t('workspaces.manageVaults')}
-                    showActions={false}
-                  >
-                    <button
-                      type="button"
-                      className="ghost"
-                      disabled={busy}
-                      onClick={onOpenWorkspaces}
-                    >
-                      {t('workspaces.manageVaults')}
-                    </button>
-                  </SettingsSectionCard>
-                ) : null}
                 <SettingsSectionCard
-                  title="Features"
+                  title={tr('Features')}
                   showActions={false}
                   hideHeading
                 >
                   <ToggleRow
-                    label="Keep core features only"
-                    hint="Hide Time, Pipeline, Calendar, Learn and Accounts."
+                    label={tr('Keep core features only')}
+                    hint={tr('Hide Time, Pipeline, Calendar, Learn and Accounts.')}
                     value={coreOnly}
                     disabled={busy}
                     onChange={(on) => core.setDraft({ core_only: on })}
@@ -382,7 +371,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'project',
-            label: 'Project',
+            label: tr('Project'),
             dirty: project.dirty,
             content: (
               <SettingsSectionCard
@@ -407,7 +396,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'tema',
-            label: 'Topic & Item',
+            label: tr('Topic & Item'),
             dirty: tema.dirty || custom.dirty,
             content: (
               <>
@@ -418,7 +407,7 @@ export function WorkspaceSettingsView({
                 >
                   <ToggleRow
                     label={t('workspaces.entity.dueDates')}
-                    hint="Start and due dates, shown in Calendar."
+                    hint={tr('Start and due dates, shown in Calendar.')}
                     value={tema.draft.tema_due_dates}
                     disabled={busy}
                     onChange={(on) =>
@@ -427,7 +416,7 @@ export function WorkspaceSettingsView({
                   />
                   <ToggleRow
                     label={t('workspaces.entity.priority')}
-                    hint="Priority on Topics, inherited by new Items."
+                    hint={tr('Priority on Topics, inherited by new Items.')}
                     value={tema.draft.tema_priority}
                     disabled={busy}
                     onChange={(on) =>
@@ -436,7 +425,7 @@ export function WorkspaceSettingsView({
                   />
                 </SettingsSectionCard>
                 <SettingsSectionCard
-                  title="Custom stage & type"
+                  title={tr('Custom stage & type')}
                   showActions={false}
                 >
                   {customToggles.map((row) => (
@@ -457,7 +446,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'team',
-            label: 'Team',
+            label: tr('Team'),
             dirty: team.dirty,
             content: onFlash ? (
               <>
@@ -472,7 +461,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'security',
-            label: 'Security',
+            label: tr('Security'),
             instant: true,
             content: (
               <>
@@ -494,7 +483,7 @@ export function WorkspaceSettingsView({
           },
           {
             id: 'data',
-            label: 'Data',
+            label: tr('Data'),
             dirty: auto.dirty,
             content:
               onSettingsRestored && onFlash ? (
@@ -551,14 +540,28 @@ export function WorkspaceSettingsView({
       />
       {auto.missing ? (
         <ConfirmDialog
-          title="Create the folder?"
-          message={`This folder does not exist: ${auto.missing.folder}`}
-          confirmLabel="Create"
+          title={tr('Create the folder?')}
+          message={tr('This folder does not exist: {0}', auto.missing)}
+          confirmLabel={tr('Create')}
           danger={false}
           onCancel={auto.dismissMissing}
           onConfirm={() =>
             void auto.createMissing().then((ok) => {
-              if (ok) commitPage()
+              if (ok) void savePage()
+            })
+          }
+        />
+      ) : null}
+      {team.folderCheck.missing ? (
+        <ConfirmDialog
+          title={tr('Create the folder?')}
+          message={tr('This folder does not exist: {0}', team.folderCheck.missing)}
+          confirmLabel={tr('Create')}
+          danger={false}
+          onCancel={team.folderCheck.dismiss}
+          onConfirm={() =>
+            void team.folderCheck.create().then((ok) => {
+              if (ok) void savePage()
             })
           }
         />

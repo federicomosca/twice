@@ -14,6 +14,7 @@ import {
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   account: Account
@@ -32,7 +33,7 @@ export function AccountView({
   account,
   projects,
   onBack,
-  backLabel = 'Accounts',
+  backLabel = tr('Accounts'),
   onNameChange,
   onNotesChange,
   onDelete,
@@ -52,14 +53,14 @@ export function AccountView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind="Account"
+            kind={tr('Account')}
             kindIcon={<IconAccount className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <TitleInput
             value={account.name}
-            aria-label="Account name"
+            aria-label={tr('Account name')}
             onChange={onNameChange}
           />
         </div>
@@ -68,8 +69,8 @@ export function AccountView({
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete"
-              aria-label="Delete"
+              title={tr('Delete')}
+              aria-label={tr('Delete')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -79,36 +80,33 @@ export function AccountView({
       </header>
 
       <label className="summary-field">
-        <span>NOTES</span>
+        <span>{tr('NOTES')}</span>
         <NotesEditor
           value={account.notes}
           rows={5}
-          placeholder="Account notes…"
-          aria-label="Account notes"
+          placeholder={tr('Account notes…')}
+          aria-label={tr('Account notes')}
           onChange={onNotesChange}
         />
       </label>
 
       {showTimeTrackingUi ? (
-        <p className="tracked-total muted">
-          tracked {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+        <p className="tracked-total muted">{tr('tracked ')}{formatTrackedDuration(sumTrackedMsForAccount(account.id))}
         </p>
       ) : null}
 
       <section className="moc-section">
         <div className="section-head">
-          <h2>Projects</h2>
+          <h2>{tr('Projects')}</h2>
           <button
             type="button"
             className="ghost add-action"
             onClick={onCreateProject}
           >
-            <IconPlus className="kind-icon" />
-            Project
-          </button>
+            <IconPlus className="kind-icon" />{tr('Project')}</button>
         </div>
         {projects.length === 0 ? (
-          <p className="empty-hint">No projects linked yet.</p>
+          <p className="empty-hint">{tr('No projects linked yet.')}</p>
         ) : (
           <ul className="moc-items flat project-list">
             {projects.map((p) => (
@@ -119,7 +117,7 @@ export function AccountView({
                   onClick={() => onOpenProject(p.id)}
                 >
                   <IconProject className="kind-icon" />
-                  {p.hot ? <span className="hot-tag">HOT</span> : null}
+                  {p.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                   <span>{p.name}</span>
                   {showTimeTrackingUi ? (
                     <span className="muted small">

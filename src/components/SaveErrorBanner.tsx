@@ -5,6 +5,7 @@ import {
   persistDatabase,
   subscribePersistError,
 } from '../db/client'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   onSaved: () => void
@@ -28,17 +29,12 @@ export function SaveErrorBanner({ onSaved, onExport }: Props) {
   return (
     <div className="save-error" role="alert">
       <div className="save-error-text">
-        <strong>Your latest changes are not saved.</strong> Keep TWICE open:
-        they are lost if you quit now. Free some disk space or close programs
-        using the vault file, then try again.
-        <span className="save-error-detail">{error}</span>
+        <strong>{tr('Your latest changes are not saved.')}</strong>{tr(' Keep TWICE open: they are lost if you quit now. Free some disk space or close programs using the vault file, then try again.')}<span className="save-error-detail">{error}</span>
       </div>
       <button type="button" disabled={busy} onClick={() => void retry()}>
-        {busy ? 'Saving…' : 'Try again'}
+        {busy ? tr('Saving…') : tr('Try again')}
       </button>
-      <button type="button" className="ghost" onClick={onExport}>
-        Export a copy
-      </button>
+      <button type="button" className="ghost" onClick={onExport}>{tr('Export a copy')}</button>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 export type PasswordDialogMode =
   | 'unlock'
@@ -105,8 +106,8 @@ export function PasswordDialog({
 
   const title =
     mode === 'unlock' && workspaceName
-      ? `Unlock “${workspaceName}”`
-      : copy.title
+      ? tr('Unlock “{0}”', workspaceName)
+      : tr(copy.title)
 
   const unlockGate = mode === 'unlock' && !onCancel
 
@@ -127,12 +128,12 @@ export function PasswordDialog({
           submit()
         }}
       >
-        {unlockGate ? <div className="boot-brand">TWICE</div> : null}
+        {unlockGate ? <div className="boot-brand">{tr('TWICE')}</div> : null}
         <h2 id="password-dialog-title">{title}</h2>
-        <p className="muted small password-dialog-lead">{copy.lead}</p>
+        <p className="muted small password-dialog-lead">{tr(copy.lead)}</p>
         {needCurrent ? (
           <label>
-            <span>Current password</span>
+            <span>{tr('Current password')}</span>
             <input
               ref={inputRef}
               type="password"
@@ -145,7 +146,7 @@ export function PasswordDialog({
           </label>
         ) : null}
         <label>
-          <span>{needCurrent ? 'New password' : 'Password'}</span>
+          <span>{needCurrent ? tr('New password') : tr('Password')}</span>
           <input
             ref={needCurrent ? undefined : inputRef}
             type="password"
@@ -158,7 +159,7 @@ export function PasswordDialog({
         </label>
         {copy.needConfirm ? (
           <label>
-            <span>Confirm password</span>
+            <span>{tr('Confirm password')}</span>
             <input
               type="password"
               autoComplete="off"
@@ -170,9 +171,7 @@ export function PasswordDialog({
           </label>
         ) : null}
         {mismatch ? (
-          <p className="password-dialog-error" role="alert">
-            Passwords do not match
-          </p>
+          <p className="password-dialog-error" role="alert">{tr('Passwords do not match')}</p>
         ) : null}
         {error ? (
           <p className="password-dialog-error" role="alert">
@@ -186,12 +185,10 @@ export function PasswordDialog({
               className="ghost"
               disabled={busy}
               onClick={onCancel}
-            >
-              Cancel
-            </button>
+            >{tr('Cancel')}</button>
           ) : null}
           <button type="submit" disabled={!canSubmit}>
-            {busy ? 'Working…' : copy.confirmLabel}
+            {busy ? tr('Working…') : tr(copy.confirmLabel)}
           </button>
         </div>
       </form>

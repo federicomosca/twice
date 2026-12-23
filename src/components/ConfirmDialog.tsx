@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n/tr'
 import { useEffect, useRef } from 'react'
 
 type Props = {
@@ -14,8 +15,8 @@ type Props = {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Delete',
-  cancelLabel = 'Cancel',
+  confirmLabel = tr('Delete'),
+  cancelLabel = tr('Cancel'),
   danger = true,
   onConfirm,
   onCancel,

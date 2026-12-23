@@ -20,6 +20,7 @@ import { signalTimerActivity } from '../lib/idleTrackingNudge'
 import { guardDraft } from '../lib/draftTimer'
 import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
 import { IconPause, IconTracking } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   onOpenItem?: (itemId: string) => void
@@ -39,9 +40,9 @@ function formatElapsed(ms: number): string {
 
 function resolveTitle(subject: TimeSubject): string {
   if (subject.kind === 'item') {
-    return getItem(subject.id)?.title?.trim() || 'Item'
+    return getItem(subject.id)?.title?.trim() || tr('Item')
   }
-  return getTema(subject.id)?.title?.trim() || 'Topic'
+  return getTema(subject.id)?.title?.trim() || tr('Topic')
 }
 
 type ActiveState = {
@@ -120,7 +121,7 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
   const liveMs = active.running ? timeEntryMs(active.running, now) : 0
   const elapsedMs = active.session.accumulatedMs + liveMs
   const elapsedLabel = formatElapsed(elapsedMs)
-  const kindLabel = active.subject.kind === 'item' ? 'Item' : 'Topic'
+  const kindLabel = active.subject.kind === 'item' ? tr('Item') : tr('Topic')
 
   const notify = () => {
     onChanged?.()
@@ -181,10 +182,10 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
     .join(' ')
 
   return (
-    <section className={rowClass} aria-label="Active timer">
+    <section className={rowClass} aria-label={tr('Active timer')}>
       <div className="active-timer-main">
         <span className="active-timer-label">
-          {paused ? 'Paused' : 'Recording'}
+          {paused ? tr('Paused') : tr('Recording')}
         </span>
         <span
           className={`timer-elapsed ${active.running ? 'live' : ''} ${paused ? 'paused' : ''}`}
@@ -197,7 +198,7 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
           type="button"
           className="linkish active-timer-target"
           onClick={openSubject}
-          title={`Open ${kindLabel}`}
+          title={tr('Open {0}', kindLabel)}
         >
           <span className="active-timer-kind muted">{kindLabel}</span>
           <span className="active-timer-title">{active.title}</span>
@@ -209,31 +210,25 @@ export function ActiveTimerBar({ onOpenItem, onOpenTema, onChanged }: Props) {
             type="button"
             className="ghost timer-toggle timer-on"
             onClick={handlePause}
-            title="Pause timer"
+            title={tr('Pause timer')}
           >
-            <IconPause className="kind-icon" />
-            Pause
-          </button>
+            <IconPause className="kind-icon" />{tr('Pause')}</button>
         ) : null}
         {paused ? (
           <button
             type="button"
             className="ghost timer-toggle timer-paused"
             onClick={handleResume}
-            title="Resume timer"
+            title={tr('Resume timer')}
           >
-            <IconTracking className="kind-icon" />
-            Resume
-          </button>
+            <IconTracking className="kind-icon" />{tr('Resume')}</button>
         ) : null}
         <button
           type="button"
           className="ghost"
           onClick={handleStop}
-          title="Stop timer"
-        >
-          Stop
-        </button>
+          title={tr('Stop timer')}
+        >{tr('Stop')}</button>
       </div>
     </section>
   )

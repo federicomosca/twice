@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
 import { isActiveVaultEncrypted, isWorkspaceEncrypted } from '../db/client'
 import { isDesktopApp } from '../db/desktopStore'
 import type { WorkspaceMeta } from '../lib/workspaces'
 import type { WorkspaceMode } from '../lib/workspaceModePref'
 import { useI18n } from '../hooks/useI18n'
-import { IconPlus, IconRename, IconTrash, IconWorkspace } from './KindIcons'
-import { PaneBackNav } from './PaneBackNav'
-import { VaultEncryptSection } from './VaultEncryptSection'
+import { IconPlus, IconRename, IconTrash } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   workspaces: WorkspaceMeta[]
@@ -14,35 +12,27 @@ type Props = {
   busy?: boolean
   /** single (default) hides create/switch; multi shows full vault list. */
   workspaceMode?: WorkspaceMode
-  onBack: () => void
-  backLabel?: string
   onSwitch: (id: string) => void
   onCreate: () => void
   onRename: (id: string) => void
   onDelete: (id: string) => void
   onOpenImportExport?: () => void
-  /** Called after encrypt on/off so Settings / shell can refresh if needed. */
-  onEncryptionChange?: (encrypted: boolean) => void
 }
 
 /**
- * Dedicated Workspaces page — switch / create / rename / delete vaults,
- * plus Encrypt data for the active workspace. Export/Import lives in
- * Workspace settings (also linked from this page when provided).
+ * Vaults — the first section of Vault settings: pick the active one, create,
+ * rename, delete. Encryption and Export / Import have their own sections.
  */
 export function WorkspacesView({
   workspaces,
   activeId,
   busy = false,
   workspaceMode = 'single',
-  onBack,
-  backLabel = 'Home',
   onSwitch,
   onCreate,
   onRename,
   onDelete,
   onOpenImportExport,
-  onEncryptionChange,
 }: Props) {
   const { t } = useI18n()
   const multi = workspaceMode === 'multi'
@@ -52,48 +42,30 @@ export function WorkspacesView({
   const canDelete = multi && workspaces.length > 1
   const desktop = isDesktopApp()
 
-  const [encrypted, setEncrypted] = useState(() => isActiveVaultEncrypted())
-
-  useEffect(() => {
-    setEncrypted(isActiveVaultEncrypted())
-  }, [activeId])
+  const encrypted = isActiveVaultEncrypted()
 
   return (
-    <div className="pane workspaces-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={t('nav.workspaces')}
-            kindIcon={<IconWorkspace className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
-          />
-          <h1>{t('nav.workspaces')}</h1>
+    <>
+      {multi ? (
+        <div className="workspaces-io-actions workspaces-new">
+          <button
+            type="button"
+            className="add-action"
+            disabled={busy}
+            onClick={onCreate}
+          >
+            <IconPlus className="kind-icon" />
+            {t('workspaces.new')}
+          </button>
         </div>
-        {multi ? (
-          <div className="pane-actions">
-            <button
-              type="button"
-              className="add-action"
-              disabled={busy}
-              onClick={onCreate}
-            >
-              <IconPlus className="kind-icon" />
-              {t('workspaces.new')}
-            </button>
-          </div>
-        ) : null}
-      </header>
+      ) : null}
 
       <p className="muted small workspaces-lead">
         {multi ? (
-          <>
-            Each vault is a separate local store
-            {desktop ? ' under AppData' : ' in this browser'}. Switch below, or
+          <>{tr('Each vault is a separate local store')}{desktop ? tr(' under AppData') : tr(' in this browser')}. Switch below, or
             create another for a clean vault. Delete asks you to type the name
-            {encrypted ? ' and the encryption password' : ''}. Export / Import
-            moves the active vault as a <code>.b64</code> dump
-            {onOpenImportExport ? (
+            {encrypted ? tr(' and the encryption password') : ''}. Export / Import
+            moves the active vault as a <code>.b64</code>{tr(' dump')}{onOpenImportExport ? (
               <>
                 {' '}
                 (
@@ -112,9 +84,8 @@ export function WorkspacesView({
           </>
         ) : (
           <>
-            {t('workspaces.singleHint')} Export / Import moves this vault as a{' '}
-            <code>.b64</code> dump
-            {onOpenImportExport ? (
+            {t('workspaces.singleHint')}{tr(' Export / Import moves this vault as a')}{' '}
+            <code>.b64</code>{tr(' dump')}{onOpenImportExport ? (
               <>
                 {' '}
                 (
@@ -173,10 +144,8 @@ export function WorkspacesView({
                   {vaultEncrypted ? (
                     <span
                       className="workspace-encrypted-badge muted small"
-                      title="Encrypted at rest"
-                    >
-                      Encrypted
-                    </span>
+                      title={tr('Encrypted at rest')}
+                    >{tr('Encrypted')}</span>
                   ) : null}
                   {selected ? (
                     <span className="workspace-switcher-check" aria-hidden>
@@ -188,8 +157,8 @@ export function WorkspacesView({
                   <button
                     type="button"
                     className="ghost icon-action workspace-switcher-action"
-                    title={`Rename “${w.name}”`}
-                    aria-label={`Rename vault ${w.name}`}
+                    title={tr('Rename “{0}”', w.name)}
+                    aria-label={tr('Rename vault {0}', w.name)}
                     disabled={busy}
                     onClick={() => onRename(w.id)}
                   >
@@ -201,13 +170,13 @@ export function WorkspacesView({
                       className="ghost danger icon-action workspace-switcher-action"
                       title={
                         canDelete
-                          ? `Delete “${w.name}”`
-                          : 'Cannot delete the last vault'
+                          ? tr('Delete “{0}”', w.name)
+                          : tr('Cannot delete the last vault')
                       }
                       aria-label={
                         canDelete
-                          ? `Delete vault ${w.name}`
-                          : 'Cannot delete the last vault'
+                          ? tr('Delete vault {0}', w.name)
+                          : tr('Cannot delete the last vault')
                       }
                       disabled={busy || !canDelete}
                       onClick={() => {
@@ -225,19 +194,6 @@ export function WorkspacesView({
         </div>
       </section>
 
-      <section
-        className="moc-section workspaces-encrypt-section"
-        aria-labelledby="vault-encrypt-title"
-      >
-        <VaultEncryptSection
-          workspaceName={active?.name ?? ''}
-          busy={busy}
-          onEncryptionChange={(on) => {
-            setEncrypted(on)
-            onEncryptionChange?.(on)
-          }}
-        />
-      </section>
-    </div>
+    </>
   )
 }

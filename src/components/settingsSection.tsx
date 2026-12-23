@@ -7,6 +7,7 @@ import {
   type SetStateAction,
 } from 'react'
 import { useI18n } from '../hooks/useI18n'
+import { tr } from '../lib/i18n/tr'
 
 export function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
@@ -167,7 +168,7 @@ export function SettingsSections({
   if (!active) return null
   return (
     <div className="settings-sections">
-      <nav className="settings-sections-nav" aria-label="Sections">
+      <nav className="settings-sections-nav" aria-label={tr('Sections')}>
         {sections.map((s) => (
           <button
             key={s.id}
@@ -181,7 +182,7 @@ export function SettingsSections({
               <span
                 className="settings-sections-dot"
                 role="img"
-                aria-label="Unsaved changes"
+                aria-label={tr('Unsaved changes')}
               />
             ) : null}
           </button>

@@ -21,6 +21,7 @@ import {
   IconTimeline,
   IconTrash,
 } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type ListProps = {
   onOpen: (id: string) => void
@@ -42,18 +43,14 @@ export function SalListView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>SAL history</h1>
-          <p className="muted small">Past status snapshots — one per day.</p>
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Progress history')}</h1>
+          <p className="muted small">{tr('Past status snapshots — one per day.')}</p>
         </div>
-        <button type="button" onClick={onOpenToday}>
-          Today’s SAL
-        </button>
+        <button type="button" onClick={onOpenToday}>{tr('Today’s Progress')}</button>
       </header>
       {sals.length === 0 ? (
-        <p className="empty-hint">No SAL yet. Press {shortcutLabel('sal')} or Today’s SAL.</p>
+        <p className="empty-hint">{tr('No Progress yet. Press ')}{shortcutLabel('sal')}{tr(' or Today’s Progress.')}</p>
       ) : (
         <ul className="moc-items flat sal-history-list">
           {sals.map((s) => (
@@ -68,8 +65,8 @@ export function SalListView({
               <button
                 type="button"
                 className="ghost danger icon-action sal-history-delete"
-                title="Delete SAL"
-                aria-label={`Delete ${s.title}`}
+                title={tr('Delete Progress')}
+                aria-label={tr('Delete {0}', s.title)}
                 onClick={() => onDelete(s)}
               >
                 <IconTrash className="kind-icon" />
@@ -169,35 +166,33 @@ export function SalEditorView({
             <button
               type="button"
               className={`sal-online-toggle ${project?.online ? 'on' : ''}`}
-              title={project?.online ? 'Mark offline' : 'Mark online'}
-              aria-label={project?.online ? 'Mark offline' : 'Mark online'}
+              title={project?.online ? tr('Mark offline') : tr('Mark online')}
+              aria-label={project?.online ? tr('Mark offline') : tr('Mark online')}
               aria-pressed={Boolean(project?.online)}
               onClick={() => {
                 setProjectOnline(entry.project_id, !project?.online)
                 onChanged()
               }}
             >
-              {project?.online ? 'ONLINE' : 'OFFLINE'}
+              {project?.online ? tr('ONLINE') : tr('OFFLINE')}
             </button>
             <button
               type="button"
               className={`sal-hot-toggle ${entry.hot ? 'on' : ''}`}
-              title={entry.hot ? 'Unmark HOT' : 'Mark HOT'}
-              aria-label={entry.hot ? 'Unmark HOT' : 'Mark HOT'}
+              title={entry.hot ? tr('Unmark HOT') : tr('Mark HOT')}
+              aria-label={entry.hot ? tr('Unmark HOT') : tr('Mark HOT')}
               aria-pressed={entry.hot}
               onClick={() => {
                 setProjectHot(entry.project_id, !entry.hot)
                 onChanged()
               }}
-            >
-              HOT
-            </button>
+            >{tr('HOT')}</button>
           </div>
         </header>
 
         {project &&
         projectConfigFromProject(project).sal_phases ? (
-          <div className="sal-tile-flags" role="group" aria-label="Phase">
+          <div className="sal-tile-flags" role="group" aria-label={tr('Phase')}>
             {PHASE_FLAGS.filter((f) =>
               salPhaseAvailable(f.key, stageLabels, entry[f.key]),
             ).map((f) => (
@@ -236,12 +231,12 @@ export function SalEditorView({
         ) : null}
 
         <label className="sal-tile-notes">
-          <span className="muted small">Notes</span>
+          <span className="muted small">{tr('Notes')}</span>
           <NotesEditor
             value={entry.notes}
             rows={3}
-            placeholder="Status notes…"
-            aria-label={`${title} notes`}
+            placeholder={tr('Status notes…')}
+            aria-label={tr('{0} notes', title)}
             onChange={(notes) => {
               updateSalEntry(entry.id, { notes })
               onChanged()
@@ -255,11 +250,10 @@ export function SalEditorView({
               type="button"
               className="ghost tiny-label"
               onClick={() => onOpenTema(latest.id)}
-            >
-              Latest Tema: {latest.title}
+            >{tr('Latest Tema: ')}{latest.title}
             </button>
           ) : (
-            <span className="muted small">No topic yet</span>
+            <span className="muted small">{tr('No topic yet')}</span>
           )}
         </div>
       </article>
@@ -269,14 +263,14 @@ export function SalEditorView({
   return (
     <div className="pane sal-pane">
       <div className="sal-editor-top">
-        <PaneBackNav kind="SAL" backLabel={backLabel} onBack={onBack} />
+        <PaneBackNav kind={tr('Progress')} backLabel={backLabel} onBack={onBack} />
         <div className="pane-actions sal-editor-actions">
           {onOpenHistory ? (
             <button
               type="button"
               className="ghost sal-history-btn"
-              title="SAL history"
-              aria-label="SAL history"
+              title={tr('Progress history')}
+              aria-label={tr('Progress history')}
               onClick={onOpenHistory}
             >
               <IconTimeline className="kind-icon" />
@@ -286,8 +280,8 @@ export function SalEditorView({
             <button
               type="button"
               className="ghost danger icon-action"
-              title="Delete SAL"
-              aria-label="Delete SAL"
+              title={tr('Delete Progress')}
+              aria-label={tr('Delete Progress')}
               onClick={onDelete}
             >
               <IconTrash className="kind-icon" />
@@ -296,14 +290,12 @@ export function SalEditorView({
         </div>
       </div>
       <h1 className="sal-day-title">{sal.title}</h1>
-      <p className="muted small">Day {formatDate(sal.day)}</p>
+      <p className="muted small">{tr('Day ')}{formatDate(sal.day)}</p>
 
       <div className="sal-tiles">
         {hotEntries.length > 0 ? (
           <section className="sal-tile-group sal-tile-group-hot">
-            <h2 className="sal-group-heading hot">
-              HOT
-            </h2>
+            <h2 className="sal-group-heading hot">{tr('HOT')}</h2>
             <div className="sal-tile-group-list">
               {hotEntries.map(renderTile)}
             </div>

@@ -5,6 +5,7 @@ import {
   parseWorkspaceEntityConfig,
   serializeWorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
+import { tr } from '../lib/i18n/tr'
 
 const FORMAT = 'twice-vault-settings'
 const FORMAT_VERSION = 1
@@ -90,12 +91,12 @@ function isObj(v: unknown): v is Record<string, unknown> {
 }
 
 function str(v: unknown, what: string): string {
-  if (typeof v !== 'string') throw new Error(`Invalid settings file: ${what}`)
+  if (typeof v !== 'string') throw new Error(tr('Invalid settings file: {0}', what))
   return v
 }
 
 function bool(v: unknown, what: string): boolean {
-  if (typeof v !== 'boolean') throw new Error(`Invalid settings file: ${what}`)
+  if (typeof v !== 'boolean') throw new Error(tr('Invalid settings file: {0}', what))
   return v
 }
 
@@ -105,19 +106,19 @@ export function parseSettingsBackup(text: string): SettingsBackup {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new Error('Not a valid settings file (JSON expected)')
+    throw new Error(tr('Not a valid settings file (JSON expected)'))
   }
   if (!isObj(raw) || raw.format !== FORMAT) {
-    throw new Error('Not a TWICE settings backup')
+    throw new Error(tr('Not a TWICE settings backup'))
   }
   if (
     typeof raw.format_version !== 'number' ||
     raw.format_version > FORMAT_VERSION
   ) {
-    throw new Error('Settings file is from a newer version of the app')
+    throw new Error(tr('Settings file is from a newer version of the app'))
   }
   const s = raw.settings
-  if (!isObj(s)) throw new Error('Invalid settings file: settings')
+  if (!isObj(s)) throw new Error(tr('Invalid settings file: settings'))
   const tplRaw = s.default_project_template_id
   const settings: WorkspaceSettings = {
     show_time_tracking: bool(s.show_time_tracking, 'show_time_tracking'),
@@ -137,7 +138,7 @@ export function parseSettingsBackup(text: string): SettingsBackup {
 
   const defsRaw = Array.isArray(raw.project_type_defs) ? raw.project_type_defs : []
   const project_type_defs: BackupTypeDef[] = defsRaw.map((d, i) => {
-    if (!isObj(d)) throw new Error(`Invalid settings file: project type ${i + 1}`)
+    if (!isObj(d)) throw new Error(tr('Invalid settings file: project type {0}', i + 1))
     return {
       id: str(d.id, 'project type id'),
       label_en: str(d.label_en, 'project type label'),
@@ -149,12 +150,12 @@ export function parseSettingsBackup(text: string): SettingsBackup {
 
   const tplsRaw = Array.isArray(raw.project_templates) ? raw.project_templates : []
   const project_templates: BackupTemplate[] = tplsRaw.map((t, i) => {
-    if (!isObj(t)) throw new Error(`Invalid settings file: template ${i + 1}`)
+    if (!isObj(t)) throw new Error(tr('Invalid settings file: template {0}', i + 1))
     const config_json = str(t.config_json, 'template config')
     try {
       JSON.parse(config_json)
     } catch {
-      throw new Error(`Invalid settings file: template “${String(t.name)}” config`)
+      throw new Error(tr('Invalid settings file: template “{0}” config', String(t.name)))
     }
     return {
       id: str(t.id, 'template id'),

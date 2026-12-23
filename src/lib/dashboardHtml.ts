@@ -1,6 +1,7 @@
 /**
- * The team dashboard as one self-contained HTML file: no scripts and nothing
- * loaded from outside, so it opens from any synced folder.
+ * The team dashboard as one self-contained HTML file: nothing loaded from
+ * outside, so it opens from any synced folder. Its only script opens the print
+ * dialog, and the policy below allows that exact text and no other.
  */
 import { MONTH_ABBR, MONTH_ABBR_IT } from './formatDate'
 import type { DashboardLanguage } from './dashboardPref'
@@ -32,6 +33,10 @@ export type DashboardData = {
   items: DashboardItem[]
 }
 
+const PRINT_SCRIPT = "document.querySelector('.pdf').onclick=()=>print()"
+/** SHA-256 of PRINT_SCRIPT: change them together. */
+const PRINT_HASH = 'sha256-JKnWOhyjN+2Z1CTLrZN640/L1ocwEM6CvqGpFJStCY4='
+
 const TEXT = {
   it: {
     title: 'Su cosa stiamo lavorando',
@@ -42,6 +47,7 @@ const TEXT = {
     changed: 'Modificato',
     with: 'Con',
     high: 'Priorità alta',
+    pdf: 'Esporta PDF',
     empty: 'Nessun task in corso',
     none: 'Niente da mostrare',
     lastDays: 'ultimi 7 giorni',
@@ -60,6 +66,7 @@ const TEXT = {
     changed: 'Changed',
     with: 'With',
     high: 'High priority',
+    pdf: 'Export PDF',
     empty: 'No task in progress',
     none: 'Nothing to show',
     lastDays: 'last 7 days',
@@ -83,6 +90,7 @@ h1,h2,h3,h4,p,ul{margin:0;padding:0}ul{list-style:none}
 .logo{width:44px;height:44px;flex:none}
 h1{flex:1 1 260px;font-size:clamp(25px,3.4vw,34px);line-height:1.1;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
 .updated{background:var(--accent-soft);border-radius:12px;padding:10px 16px;font-size:14px;color:var(--soft)}.updated b{display:block;color:var(--accent);font-size:17px}
+.pdf{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}.pdf:hover{border-color:var(--accent)}
 h2{font-size:18px;font-weight:600;display:flex;align-items:center;gap:7px;margin:0 0 12px}h2 span{color:var(--muted);font-weight:400;font-size:15px}
 .dot{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
 .in_progress{color:var(--blue)}.todo{color:var(--accent)}.suspended{color:var(--amber)}.done,.awaiting{color:var(--grey)}.done{fill:currentColor}.awaiting{fill:#fff}
@@ -102,7 +110,7 @@ small{display:block;color:var(--muted);font-size:13px}.who{display:grid;gap:4px}
 footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:90ch}
 @media(max-width:900px){.lists{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){li,.side li{grid-template-columns:17px minmax(0,1fr) auto}.text{grid-column:2/4}.who{grid-column:2}.when{grid-column:3}}
-@page{margin:12mm}@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.person,.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+@page{margin:12mm}@media print{.pdf{display:none}:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.person,.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
 `
 
 const LOGO = `<svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><defs><radialGradient id="r" cx="64" cy="64" r="57" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#3a9a70"/><stop offset="1" stop-color="#92d0b3"/></radialGradient><radialGradient id="b" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="#b5f5d8"/><stop offset=".35" stop-color="#45ad80"/><stop offset="1" stop-color="#22593f"/></radialGradient></defs><g fill="none" stroke="url(#r)" stroke-width="11"><circle cx="64" cy="64" r="57"/><circle cx="64" cy="64" r="36"/></g><circle cx="64" cy="64" r="20" fill="url(#b)"/></svg>`
@@ -224,14 +232,14 @@ export function renderDashboard(
 
   return `<!DOCTYPE html>
 <html lang="${language}"><head><meta charset="utf-8"><title>${t.page}</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src '${PRINT_HASH}'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}</style></head><body><div class="wrap">
-<div class="top">${LOGO}<h1>${t.title}</h1><p class="updated">${t.updated}<b>${t.days[now.getDay()]} ${localDay(now)}, ${clock(now)}</b></p></div>
+<div class="top">${LOGO}<h1>${t.title}</h1><p class="updated">${t.updated}<b>${t.days[now.getDay()]} ${localDay(now)}, ${clock(now)}</b></p><button type="button" class="pdf">${t.pdf}</button></div>
 ${heading('in_progress', active.length)}<div class="people">${people}</div>
 <div class="lists"><section class="panel">${heading('todo', todo.length)}${todoHtml || none}</section>
 <div class="side"><section class="panel">${heading('suspended', suspended.length)}${suspendedHtml ? `<ul>${suspendedHtml}</ul>` : none}</section>
 <section class="panel">${heading('done', t.lastDays)}${doneHtml ? `<ul>${doneHtml}</ul>` : none}</section></div></div>
 <footer><p>${esc(t.source(data.owner))}</p><p>${t.scope}</p></footer>
-</div></body></html>
+</div><script>${PRINT_SCRIPT}</script></body></html>
 `
 }

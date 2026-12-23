@@ -8,6 +8,7 @@ import {
   storedDueHasTime,
 } from '../lib/calendarDates'
 import { IconClock } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   startDate: string | null
@@ -48,25 +49,25 @@ export function CalendarDateFields({
   return (
     <>
       <div className="prop-row">
-        <div className="prop-key">start</div>
+        <div className="prop-key">{tr('start')}</div>
         <div className="prop-val">
           <span className="muted">{formatCalendarDateTime(startDate) || '—'}</span>
         </div>
       </div>
       <div className="prop-row">
-        <div className="prop-key">end</div>
+        <div className="prop-key">{tr('end')}</div>
         <div className="prop-val">
           <span className="muted">{formatCalendarDateTime(endDate) || '—'}</span>
         </div>
       </div>
       <div className="prop-row tema-due-row">
-        <div className="prop-key">due</div>
+        <div className="prop-key">{tr('due')}</div>
         <div className="prop-val">
           <input
             type="date"
             value={draftDay}
             max={maxDay}
-            aria-label="Due date"
+            aria-label={tr('Due date')}
             onFocus={() => {
               focused.current = true
             }}
@@ -89,8 +90,8 @@ export function CalendarDateFields({
             type="button"
             className={`due-time-toggle${withTime ? ' on' : ''}`}
             aria-pressed={withTime}
-            aria-label="Include due time"
-            title={withTime ? 'Remove the time' : 'Add a time'}
+            aria-label={tr('Include due time')}
+            title={withTime ? tr('Remove the time') : tr('Add a time')}
             onClick={() => {
               const next = !withTime
               setWithTime(next)
@@ -103,7 +104,7 @@ export function CalendarDateFields({
             <input
               type="time"
               value={draftTime}
-              aria-label="Due time"
+              aria-label={tr('Due time')}
               onFocus={() => {
                 focused.current = true
               }}

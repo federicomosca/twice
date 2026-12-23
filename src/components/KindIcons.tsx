@@ -198,6 +198,26 @@ export function IconPause(props: IconProps) {
   )
 }
 
+/** Team dashboard — panels of different sizes. */
+export function IconDashboard(props: IconProps) {
+  return (
+    <Line {...props}>
+      <rect x="3.5" y="3.5" width="7" height="9" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="5" rx="1.5" />
+      <rect x="13.5" y="11.5" width="7" height="9" rx="1.5" />
+      <rect x="3.5" y="15.5" width="7" height="5" rx="1.5" />
+    </Line>
+  )
+}
+
+export function IconClose(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M7 7l10 10M17 7 7 17" />
+    </Line>
+  )
+}
+
 /** Timer play — circle + triangle */
 export function IconTracking(props: IconProps) {
   return (

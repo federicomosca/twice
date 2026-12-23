@@ -12,6 +12,7 @@ import {
   revealInFolder,
 } from '../db/desktopStore'
 import { IconPlus, IconTrash } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   ownerKind: EntityLinkOwnerKind
@@ -44,7 +45,7 @@ async function openLocalPath(
   if (!isDesktopApp()) {
     try {
       await navigator.clipboard.writeText(trimmed)
-      onFlash?.('Path copied (open in Explorer from desktop app)')
+      onFlash?.(tr('Path copied (open in Explorer from desktop app)'))
     } catch {
       onFlash?.(trimmed)
     }
@@ -55,7 +56,7 @@ async function openLocalPath(
     await revealInFolder(trimmed)
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
-    onFlash?.(detail || 'Could not open path in Explorer')
+    onFlash?.(detail || tr('Could not open path in Explorer'))
   }
 }
 
@@ -130,24 +131,20 @@ function LinkRows({
             type="button"
             className="add-action"
             onClick={addRow}
-            title={`Add ${linkKind === 'url' ? 'URL' : 'path'}`}
+            title={tr('Add {0}', linkKind === 'url' ? tr('URL') : tr('path'))}
           >
-            <IconPlus className="kind-icon" />
-            Add
-          </button>
+            <IconPlus className="kind-icon" />{tr('Add')}</button>
         ) : (
           <button type="button" className="add-action" onClick={addRow}>
-            <IconPlus className="kind-icon" />
-            Add
-          </button>
+            <IconPlus className="kind-icon" />{tr('Add')}</button>
         )}
       </div>
 
       {rows.length === 0 ? (
         <p className="empty-hint entity-links-empty">
           {linkKind === 'url'
-            ? 'No URLs yet.'
-            : 'No local paths yet.'}
+            ? tr('No URLs yet.')
+            : tr('No local paths yet.')}
         </p>
       ) : (
         <ul className="entity-links-list">
@@ -160,8 +157,8 @@ function LinkRows({
                   type="text"
                   className="entity-link-title"
                   value={row.title}
-                  placeholder="Name"
-                  aria-label={`${label} name`}
+                  placeholder={tr('Name')}
+                  aria-label={tr('{0} name', label)}
                   onChange={(e) => onTitleChange(row.id, e.target.value)}
                 />
                 <input
@@ -175,33 +172,29 @@ function LinkRows({
                   <button
                     type="button"
                     className="repo-open-link entity-link-open"
-                    title={row.title.trim() || 'Open URL'}
+                    title={row.title.trim() || tr('Open URL')}
                     onClick={() => {
                       void openExternalUrl(href).catch((err) => {
                         const detail =
                           err instanceof Error ? err.message : String(err)
-                        onFlash?.(detail || 'Could not open URL')
+                        onFlash?.(detail || tr('Could not open URL'))
                       })
                     }}
-                  >
-                    Open
-                  </button>
+                  >{tr('Open')}</button>
                 ) : null}
                 {linkKind === 'path' && row.value.trim() ? (
                   <button
                     type="button"
                     className="repo-open-link entity-link-open"
-                    title="Open in File Explorer"
+                    title={tr('Open in File Explorer')}
                     onClick={() => void openLocalPath(row.value, onFlash)}
-                  >
-                    Open
-                  </button>
+                  >{tr('Open')}</button>
                 ) : null}
                 <button
                   type="button"
                   className="ghost danger icon-action"
-                  title="Remove"
-                  aria-label="Remove"
+                  title={tr('Remove')}
+                  aria-label={tr('Remove')}
                   onClick={() => removeRow(row.id)}
                 >
                   <IconTrash className="kind-icon" />
@@ -233,7 +226,7 @@ export function EntityLinksSection({
           ownerKind={ownerKind}
           ownerId={ownerId}
           linkKind="url"
-          label="URLs"
+          label={tr('URLs')}
           placeholder="https://…"
           tick={tick}
           onChanged={onChanged}
@@ -245,8 +238,8 @@ export function EntityLinksSection({
           ownerKind={ownerKind}
           ownerId={ownerId}
           linkKind="path"
-          label="Local Paths"
-          placeholder="C:\\Users\\…\\folder"
+          label={tr('Local Paths')}
+          placeholder={tr('C:\\\\Users\\\\…\\\\folder')}
           tick={tick}
           onChanged={onChanged}
           onFlash={onFlash}

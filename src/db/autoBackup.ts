@@ -6,6 +6,7 @@ import {
   saveAutoBackupPref,
 } from '../lib/autoBackupPref'
 import { getActiveWorkspaceId } from '../lib/workspaces'
+import { tr } from '../lib/i18n/tr'
 
 let running = false
 
@@ -27,7 +28,7 @@ function stampedName(filename: string): string {
  * pref. Returns the path written, or null when skipped.
  */
 export async function runBackupNow(): Promise<string | null> {
-  if (!isDesktopApp()) throw new Error('Automatic backup needs the desktop app')
+  if (!isDesktopApp()) throw new Error(tr('Automatic backup needs the desktop app'))
   if (running) return null
   running = true
   const workspaceId = getActiveWorkspaceId()
@@ -35,7 +36,7 @@ export async function runBackupNow(): Promise<string | null> {
     const pref = loadAutoBackupPref(workspaceId)
     const { filename, content } = await exportVaultFileContent()
     if (isWorkspaceEncrypted(workspaceId) && !filename.endsWith('.twiceenc.json')) {
-      throw new Error('Vault is locked — unlock it to back up')
+      throw new Error(tr('Vault is locked — unlock it to back up'))
     }
     const path = await saveBackupFile({
       workspaceId,

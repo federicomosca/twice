@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { tr } from '../lib/i18n/tr'
 
 export type PaneCrumb = {
   label: string
@@ -36,7 +37,7 @@ export function PaneBackNav({
             ←
           </span>
           <span className="pane-back-text">
-            <span className="pane-back-hint">Back to</span>
+            <span className="pane-back-hint">{tr('Back to')}</span>
             <span className="pane-back-label">{backLabel}</span>
           </span>
         </button>
@@ -48,7 +49,7 @@ export function PaneBackNav({
           <span>{kind}</span>
         </p>
         {crumbs.length > 0 ? (
-          <nav className="pane-crumbs" aria-label="Breadcrumb">
+          <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
             {crumbs.map((crumb, i) => (
               <span key={`${crumb.label}-${i}`} className="pane-crumb-wrap">
                 {i > 0 ? (

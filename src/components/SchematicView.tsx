@@ -11,6 +11,7 @@ import { IconPlus, IconTema } from './KindIcons'
 import { temaStatusRowClass } from '../lib/itemStatus'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
+import { tr } from '../lib/i18n/tr'
 
 type Props = {
   /** Bump to refresh after mutations. */
@@ -47,20 +48,18 @@ export function SchematicView({
     <div className="pane schematic-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            ← Home
-          </button>
-          <h1>Pickup</h1>
+          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <h1>{tr('Pickup')}</h1>
         </div>
       </header>
 
       {groups.length === 0 && suspended.length === 0 ? (
-        <p className="empty-hint">No open tasks.</p>
+        <p className="empty-hint">{tr('No open tasks.')}</p>
       ) : (
         <>
           {hot.length > 0 && (
             <section className="schematic-block">
-              <h2 className="schematic-heading hot">HOT</h2>
+              <h2 className="schematic-heading hot">{tr('HOT')}</h2>
               {hot.map((g, index) => (
                 <SchematicProject
                   key={g.project.id}
@@ -103,7 +102,7 @@ export function SchematicView({
                 />
               ))}
               {rest.length === 0 && hot.length > 0 ? (
-                <p className="empty-hint">No other open projects.</p>
+                <p className="empty-hint">{tr('No other open projects.')}</p>
               ) : null}
             </section>
           ) : null}
@@ -175,14 +174,14 @@ function SchematicProject({
         </div>
         <div className="schematic-project-actions">
           {reorder ? (
-            <div className="schematic-reorder" role="group" aria-label="Reorder Hot project">
+            <div className="schematic-reorder" role="group" aria-label={tr('Reorder Hot project')}>
               <button
                 type="button"
                 className="ghost schematic-move"
                 onClick={() => reorder.onMove('up')}
                 disabled={!reorder.canUp}
-                title="Move up"
-                aria-label="Move Hot project up"
+                title={tr('Move up')}
+                aria-label={tr('Move Hot project up')}
               >
                 ↑
               </button>
@@ -191,8 +190,8 @@ function SchematicProject({
                 className="ghost schematic-move"
                 onClick={() => reorder.onMove('down')}
                 disabled={!reorder.canDown}
-                title="Move down"
-                aria-label="Move Hot project down"
+                title={tr('Move down')}
+                aria-label={tr('Move Hot project down')}
               >
                 ↓
               </button>
@@ -202,15 +201,13 @@ function SchematicProject({
             type="button"
             className={`ghost hot-toggle ${group.project.hot ? 'on' : ''}`}
             onClick={onToggleHot}
-            title={group.project.hot ? 'Unmark HOT' : 'Mark HOT'}
+            title={group.project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
             aria-pressed={group.project.hot}
-          >
-            HOT
-          </button>
+          >{tr('HOT')}</button>
         </div>
       </header>
       {group.sections.length === 0 ? (
-        <p className="muted small">No open Items</p>
+        <p className="muted small">{tr('No open Items')}</p>
       ) : (
         <div className="schematic-tema-list">
           {group.sections.map((section) => (
@@ -232,9 +229,7 @@ function SchematicProject({
           className="add-inline add-action schematic-new-tema"
           onClick={() => onCreateTema(group.project.id)}
         >
-          <IconPlus className="kind-icon" />
-          New Topic
-        </button>
+          <IconPlus className="kind-icon" />{tr('New Topic')}</button>
       ) : null}
     </article>
   )
@@ -296,9 +291,7 @@ function SchematicTemaBlock({
               className="add-inline add-action"
               onClick={() => onCreateItem(projectId, section.temaId)}
             >
-              <IconPlus className="kind-icon" />
-              New Item
-            </button>
+              <IconPlus className="kind-icon" />{tr('New Item')}</button>
           </li>
         ) : null}
       </ul>
