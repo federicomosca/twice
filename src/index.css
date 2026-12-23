@@ -7827,3 +7827,124 @@ button.due-time-toggle.on {
 [data-theme='dark'] .sal-tile.is-hot::before {
   box-shadow: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
 }
+
+/* Time page: a donut with its legend. */
+.time-pane {
+  --slice-1: #24674a;
+  --slice-2: #1d5fc4;
+  --slice-3: #c2571a;
+  --slice-4: #7b3f98;
+  --slice-5: #b4232f;
+  --slice-6: #0f7f86;
+  --slice-7: #6b746f;
+}
+
+[data-theme='dark'] .time-pane {
+  --slice-1: #5fc196;
+  --slice-2: #5aa9ff;
+  --slice-3: #f0975a;
+  --slice-4: #c08be0;
+  --slice-5: #ff6252;
+  --slice-6: #46c6cf;
+  --slice-7: #a3ada8;
+}
+
+.time-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.time-group-row .timeline-mode-bar {
+  margin: 0;
+}
+
+.time-chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.time-donut {
+  flex: 0 0 15rem;
+  width: 15rem;
+  height: 15rem;
+}
+
+.time-donut circle {
+  fill: none;
+  stroke-width: 7;
+  cursor: pointer;
+}
+
+.time-donut circle:hover {
+  stroke-width: 8.4;
+}
+
+.time-donut text {
+  fill: var(--ink);
+  font-size: 3.4px;
+  font-weight: 650;
+}
+
+.time-legend {
+  list-style: none;
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.time-legend-rest {
+  padding-left: 1.2rem;
+}
+
+.time-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.time-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.time-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-legend-time,
+.time-legend-percent {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time-legend-percent {
+  min-width: 2.8rem;
+  text-align: right;
+  font-weight: 650;
+}
+
+.time-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
