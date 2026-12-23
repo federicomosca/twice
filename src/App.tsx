@@ -1412,6 +1412,22 @@ const handleRenameWorkspace = useCallback(
   const lessons = useMemo(() => (ready ? listLessons() : []), [ready, tick])
   const books = useMemo(() => (ready ? listBooks() : []), [ready, tick])
 
+  // Lets the note editor link and open the elements of this vault.
+  // Stays above the early returns: the lock and error screens must run the same hooks.
+  const entityLinks = useMemo(
+    () => ({
+      search: (query: string) =>
+        rankHits(
+          buildHits(tree, unassignedProjects, accountsEnabled),
+          query,
+          8,
+        ),
+      open: navigate,
+      tick,
+    }),
+    [tree, unassignedProjects, accountsEnabled, navigate, tick],
+  )
+
   function handleCreateConfirm(value: string, parent?: CreateParent) {
     if (!dialog) return
     const openCreated = loadOpenOnCreatePref()
@@ -1509,21 +1525,6 @@ const handleRenameWorkspace = useCallback(
       />
     )
   }
-
-  // Lets the note editor link and open the elements of this vault.
-  const entityLinks = useMemo(
-    () => ({
-      search: (query: string) =>
-        rankHits(
-          buildHits(tree, unassignedProjects, accountsEnabled),
-          query,
-          8,
-        ),
-      open: navigate,
-      tick,
-    }),
-    [tree, unassignedProjects, accountsEnabled, navigate, tick],
-  )
 
   if (!ready) {
     return (

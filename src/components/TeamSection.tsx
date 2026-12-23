@@ -239,7 +239,7 @@ export function DashboardSection({
           />
           <span>{tr('Keep a read-only page for colleagues')}</span>
         </label>
-        <p className="muted small">{tr('Colleagues open the page in their browser from a folder synced by OneDrive, without TWICE. It lists every Item that is To do, In progress or Suspended, plus those finished in the last 7 days, unless you switch off its dashboard button: title, project, tema, people, status, type, stage, priority and dates. Notes, documents, links, accounts, emails and hours stay out. The page is not encrypted, even if this vault is.')}</p>
+        <p className="muted small">{tr('Colleagues open the page in their browser from a folder synced by OneDrive, without TWICE. It lists every Item that is To do, In progress or Suspended, plus those finished in the last 7 days, unless you switch off its dashboard button: title, project, topic, people, status, type, stage, priority and dates. Notes, documents, links, accounts, emails and hours stay out. The page is not encrypted, even if this vault is.')}</p>
         <div className="vault-backup-fields">
           <label className="vault-backup-folder">
             <span className="muted small">{tr('Shared folder (must exist)')}</span>
