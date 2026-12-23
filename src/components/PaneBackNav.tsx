@@ -7,8 +7,8 @@ export type PaneCrumb = {
 }
 
 type Props = {
-  /** Entity kind shown in the header, e.g. Tema / Project / Item */
-  kind: string
+  /** Entity kind shown in the header, e.g. Tema / Project / Item. Omit when the title says it. */
+  kind?: string
   kindIcon?: ReactNode
   /** Destination name for the back control (omit with onBack to hide) */
   backLabel?: string
@@ -44,10 +44,12 @@ export function PaneBackNav({
       ) : null}
 
       <div className="pane-context">
-        <p className="pane-kind">
-          {kindIcon}
-          <span>{kind}</span>
-        </p>
+        {kind ? (
+          <p className="pane-kind">
+            {kindIcon}
+            <span>{kind}</span>
+          </p>
+        ) : null}
         {crumbs.length > 0 ? (
           <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
             {crumbs.map((crumb, i) => (

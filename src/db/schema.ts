@@ -166,6 +166,7 @@ CREATE TABLE IF NOT EXISTS lessons (
 CREATE TABLE IF NOT EXISTS books (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
+  color TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

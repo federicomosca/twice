@@ -321,6 +321,8 @@ export type Note = {
 export type Book = {
   id: string
   title: string
+  /** Spine colour (hex). */
+  color: string
   created_at: string
   updated_at: string
 }

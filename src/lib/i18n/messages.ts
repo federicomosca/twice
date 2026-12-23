@@ -17,7 +17,7 @@ const EN = {
   'nav.workspaces': 'Vaults',
   'nav.notes': 'Notes',
   'nav.note': 'Note',
-  'nav.learn': 'Learn',
+  'nav.learn': 'Books',
   'nav.sal': 'Progress',
   'nav.accounts': 'Accounts',
   'nav.account': 'Account',
@@ -136,12 +136,12 @@ const EN = {
   'tutorial.notes.title': 'Notes, always ready',
   'tutorial.notes.body':
     'Press {key:notes} and type straight away: it lands in the daily note. Later you can keep it, move it into an Item, or mark it as Knowledge to tell lasting notes from quick ones.',
-  'tutorial.learn.title': 'Learn: your personal wiki',
+  'tutorial.learn.title': 'Books: your personal wiki',
   'tutorial.learn.body':
-    'Whatever you learn while working goes here. From an Item, make it a lesson: the link remembers why the lesson exists — the problem you hit and solved.',
+    'Whatever you learn while working goes here. From an Item, make it a page: the link remembers why the page exists — the problem you hit and solved.',
   'tutorial.finish.title': 'You are ready',
   'tutorial.finish.body':
-    'Open the app, check Pickup, Calendar and Progress, work with a timer, keep notes and lessons. You can read the same flow again on the Home page.',
+    'Open the app, check Pickup, Calendar and Progress, work with a timer, keep notes and pages. You can read the same flow again on the Home page.',
   'settings.timeTracking': 'Time tracking UI',
   'settings.timeTrackingHint':
     'Moved to Vault settings — each vault controls Time tracking and additional nav.',
@@ -188,7 +188,7 @@ const EN = {
   // Home
   'home.title': 'Home',
   'home.lead':
-    'Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, Progress, time tracking, notes, and Learn.',
+    'Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, Progress, time tracking, notes, and Books.',
   'home.features': 'How it works',
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
@@ -208,9 +208,9 @@ const EN = {
   'home.feature.time.title': 'Time',
   'home.feature.time.body':
     'Track time on Items and Topics; filter by account, project, and period in grid or list.',
-  'home.feature.notes.title': 'Notes, Learn & Calendar',
+  'home.feature.notes.title': 'Notes, Books & Calendar',
   'home.feature.notes.body':
-    'Daily and free notes (knowledge / question flags), Learn copies from knowledge notes or Items, and Topic due dates.',
+    'Daily and free notes (knowledge / question flags), pages in Books copied from knowledge notes or Items, and Topic due dates.',
   'home.feature.workspaces.title': 'Vaults',
   'home.feature.workspaces.body':
     'Local-only data. Manage vaults from Vault settings (vault icon next to app Settings); export/import a .b64 dump there. Optional encryption per vault. App Settings can export all vaults.',
@@ -243,16 +243,16 @@ const EN = {
     'On = Account nav and account fields. Off = solo projects (no Account required); disables the feature and its nav together.',
   'workspaces.navAdditional': 'Additional features',
   'workspaces.navAdditionalHint':
-    'Core Home grid (always on): Progress, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Learn, and Calendar are nav-only.',
+    'Core Home grid (always on): Progress, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Books, and Calendar are nav-only.',
   'workspaces.nav.pipeline': 'Pipeline',
   'workspaces.nav.pipelineHint':
     'Board of Topics by stage — THINK, DEV, and UAT columns. Change stage on the Topic page.',
   'workspaces.nav.time': 'Time',
   'workspaces.nav.timeHint':
     'Time tracking: timer, badges, and the Time page (feature and nav together).',
-  'workspaces.nav.learn': 'Learn',
+  'workspaces.nav.learn': 'Books',
   'workspaces.nav.learnHint':
-    'Lessons you copy from notes and Items — an ordered Learn list.',
+    'Pages you copy from notes and Items — an ordered list in Books.',
   'workspaces.nav.accounts': 'Account',
   'workspaces.nav.accountsHint':
     'Client accounts for projects (feature and nav together). Off = solo projects without Account.',

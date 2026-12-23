@@ -2634,7 +2634,7 @@ export function getLesson(id: string): Lesson | null {
   return rows[0] ? mapLesson(rows[0]) : null
 }
 
-export const UNTITLED_LESSON = 'Untitled lesson'
+export const UNTITLED_LESSON = 'Untitled page'
 
 export function createLesson(input: {
   title: string
@@ -2666,7 +2666,7 @@ export function updateLesson(
   patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>,
 ): Lesson {
   const current = getLesson(id)
-  if (!current) throw new Error(tr('Lesson not found'))
+  if (!current) throw new Error(tr('Page not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
   getDatabase().run(
     `UPDATE lessons SET title = :title, body = :body, book_id = :book_id, updated_at = :updated_at WHERE id = :id`,
@@ -2686,6 +2686,7 @@ function mapBook(r: Record<string, SqlValue>): Book {
   return {
     id: String(r.id),
     title: String(r.title),
+    color: String(r.color || ACCOUNT_COLORS[7]),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
@@ -2717,6 +2718,14 @@ export function renameBook(id: string, title: string): void {
   persistDatabase()
 }
 
+export function setBookColor(id: string, color: string): void {
+  getDatabase().run(
+    `UPDATE books SET color = :color, updated_at = :now WHERE id = :id`,
+    { ':id': id, ':color': color, ':now': nowIso() },
+  )
+  persistDatabase()
+}
+
 /** Delete a Book; its lessons are kept and become ungrouped. */
 export function deleteBook(id: string): void {
   const db = getDatabase()
@@ -2727,7 +2736,7 @@ export function deleteBook(id: string): void {
 
 /** Delete a lesson copy (source item is left untouched). */
 export function deleteLesson(id: string): void {
-  if (!getLesson(id)) throw new Error(tr('Lesson not found'))
+  if (!getLesson(id)) throw new Error(tr('Page not found'))
   getDatabase().run(`DELETE FROM lessons WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
@@ -2747,7 +2756,7 @@ export function markItemAsLesson(item: Item): Lesson {
  */
 export function markNoteAsLesson(note: Note): Lesson {
   if (note.kind !== 'knowledge') {
-    throw new Error(tr('Only knowledge notes can be marked as lesson'))
+    throw new Error(tr('Only knowledge notes can be marked as page'))
   }
   const lesson = createLesson({
     title: note.title,

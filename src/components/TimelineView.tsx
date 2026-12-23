@@ -15,7 +15,6 @@ import {
   type TimePeriod,
   type TimeViewMode,
 } from '../lib/timeDashPref'
-import { ActiveTimerBar } from './ActiveTimerBar'
 import { tr } from '../lib/i18n/tr'
 
 type Props = {
@@ -586,6 +585,13 @@ export function TimelineView({
     saveTimeDashPref(pref)
   }, [pref])
 
+  // The timer is driven from the sidebar: reread the entries when it changes.
+  useEffect(() => {
+    const reload = () => setTimerTick((n) => n + 1)
+    window.addEventListener('twice:timer-activity', reload)
+    return () => window.removeEventListener('twice:timer-activity', reload)
+  }, [])
+
   const patchPref = (patch: Partial<TimeDashPref>) => {
     setPref((prev) => {
       const next = { ...prev, ...patch }
@@ -758,12 +764,6 @@ export function TimelineView({
           ))}
         </div>
       </header>
-
-      <ActiveTimerBar
-        onOpenItem={onOpenItem}
-        onOpenTema={onOpenTema}
-        onChanged={() => setTimerTick((n) => n + 1)}
-      />
 
       <div className="time-filters">
         {accountsEnabled ? (

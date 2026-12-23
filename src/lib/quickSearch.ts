@@ -147,8 +147,8 @@ export function buildHits(
     hits.push({
       id: `lesson:${lesson.id}`,
       kind: 'lesson',
-      title: lesson.title || tr('Untitled lesson'),
-      subtitle: tr('Learn'),
+      title: lesson.title || tr('Untitled page'),
+      subtitle: tr('Books'),
       selection: { kind: 'lesson', id: lesson.id },
     })
   }

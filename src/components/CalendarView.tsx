@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   deleteOfficeDay,
   getOfficeDay,
@@ -257,6 +257,7 @@ export function CalendarView({
   const [anchor, setAnchor] = useState(() => monthAnchor(today))
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
+  const monthInput = useRef<HTMLInputElement>(null)
 
   const dated = useMemo(
     () => datedEntries(tree, unassignedProjects),
@@ -325,7 +326,30 @@ export function CalendarView({
           >
             ‹
           </button>
-          <strong className="time-period-label">{monthLabel(anchor)}</strong>
+          <span className="cal-month-pick">
+            <button
+              type="button"
+              className="ghost time-period-label"
+              title={tr('Choose month')}
+              onClick={() => monthInput.current?.showPicker()}
+            >
+              {monthLabel(anchor)}
+            </button>
+            {/* Invisible: it only anchors the native picker under the label. */}
+            <input
+              ref={monthInput}
+              type="month"
+              tabIndex={-1}
+              aria-hidden
+              value={anchor.slice(0, 7)}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setAnchor(`${e.target.value}-01`)
+                  setSelectedDay(null)
+                }
+              }}
+            />
+          </span>
           <button
             type="button"
             className="ghost time-nav-btn"
@@ -347,19 +371,6 @@ export function CalendarView({
               setSelectedDay(today)
             }}
           >{tr('Today')}</button>
-          <label className="time-specific">
-            <span className="muted small">{tr('Month')}</span>
-            <input
-              type="month"
-              value={anchor.slice(0, 7)}
-              onChange={(e) => {
-                if (e.target.value) {
-                  setAnchor(`${e.target.value}-01`)
-                  setSelectedDay(null)
-                }
-              }}
-            />
-          </label>
         </div>
       </div>
 
@@ -452,7 +463,7 @@ export function CalendarView({
           <strong>
             {selectedDay
               ? formatDate(selectedDay)
-              : tr('{0} · {1} dated', monthLabel(anchor), monthDated.length)}
+              : monthLabel(anchor)}
           </strong>
           {selectedDay ? (
             <div className="cal-day-head-actions">
@@ -543,7 +554,6 @@ export function CalendarView({
             ) : (
               <p className="muted small">{tr('No office arrival for this day.')}</p>
             )}
-            <p className="muted small cal-office-hint">{tr('Leave = arrival + 9 hours · Calendar marker only (no time track).')}</p>
           </div>
         ) : null}
 

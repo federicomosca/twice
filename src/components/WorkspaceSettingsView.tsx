@@ -239,7 +239,7 @@ export function WorkspaceSettingsView({
       kind: 'nav',
       key: 'nav_learn',
       label: t('workspaces.nav.learn'),
-      hint: tr('Lessons and books you learnt.'),
+      hint: tr('Pages and books you learnt.'),
     },
     {
       kind: 'paired',
@@ -340,7 +340,7 @@ export function WorkspaceSettingsView({
                 >
                   <ToggleRow
                     label={tr('Keep core features only')}
-                    hint={tr('Hide Time, Pipeline, Calendar, Learn and Accounts.')}
+                    hint={tr('Hide Time, Pipeline, Calendar, Books and Accounts.')}
                     value={coreOnly}
                     disabled={busy}
                     onChange={(on) => core.setDraft({ core_only: on })}

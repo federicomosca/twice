@@ -274,6 +274,10 @@ export function NotesEditor({
       clearFormatting(editor)
       return handled()
     }
+    if (action === 'bulletList') {
+      editor.commands.toggleBulletList()
+      return handled()
+    }
     if (action === 'numberedList') {
       editor.commands.toggleOrderedList()
       return handled()

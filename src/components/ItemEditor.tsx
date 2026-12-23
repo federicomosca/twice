@@ -188,7 +188,7 @@ export function ItemEditor({
               <button
                 type="button"
                 className="ghost icon-action"
-                title={tr('Learnt something — copy this Item to Learn as a lesson')}
+                title={tr('Learnt something — copy this Item to Books as a page')}
                 aria-label={tr('Learnt something')}
                 onClick={onMarkAsLesson}
               >

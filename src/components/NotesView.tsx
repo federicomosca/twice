@@ -14,7 +14,6 @@ import {
   IconDailyNote,
   IconKnowledge,
   IconPage,
-  IconPenLine,
   IconPlus,
   IconQuestion,
   IconTrash,
@@ -147,8 +146,6 @@ export function DailyNotesView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={tr('Notes')}
-            kindIcon={<IconPenLine className="kind-icon" />}
             backLabel={tr('Home')}
             onBack={onBack}
           />
@@ -319,7 +316,7 @@ export function NoteEditorView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind={tr('Note')} backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <TitleInput
             value={note.title}
             aria-label={tr('Note title')}
@@ -365,7 +362,7 @@ export function NoteEditorView({
             <button
               type="button"
               className="ghost notes-lesson-toggle icon-action"
-              title={tr('Learnt something — copy to Learn and leave Notes')}
+              title={tr('Learnt something — copy to Books and leave Notes')}
               aria-label={tr('Learnt something')}
               onClick={onMarkAsLesson}
             >

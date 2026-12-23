@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { salTitle } from './lib/salTitle'
 import { CloseBehaviorDialog } from './components/CloseBehaviorDialog'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { CreateDialog, type CreateParent } from './components/CreateDialog'
@@ -136,6 +137,7 @@ import {
   deleteLesson,
   listBooks,
   renameBook,
+  setBookColor,
   deleteNote,
   deleteProject,
   deleteSal,
@@ -1698,7 +1700,7 @@ const handleRenameWorkspace = useCallback(
                 kind: 'sal',
                 id: sal.id,
                 title: tr('Delete Progress'),
-                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', sal.title),
+                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', salTitle(sal)),
                 after: { kind: 'sals' },
               })
             }
@@ -1719,7 +1721,7 @@ const handleRenameWorkspace = useCallback(
                 kind: 'sal',
                 id: sal.id,
                 title: tr('Delete Progress'),
-                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', sal.title),
+                message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', salTitle(sal)),
                 after: { kind: 'sals' },
               })
             }}
@@ -1913,7 +1915,7 @@ const handleRenameWorkspace = useCallback(
               if (!note || note.kind !== 'knowledge') return
               const lesson = markNoteAsLesson(note)
               refresh()
-              showFlash(tr('Lesson created — left Notes'))
+              showFlash(tr('Page created — left Notes'))
               setNoteFocusBody(false)
               if (loadOpenOnCreatePref()) {
                 replaceNav({ kind: 'lesson', id: lesson.id })
@@ -1959,6 +1961,10 @@ const handleRenameWorkspace = useCallback(
               renameBook(id, title)
               refresh()
             }}
+            onBookColor={(id, color) => {
+              setBookColor(id, color)
+              refresh()
+            }}
             onDeleteBook={(id) => {
               deleteBook(id)
               refresh()
@@ -1980,16 +1986,16 @@ const handleRenameWorkspace = useCallback(
                 : null
             }
             onBack={() => goBack(() => replaceNav({ kind: 'lessons' }))}
-            backLabel={historyBackLabel ?? tr('Learn')}
+            backLabel={historyBackLabel ?? tr('Books')}
             onOpenSourceItem={(id) => navigate({ kind: 'item', id })}
             onDelete={() => {
               const lesson = getLesson(selection.id)!
               setDeletePrompt({
                 kind: 'lesson',
                 id: lesson.id,
-                title: tr('Delete lesson “{0}”?', lesson.title),
+                title: tr('Delete page “{0}”?', lesson.title),
                 message:
-                  tr('This permanently removes the lesson. The source Item is left untouched.'),
+                  tr('This permanently removes the page. The source Item is left untouched.'),
                 after: { kind: 'lessons' },
               })
             }}
@@ -2383,7 +2389,7 @@ const handleRenameWorkspace = useCallback(
             onMarkAsLesson={() => {
               const lesson = markItemAsLesson(selectedItem)
               refresh()
-              showFlash(tr('Lesson created'))
+              showFlash(tr('Page created'))
               if (loadOpenOnCreatePref()) {
                 navigate({ kind: 'lesson', id: lesson.id })
               }
@@ -2487,7 +2493,7 @@ const handleRenameWorkspace = useCallback(
                     : kind === 'note'
                       ? tr('Note deleted')
                       : kind === 'lesson'
-                        ? tr('Lesson deleted')
+                        ? tr('Page deleted')
                         : kind === 'sal'
                           ? tr('Progress deleted')
                           : tr('Item deleted'),

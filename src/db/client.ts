@@ -293,6 +293,7 @@ function migrateSchema(database: Database): void {
   // Last: earlier items-table rebuilds copy explicit columns and would drop it.
   ensureItemToReleaseColumn(database)
   ensureLessonBookColumn(database)
+  ensureBookColorColumn(database)
   ensureDashboardHiddenColumns(database)
 }
 
@@ -420,6 +421,16 @@ function ensureLessonBookColumn(database: Database): void {
   if (tableHasColumn(database, 'lessons', 'book_id')) return
   try {
     database.run('ALTER TABLE lessons ADD COLUMN book_id TEXT')
+  } catch {
+    /* column already exists */
+  }
+}
+
+/** Each Book has its own spine colour (additive column on existing vaults). */
+function ensureBookColorColumn(database: Database): void {
+  if (tableHasColumn(database, 'books', 'color')) return
+  try {
+    database.run('ALTER TABLE books ADD COLUMN color TEXT')
   } catch {
     /* column already exists */
   }

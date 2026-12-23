@@ -32,7 +32,6 @@ type Group = {
 
 type Collected = {
   columns: Record<PipelineColumn, Group[]>
-  inProduction: number
 }
 
 function columnOf(item: Item): PipelineColumn {
@@ -51,7 +50,6 @@ function collect(
     collaudo: [],
     custom: [],
   }
-  let inProduction = 0
 
   const add = (
     col: PipelineColumn,
@@ -73,10 +71,7 @@ function collect(
     const context = accountName ? `${accountName} · ${project.name}` : project.name
     const take = (item: Item, tema: Tema | null) => {
       if (item.status !== 'done' || !item.to_release) return
-      if (item.stage === 'produzione') {
-        inProduction += 1
-        return
-      }
+      if (item.stage === 'produzione') return
       add(
         columnOf(item),
         tema?.id ?? null,
@@ -95,7 +90,7 @@ function collect(
     for (const project of account.projects) visit(project, account.name)
   }
   for (const project of unassigned) visit(project, '')
-  return { columns, inProduction }
+  return { columns }
 }
 
 export function PipelineView({
@@ -112,7 +107,7 @@ export function PipelineView({
     const opt = stages.find((s) => s.id === stage)
     return opt ? optionLabel(opt, stage) : stage
   }
-  const { columns, inProduction } = collect(tree, unassignedProjects)
+  const { columns } = collect(tree, unassignedProjects)
   const countIn = (col: PipelineColumn) =>
     columns[col].reduce((n, g) => n + g.items.length, 0)
   const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))
@@ -132,10 +127,6 @@ export function PipelineView({
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
           <h1>{tr('Pipeline')}</h1>
-          <p className="muted small">{tr('Finished components still to promote · ')}{stageLabel('sviluppo')} →{' '}
-            {stageLabel('collaudo')} → {stageLabel('produzione')}
-            {inProduction > 0 ? tr(' · {0} already in production', inProduction) : ''}
-          </p>
         </div>
       </header>
 

@@ -35,7 +35,7 @@ const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
   tema: 'Topic',
   item: 'Item',
   note: 'Notes',
-  lesson: 'Learn',
+  lesson: 'Books',
   sal: 'Progress',
 }
 

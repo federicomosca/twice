@@ -28,7 +28,7 @@ const KIND_LABEL: Record<EntityKind, string> = {
   tema: 'Topic',
   item: 'Item',
   note: 'Notes',
-  lesson: 'Learn',
+  lesson: 'Books',
   sal: 'Progress',
 }
 

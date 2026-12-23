@@ -10,7 +10,7 @@ import {
   updateSalEntry,
 } from '../db/queries'
 import type { Sal, SalEntry, TreeAccount } from '../db/types'
-import { formatDate } from '../lib/formatDate'
+import { salTitle } from '../lib/salTitle'
 import { getWorkspaceEntityConfig } from '../db/queries'
 import { projectConfigFromProject } from '../lib/projectConfig'
 import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
@@ -45,7 +45,6 @@ export function SalListView({
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
           <h1>{tr('Progress history')}</h1>
-          <p className="muted small">{tr('Past status snapshots — one per day.')}</p>
         </div>
         <button type="button" onClick={onOpenToday}>{tr('Today’s Progress')}</button>
       </header>
@@ -60,13 +59,13 @@ export function SalListView({
                 className="sal-history-open"
                 onClick={() => onOpen(s.id)}
               >
-                {s.title}
+                {salTitle(s)}
               </button>
               <button
                 type="button"
                 className="ghost danger icon-action sal-history-delete"
                 title={tr('Delete Progress')}
-                aria-label={tr('Delete {0}', s.title)}
+                aria-label={tr('Delete {0}', salTitle(s))}
                 onClick={() => onDelete(s)}
               >
                 <IconTrash className="kind-icon" />
@@ -263,7 +262,7 @@ export function SalEditorView({
   return (
     <div className="pane sal-pane">
       <div className="sal-editor-top">
-        <PaneBackNav kind={tr('Progress')} backLabel={backLabel} onBack={onBack} />
+        <PaneBackNav backLabel={backLabel} onBack={onBack} />
         <div className="pane-actions sal-editor-actions">
           {onOpenHistory ? (
             <button
@@ -289,13 +288,11 @@ export function SalEditorView({
           ) : null}
         </div>
       </div>
-      <h1 className="sal-day-title">{sal.title}</h1>
-      <p className="muted small">{tr('Day ')}{formatDate(sal.day)}</p>
+      <h1 className="sal-day-title">{salTitle(sal)}</h1>
 
       <div className="sal-tiles">
         {hotEntries.length > 0 ? (
           <section className="sal-tile-group sal-tile-group-hot">
-            <h2 className="sal-group-heading hot">{tr('HOT')}</h2>
             <div className="sal-tile-group-list">
               {hotEntries.map(renderTile)}
             </div>

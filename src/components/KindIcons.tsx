@@ -73,12 +73,12 @@ export function IconProjects(props: IconProps) {
   return <IconProject {...props} />
 }
 
-/** Tema — tag */
-export function IconTema(props: IconProps) {
+/** Tema — speech bubble: a subject under discussion. */
+export function IconTema({ className = 'kind-icon', ...props }: IconProps) {
   return (
-    <Line {...props}>
-      <path d="M3.5 11.8V5.5a2 2 0 0 1 2-2h6.3a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8l-6.3 6.3a2 2 0 0 1-2.8 0L4.1 13.2a2 2 0 0 1-.6-1.4Z" />
-      <path d="M8.3 8.3h.01" />
+    <Line {...props} className={`${className} tema-icon`}>
+      <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+      <path d="M7.5 8.8h9M7.5 12.4h5.5" />
     </Line>
   )
 }

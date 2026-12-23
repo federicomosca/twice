@@ -2,8 +2,8 @@
 import type { MessageKey } from './messages'
 
 export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
-  'nav.learn': 'Lezioni',
-  'workspaces.nav.learn': 'Lezioni',
+  'nav.learn': 'Libri',
+  'workspaces.nav.learn': 'Libri',
   'nav.pickup': 'Riprendi',
   'home.feature.pickup.title': 'Riprendi',
   'nav.pipeline': 'Ciclo di vita',
@@ -122,12 +122,12 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'tutorial.notes.title': 'Note sempre pronte',
   'tutorial.notes.body':
     'Premi {key:notes} e scrivi subito: finisce nella nota del giorno. Poi puoi tenerla, spostarla in un Item o segnarla come Conoscenza per distinguere le note durevoli da quelle veloci.',
-  'tutorial.learn.title': 'Lezioni: la tua wiki personale',
+  'tutorial.learn.title': 'Libri: la tua wiki personale',
   'tutorial.learn.body':
-    'Ciò che impari lavorando va qui. Da un Item, fanne una lezione: il collegamento ricorda perché esiste, cioè il problema incontrato e risolto.',
+    'Ciò che impari lavorando va qui. Da un Item, fanne una pagina: il collegamento ricorda perché esiste, cioè il problema incontrato e risolto.',
   'tutorial.finish.title': 'Sei pronto',
   'tutorial.finish.body':
-    'Apri l’app, controlla Riprendi, Calendario e SAL, lavora con un timer, tieni note e lezioni. Puoi rileggere il percorso nella Home.',
+    'Apri l’app, controlla Riprendi, Calendario e SAL, lavora con un timer, tieni note e pagine. Puoi rileggere il percorso nella Home.',
   'settings.openOnCreate': 'Apri dopo la creazione',
   'settings.openOnCreateHint': 'Apre un elemento subito dopo averlo creato.',
   'settings.openOnCreate.onTitle': 'Vai al nuovo elemento',
@@ -164,7 +164,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'officeArrival.notNow': 'Non ora',
   'officeArrival.save': 'Salva',
   'home.lead':
-    'Il tuo spazio di lavoro locale per account, progetti, Topic e Item, con Riprendi, Ciclo di vita, SAL, tempo, note e Lezioni.',
+    'Il tuo spazio di lavoro locale per account, progetti, Topic e Item, con Riprendi, Ciclo di vita, SAL, tempo, note e Libri.',
   'home.features': 'Come funziona',
   'home.updates': 'Novità',
   'home.openUpdates': 'Apri la cronologia',
@@ -181,9 +181,9 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'home.feature.time.title': 'Tempo',
   'home.feature.time.body':
     'Registra il tempo su Item e Topic; filtra per account, progetto e periodo, a griglia o elenco.',
-  'home.feature.notes.title': 'Note, Lezioni e Calendario',
+  'home.feature.notes.title': 'Note, Libri e Calendario',
   'home.feature.notes.body':
-    'Note giornaliere e libere (conoscenza / domanda), Lezioni con copie da note o Item, e scadenze dei Topic.',
+    'Note giornaliere e libere (conoscenza / domanda), Libri con pagine copiate da note o Item, e scadenze dei Topic.',
   'home.feature.workspaces.body':
     'Dati solo locali. I vault si gestiscono dalle Impostazioni del vault, dove esporti e importi il file .b64. Cifratura facoltativa per vault.',
   'timeTracker.title': 'Time tracker',
@@ -200,7 +200,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
     'Tabellone dei Topic per stage: colonne THINK, DEV e UAT.',
   'workspaces.nav.time': 'Tempo',
   'workspaces.nav.timeHint': 'Timer, contatori e pagina Tempo.',
-  'workspaces.nav.learnHint': 'Lezioni copiate da note e Item, in un elenco.',
+  'workspaces.nav.learnHint': 'Pagine copiate da note e Item, in un elenco.',
   'workspaces.nav.accountsHint':
     'Account cliente per i progetti. Spento = progetti senza account.',
   'workspaces.nav.calendar': 'Calendario',
