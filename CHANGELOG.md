@@ -6,6 +6,19 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.5.0 — 2026-12-23
+
+A new Time page, Books, a clearer light theme, and a fix for encrypted vaults.
+
+- **Added** Time page rebuilt around a donut chart by account, project or topic: click a slice to go down to the Items. Copy the report as text, or export it as CSV or PDF.
+- **Added** Learn is now Books: pages in square cards, two to a row, each Book with its own colour, sortable.
+- **Added** Alt+. makes a bullet list in a note.
+- **Improved** Clearer light theme in sage tints, with visible borders; stronger icons and Item dots, thin scrollbars, a new topic icon.
+- **Improved** HOT projects glow in two corners on Pickup and Progress.
+- **Improved** A day of Progress is named after its date. Fewer captions and labels, a click on the month name picks a date, and the timer panel left the Time page: the timer stays in the sidebar.
+- **Fixed** An encrypted vault no longer opens on a blank window.
+- **Fixed** A pressed button no longer fades when the pointer is over it.
+
 ## 2.4.0 — 2026-12-23
 
 A new note editor, links between your elements, Italian, and new shortcuts.
