@@ -1,6 +1,16 @@
 # TWICE
 
-Personal local-first work app (**Account → Project → Tema → Item**). Product UI name: **TWICE**. GitHub: [`federicomosca/twice`](https://github.com/federicomosca/twice).
+**Measure twice, cut once.** Twice is a light, local-first Windows app for people who work in IT: plan your projects, write everything down where you need it, and keep it all on your PC. It is free and it will stay free. No account, no cloud, no in-app agent. In English and Italian.
+
+[Website](https://www.dogsproject.it/twice/en/) · [Download](https://github.com/federicomosca/twice/releases/latest) · [What’s new](./CHANGELOG.md)
+
+- **Console:** nine buttons and keyboard shortcuts reach every page.
+- **Pickup, Pipeline, Progress:** open work, components still to release, and the state of each project.
+- **Time:** a timer and a chart of your hours by account, project or topic, with CSV and PDF export.
+- **Books:** solved problems become pages you can find again.
+- **Notes and Calendar:** quick notes with code, checklists and links; deadlines day by day.
+
+Work is organised as **Account → Project → Topic → Item**.
 
 ```bash
 git clone https://github.com/federicomosca/twice.git
@@ -19,7 +29,7 @@ cd twice
 - **Browser:** vault dumps in `localStorage` (workspace registry + per-workspace keys).
 - **Windows desktop:** `%APPDATA%\it.dogs.twice\` (per-workspace vault folders).
 - Optional **team dashboard** (Vault settings → Team, off by default): a read-only HTML page with the items you choose, written to a folder you share. It is not encrypted.
-- Optional **Encrypt data** in Settings (password required for unlock / export / import).
+- Optional **Encrypt data** in Vault settings → Security (password required for unlock / export / import).
 - Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync).
 - Demo seed in the repo is **fictitious / non-sensitive**.
 
@@ -39,15 +49,14 @@ npm install
 npm run tauri:build   # on Windows: produces MSI + NSIS under src-tauri/target/release/bundle/
 ```
 
-Signed installers are attached to [GitHub Releases](https://github.com/federicomosca/twice/releases) when a `v*` tag is pushed (see `.github/workflows/release-windows.yml`).
+Installers are attached to [GitHub Releases](https://github.com/federicomosca/twice/releases) when a `v*` tag is pushed (see `.github/workflows/release-windows.yml`).
 
 ## Updates
 
 - Desktop auto-updater reads public `updater/latest.json` on `main` (see `updater/README.md`) — **no GitHub token**.
-- Installers are signed; Check for updates verifies signatures (minisign / Tauri pubkey).
+- Update packages are signed with the Tauri updater key (minisign), and Check for updates verifies them. The installers have no Windows code signing certificate, so Windows may show a warning.
 - After an update (or first launch of a new version), the app shows **What’s new**.
 - Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (keep in sync with `src/lib/changelogData.ts` when cutting a release).
-- GitHub Pages download button (optional): point at the public NSIS asset under [Releases](https://github.com/federicomosca/twice/releases/latest).
 
 ## License
 
