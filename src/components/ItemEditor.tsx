@@ -420,9 +420,9 @@ export function ItemEditor({
       <label className="body-field">
         <span>{tr('Notes')}</span>
         <NotesEditor
+          key={item.id}
           value={item.body}
           rows={14}
-          placeholder={tr('Free text… Use - for lists, Tab to indent')}
           aria-label={tr('Item notes')}
           onChange={(body) => onChange({ body })}
         />

@@ -84,7 +84,9 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
                 >
                   {recording === a.id
                     ? tr('Press keys… (Esc)')
-                    : formatCombo(bound[a.id])
+                    : !bound[a.id]
+                      ? tr('None')
+                      : formatCombo(bound[a.id])
                         .split('+')
                         .map((part) => (
                           <kbd key={part} className={/^[←→↑↓]$/.test(part) ? 'arrow' : ''}>

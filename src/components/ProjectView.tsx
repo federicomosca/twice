@@ -302,9 +302,9 @@ export function ProjectView({
       <label className="summary-field">
         <span>{tr('Notes')}</span>
         <NotesEditor
+          key={project.id}
           value={project.summary}
           rows={3}
-          placeholder={tr('Project notes…')}
           aria-label={tr('Project notes')}
           onChange={onNotesChange}
         />

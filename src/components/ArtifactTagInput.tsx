@@ -80,7 +80,7 @@ export function ArtifactTagInput({
         type="text"
         value={draft}
         aria-label={tr('Artifact')}
-        placeholder={tr('Tag… then Enter')}
+        placeholder={tr('Type a tag…')}
         autoComplete="off"
         autoFocus={Boolean(committed)}
         onChange={(e) => setDraft(e.target.value)}

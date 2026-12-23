@@ -35,14 +35,16 @@ type Options = {
   onSal?: () => void
   onLessons?: () => void
   onQuickNote?: () => void
-  /** Open Calendar (Tema due dates) — Alt+C. */
+  /** Open Calendar (Tema due dates) — Alt+D. */
   onCalendar?: () => void
   /** Open Time dashboard — Alt+T. */
   onTime?: () => void
-  /** Open what the timer is tracking — Alt+R. */
+  /** Open what the timer is tracking — Alt+B. */
   onGoToTimer?: () => void
-  /** Open Pickup (ex-Schematic) — Alt+P. Projects: sidebar icon only. */
+  /** Open Pickup (ex-Schematic) — Alt+U. Projects: sidebar icon only. */
   onPickup?: () => void
+  /** Open Pipeline — Alt+P. */
+  onPipeline?: () => void
   /** Open Obsidian-like quick switcher (Alt+E). */
   onQuickSwitcher?: () => void
   /** Nav stack back (Alt+Left). */
@@ -81,6 +83,7 @@ export function useAppShortcuts({
   onTime,
   onGoToTimer,
   onPickup,
+  onPipeline,
   onQuickSwitcher,
   onNavBack,
   onNavForward,
@@ -119,13 +122,25 @@ export function useAppShortcuts({
       if (dialogOpen) return
       // The editor's own shortcuts are handled by the editor.
       if (
-        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time', 'goToTimer'].includes(action)
+        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time', 'goToTimer', 'rename', 'pipeline'].includes(action)
       ) {
         return
       }
 
       e.preventDefault()
       e.stopPropagation()
+
+      if (action === 'rename') {
+        const title =
+          document.querySelector<HTMLTextAreaElement>('.main .title-input')
+        if (!title) {
+          onFlash?.(tr('There is nothing to rename here.'))
+          return
+        }
+        title.focus()
+        title.select()
+        return
+      }
 
       if (action === 'sal') {
         onSal?.()
@@ -154,6 +169,11 @@ export function useAppShortcuts({
 
       if (action === 'goToTimer') {
         onGoToTimer?.()
+        return
+      }
+
+      if (action === 'pipeline') {
+        onPipeline?.()
         return
       }
 
@@ -210,6 +230,7 @@ export function useAppShortcuts({
     onTime,
     onGoToTimer,
     onPickup,
+    onPipeline,
     onQuickSwitcher,
     onNavBack,
     onNavForward,

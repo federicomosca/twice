@@ -82,9 +82,9 @@ export function AccountView({
       <label className="summary-field">
         <span>{tr('NOTES')}</span>
         <NotesEditor
+          key={account.id}
           value={account.notes}
           rows={5}
-          placeholder={tr('Account notes…')}
           aria-label={tr('Account notes')}
           onChange={onNotesChange}
         />

@@ -283,9 +283,9 @@ export function TemaView({
         {notesOpen ? (
           <div id={`tema-notes-${tema.id}`}>
             <NotesEditor
+              key={tema.id}
               value={tema.notes}
               rows={8}
-              placeholder={tr('Topic notes…')}
               aria-label={tr('Topic notes')}
               onChange={(notes) => onChange({ notes })}
             />

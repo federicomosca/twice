@@ -2059,10 +2059,26 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   border-color: var(--line-strong);
 }
 
-.notes-editor:empty::before {
-  content: attr(data-placeholder);
-  color: var(--muted);
-  pointer-events: none;
+.notes-editor-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.notes-editor {
+  min-height: var(--note-height);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Field labels style their `span`; text inside a note must not pick that up. */
+.notes-editor-wrap .notes-editor span {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
 }
 
 .notes-editor p {
@@ -2075,7 +2091,10 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .notes-editor h1,
 .notes-editor h2,
-.notes-editor h3 {
+.notes-editor h3,
+.notes-editor h4,
+.notes-editor h5,
+.notes-editor h6 {
   position: relative;
   margin: 0.65rem 0 0.4rem;
   padding-left: 1.15rem;
@@ -2098,14 +2117,20 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .notes-editor h1:first-child,
 .notes-editor h2:first-child,
-.notes-editor h3:first-child {
+.notes-editor h3:first-child,
+.notes-editor h4:first-child,
+.notes-editor h5:first-child,
+.notes-editor h6:first-child {
   margin-top: 0.1rem;
 }
 
 /* Fold gutter — Obsidian-like triangle to the left of the heading. */
 .notes-editor h1::before,
 .notes-editor h2::before,
-.notes-editor h3::before {
+.notes-editor h3::before,
+.notes-editor h4::before,
+.notes-editor h5::before,
+.notes-editor h6::before {
   content: '';
   position: absolute;
   left: 0.1rem;
@@ -2124,7 +2149,10 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .notes-editor h1.is-collapsed::before,
 .notes-editor h2.is-collapsed::before,
-.notes-editor h3.is-collapsed::before {
+.notes-editor h3.is-collapsed::before,
+.notes-editor h4.is-collapsed::before,
+.notes-editor h5.is-collapsed::before,
+.notes-editor h6.is-collapsed::before {
   transform: rotate(0deg);
   opacity: 1;
   border-color: transparent transparent transparent var(--ink);
@@ -2132,7 +2160,10 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .notes-editor h1:hover::before,
 .notes-editor h2:hover::before,
-.notes-editor h3:hover::before {
+.notes-editor h3:hover::before,
+.notes-editor h4:hover::before,
+.notes-editor h5:hover::before,
+.notes-editor h6:hover::before {
   opacity: 1;
 }
 
@@ -2155,14 +2186,47 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   margin: 0.15rem 0 0.2rem;
 }
 
-.notes-editor li.task-list-item {
-  list-style: none;
-  margin-left: -1.35rem;
-  padding-left: 1.35rem;
+.notes-editor ul {
+  list-style: disc;
 }
 
-.notes-editor li.task-list-item > input.task-list-item-checkbox {
-  margin: 0 0.45rem 0 0;
+.notes-editor ul ul {
+  list-style: circle;
+}
+
+.notes-editor ul ul ul {
+  list-style: square;
+}
+
+.notes-editor li > p {
+  margin: 0;
+}
+
+.notes-editor ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.notes-editor ul[data-type='taskList'] ul[data-type='taskList'] {
+  padding-left: 0;
+}
+
+.notes-editor ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.notes-editor ul[data-type='taskList'] > li > label {
+  flex: none;
+}
+
+.notes-editor ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.notes-editor ul[data-type='taskList'] input {
+  margin: 0;
   vertical-align: -0.1em;
   cursor: pointer;
   accent-color: var(--accent);
@@ -2170,8 +2234,222 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   height: 0.95em;
 }
 
-.notes-editor li.task-list-item[data-checked='true'] {
+.notes-editor li[data-checked='true'] > div {
   color: var(--ink-soft);
+}
+
+.notes-editor a {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: text;
+}
+
+.notes-editor blockquote {
+  margin: 0 0 0.55rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.notes-editor hr {
+  border: none;
+  border-top: 1px solid var(--line-strong);
+  margin: 0.7rem 0;
+}
+
+.notes-editor img {
+  max-width: 100%;
+}
+
+.notes-editor table {
+  border-collapse: collapse;
+  margin: 0 0 0.55rem;
+}
+
+.notes-editor th,
+.notes-editor td {
+  border: 1px solid var(--line-strong);
+  padding: 0.2rem 0.5rem;
+  vertical-align: top;
+}
+
+.notes-editor th > p,
+.notes-editor td > p {
+  margin: 0;
+}
+
+.notes-editor code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+
+.notes-editor .code-block {
+  margin: 0 0 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.notes-editor .code-block-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+
+.notes-editor .code-block-bar select,
+.notes-editor .code-block-bar button {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+}
+
+.notes-editor .code-block-bar .code-block-copy {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.3rem;
+}
+
+.notes-editor pre {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.notes-editor pre code {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  white-space: pre;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-comment,
+.notes-editor-wrap .notes-editor span.hljs-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-keyword,
+.notes-editor-wrap .notes-editor span.hljs-selector-tag,
+.notes-editor-wrap .notes-editor span.hljs-name {
+  color: #8250c4;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-string,
+.notes-editor-wrap .notes-editor span.hljs-regexp,
+.notes-editor-wrap .notes-editor span.hljs-addition {
+  color: #2e7d4f;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-number,
+.notes-editor-wrap .notes-editor span.hljs-literal,
+.notes-editor-wrap .notes-editor span.hljs-attr,
+.notes-editor-wrap .notes-editor span.hljs-variable {
+  color: #b3621b;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-title,
+.notes-editor-wrap .notes-editor span.hljs-type,
+.notes-editor-wrap .notes-editor span.hljs-built_in {
+  color: #2867b8;
+}
+
+.notes-editor-wrap .notes-editor span.hljs-deletion {
+  color: #b8433a;
+}
+
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-keyword,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-selector-tag,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-name {
+  color: #c49bf0;
+}
+
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-string,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-regexp,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-addition {
+  color: #8fd0a4;
+}
+
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-number,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-literal,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-attr,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-variable {
+  color: #e8a86a;
+}
+
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-title,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-type,
+[data-theme='dark'] .notes-editor-wrap .notes-editor span.hljs-built_in {
+  color: #86b8f2;
+}
+
+.notes-editor-pop {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.notes-editor-slash {
+  flex-direction: column;
+  min-width: 12rem;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.notes-editor-slash button {
+  width: 100%;
+  text-align: left;
+  border-color: transparent;
+}
+
+.notes-editor-slash li[aria-selected='true'] button {
+  background: var(--accent-soft);
+}
+
+.notes-editor .entity-link {
+  cursor: pointer;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--accent-soft);
+}
+
+.notes-editor-wrap .notes-editor span.entity-link {
+  color: var(--accent);
+}
+
+.notes-editor-wrap .notes-editor span.entity-link.is-broken {
+  color: var(--muted);
+  background: var(--paper-2);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.notes-editor-wrap .notes-editor-detail {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.notes-editor-link input {
+  width: 16rem;
 }
 
 .summary-field .notes-editor,
@@ -5169,7 +5447,7 @@ button.pane-crumb:hover {
   color: var(--muted);
   font-size: 0.82rem;
 }
-
+
 kbd {
   font-family: var(--font-ui);
   font-size: 0.7rem;

@@ -218,6 +218,8 @@ import { SaveErrorBanner } from './components/SaveErrorBanner'
 import { LiveCopyErrorBanner } from './components/LiveCopyIndicator'
 import { ShellTimer } from './components/ShellTimer'
 import { timerTarget } from './lib/timerTarget'
+import { EntityLinksContext } from './lib/entityLinksContext'
+import { buildHits, rankHits } from './lib/quickSearch'
 import { readVaultSettings, type CopiedSettings } from './db/vaultSettings'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import { useBoolPref } from './hooks/useBoolPref'
@@ -1340,6 +1342,9 @@ const handleRenameWorkspace = useCallback(
         }
       : undefined,
     onPickup: () => navigate({ kind: 'schematic' }),
+    onPipeline: workspaceSettings.nav_pipeline
+      ? () => navigate({ kind: 'pipeline' })
+      : undefined,
     onQuickSwitcher: () => {
       if (dialog != null || deletePrompt != null || importExportOpen) {
         return
@@ -1503,6 +1508,21 @@ const handleRenameWorkspace = useCallback(
     )
   }
 
+  // Lets the note editor link and open the elements of this vault.
+  const entityLinks = useMemo(
+    () => ({
+      search: (query: string) =>
+        rankHits(
+          buildHits(tree, unassignedProjects, accountsEnabled),
+          query,
+          8,
+        ),
+      open: navigate,
+      tick,
+    }),
+    [tree, unassignedProjects, accountsEnabled, navigate, tick],
+  )
+
   if (!ready) {
     return (
       <div className="boot">
@@ -1513,6 +1533,7 @@ const handleRenameWorkspace = useCallback(
   }
 
   return (
+    <EntityLinksContext.Provider value={entityLinks}>
     <div
       className={`app-shell${rail ? ' sidebar-rail' : ''}${flyout ? ' sidebar-flyout' : ''}`}
     >
@@ -2693,5 +2714,6 @@ const handleRenameWorkspace = useCallback(
         />
       )}
     </div>
+    </EntityLinksContext.Provider>
   )
 }

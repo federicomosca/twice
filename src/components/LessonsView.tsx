@@ -257,9 +257,9 @@ export function LessonEditorView({
       <label className="body-field">
         <span>{tr('Notes')}</span>
         <NotesEditor
+          key={lesson.id}
           value={lesson.body}
           rows={16}
-          placeholder={tr('Learn…')}
           aria-label={tr('Learn body')}
           onChange={(body) => onChange({ body })}
         />

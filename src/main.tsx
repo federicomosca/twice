@@ -7,6 +7,7 @@ import { isDesktopApp } from './db/desktopStore'
 import { installCrashLogging } from './lib/crashLog'
 import { applyDocumentLanguage } from './lib/i18n'
 import '@fontsource-variable/inter'
+import '@fontsource-variable/inter/wght-italic.css'
 import './index.css'
 
 installCrashLogging()

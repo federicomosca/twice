@@ -158,9 +158,9 @@ export function DailyNotesView({
 
       <div className="body-field daily-note-field">
         <NotesEditor
+          key={note.id}
           value={note.body}
           rows={12}
-          placeholder={tr('Today’s Daily Note…')}
           aria-label={tr('Today’s Daily Note')}
           autoFocus
           onChange={onChangeBody}
@@ -391,9 +391,9 @@ export function NoteEditorView({
 
       <div className="body-field">
         <NotesEditor
+          key={note.id}
           value={note.body}
           rows={16}
-          placeholder={tr('Capture the thought…')}
           aria-label={tr('Note body')}
           autoFocus={focusBody}
           onChange={(body) => onChange({ body })}

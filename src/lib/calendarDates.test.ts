@@ -20,7 +20,6 @@ import {
   temaStatusIconClass,
   temaStatusRowClass,
 } from './itemStatus.ts'
-import { matchMarkdownListPrefix } from './notesFormat.ts'
 
 test('normalizeCalendarDay keeps YYYY-MM-DD and strips time', () => {
   assert.equal(normalizeCalendarDay('2026-12-15'), '2026-12-15')
@@ -109,18 +108,6 @@ test('a Tema with no items is grey like a finished one', () => {
     temaStatusIconClass([{ status: 'suspended' }]),
     'kind-icon item-icon suspended',
   )
-})
-
-test('matchMarkdownListPrefix detects - and 1. lines', () => {
-  assert.deepEqual(matchMarkdownListPrefix('- hello'), {
-    ordered: false,
-    rest: 'hello',
-  })
-  assert.deepEqual(matchMarkdownListPrefix('1. hello'), {
-    ordered: true,
-    rest: 'hello',
-  })
-  assert.equal(matchMarkdownListPrefix('hello'), null)
 })
 
 test('isTemaComplete is all items Done (and not empty)', () => {

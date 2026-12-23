@@ -233,9 +233,9 @@ export function SalEditorView({
         <label className="sal-tile-notes">
           <span className="muted small">{tr('Notes')}</span>
           <NotesEditor
+            key={entry.id}
             value={entry.notes}
             rows={3}
-            placeholder={tr('Status notes…')}
             aria-label={tr('{0} notes', title)}
             onChange={(notes) => {
               updateSalEntry(entry.id, { notes })
