@@ -7521,3 +7521,34 @@ button.due-time-toggle.on {
   width: 1rem;
   height: 1rem;
 }
+
+/* Item, Topic and Project pages: the glow lives in two opposite corners only,
+   top right and bottom left, and fades out before the middle. Kept after the
+   three outlines above, which it overrides. */
+.main > .tema-pane,
+.main > .item-pane,
+.main > .project-pane {
+  position: relative;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.main > .tema-pane::before,
+.main > .item-pane::before,
+.main > .project-pane::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: inherit;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pane-rail) var(--neon-halo), transparent);
+  pointer-events: none;
+  /* The mask reaches past the box, or it would cut the halo off. */
+  mask-image:
+    radial-gradient(ellipse 45% 45% at 100% 0, #000 10%, transparent 100%),
+    radial-gradient(ellipse 45% 45% at 0 100%, #000 10%, transparent 100%);
+  mask-repeat: no-repeat;
+  mask-clip: no-clip;
+  mask-position: -16px -16px;
+  mask-size: calc(100% + 32px) calc(100% + 32px);
+}
