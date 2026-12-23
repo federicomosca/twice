@@ -6,6 +6,19 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.4.0 — 2026-12-23
+
+A new note editor, links between your elements, Italian, and new shortcuts.
+
+- **Added** New note editor: Markdown formats as you type, nested lists, checkboxes, bold, italic, code and web links, a / menu, and brackets or quotes around a selection. Ctrl+D deletes a line, Ctrl+Shift+D clears its formatting.
+- **Added** Code blocks with language colouring and a copy button: type three backticks. A backslash writes a Markdown sign as it is.
+- **Added** Type [[ in a note to link an account, project, topic, Item, note, lesson or day of Progress. The link follows renames and is struck through when its target is deleted.
+- **Added** Italian: choose it in Settings and press Save.
+- **Added** Relate Items to each other (related, depends on, blocks), resume the last Item when a vault opens, and copy the settings of another vault into a new one.
+- **Improved** New shortcuts: Alt+B goes to the timer, Alt+R renames the page, Alt+D opens Calendar, Alt+U Pickup, Alt+P Pipeline; in a note Alt+C adds, ticks and removes a checkbox. The bullet list shortcut is gone: type - and a space. Shortcuts you changed yourself stay.
+- **Improved** Archive is laid out like Projects. Item, topic and project pages glow in two opposite corners.
+- **Improved** The team dashboard no longer has the Export PDF button.
+
 ## 2.3.2 — 2026-12-22
 
 Aligned columns on the Projects and Accounts pages.
