@@ -377,7 +377,7 @@ export const IT: Record<string, string> = {
   'Mark online': 'Segna online',
   'Phase': 'Fase',
   '{0} notes': 'Note di {0}',
-  'Latest Tema:': 'Ultimo Topic:',
+  'Latest Topic:': 'Ultimo Topic:',
   'No topic yet': 'Ancora nessun topic',
   'Day': 'Giorno',
   'Your latest changes are not saved.': 'Le ultime modifiche non sono salvate.',

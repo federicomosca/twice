@@ -250,7 +250,7 @@ export function SalEditorView({
               type="button"
               className="ghost tiny-label"
               onClick={() => onOpenTema(latest.id)}
-            >{tr('Latest Tema: ')}{latest.title}
+            >{tr('Latest Topic: ')}{latest.title}
             </button>
           ) : (
             <span className="muted small">{tr('No topic yet')}</span>
