@@ -54,9 +54,44 @@ Installers are attached to [GitHub Releases](https://github.com/federicomosca/tw
 ## Updates
 
 - Desktop auto-updater reads public `updater/latest.json` on `main` (see `updater/README.md`) — **no GitHub token**.
-- Update packages are signed with the Tauri updater key (minisign), and Check for updates verifies them. The installers have no Windows code signing certificate, so Windows may show a warning.
+- Update packages are signed with the Tauri updater key (minisign), and Check for updates verifies them. The installers have no Windows code signing certificate, so Windows may show a warning. See the [Code signing policy](#code-signing-policy).
 - After an update (or first launch of a new version), the app shows **What’s new**.
 - Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (keep in sync with `src/lib/changelogData.ts` when cutting a release).
+
+## Uninstall
+
+Windows **Settings → Apps → Installed apps → TWICE → Uninstall**. Export your vaults first if you want to keep them.
+
+- **`-setup.exe` installer:** the uninstaller also removes the open-at-login entry. Tick **Delete the application data** to remove your vaults and preferences too; otherwise they stay on the PC.
+- **`.msi` installer:** your data stays. Turn off open at login in Settings before you uninstall. To remove the data, delete `%APPDATA%\it.dogs.twice` and `%LOCALAPPDATA%\it.dogs.twice`.
+
+Exports, backups, copies and team dashboards saved in folders you chose are never removed.
+
+## Code signing policy
+
+**Current status:** the Windows installers are not code signed yet. The project intends to apply to SignPath Foundation, and has not been accepted so far. Once it is, this statement will apply to the signed releases:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+**Team roles**
+
+- Authors: [Federico Mosca](https://github.com/federicomosca)
+- Reviewers: [Federico Mosca](https://github.com/federicomosca)
+- Approvers: [Federico Mosca](https://github.com/federicomosca)
+
+Changes proposed by anyone else, including those prepared with AI tools, are reviewed before they are merged. Only installers built from this repository by [GitHub Actions](./.github/workflows/release-windows.yml) will be submitted for signing, and an approver will approve each signing request by hand.
+
+### Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+Twice has no account, telemetry or advertising. It uses the network only in these cases:
+
+- **Updates:** when you press Check for updates, or if you turn on **Check on startup** (off by default; it then also checks again from time to time while the app is open), Twice asks GitHub for the latest version, and downloads it if you choose to install it. GitHub receives your IP address, as with any download ([GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+- **Installation:** if Microsoft Edge WebView2 is missing from the PC, the installer downloads it from Microsoft.
+- **Links:** a link you click opens in your browser or in the app that handles it.
+
+If you save a copy, a backup or a team dashboard in a folder that another program syncs, such as OneDrive, that program transfers it under its own terms.
 
 ## License
 
