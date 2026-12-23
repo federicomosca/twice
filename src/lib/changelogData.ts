@@ -57,7 +57,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'improvement',
-        text: 'The team dashboard no longer has the Export PDF button.',
+        text: 'Export PDF moved from the settings to the team dashboard page itself.',
       },
     ],
   },

@@ -17,7 +17,7 @@ A new note editor, links between your elements, Italian, and new shortcuts.
 - **Added** Relate Items to each other (related, depends on, blocks), resume the last Item when a vault opens, and copy the settings of another vault into a new one.
 - **Improved** New shortcuts: Alt+B goes to the timer, Alt+R renames the page, Alt+D opens Calendar, Alt+U Pickup, Alt+P Pipeline; in a note Alt+C adds, ticks and removes a checkbox. The bullet list shortcut is gone: type - and a space. Shortcuts you changed yourself stay.
 - **Improved** Archive is laid out like Projects. Item, topic and project pages glow in two opposite corners.
-- **Improved** The team dashboard no longer has the Export PDF button.
+- **Improved** Export PDF moved from the settings to the team dashboard page itself.
 
 ## 2.3.2 — 2026-12-22
 
