@@ -78,13 +78,24 @@ export async function installAppUpdate(): Promise<
   try {
     const { check } = await import('@tauri-apps/plugin-updater')
     const { relaunch } = await import('@tauri-apps/plugin-process')
-    const update = await check()
+    // The request to GitHub can fail once and work right after: retry once.
+    const fetchUpdate = async () => {
+      const update = await check()
+      await update?.download()
+      return update
+    }
+    const update = await fetchUpdate().catch(async (err) => {
+      void appendCrashLog('WARN', `updater download, retrying: ${String(err)}`)
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      return fetchUpdate()
+    })
     if (!update) {
+      void appendCrashLog('WARN', 'updater install: no update found')
       return { ok: false, message: tr('No update available') }
     }
     const currentVersion = await currentAppVersion()
     markWhatsNewPendingFrom(currentVersion)
-    await update.downloadAndInstall()
+    await update.install()
     await relaunch()
     return { ok: true }
   } catch (err) {

@@ -403,6 +403,7 @@ export default function App() {
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
   const [importExportOpen, setImportExportOpen] = useState(false)
   const [updatePromptOpen, setUpdatePromptOpen] = useState(false)
+  const [updateError, setUpdateError] = useState<string | null>(null)
   /** Transient post-update notes — never pushed onto nav history. */
   const [whatsNew, setWhatsNew] = useState<WhatsNewPayload | null>(null)
   /** First launch: the welcome page is open and no vault is saved yet. */
@@ -2475,21 +2476,31 @@ const handleRenameWorkspace = useCallback(
       {updatePromptOpen && availableUpdate ? (
         <ConfirmDialog
           title={tr('Update available')}
-          message={tr('Version {0} is ready (you have {1}). Download and install now? The app will relaunch when finished.', availableUpdate.version, availableUpdate.currentVersion)}
-          confirmLabel={updateInstalling ? tr('Installing…') : tr('Download & install')}
+          message={
+            updateError
+              ? tr('Install failed: {0}', updateError)
+              : tr('Version {0} is ready (you have {1}). Download and install now? The app will relaunch when finished.', availableUpdate.version, availableUpdate.currentVersion)
+          }
+          confirmLabel={
+            updateInstalling
+              ? tr('Installing…')
+              : updateError
+                ? tr('Try again')
+                : tr('Download & install')
+          }
           cancelLabel={tr('Later')}
           danger={false}
           onCancel={() => {
-            if (!updateInstalling) setUpdatePromptOpen(false)
+            if (updateInstalling) return
+            setUpdatePromptOpen(false)
+            setUpdateError(null)
           }}
           onConfirm={() => {
             if (updateInstalling) return
+            setUpdateError(null)
             showFlash(tr('Downloading and installing…'))
             void installAvailableUpdate().then((result) => {
-              if (!result.ok) {
-                setUpdatePromptOpen(false)
-                showFlash(tr('Install failed: {0}', result.message))
-              }
+              if (!result.ok) setUpdateError(result.message)
             })
           }}
         />

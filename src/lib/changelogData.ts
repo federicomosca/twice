@@ -23,6 +23,21 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.7.2',
+    date: '2026-12-24',
+    summary: 'A failed update now says so and lets you try again.',
+    items: [
+      {
+        kind: 'fix',
+        text: 'A failed download during an update is retried once on its own.',
+      },
+      {
+        kind: 'fix',
+        text: 'If the update still fails, its window stays open with the error and a Try again button.',
+      },
+    ],
+  },
+  {
     version: '2.7.1',
     date: '2026-12-24',
     summary: 'New icons with more contrast, and a timer you cannot mistake for Pickup.',
