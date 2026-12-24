@@ -23,6 +23,33 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.7.1',
+    date: '2026-12-24',
+    summary: 'New icons with more contrast, and a timer you cannot mistake for Pickup.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'New icons for the sidebar pages, its commands and the tree arrows, drawn with more contrast.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The timer starts with a red record button, so the play sign now means Pickup only.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The taskbar shows a red ring while the timer runs and an amber pause sign while it is paused.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The button that reopens the sidebar is quieter.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The time without a timer before the taskbar flashes is chosen from a list.',
+      },
+    ],
+  },
+  {
     version: '2.7.0',
     date: '2026-12-24',
     summary: 'Every page always on, one automatic lock for the app, and you choose your working day.',

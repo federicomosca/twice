@@ -6,6 +6,16 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.7.1 — 2026-12-24
+
+New icons with more contrast, and a timer you cannot mistake for Pickup.
+
+- **Improved** New icons for the sidebar pages, its commands and the tree arrows, drawn with more contrast.
+- **Improved** The timer starts with a red record button, so the play sign now means Pickup only.
+- **Improved** The taskbar shows a red ring while the timer runs and an amber pause sign while it is paused.
+- **Improved** The button that reopens the sidebar is quieter.
+- **Improved** The time without a timer before the taskbar flashes is chosen from a list.
+
 ## 2.7.0 — 2026-12-24
 
 Every page always on, one automatic lock for the app, and you choose your working day.
