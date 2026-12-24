@@ -1,5 +1,5 @@
 /**
- * TWICE mark: two open arcs around a dot, reading as the “c” of the wordmark.
+ * TWICE mark: two arcs around a dot, opening to the top right.
  * Inside the app it has no tile: the colours follow the theme (--mark-from/to),
  * as in brand/wordmark-on-light.svg and wordmark-on-dark.svg.
  */
@@ -18,11 +18,13 @@ export function BrandMark({ className = 'brand-logo' }: { className?: string }) 
         </linearGradient>
       </defs>
       {/* Centred on the arcs, so it sits true inside the round button. */}
-      <g fill="none" stroke="url(#twice-arc)" strokeWidth="9" strokeLinecap="round">
-        <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
-        <path d="M81 47 A24 24 0 1 0 81 81" />
+      <g transform="rotate(-45 64 64)">
+        <g fill="none" stroke="url(#twice-arc)" strokeWidth="9" strokeLinecap="round">
+          <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
+          <path d="M81 47 A24 24 0 1 0 81 81" />
+        </g>
+        <circle cx="64" cy="64" r="9" fill="url(#twice-arc)" />
       </g>
-      <circle cx="64" cy="64" r="9" fill="url(#twice-arc)" />
     </svg>
   )
 }

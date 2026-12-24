@@ -10,7 +10,7 @@
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="30" fill="url(#bg)" />
-  <g transform="translate(6 0)">
+  <g transform="rotate(-45 64 64)">
     <path d="M92.3 35.7 A40 40 0 1 0 92.3 92.3" fill="none" stroke="url(#arc)" stroke-width="17" stroke-linecap="round" />
     <circle cx="64" cy="64" r="15" fill="#8fffd0" />
   </g>
