@@ -13,6 +13,7 @@ A new welcome page, and help on every page instead of the guided tour.
 - **Added** A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.
 - **Added** A “?” next to the title of each page says what the page is for and how to start. A green dot marks the ones you have not opened yet.
 - **Improved** The guided tour is gone: you explore the pages in the order you like, and Home lists what each one is for.
+- **Improved** When you close the last “?” you had not opened yet, Twice offers to turn them all off. You can change this at any time in Settings.
 - **Improved** A new vault starts empty. The sample data is there only if you ask for it.
 - **Improved** With no projects yet, Pickup offers to create the first one.
 

@@ -41,6 +41,10 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: 'improvement',
+        text: 'When you close the last “?” you had not opened yet, Twice offers to turn them all off. You can change this at any time in Settings.',
+      },
+      {
+        kind: 'improvement',
         text: 'A new vault starts empty. The sample data is there only if you ask for it.',
       },
       {

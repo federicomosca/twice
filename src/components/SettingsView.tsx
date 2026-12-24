@@ -76,6 +76,8 @@ import {
 } from '../lib/shortcutPref'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { useBoolPref } from '../hooks/useBoolPref'
+import { pageHelpPref } from '../lib/pageHelp'
 
 type Props = {
   onBack: () => void
@@ -113,6 +115,7 @@ export function SettingsView({
     useIdleTaskbarFlash()
   const { openAtLogin: savedOpenAtLogin, setOpenAtLogin: applyOpenAtLogin } =
     useOpenAtLogin()
+  const [savedPageHelp, applyPageHelp] = useBoolPref(pageHelpPref)
   const [loadMsg, setLoadMsg] = useState<string | null>(null)
   const [dataDir, setDataDir] = useState<string | null>(null)
   const [logPath, setLogPath] = useState<string | null>(null)
@@ -142,6 +145,7 @@ export function SettingsView({
     workspaceMode: savedWorkspaceMode,
     idleTaskbarFlash: savedIdleFlash,
     openAtLogin: savedOpenAtLogin,
+    pageHelp: savedPageHelp,
     checkOnStartup: loadCheckOnStartup(),
     exportAllEncrypt: loadExportAllEncryptPref(),
     shortcuts: loadShortcuts(),
@@ -158,6 +162,7 @@ export function SettingsView({
     workspaceMode,
     idleTaskbarFlash,
     openAtLogin,
+    pageHelp,
     checkOnStartup,
     exportAllEncrypt,
     shortcuts,
@@ -173,6 +178,11 @@ export function SettingsView({
   const setWorkspaceMode = (v: WorkspaceMode) => patch({ workspaceMode: v })
   const setIdleTaskbarFlash = (v: boolean) => patch({ idleTaskbarFlash: v })
   const setOpenAtLogin = (v: boolean) => patch({ openAtLogin: v })
+  const setPageHelp = (v: boolean) => patch({ pageHelp: v })
+  // The “?” can be turned off from the notice while this page has a draft.
+  useEffect(() => {
+    patch({ pageHelp: savedPageHelp })
+  }, [savedPageHelp])
   const setCheckOnStartup = (v: boolean) => patch({ checkOnStartup: v })
   const setExportAllEncrypt = (v: boolean) => patch({ exportAllEncrypt: v })
   const savePrefs = () =>
@@ -190,6 +200,7 @@ export function SettingsView({
       if (d.idleTaskbarFlash !== saved.idleTaskbarFlash)
         applyIdleFlash(d.idleTaskbarFlash)
       if (d.openAtLogin !== saved.openAtLogin) applyOpenAtLogin(d.openAtLogin)
+      if (d.pageHelp !== saved.pageHelp) applyPageHelp(d.pageHelp)
       if (d.checkOnStartup !== saved.checkOnStartup) saveCheckOnStartup(d.checkOnStartup)
       if (d.exportAllEncrypt !== saved.exportAllEncrypt)
         saveExportAllEncryptPref(d.exportAllEncrypt)
@@ -542,6 +553,21 @@ export function SettingsView({
                     label={t('settings.officeArrival')}
                     value={officeArrivalPrompt}
                     onChange={setOfficeArrivalPrompt}
+                    options={
+                      [
+                        { value: true, label: t('common.on') },
+                        { value: false, label: t('common.off') },
+                      ] as const
+                    }
+                  />
+                </div>
+                <div className="settings-block workspaces-settings-card">
+                  <h2>{tr('Help on every page')}</h2>
+                  <p className="muted small">{tr('The “?” next to each page title.')}</p>
+                  <SettingsChipGroup
+                    label={tr('Help on every page')}
+                    value={pageHelp}
+                    onChange={setPageHelp}
                     options={
                       [
                         { value: true, label: t('common.on') },

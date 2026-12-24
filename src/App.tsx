@@ -93,6 +93,12 @@ import { useCloseBehavior } from './hooks/useCloseBehavior'
 import { useUpdateAvailable } from './hooks/useUpdateAvailable'
 import { loadCloseBehaviorPref } from './lib/closeBehaviorPref'
 import {
+  isHelpFarewellDue,
+  markHelpFarewellShown,
+  PAGE_HELP_CLOSED_EVENT,
+  pageHelpPref,
+} from './lib/pageHelp'
+import {
   clearDesktopCloseAsk,
   CLOSE_REQUESTED_EVENT,
   hideMainToTray,
@@ -415,6 +421,9 @@ export default function App() {
   /** First window-close: ask tray vs quit (desktop). */
   const [closePromptOpen, setClosePromptOpen] = useState(false)
   const { setCloseBehavior } = useCloseBehavior()
+  /** The last “?” was just closed: offer to turn them all off. */
+  const [helpFarewellOpen, setHelpFarewellOpen] = useState(false)
+  const [, setPageHelpOn] = useBoolPref(pageHelpPref)
   /** Length mirror so Back labels re-render; stack lives in the ref. */
   const [navHistoryLen, setNavHistoryLen] = useState(0)
   const navHistoryRef = useRef<NavSelection[]>([])
@@ -986,6 +995,27 @@ const handleRenameWorkspace = useCallback(
     }
   }, [])
 
+  useEffect(() => {
+    let timer = 0
+    const onClosed = () => {
+      // Let a click that closed the help finish before the notice covers it.
+      timer = window.setTimeout(() => {
+        if (isHelpFarewellDue(workspaceSettings)) setHelpFarewellOpen(true)
+      }, 250)
+    }
+    window.addEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
+    }
+  }, [workspaceSettings])
+
+  const answerHelpFarewell = (turnOff: boolean) => {
+    markHelpFarewellShown()
+    if (turnOff) setPageHelpOn(false)
+    setHelpFarewellOpen(false)
+  }
+
   const selectedProjectId = useMemo(() => {
     if (selection.kind === 'project') return selection.id
     if (selection.kind === 'tema') return getTema(selection.id)?.project_id ?? null
@@ -1546,6 +1576,25 @@ const handleRenameWorkspace = useCallback(
     </div>
   )
 
+  const closePrompt = closePromptOpen ? (
+    <CloseBehaviorDialog
+      onCancel={() => {
+        setClosePromptOpen(false)
+        void clearDesktopCloseAsk()
+      }}
+      onBackground={() => {
+        setCloseBehavior('background')
+        setClosePromptOpen(false)
+        void hideMainToTray()
+      }}
+      onQuit={() => {
+        setCloseBehavior('quit')
+        setClosePromptOpen(false)
+        void quitDesktopApp()
+      }}
+    />
+  ) : null
+
   if (welcome) {
     return (
       <>
@@ -1557,6 +1606,7 @@ const handleRenameWorkspace = useCallback(
         />
         {importControls}
         {flashToast}
+        {closePrompt}
       </>
     )
   }
@@ -2528,22 +2578,17 @@ const handleRenameWorkspace = useCallback(
         />
       ) : null}
 
-      {closePromptOpen ? (
-        <CloseBehaviorDialog
-          onCancel={() => {
-            setClosePromptOpen(false)
-            void clearDesktopCloseAsk()
-          }}
-          onBackground={() => {
-            setCloseBehavior('background')
-            setClosePromptOpen(false)
-            void hideMainToTray()
-          }}
-          onQuit={() => {
-            setCloseBehavior('quit')
-            setClosePromptOpen(false)
-            void quitDesktopApp()
-          }}
+      {closePrompt}
+
+      {helpFarewellOpen ? (
+        <ConfirmDialog
+          title={tr('You have seen all the help')}
+          message={tr('You have opened the “?” of every page, so the tutorials are now turned off: you can turn them back on in Settings. If you still have some doubts and prefer to keep seeing the helpers, we leave the setting on, and you can turn this feature off at any time in Settings.')}
+          confirmLabel={tr('Got it')}
+          cancelLabel={tr('Keep the tutorials on')}
+          danger={false}
+          onCancel={() => answerHelpFarewell(false)}
+          onConfirm={() => answerHelpFarewell(true)}
         />
       ) : null}
 

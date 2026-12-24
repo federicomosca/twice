@@ -1,9 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useBoolPref } from '../hooks/useBoolPref'
 import { tr } from '../lib/i18n/tr'
 import {
   isPageHelpSeen,
   markPageHelpSeen,
   PAGE_HELP,
+  PAGE_HELP_CLOSED_EVENT,
+  pageHelpPref,
   type PageHelpId,
   type PageHelpText,
 } from '../lib/pageHelp'
@@ -21,6 +24,7 @@ const MARGIN = 12
 
 /** “?” next to a page title. The dot stays until the help is first opened. */
 export function PageHelp({ page }: { page: PageHelpId }) {
+  const [enabled] = useBoolPref(pageHelpPref)
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState(() => isPageHelpSeen(page))
   const [shift, setShift] = useState(0)
@@ -38,6 +42,14 @@ export function PageHelp({ page }: { page: PageHelpId }) {
     if (!root || !panel) return
     const right = root.getBoundingClientRect().left + panel.offsetWidth
     setShift(Math.min(0, window.innerWidth - MARGIN - right))
+  }, [open])
+
+  // The cleanup runs however the panel goes away, unmounting included.
+  useEffect(() => {
+    if (!open) return
+    return () => {
+      window.dispatchEvent(new Event(PAGE_HELP_CLOSED_EVENT))
+    }
   }, [open])
 
   useEffect(() => {
@@ -59,6 +71,8 @@ export function PageHelp({ page }: { page: PageHelpId }) {
       window.removeEventListener('keydown', onKey, true)
     }
   }, [open])
+
+  if (!enabled) return null
 
   return (
     <span className="page-help" ref={rootRef}>

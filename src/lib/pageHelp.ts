@@ -1,3 +1,5 @@
+import type { WorkspaceSettings } from '../db/types'
+import { boolPref } from './boolPref'
 import type { ShortcutId } from './shortcutPref'
 
 /**
@@ -114,6 +116,13 @@ export const PAGE_HELP = {
 export type PageHelpId = keyof typeof PAGE_HELP
 
 const SEEN_KEY = 'twice.pageHelpSeen.v1'
+const FAREWELL_KEY = 'twice.pageHelpFarewell.v1'
+
+/** Whether the “?” are shown. Turned off once every one has been opened. */
+export const pageHelpPref = boolPref('twice.pageHelp.v1', true)
+
+/** Window event fired when an open help is closed, leaving the page included. */
+export const PAGE_HELP_CLOSED_EVENT = 'twice-page-help-closed'
 
 function loadSeen(): string[] {
   try {
@@ -135,6 +144,37 @@ export function markPageHelpSeen(page: PageHelpId): void {
       SEEN_KEY,
       JSON.stringify([...new Set([...loadSeen(), page])]),
     )
+  } catch {
+    /* ignore */
+  }
+}
+
+/** The pages a vault shows: hidden features cannot be asked to be opened. */
+export function reachableHelpPages(s: WorkspaceSettings): PageHelpId[] {
+  const hidden: Partial<Record<PageHelpId, boolean>> = {
+    pipeline: !s.nav_pipeline,
+    time: !s.show_time_tracking,
+    calendar: !s.nav_calendar,
+    books: !s.nav_learn,
+    accounts: !s.accounts_enabled,
+    account: !s.accounts_enabled,
+  }
+  return (Object.keys(PAGE_HELP) as PageHelpId[]).filter((id) => !hidden[id])
+}
+
+/** True when the user has to be told, once, that the “?” are going away. */
+export function isHelpFarewellDue(s: WorkspaceSettings): boolean {
+  try {
+    if (localStorage.getItem(FAREWELL_KEY)) return false
+  } catch {
+    return false
+  }
+  return pageHelpPref.load() && reachableHelpPages(s).every(isPageHelpSeen)
+}
+
+export function markHelpFarewellShown(): void {
+  try {
+    localStorage.setItem(FAREWELL_KEY, '1')
   } catch {
     /* ignore */
   }
