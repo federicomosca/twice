@@ -28,6 +28,7 @@ type ListProps = {
   onOpen: (id: string) => void
   onOpenToday: () => void
   onBack: () => void
+  backLabel?: string
   onDelete: (sal: Sal) => void
   tick: number
 }
@@ -36,6 +37,7 @@ export function SalListView({
   onOpen,
   onOpenToday,
   onBack,
+  backLabel = tr('Home'),
   onDelete,
   tick,
 }: ListProps) {
@@ -44,7 +46,7 @@ export function SalListView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Progress history')}</h1>
             <PageHelp page="progress" />

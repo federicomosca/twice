@@ -123,3 +123,16 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   assert.deepEqual(config.artifact_tags, [])
   assert.equal(stored(), before)
 })
+
+test('switching a section off counts the data it would hide', () => {
+  const a = item('A')
+  const project = a.project_id
+  q.addEntityLink('item', a.id, 'url', 'https://example.com')
+  q.addEntityLink('project', project, 'path', 'C:/a')
+
+  assert.equal(q.countProjectSectionData(project, 'project_urls'), 1)
+  assert.equal(q.countProjectSectionData(project, 'project_local_paths'), 1)
+  assert.equal(q.countProjectSectionData(project, 'project_documents'), 0)
+  // A project keeps its own choice, so the vault switch hides nothing there.
+  assert.equal(q.countVaultSwitchData('project_urls'), 0)
+})

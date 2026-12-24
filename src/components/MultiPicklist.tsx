@@ -4,7 +4,8 @@ import { tr } from '../lib/i18n/tr'
 type Props<K extends string> = {
   label: string
   options: readonly { key: K; label: string; on: boolean }[]
-  onToggle: (key: K, on: boolean) => void
+  /** Return false to close the list, e.g. when a dialog takes over. */
+  onToggle: (key: K, on: boolean) => boolean | void
 }
 
 /** Dropdown with a checkbox per option; the button lists the ones turned on. */
@@ -47,7 +48,9 @@ export function MultiPicklist<K extends string>({ label, options, onToggle }: Pr
               <input
                 type="checkbox"
                 checked={o.on}
-                onChange={(e) => onToggle(o.key, e.target.checked)}
+                onChange={(e) => {
+                  if (onToggle(o.key, e.target.checked) === false) setOpen(false)
+                }}
               />
               {o.label}
             </label>

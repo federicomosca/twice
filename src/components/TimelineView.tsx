@@ -23,6 +23,7 @@ import { loadLanguagePref } from '../lib/languagePref'
 import { timePdf } from '../lib/timePdf'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
 
 type Props = {
   tree: TreeAccount[]
@@ -33,6 +34,7 @@ type Props = {
   onOpenItem?: (itemId: string) => void
   onOpenTema?: (temaId: string) => void
   onBack: () => void
+  backLabel?: string
 }
 
 /** The slice colours of the light theme, for paper. */
@@ -117,6 +119,7 @@ export function TimelineView({
   onOpenItem,
   onOpenTema,
   onBack,
+  backLabel = tr('Home'),
 }: Props) {
   const [pref, setPref] = useState(loadTimeDashPref)
   const [anchor, setAnchor] = useState(() => new Date())
@@ -277,7 +280,7 @@ export function TimelineView({
     <div className="pane time-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Time')}</h1>
             <PageHelp page="time" />

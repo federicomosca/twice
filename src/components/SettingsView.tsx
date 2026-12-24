@@ -87,11 +87,13 @@ import {
 } from '../lib/shortcutPref'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
 import { useBoolPref } from '../hooks/useBoolPref'
 import { pageHelpPref } from '../lib/pageHelp'
 
 type Props = {
   onBack: () => void
+  backLabel?: string
   theme: ThemeMode
   onThemeChange: (mode: ThemeMode) => void
   /** Notify the shell badge when a manual check finds (or clears) an update. */
@@ -102,6 +104,7 @@ type Props = {
 
 export function SettingsView({
   onBack,
+  backLabel = tr('Home'),
   theme: savedTheme,
   onThemeChange: applyTheme,
   onUpdateCheckResult,
@@ -375,9 +378,7 @@ export function SettingsView({
       ) : null}
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>
-            {t('settings.backWorkspace')}
-          </button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{t('settings.title')}</h1>
             <PageHelp page="settings" />

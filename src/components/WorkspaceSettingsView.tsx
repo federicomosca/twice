@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { countVaultSwitchData } from '../db/queries'
 import type { WorkspaceSettings } from '../db/types'
 import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
@@ -161,9 +162,30 @@ export function WorkspaceSettingsView({
     if (auto.dirty) auto.save()
     if (team.dirty) team.save()
   }
+  /** Switches being turned off that would hide saved data, waiting for a yes. */
+  const [hiding, setHiding] = useState<string | null>(null)
+  const hiddenData = () => {
+    const switches = [
+      ['project_urls', t('workspaces.entity.projectUrls')],
+      ['project_local_paths', t('workspaces.entity.projectLocalPaths')],
+      ['project_documents', t('workspaces.entity.projectDocuments')],
+      ['tema_due_dates', t('workspaces.entity.dueDates')],
+      ['tema_priority', t('workspaces.entity.priority')],
+    ] as const
+    const draft = { ...project.draft, ...tema.draft }
+    return switches
+      .filter(([key]) => entity[key] && !draft[key])
+      .map(([key, label]) => ({ label, count: countVaultSwitchData(key) }))
+      .filter((s) => s.count > 0)
+      .map((s) => `${s.label}: ${s.count}`)
+      .join(', ')
+  }
   // Nothing is saved while a chosen folder is missing or wrong.
   const savePage = async () => {
-    if ((await auto.checkFolder()) && (await team.checkFolder())) commitPage()
+    if (!(await auto.checkFolder()) || !(await team.checkFolder())) return
+    const hidden = hiddenData()
+    if (hidden) setHiding(hidden)
+    else commitPage()
   }
   const cancelPage = () => {
     project.cancel()
@@ -415,6 +437,19 @@ export function WorkspaceSettingsView({
         onSave={() => void savePage()}
         onCancel={cancelPage}
       />
+      {hiding ? (
+        <ConfirmDialog
+          title={tr('Hide saved data?')}
+          message={tr('Turning this off hides saved data ({0}). Nothing is deleted: turn it back on to see it again.', hiding)}
+          confirmLabel={tr('Save')}
+          danger={false}
+          onCancel={() => setHiding(null)}
+          onConfirm={() => {
+            setHiding(null)
+            commitPage()
+          }}
+        />
+      ) : null}
       {auto.missing ? (
         <ConfirmDialog
           title={tr('Create the folder?')}

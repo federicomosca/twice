@@ -159,6 +159,62 @@ export function getProjectConfig(project: Project): ProjectConfig {
   }
 }
 
+export type ProjectSectionKey =
+  | 'project_urls'
+  | 'project_local_paths'
+  | 'project_documents'
+
+/** Saved entries that turning a section off would hide, Topics and Items included. */
+export function countProjectSectionData(
+  projectId: string,
+  key: ProjectSectionKey,
+): number {
+  const params = { ':id': projectId }
+  if (key === 'project_documents') {
+    return Number(
+      oneRow(
+        `SELECT COUNT(*) AS n FROM project_documents WHERE project_id = :id`,
+        params,
+      )?.n ?? 0,
+    )
+  }
+  return Number(
+    oneRow(
+      `SELECT COUNT(*) AS n FROM entity_links
+       WHERE link_kind = :lk AND (
+         (owner_kind = 'project' AND owner_id = :id)
+         OR (owner_kind = 'tema' AND owner_id IN (SELECT id FROM temi WHERE project_id = :id))
+         OR (owner_kind = 'item' AND owner_id IN (SELECT id FROM items WHERE project_id = :id))
+       )`,
+      { ...params, ':lk': key === 'project_urls' ? 'url' : 'path' },
+    )?.n ?? 0,
+  )
+}
+
+/** What turning a vault switch off would hide. Projects with their own choice keep it. */
+export function countVaultSwitchData(
+  key: ProjectSectionKey | 'tema_due_dates' | 'tema_priority',
+): number {
+  if (key === 'tema_due_dates' || key === 'tema_priority') {
+    const where =
+      key === 'tema_due_dates'
+        ? `COALESCE(start_date, end_date, due_at) IS NOT NULL`
+        : `priority <> 2`
+    return Number(
+      oneRow(`SELECT COUNT(*) AS n FROM temi WHERE ${where}`, {})?.n ?? 0,
+    )
+  }
+  return allRows(`SELECT id, project_type, config_json FROM projects`)
+    .filter(
+      (r) =>
+        parseProjectConfig(
+          String(r.config_json ?? ''),
+          String(r.project_type) as Project['project_type'],
+        )[key] === undefined,
+    )
+    .reduce((n, r) => n + countProjectSectionData(String(r.id), key), 0)
+}
+
 /** Per-project URLs / Local paths / Documents overlays (vault defaults otherwise). */
 export function updateProjectSectionFlags(
   projectId: string,

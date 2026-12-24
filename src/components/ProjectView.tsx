@@ -14,7 +14,12 @@ import {
 } from '../db/timeAndActivity'
 import type { ItemListSortPref } from '../lib/itemListSortPref'
 import type { ProjectConfig } from '../lib/projectConfig'
-import { getWorkspaceEntityConfig } from '../db/queries'
+import {
+  countProjectSectionData,
+  getWorkspaceEntityConfig,
+  type ProjectSectionKey,
+} from '../db/queries'
+import { ConfirmDialog } from './ConfirmDialog'
 import {
   isOpenItemStatus,
   isTemaListPriorityActive,
@@ -131,6 +136,12 @@ export function ProjectView({
   onFlash,
 }: Props) {
   const projectTrackedMs = sumTrackedMsForProject(project.id)
+  /** A section about to be turned off while it holds saved data. */
+  const [hiding, setHiding] = useState<{
+    key: ProjectSectionKey
+    label: string
+    count: number
+  } | null>(null)
   const temaPriorityEnabled = getWorkspaceEntityConfig().tema_priority
   /** Temi with ≥1 todo first; items use Pickup order when sorting by status. */
   const sortedTemi = useMemo(() => {
@@ -290,10 +301,37 @@ export function ProjectView({
                 on: showDocuments,
               },
             ]}
-            onToggle={(key, on) => onSectionFlagsChange({ [key]: on })}
+            onToggle={(key, on) => {
+              const count = on ? 0 : countProjectSectionData(project.id, key)
+              if (count === 0) {
+                onSectionFlagsChange({ [key]: on })
+                return
+              }
+              const label = {
+                project_urls: tr('URLs'),
+                project_local_paths: tr('Local paths'),
+                project_documents: tr('Documents'),
+              }[key]
+              setHiding({ key, label, count })
+              return false
+            }}
           />
         ) : null}
       </div>
+
+      {hiding ? (
+        <ConfirmDialog
+          title={tr('Turn off {0}?', hiding.label)}
+          message={tr('This project has saved data that will be hidden ({0}). Nothing is deleted: turn it back on to see it again.', hiding.count)}
+          confirmLabel={tr('Turn off')}
+          danger={false}
+          onCancel={() => setHiding(null)}
+          onConfirm={() => {
+            onSectionFlagsChange?.({ [hiding.key]: false })
+            setHiding(null)
+          }}
+        />
+      ) : null}
 
       <EntityLinksSection
         ownerKind="project"

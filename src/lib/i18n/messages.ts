@@ -65,7 +65,6 @@ const EN = {
 
   // Settings
   'settings.title': 'Settings',
-  'settings.backWorkspace': '← Home',
   'settings.about': 'About',
   'settings.aboutBody':
     'Local-first work app — TWICE, cut once.',

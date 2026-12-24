@@ -15,6 +15,7 @@ type ListProps = {
   books: Book[]
   onOpen: (id: string) => void
   onBack: () => void
+  backLabel?: string
   /** Create an empty lesson (optionally inside a Book) and open it. */
   onCreateLesson: (bookId: string | null) => void
   onCreateBook: (title: string) => void
@@ -58,6 +59,7 @@ export function LessonsListView({
   books,
   onOpen,
   onBack,
+  backLabel = tr('Home'),
   onCreateLesson,
   onCreateBook,
   onRenameBook,
@@ -90,7 +92,7 @@ export function LessonsListView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Books')}</h1>
             <PageHelp page="books" />

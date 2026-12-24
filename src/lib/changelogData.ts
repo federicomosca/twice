@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.7.4',
+    date: '2026-12-24',
+    summary: 'One “Back to” button everywhere, and a warning before hiding saved data.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Every page now has the same “Back to” button, which names the page you came from.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Turning off URLs, Local paths, Documents, due dates or priority now warns you when saved data would be hidden. Nothing is deleted.',
+      },
+      {
+        kind: 'fix',
+        text: 'The team dashboard page now shows the new logo.',
+      },
+    ],
+  },
+  {
     version: '2.7.3',
     date: '2026-12-24',
     summary: 'A new logo that no longer looks like a euro sign.',

@@ -33,6 +33,7 @@ import { OfficeArrivalDialog } from './OfficeArrivalDialog'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
 
 type Props = {
   tree: TreeAccount[]
@@ -45,6 +46,7 @@ type Props = {
   onCreateItem: (day: string) => void
   onChanged?: () => void
   onBack: () => void
+  backLabel?: string
 }
 
 type CalendarEntry = {
@@ -256,6 +258,7 @@ export function CalendarView({
   onCreateItem,
   onChanged,
   onBack,
+  backLabel = tr('Home'),
 }: Props) {
   const today = formatLocalDay()
   const [anchor, setAnchor] = useState(() => monthAnchor(today))
@@ -315,7 +318,7 @@ export function CalendarView({
     <div className="pane calendar-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Calendar')}</h1>
             <PageHelp page="calendar" />

@@ -1718,6 +1718,7 @@ const handleRenameWorkspace = useCallback(
                 ? () => navigate({ kind: 'new-project' })
                 : undefined
             }
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenProject={(id) => navigate({ kind: 'project', id })}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
@@ -1735,6 +1736,7 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'sals' && (
           <SalListView
             tick={tick}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpen={(id) => navigate({ kind: 'sal', id })}
             onOpenToday={openTodaySal}
@@ -1778,6 +1780,7 @@ const handleRenameWorkspace = useCallback(
           <PipelineView
             tree={tree}
             unassignedProjects={unassignedProjects}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
             onOpenItem={(id) => navigate({ kind: 'item', id })}
@@ -1790,6 +1793,7 @@ const handleRenameWorkspace = useCallback(
             tree={tree}
             unassignedProjects={unassignedProjects}
             tick={tick}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
             onOpenItem={(id) => navigate({ kind: 'item', id })}
@@ -1819,6 +1823,7 @@ const handleRenameWorkspace = useCallback(
             tree={tree}
             unassignedProjects={unassignedProjects}
             accountsEnabled={accountsEnabled}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenProject={(id) => navigate({ kind: 'project', id })}
             onOpenItem={(id) => navigate({ kind: 'item', id })}
@@ -1830,6 +1835,7 @@ const handleRenameWorkspace = useCallback(
           <SettingsView
             theme={theme}
             onThemeChange={setTheme}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onUpdateCheckResult={reportFromSettings}
             workspaceSettings={workspaceSettings}
@@ -2011,6 +2017,7 @@ const handleRenameWorkspace = useCallback(
               deleteBook(id)
               refresh()
             }}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpen={(id) => navigate({ kind: 'lesson', id })}
           />

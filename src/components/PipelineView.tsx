@@ -11,6 +11,7 @@ import { optionLabel } from '../lib/projectConfig'
 import { IconItem, IconTema } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
 
 type Props = {
   tree: TreeAccount[]
@@ -20,6 +21,7 @@ type Props = {
   /** Called after a component is promoted so the tree reloads. */
   onChanged: () => void
   onBack: () => void
+  backLabel?: string
 }
 
 /** Where a promoted component goes next (custom stages are changed by hand). */
@@ -117,6 +119,7 @@ export function PipelineView({
   onOpenItem,
   onChanged,
   onBack,
+  backLabel = tr('Home'),
 }: Props) {
   const { stages, item_custom_stage: customStageAllowed } =
     getWorkspaceEntityConfig()
@@ -152,7 +155,7 @@ export function PipelineView({
     <div className="pane pipeline-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Pipeline')}</h1>
             <PageHelp page="pipeline" />

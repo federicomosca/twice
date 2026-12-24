@@ -13,11 +13,13 @@ import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
 
 type Props = {
   /** Bump to refresh after mutations. */
   tick: number
   onBack: () => void
+  backLabel?: string
   onOpenProject: (id: string) => void
   onOpenTema: (id: string) => void
   onOpenItem: (id: string) => void
@@ -33,6 +35,7 @@ type Props = {
 export function SchematicView({
   tick,
   onBack,
+  backLabel = tr('Home'),
   onOpenProject,
   onOpenTema,
   onOpenItem,
@@ -52,7 +55,7 @@ export function SchematicView({
     <div className="pane schematic-pane">
       <header className="pane-header">
         <div>
-          <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
+          <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
             <h1>{tr('Pickup')}</h1>
             <PageHelp page="pickup" />

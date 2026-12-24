@@ -890,4 +890,9 @@ export const IT: Record<string, string> = {
   'How do I want Twice to work?': 'Come voglio che funzioni Twice?',
   'Language, theme, shortcuts and updates. They apply to every vault on this PC.': 'Lingua, tema, scorciatoie e aggiornamenti. Valgono per tutti i vault di questo PC.',
   'choose which page opens at start.': 'scegli quale pagina si apre all’avvio.',
+  'Turn off {0}?': 'Disattivare {0}?',
+  'Turn off': 'Disattiva',
+  'This project has saved data that will be hidden ({0}). Nothing is deleted: turn it back on to see it again.': 'Questo progetto ha dati salvati che verranno nascosti ({0}). Non si cancella niente: riattivando li rivedi.',
+  'Hide saved data?': 'Nascondere i dati salvati?',
+  'Turning this off hides saved data ({0}). Nothing is deleted: turn it back on to see it again.': 'Disattivando nascondi dati salvati ({0}). Non si cancella niente: riattivando li rivedi.',
 }

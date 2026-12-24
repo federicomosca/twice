@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.7.4 — 2026-12-24
+
+One “Back to” button everywhere, and a warning before hiding saved data.
+
+- **Improved** Every page now has the same “Back to” button, which names the page you came from.
+- **Improved** Turning off URLs, Local paths, Documents, due dates or priority now warns you when saved data would be hidden. Nothing is deleted.
+- **Fixed** The team dashboard page now shows the new logo.
+
 ## 2.7.3 — 2026-12-24
 
 A new logo that no longer looks like a euro sign.

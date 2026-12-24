@@ -48,39 +48,41 @@ export function PaneBackNav({
         </button>
       ) : null}
 
-      <div className="pane-context">
-        {kind ? (
-          <p className="pane-kind">
-            {kindIcon}
-            <span>{kind}</span>
-          </p>
-        ) : null}
-        {help ? <PageHelp page={help} /> : null}
-        {crumbs.length > 0 ? (
-          <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
-            {crumbs.map((crumb, i) => (
-              <span key={`${crumb.label}-${i}`} className="pane-crumb-wrap">
-                {i > 0 ? (
-                  <span className="pane-crumb-sep" aria-hidden>
-                    /
-                  </span>
-                ) : null}
-                {crumb.onClick ? (
-                  <button
-                    type="button"
-                    className="pane-crumb"
-                    onClick={crumb.onClick}
-                  >
-                    {crumb.label}
-                  </button>
-                ) : (
-                  <span className="pane-crumb current">{crumb.label}</span>
-                )}
-              </span>
-            ))}
-          </nav>
-        ) : null}
-      </div>
+      {kind || help || crumbs.length > 0 ? (
+        <div className="pane-context">
+          {kind ? (
+            <p className="pane-kind">
+              {kindIcon}
+              <span>{kind}</span>
+            </p>
+          ) : null}
+          {help ? <PageHelp page={help} /> : null}
+          {crumbs.length > 0 ? (
+            <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
+              {crumbs.map((crumb, i) => (
+                <span key={`${crumb.label}-${i}`} className="pane-crumb-wrap">
+                  {i > 0 ? (
+                    <span className="pane-crumb-sep" aria-hidden>
+                      /
+                    </span>
+                  ) : null}
+                  {crumb.onClick ? (
+                    <button
+                      type="button"
+                      className="pane-crumb"
+                      onClick={crumb.onClick}
+                    >
+                      {crumb.label}
+                    </button>
+                  ) : (
+                    <span className="pane-crumb current">{crumb.label}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
