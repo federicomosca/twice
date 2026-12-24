@@ -113,8 +113,8 @@ export function subscribeVaultSaved(
 }
 
 export type OpenDatabaseResult = {
-  /** Desktop had no AppData dump — fictional demo seed was created. */
-  freshDesktopSeed: boolean
+  /** First launch: no vault saved yet. Nothing is saved until the user starts. */
+  firstLaunch: boolean
   workspaceId: string
   /** Vault is encrypted and no session key — show unlock UI. */
   locked?: boolean
@@ -124,10 +124,11 @@ export type OpenDatabaseOptions = {
   /** Open this workspace (defaults to registry active id). */
   workspaceId?: string
   /**
-   * When no dump exists: seed demo data (true) or empty schema only (false).
-   * Default: seed only for the legacy default workspace.
+   * When no dump exists: wait for `startFirstVault` or an import before saving
+   * (true), or save an empty vault right away (false).
+   * Default: wait only for the default workspace.
    */
-  seedIfEmpty?: boolean
+  welcomeIfEmpty?: boolean
 }
 
 function uint8ToBase64(bytes: Uint8Array): string {
@@ -1885,15 +1886,12 @@ function ensureDistinctAccountColors(database: Database): void {
   }
 }
 
-async function loadVaultDump(workspaceId: string): Promise<{
-  saved: string | null
-  hadDesktopFile: boolean
-}> {
+async function loadVaultDump(
+  workspaceId: string,
+): Promise<{ saved: string | null }> {
   let saved: string | null = null
-  let hadDesktopFile = false
   if (isDesktopApp()) {
     saved = await loadDesktopDbDump(workspaceId)
-    hadDesktopFile = Boolean(saved)
   }
   if (!saved) {
     saved = localStorage.getItem(vaultStorageKey(workspaceId))
@@ -1902,7 +1900,7 @@ async function loadVaultDump(workspaceId: string): Promise<{
   if (!saved && workspaceId === DEFAULT_WORKSPACE_ID) {
     saved = localStorage.getItem(LEGACY_STORAGE_KEY)
   }
-  return { saved, hadDesktopFile }
+  return { saved }
 }
 
 function ensureCryptoMetaFromDump(
@@ -1944,13 +1942,16 @@ async function resolveDumpToPlaintext(
   return { plain: null, locked: true }
 }
 
+/** The open vault is new and was never saved (see `startFirstVault`). */
+let firstLaunch = false
+
 export async function openDatabase(
   options: OpenDatabaseOptions = {},
 ): Promise<OpenDatabaseResult> {
   loadWorkspaceRegistry()
   const workspaceId = options.workspaceId ?? getActiveWorkspaceId()
   if (db && activeVaultId === workspaceId) {
-    return { freshDesktopSeed: false, workspaceId }
+    return { firstLaunch, workspaceId }
   }
   if (db) {
     closeDatabaseInMemory()
@@ -1961,17 +1962,17 @@ export async function openDatabase(
 
   // Desktop: prefer AppData file (survives updates). Browser: localStorage.
   // These are separate stores — Vite browser data does NOT auto-move into Tauri.
-  const { saved, hadDesktopFile } = await loadVaultDump(workspaceId)
-  const seedIfEmpty =
-    options.seedIfEmpty ?? workspaceId === DEFAULT_WORKSPACE_ID
+  const { saved } = await loadVaultDump(workspaceId)
+  const welcomeIfEmpty =
+    options.welcomeIfEmpty ?? workspaceId === DEFAULT_WORKSPACE_ID
 
-  let freshDesktopSeed = false
+  firstLaunch = false
 
   if (saved) {
     const { plain, locked } = await resolveDumpToPlaintext(workspaceId, saved)
     if (locked || plain == null) {
       activeVaultId = workspaceId
-      return { freshDesktopSeed: false, workspaceId, locked: true }
+      return { firstLaunch, workspaceId, locked: true }
     }
     db = openDump(SQL, plain)
     activeVaultId = workspaceId
@@ -1999,15 +2000,19 @@ export async function openDatabase(
       db = new SQL.Database()
       activeVaultId = workspaceId
       applySchemaAndMigrate(db)
-      if (seedIfEmpty) {
-        seedDatabase(db)
-        freshDesktopSeed = isDesktopApp() && !hadDesktopFile
-      }
-      persistDatabase()
+      if (welcomeIfEmpty) firstLaunch = true
+      else persistDatabase()
     }
   }
 
-  return { freshDesktopSeed, workspaceId }
+  return { firstLaunch, workspaceId }
+}
+
+/** First launch: save the new vault, empty or with the fictional sample data. */
+export function startFirstVault(withSampleData: boolean): void {
+  if (!firstLaunch) return
+  if (withSampleData) seedDatabase(getDatabase())
+  persistDatabase()
 }
 
 /** Close the in-memory DB without wiping persisted vault files. */
@@ -2031,7 +2036,7 @@ function closeDatabaseInMemory(): void {
  */
 export async function switchDatabaseWorkspace(
   workspaceId: string,
-  options: { seedIfEmpty?: boolean } = {},
+  options: { welcomeIfEmpty?: boolean } = {},
 ): Promise<OpenDatabaseResult> {
   if (db) {
     persistDatabase()
@@ -2047,7 +2052,7 @@ export async function switchDatabaseWorkspace(
   try {
     const result = await openDatabase({
       workspaceId,
-      seedIfEmpty: options.seedIfEmpty ?? false,
+      welcomeIfEmpty: options.welcomeIfEmpty ?? false,
     })
     previous.db?.close()
     return result
@@ -2181,6 +2186,7 @@ function queuePersist(
 /** Save the open vault. A failure is reported through `getPersistError`. */
 export function persistDatabase(): void {
   if (!db) return
+  firstLaunch = false
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
   const plain = exportDatabaseBase64()
   const key = getSessionKey(workspaceId)
@@ -2264,7 +2270,7 @@ export async function unlockVaultWithPassword(
   activeVaultId = pending.workspaceId
   db = opened
   return {
-    freshDesktopSeed: false,
+    firstLaunch: false,
     workspaceId: pending.workspaceId,
     locked: false,
   }

@@ -8,6 +8,7 @@ import {
 } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 export type ProjectListRow = {
   id: string
@@ -72,7 +73,10 @@ export function ProjectsListView({
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{t('nav.projects')}</h1>
+          <div className="page-title">
+            <h1>{t('nav.projects')}</h1>
+            <PageHelp page="projects" />
+          </div>
         </div>
         <div className="pane-actions">
           <button type="button" className="add-action" onClick={onCreate}>

@@ -5,12 +5,9 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'nav.learn': 'Libri',
   'workspaces.nav.learn': 'Libri',
   'nav.pickup': 'Riprendi',
-  'home.feature.pickup.title': 'Riprendi',
   'nav.pipeline': 'Ciclo di vita',
-  'home.feature.pipeline.title': 'Ciclo di vita',
   'workspaces.nav.pipeline': 'Ciclo di vita',
   'nav.sal': 'SAL',
-  'home.feature.sal.title': 'SAL',
   'nav.updates': 'Novità',
   'nav.calendar': 'Calendario',
   'nav.time': 'Tempo',
@@ -78,56 +75,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'settings.officeArrival': 'Richiesta orario di arrivo',
   'settings.officeArrivalHint':
     'Chiede l’ora di arrivo alla prima apertura di un giorno feriale.',
-  'settings.replayTutorial': 'Tour guidato',
-  'settings.replayTutorialHint':
-    'Ripercorri le pagine principali, usando il vault corrente come esempio.',
-  'settings.replayTutorialButton': 'Rivedi il tutorial',
-  'tutorial.next': 'Avanti',
-  'tutorial.prev': 'Indietro',
-  'tutorial.skip': 'Salta il tour',
-  'tutorial.done': 'Fine',
-  'tutorial.step': 'Passo',
-  'tutorial.welcome.title': 'Benvenuto in TWICE',
-  'tutorial.welcome.body':
-    'Un breve giro in una giornata tipo: apri l’app, guarda cosa è in sospeso, lavora con un timer, prendi note, prepara il SAL. Il vault dimostrativo è solo un esempio: qui nulla cambia i tuoi dati.',
-  'tutorial.arrival.title': 'Parti dall’ora di arrivo',
-  'tutorial.arrival.body':
-    'Ogni mattina l’app può chiederti a che ora hai timbrato. Così sai anche quando finisce la giornata: arrivando alle 8:15, con 8 ore più 1 di pausa, esci alle 17:15.',
-  'tutorial.arrival.toggle':
-    'Chiedimi l’ora di arrivo alla prima apertura di ogni giorno feriale',
-  'tutorial.pickup.title': 'Riprendi: la tua pagina di partenza',
-  'tutorial.pickup.body':
-    'Tutto ciò che è ancora aperto, ordinato per priorità, il più importante in alto. È qui che arrivi aprendo l’app ({key:pickup}).',
-  'tutorial.containers.title': 'Tutto vive in contenitori',
-  'tutorial.containers.body':
-    'L’Item è l’unico vero contenuto. Il resto sono contenitori: un Topic raccoglie Item, un Progetto raccoglie Topic, un Account (il cliente) raccoglie Progetti, e il Vault contiene tutto. Di solito basta un Vault; creane altri solo se vuoi spazi del tutto separati.',
-  'tutorial.temi.title': 'Topic e Item',
-  'tutorial.temi.body':
-    'Un Topic è ciò che devi ottenere a livello generale; i suoi Item sono i passi per arrivarci. Gli Item hanno un tipo (bug fix, nuova funzione, modifica a una esistente) e seguono il ciclo di vita fino alla produzione. Usa il + su un progetto per aggiungere un Topic.',
-  'tutorial.pipeline.title': 'Ciclo di vita: cosa deve ancora muoversi',
-  'tutorial.pipeline.body':
-    'Non ogni Item finito è un componente del software. Attiva Release per quelli che lo sono (una web resource, un plugin, un record di configurazione…). Una volta Fatti aspettano qui, per Topic, finché non li promuovi da Dev a UAT a Produzione: poi spariscono.',
-  'tutorial.sal.title': 'SAL: la vista di tutti i progetti',
-  'tutorial.sal.body':
-    'Vedi a colpo d’occhio quali progetti sono aperti, in stand-by, in produzione (niente più da fare) o archiviati perché chiusi ({key:sal}).',
-  'tutorial.salMemo.title': 'Il SAL come promemoria',
-  'tutorial.salMemo.body':
-    'Prima di incontrare il tuo responsabile, rivedi il SAL: correggi ciò che è cambiato e scrivi i prossimi passi. Non ti farai trovare impreparato. Poi trasforma le richieste in nuovi Topic e Item.',
-  'tutorial.time.title': 'Registra il tempo di ogni attività',
-  'tutorial.time.body':
-    'Avvia un timer su ciò che stai facendo. La pagina Tempo mostra quanto ha richiesto ogni progetto ({key:time}).',
-  'tutorial.calendar.title': 'Calendario',
-  'tutorial.calendar.body':
-    'Scadenze, attività pianificate e orari di arrivo, su un calendario semplice ({key:calendar}).',
-  'tutorial.notes.title': 'Note sempre pronte',
-  'tutorial.notes.body':
-    'Premi {key:notes} e scrivi subito: finisce nella nota del giorno. Poi puoi tenerla, spostarla in un Item o segnarla come Conoscenza per distinguere le note durevoli da quelle veloci.',
-  'tutorial.learn.title': 'Libri: la tua wiki personale',
-  'tutorial.learn.body':
-    'Ciò che impari lavorando va qui. Da un Item, fanne una pagina: il collegamento ricorda perché esiste, cioè il problema incontrato e risolto.',
-  'tutorial.finish.title': 'Sei pronto',
-  'tutorial.finish.body':
-    'Apri l’app, controlla Riprendi, Calendario e SAL, lavora con un timer, tieni note e pagine. Puoi rileggere il percorso nella Home.',
   'settings.openOnCreate': 'Apri dopo la creazione',
   'settings.openOnCreateHint': 'Apre un elemento subito dopo averlo creato.',
   'settings.openOnCreate.onTitle': 'Vai al nuovo elemento',
@@ -169,23 +116,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'home.updates': 'Novità',
   'home.openUpdates': 'Apri la cronologia',
   'home.shortcuts': 'Scorciatoie',
-  'home.feature.tree.title': 'Account → Progetti → Topic → Item',
-  'home.feature.tree.body':
-    'Organizza il lavoro per cliente in un albero. I Topic raggruppano gli Item; gli Item hanno stato e priorità.',
-  'home.feature.pickup.body':
-    'Item da fare e in corso di tutti i progetti, per Topic, prima gli Hot. I sospesi in fondo.',
-  'home.feature.pipeline.body':
-    'Tabellone dei Topic in Think, DEV e UAT: lo stage si cambia nella pagina del Topic.',
-  'home.feature.sal.body':
-    'Stato giornaliero dei progetti: Hot, online/offline, fase (se prevista) e note del giorno.',
-  'home.feature.time.title': 'Tempo',
-  'home.feature.time.body':
-    'Registra il tempo su Item e Topic; filtra per account, progetto e periodo, a griglia o elenco.',
-  'home.feature.notes.title': 'Note, Libri e Calendario',
-  'home.feature.notes.body':
-    'Note giornaliere e libere (conoscenza / domanda), Libri con pagine copiate da note o Item, e scadenze dei Topic.',
-  'home.feature.workspaces.body':
-    'Dati solo locali. I vault si gestiscono dalle Impostazioni del vault, dove esporti e importi il file .b64. Cifratura facoltativa per vault.',
   'timeTracker.title': 'Time tracker',
   'timeTracker.tracked': 'Tempo registrato',
   'workspaces.vaults': 'Vault',

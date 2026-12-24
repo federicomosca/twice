@@ -119,6 +119,7 @@ export function TemaView({
         <div>
           <PaneBackNav
             kind={tr('Topic')}
+            help="topic"
             kindIcon={<IconTema className={temaStatusIconClass(items)} />}
             backLabel={backLabel}
             onBack={onBack}

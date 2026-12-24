@@ -81,19 +81,51 @@ beforeEach(() => {
   writeError = null
 })
 
-test('first launch without a vault file creates and saves the demo vault', async () => {
+test('the first launch saves nothing until the user starts', async () => {
   const client = await launch()
-  const result = await client.openDatabase()
+  assert.equal((await client.openDatabase()).firstLaunch, true)
   await client.flushPersist()
-  assert.equal(result.freshDesktopSeed, true)
-  assert.ok(disk.get('default'))
+  assert.equal(disk.size, 0)
+  // Closed on the welcome page: the next launch shows it again.
+  const again = await launch()
+  assert.equal((await again.openDatabase()).firstLaunch, true)
+})
+
+for (const sample of [true, false]) {
+  test(`the first vault is saved ${sample ? 'with sample data' : 'empty'}`, async () => {
+    const client = await launch()
+    await client.openDatabase()
+    client.startFirstVault(sample)
+    client.startFirstVault(true) // A second click changes nothing.
+    await client.flushPersist()
+    const again = await launch()
+    assert.equal((await again.openDatabase()).firstLaunch, false)
+    assert.equal(hasAccount(again, 'NORDCOOP'), sample)
+  })
+}
+
+test('a vault imported on the first launch replaces the welcome page', async () => {
+  await savedVault()
+  const exported = await launch()
+  await exported.openDatabase()
+  const dump = exported.exportDatabaseBase64()
+  await exported.flushPersist()
+  disk.clear()
+  storage.clear()
+  const client = await launch()
+  assert.equal((await client.openDatabase()).firstLaunch, true)
+  await client.loadDatabaseFromImportText(dump)
+  await client.flushPersist()
+  const again = await launch()
+  assert.equal((await again.openDatabase()).firstLaunch, false)
+  assert.ok(hasAccount(again, 'mine'))
 })
 
 test('a saved vault opens again with its data', async () => {
   await savedVault()
   const client = await launch()
   const result = await client.openDatabase()
-  assert.equal(result.freshDesktopSeed, false)
+  assert.equal(result.firstLaunch, false)
   assert.ok(hasAccount(client, 'mine'))
 })
 

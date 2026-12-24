@@ -31,7 +31,7 @@ cd twice
 - Optional **team dashboard** (Vault settings → Team, off by default): a read-only HTML page with the items you choose, written to a folder you share. It is not encrypted.
 - Optional **Encrypt data** in Vault settings → Security (password required for unlock / export / import).
 - Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync).
-- Demo seed in the repo is **fictitious / non-sensitive**.
+- The first launch asks where to start: an empty vault, the sample data or an import. The sample data in the repo is **fictitious / non-sensitive**.
 
 ## Dev (browser)
 

@@ -133,6 +133,7 @@ export function ItemEditor({
         <div>
           <PaneBackNav
             kind={tr('Item')}
+            help="item"
             kindIcon={
               <IconItem
                 className={`kind-icon item-icon ${itemVisualStatus(item)}`}

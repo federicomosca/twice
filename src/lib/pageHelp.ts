@@ -1,0 +1,141 @@
+import type { ShortcutId } from './shortcutPref'
+
+/**
+ * Short help behind the “?” of each page: the question the page answers, what
+ * is on it, and the first thing to do. Written in English, shown through `tr`.
+ * `**words**` are the names of controls, shown in bold.
+ */
+export type PageHelpText = {
+  question: string
+  about: string
+  start: string
+  shortcut?: ShortcutId
+}
+
+export const PAGE_HELP = {
+  pickup: {
+    question: 'Where was I?',
+    about: 'Everything still open, project by project. HOT projects come first.',
+    start: 'open a project, add a Topic and its first Item. It will show up here.',
+    shortcut: 'pickup',
+  },
+  pipeline: {
+    question: 'What is still to be released?',
+    about: 'Finished components that have not reached production yet.',
+    start:
+      'on an Item turn on **Release**, name the component and mark the Item **Done**. It will show up here.',
+    shortcut: 'pipeline',
+  },
+  progress: {
+    question: 'Where do we stand?',
+    about: 'The state of each project, day by day, with your notes for the next meeting.',
+    start: 'write under a project what happened and what comes next.',
+    shortcut: 'sal',
+  },
+  time: {
+    question: 'How long did it take?',
+    about: 'Your tracked hours by account, project or topic, ready to export.',
+    start: 'press **Start timer** when you begin working. Your hours will show up here.',
+    shortcut: 'time',
+  },
+  calendar: {
+    question: 'What is due this week?',
+    about: 'Due dates and planned work, day by day.',
+    start: 'click a day and add a Topic or an Item to it.',
+    shortcut: 'calendar',
+  },
+  notes: {
+    question: 'Where do I write this down?',
+    about: 'Today’s note is always open. Your other notes are listed below it.',
+    start: 'just type. **Save as Quick Note** keeps the text and gives you an empty page.',
+    shortcut: 'notes',
+  },
+  books: {
+    question: 'Haven’t I solved this before?',
+    about: 'What you learnt, one page per problem, collected in Books.',
+    start: 'press **New page**, or the book button on an Item you have solved.',
+    shortcut: 'learn',
+  },
+  accounts: {
+    question: 'Who do I work for?',
+    about: 'Your clients. Each account holds its own projects.',
+    start: 'create an account with the name of a client, then add a project to it.',
+  },
+  projects: {
+    question: 'What am I working on?',
+    about: 'All your projects, grouped by client.',
+    start: 'create a project and open it to add its Topics.',
+  },
+  account: {
+    question: 'What do I do for this client?',
+    about: 'The projects, the notes and the tracked time of one client.',
+    start: 'add a project, or write down what is worth remembering about the client.',
+  },
+  project: {
+    question: 'What is in this project?',
+    about: 'A project is made of Topics: problems to solve or things to build.',
+    start: 'add a **Topic**. An Item with no Topic goes under **Quick Items**.',
+    shortcut: 'newTopic',
+  },
+  topic: {
+    question: 'What do I want to achieve?',
+    about: 'A Topic is a goal. Its Items are the steps to get there.',
+    start: 'add the first **Item**, then the ones that follow.',
+    shortcut: 'newItem',
+  },
+  item: {
+    question: 'What is the next step?',
+    about: 'An Item is a single step, with its notes, status, due date and time.',
+    start: 'write what you need in the notes and change the status as you go.',
+    shortcut: 'newItem',
+  },
+  archive: {
+    question: 'Where are the closed projects?',
+    about: 'Projects you archived. Nothing is lost.',
+    start: 'archive a project from its page. **Restore** brings it back.',
+  },
+  properties: {
+    question: 'Do the words fit my work?',
+    about: 'The stages, types, statuses and priorities you find on Topics and Items.',
+    start: 'rename a label to match the words you use.',
+  },
+  vaultSettings: {
+    question: 'How do I set up this vault?',
+    about: 'The vault holds all your work. Here you choose its pages and protect its data.',
+    start: 'turn on the live backup in the **Data** section.',
+  },
+  settings: {
+    question: 'How do I want Twice to work?',
+    about: 'Language, theme, shortcuts and updates. They apply to every vault on this PC.',
+    start: 'choose which page opens at start.',
+  },
+} as const satisfies Record<string, PageHelpText>
+
+export type PageHelpId = keyof typeof PAGE_HELP
+
+const SEEN_KEY = 'twice.pageHelpSeen.v1'
+
+function loadSeen(): string[] {
+  try {
+    const seen: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]')
+    return Array.isArray(seen) ? seen.map(String) : []
+  } catch {
+    return []
+  }
+}
+
+/** True once the help of this page has been opened on this PC. */
+export function isPageHelpSeen(page: PageHelpId): boolean {
+  return loadSeen().includes(page)
+}
+
+export function markPageHelpSeen(page: PageHelpId): void {
+  try {
+    localStorage.setItem(
+      SEEN_KEY,
+      JSON.stringify([...new Set([...loadSeen(), page])]),
+    )
+  } catch {
+    /* ignore */
+  }
+}

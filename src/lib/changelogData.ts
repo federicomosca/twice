@@ -23,6 +23,33 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.6.0',
+    date: '2026-12-24',
+    summary: 'A new welcome page, and help on every page instead of the guided tour.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.',
+      },
+      {
+        kind: 'feature',
+        text: 'A “?” next to the title of each page says what the page is for and how to start. A green dot marks the ones you have not opened yet.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The guided tour is gone: you explore the pages in the order you like, and Home lists what each one is for.',
+      },
+      {
+        kind: 'improvement',
+        text: 'A new vault starts empty. The sample data is there only if you ask for it.',
+      },
+      {
+        kind: 'improvement',
+        text: 'With no projects yet, Pickup offers to create the first one.',
+      },
+    ],
+  },
+  {
     version: '2.5.0',
     date: '2026-12-23',
     summary: 'A new Time page, Books, a clearer light theme, and a fix for encrypted vaults.',

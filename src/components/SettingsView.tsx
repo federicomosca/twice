@@ -75,6 +75,7 @@ import {
   saveShortcuts,
 } from '../lib/shortcutPref'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   onBack: () => void
@@ -334,7 +335,10 @@ export function SettingsView({
           <button type="button" className="linkish" onClick={onBack}>
             {t('settings.backWorkspace')}
           </button>
-          <h1>{t('settings.title')}</h1>
+          <div className="page-title">
+            <h1>{t('settings.title')}</h1>
+            <PageHelp page="settings" />
+          </div>
         </div>
       </header>
 

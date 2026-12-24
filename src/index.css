@@ -1190,7 +1190,6 @@ button.schematic-tema-heading.schematic-tema-link:hover {
 
 .sal-day-title {
   margin: 0.15rem 0 0.25rem;
-  font-size: 1.45rem;
 }
 
 .sal-tiles {
@@ -3293,24 +3292,6 @@ h2 {
 
 .muted.small {
   font-size: 0.78rem;
-}
-
-.desktop-import-hint {
-  margin: 0.75rem 0 0.25rem;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--priority) 8%, var(--paper));
-  max-width: 42rem;
-}
-
-.desktop-import-hint p {
-  margin: 0 0 0.45rem;
-  font-size: 0.88rem;
-  line-height: 1.35;
-}
-
-.desktop-import-hint .ghost {
-  margin-top: 0.15rem;
 }
 
 .home-lead {
@@ -5916,72 +5897,6 @@ kbd {
   }
 }
 
-/* Guided tour (first run / Settings → Replay tutorial) */
-.tour-root {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-}
-
-.tour-dim {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.tour-spot {
-  position: absolute;
-  border-radius: 8px;
-  box-shadow:
-    0 0 0 9999px rgba(0, 0, 0, 0.5),
-    0 0 0 2px var(--accent);
-  pointer-events: none;
-  transition:
-    top 0.15s ease,
-    left 0.15s ease,
-    width 0.15s ease,
-    height 0.15s ease;
-}
-
-.tour-card {
-  position: absolute;
-  width: min(340px, calc(100vw - 24px));
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  padding: 0.9rem 1rem 0.8rem;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
-}
-
-.tour-card h2 {
-  font-size: 1.05rem;
-  margin: 0.15rem 0 0.4rem;
-}
-
-.tour-card p {
-  margin: 0 0 0.6rem;
-  line-height: 1.45;
-  font-size: 0.9rem;
-}
-
-.tour-check {
-  display: flex;
-  gap: 0.45rem;
-  align-items: flex-start;
-  font-size: 0.85rem;
-  margin-bottom: 0.6rem;
-}
-
-.tour-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.tour-spacer {
-  flex: 1;
-}
-
 .toggle-btn {
   font: inherit;
   font-size: 0.85rem;
@@ -6177,8 +6092,7 @@ button {
 }
 
 .modal,
-.quick-switcher,
-.tour-card {
+.quick-switcher {
   border-radius: var(--radius-lg);
   border-color: transparent;
   box-shadow:
@@ -6741,34 +6655,6 @@ button.shell-timer-chip {
 
 .sidebar-nav-grid.core-only .side-icon-btn {
   aspect-ratio: 5 / 3;
-}
-
-/* Home "How it works": numbered flow */
-.home-flow {
-  counter-reset: flow;
-}
-
-.home-flow li {
-  position: relative;
-  padding-left: 1.9rem;
-}
-
-.home-flow li::before {
-  counter-increment: flow;
-  content: counter(flow);
-  position: absolute;
-  left: 0;
-  top: 0.05rem;
-  width: 1.3rem;
-  height: 1.3rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 600;
 }
 
 /* ProjectView */
@@ -7947,4 +7833,264 @@ button.due-time-toggle.on {
   align-items: center;
   gap: 0.5rem;
   margin-top: 1.25rem;
+}
+
+/* “?” next to a page title (PageHelp) */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.page-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.page-help-btn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.page-help-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.page-help-btn.unseen::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.page-help-panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  z-index: 40;
+  display: block;
+  width: 21.5rem;
+  max-width: calc(100vw - 24px);
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.45;
+  text-transform: none;
+}
+
+.page-help-question {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.page-help-text {
+  display: block;
+}
+
+.page-help-text + .page-help-text {
+  margin-top: 0.7rem;
+}
+
+.page-help-text b {
+  color: var(--ink);
+}
+
+.page-help-keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.page-help-keys kbd {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* First launch (WelcomeView) */
+.welcome {
+  display: flex;
+  height: 100%;
+  overflow: auto;
+  padding: 1.5rem;
+}
+
+.welcome-body {
+  width: min(660px, 100%);
+  margin: auto;
+}
+
+.welcome-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.welcome-logo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.welcome-head h1 {
+  font-size: 1.7rem;
+}
+
+.welcome-lang {
+  display: flex;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.welcome-lang button {
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.welcome-lang button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.welcome-lang button:focus-visible {
+  outline-offset: -2px;
+}
+
+.welcome-lead {
+  margin: 0.9rem 0 1.5rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.welcome h2 {
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.welcome-levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 0 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.welcome-levels div {
+  padding: 0.8rem 0.9rem;
+}
+
+.welcome-levels div + div {
+  border-left: 1px solid var(--line);
+}
+
+.welcome-levels dt {
+  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.welcome-levels dd {
+  margin: 0.1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.welcome-choices {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.welcome-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.welcome-choice.primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.welcome-choice:hover {
+  border-color: var(--accent);
+}
+
+.welcome-choice strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.welcome-hint {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.welcome-arrow {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+.welcome-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
 }

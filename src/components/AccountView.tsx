@@ -54,6 +54,7 @@ export function AccountView({
         <div>
           <PaneBackNav
             kind={tr('Account')}
+            help="account"
             kindIcon={<IconAccount className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
