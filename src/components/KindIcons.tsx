@@ -186,12 +186,11 @@ export function IconTimeline(props: IconProps) {
   )
 }
 
-/** Timer pause — circle + two bars */
+/** Timer pause — two solid bars. */
 export function IconPause(props: IconProps) {
   return (
     <Line {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M10 9v6M14 9v6" />
+      <path strokeWidth={4} d="M8.5 6v12M15.5 6v12" />
     </Line>
   )
 }
@@ -216,12 +215,11 @@ export function IconClose(props: IconProps) {
   )
 }
 
-/** Timer play — circle + triangle */
+/** Start the timer — a red record dot, so that it is not read as Pickup. */
 export function IconTracking(props: IconProps) {
   return (
     <Line {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M10.4 8.9v6.2l5-3.1Z" />
+      <circle cx="12" cy="12" r="7" fill="var(--priority)" stroke="var(--priority)" />
     </Line>
   )
 }
