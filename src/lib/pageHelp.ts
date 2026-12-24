@@ -23,7 +23,7 @@ export const PAGE_HELP = {
   },
   pipeline: {
     question: 'What is still to be released?',
-    about: 'Finished components that have not reached production yet.',
+    about: 'Finished components on their way to production. A Topic leaves the last column when all its Items are done and released.',
     start:
       'on an Item turn on **Release**, name the component and mark the Item **Done**. It will show up here.',
     shortcut: 'pipeline',

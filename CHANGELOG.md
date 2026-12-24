@@ -8,8 +8,13 @@ Format: newest first. Versions are semver without a leading `v`.
 
 ## 2.6.0 — 2026-12-24
 
-A new welcome page, and help on every page instead of the guided tour.
+Drag and drop, a Production column on the Pipeline, a new welcome page and help on every page.
 
+- **Added** Drag an Item onto a Topic or onto Quick Items, on the project page and in the sidebar, or onto another status on the Topic page. It stays inside its project. Inside a status, dragging sets your own order.
+- **Added** Pipeline has a Production column: drag a component to the next stage. Each Topic there shows how many Items are still to go, and leaves when all are done and released.
+- **Fixed** Drag and drop now works in the desktop app.
+- **Improved** On the project page, URLs, local paths and documents are chosen from one list, Additional features.
+- **Improved** Custom stage and custom type are off by default; turn them on in the vault settings.
 - **Added** A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.
 - **Added** A “?” next to the title of each page says what the page is for and how to start. A green dot marks the ones you have not opened yet.
 - **Improved** The guided tour is gone: you explore the pages in the order you like, and Home lists what each one is for.

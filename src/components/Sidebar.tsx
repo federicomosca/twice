@@ -1,3 +1,4 @@
+import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
 import {
   useEffect,
   useMemo,
@@ -75,7 +76,6 @@ type Props = {
   onCreateProject: (accountId?: string) => void
   onCreateTema: (projectId: string) => void
   onCreateItem: (projectId: string, temaId: string | null) => void
-  onMoveTema?: (temaId: string, projectId: string) => void
   onMoveItem?: (itemId: string, projectId: string, temaId: string | null) => void
   lessonsCount?: number
   /** Opens Notes (today’s Daily Note page). */
@@ -104,12 +104,6 @@ type Props = {
 }
 
 const NEW_VAULT = '__new__'
-
-type DragPayload =
-  | { kind: 'tema'; id: string }
-  | { kind: 'item'; id: string }
-
-const DND_MIME = 'application/x-twice-tree'
 
 function itemIconClass(status: string): string {
   if (status === 'done_pending') return 'kind-icon item-icon done_pending'
@@ -171,26 +165,6 @@ function compareHotSidebarProjects(a: FlatProject, b: FlatProject): number {
   return compareHotProjects(a, b)
 }
 
-function readPayload(e: DragEvent): DragPayload | null {
-  try {
-    const raw =
-      e.dataTransfer.getData(DND_MIME) || e.dataTransfer.getData('text/plain')
-    if (!raw) return null
-    const data = JSON.parse(raw) as DragPayload
-    if (data?.kind === 'tema' || data?.kind === 'item') return data
-  } catch {
-    /* ignore */
-  }
-  return null
-}
-
-function setPayload(e: DragEvent, payload: DragPayload) {
-  const raw = JSON.stringify(payload)
-  e.dataTransfer.setData(DND_MIME, raw)
-  e.dataTransfer.setData('text/plain', raw)
-  e.dataTransfer.effectAllowed = 'move'
-}
-
 type ProjectBranchProps = {
   project: FlatProject
   expanded: (id: string) => boolean
@@ -199,7 +173,6 @@ type ProjectBranchProps = {
   selectAndToggle: (kind: 'project' | 'tema', id: string) => void
   dropTarget: string | null
   setDropTarget: (id: string | null) => void
-  allowDrop: (e: DragEvent) => void
   onDropProject: (e: DragEvent, projectId: string) => void
   onDropTema: (e: DragEvent, projectId: string, temaId: string) => void
   onSelect: (sel: NavSelection) => void
@@ -215,7 +188,6 @@ function ProjectBranch({
   selectAndToggle,
   dropTarget,
   setDropTarget,
-  allowDrop,
   onDropProject,
   onDropTema,
   onSelect,
@@ -246,8 +218,7 @@ function ProjectBranch({
       <div
         className={`tree-row ${projectDrop ? 'drop-target' : ''}`}
         onDragOver={(e) => {
-          allowDrop(e)
-          setDropTarget(`project:${project.id}`)
+          if (acceptInProject(e, project.id)) setDropTarget(`project:${project.id}`)
         }}
         onDragLeave={() => setDropTarget(null)}
         onDrop={(e) => onDropProject(e, project.id)}
@@ -289,8 +260,7 @@ function ProjectBranch({
                 <div
                   className={`tree-row ${temaDrop ? 'drop-target' : ''}`}
                   onDragOver={(e) => {
-                    allowDrop(e)
-                    setDropTarget(`tema:${tema.id}`)
+                    if (acceptInProject(e, project.id)) setDropTarget(`tema:${tema.id}`)
                   }}
                   onDragLeave={() => setDropTarget(null)}
                   onDrop={(e) => onDropTema(e, project.id, tema.id)}
@@ -306,10 +276,6 @@ function ProjectBranch({
                   <button
                     type="button"
                     className={`tree-btn cluster ${temaStatusRowClass(tema.items)} ${isSel('tema', tema.id) ? 'active' : ''}`.trim()}
-                    draggable
-                    onDragStart={(e) => {
-                      setPayload(e, { kind: 'tema', id: tema.id })
-                    }}
                     onClick={() => selectAndToggle('tema', tema.id)}
                   >
                     <IconTema className="kind-icon" />
@@ -341,10 +307,7 @@ function ProjectBranch({
                         className={`tree-btn item ${isSel('item', item.id) ? 'active' : ''}`}
                         draggable
                         onDragStart={(e) => {
-                          setPayload(e, {
-                            kind: 'item',
-                            id: item.id,
-                          })
+                          dragItemInProject(e, item.id, project.id)
                         }}
                         onClick={() =>
                           onSelect({ kind: 'item', id: item.id })
@@ -365,8 +328,7 @@ function ProjectBranch({
           <div
             className={`tree-cluster ${dropTarget === `quick:${project.id}` ? 'drop-target' : ''}`}
             onDragOver={(e) => {
-              allowDrop(e)
-              setDropTarget(`quick:${project.id}`)
+              if (acceptInProject(e, project.id)) setDropTarget(`quick:${project.id}`)
             }}
             onDragLeave={() => setDropTarget(null)}
             onDrop={(e) => onDropProject(e, project.id)}
@@ -396,10 +358,7 @@ function ProjectBranch({
                     className={`tree-btn item ${isSel('item', item.id) ? 'active' : ''}`}
                     draggable
                     onDragStart={(e) => {
-                      setPayload(e, {
-                        kind: 'item',
-                        id: item.id,
-                      })
+                      dragItemInProject(e, item.id, project.id)
                     }}
                     onClick={() =>
                       onSelect({ kind: 'item', id: item.id })
@@ -428,7 +387,6 @@ export function Sidebar({
   onCreateProject,
   onCreateTema,
   onCreateItem,
-  onMoveTema,
   onMoveItem,
   lessonsCount = 0,
   onOpenNotes,
@@ -578,31 +536,20 @@ export function Sidebar({
     toggle(id)
   }
 
-  const allowDrop = (e: DragEvent) => {
-    const types = Array.from(e.dataTransfer.types)
-    if (types.includes(DND_MIME) || types.includes('text/plain')) {
-      e.preventDefault()
-      e.dataTransfer.dropEffect = 'move'
-    }
-  }
-
   const onDropProject = (e: DragEvent, projectId: string) => {
     e.preventDefault()
     e.stopPropagation()
     setDropTarget(null)
-    const payload = readPayload(e)
-    if (!payload) return
-    if (payload.kind === 'tema') onMoveTema?.(payload.id, projectId)
-    if (payload.kind === 'item') onMoveItem?.(payload.id, projectId, null)
+    const itemId = draggedItemId(e)
+    if (itemId) onMoveItem?.(itemId, projectId, null)
   }
 
   const onDropTema = (e: DragEvent, projectId: string, temaId: string) => {
     e.preventDefault()
     e.stopPropagation()
     setDropTarget(null)
-    const payload = readPayload(e)
-    if (!payload || payload.kind !== 'item') return
-    onMoveItem?.(payload.id, projectId, temaId)
+    const itemId = draggedItemId(e)
+    if (itemId) onMoveItem?.(itemId, projectId, temaId)
   }
 
   return (
@@ -867,7 +814,6 @@ export function Sidebar({
                     selectAndToggle={selectAndToggle}
                     dropTarget={dropTarget}
                     setDropTarget={setDropTarget}
-                    allowDrop={allowDrop}
                     onDropProject={onDropProject}
                     onDropTema={onDropTema}
                     onSelect={onSelect}
@@ -907,7 +853,6 @@ export function Sidebar({
                     selectAndToggle={selectAndToggle}
                     dropTarget={dropTarget}
                     setDropTarget={setDropTarget}
-                    allowDrop={allowDrop}
                     onDropProject={onDropProject}
                     onDropTema={onDropTema}
                     onSelect={onSelect}
@@ -935,7 +880,6 @@ export function Sidebar({
                     selectAndToggle={selectAndToggle}
                     dropTarget={dropTarget}
                     setDropTarget={setDropTarget}
-                    allowDrop={allowDrop}
                     onDropProject={onDropProject}
                     onDropTema={onDropTema}
                     onSelect={onSelect}

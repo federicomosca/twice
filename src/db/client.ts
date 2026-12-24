@@ -296,6 +296,7 @@ function migrateSchema(database: Database): void {
   ensureLessonBookColumn(database)
   ensureBookColorColumn(database)
   ensureDashboardHiddenColumns(database)
+  ensureItemSortOrderColumn(database)
 }
 
 /**
@@ -415,6 +416,12 @@ function ensureDashboardHiddenColumns(database: Database): void {
       `ALTER TABLE ${table} ADD COLUMN dashboard_hidden INTEGER NOT NULL DEFAULT 0`,
     )
   }
+}
+
+/** Manual order of Items (additive; older vaults start unordered). */
+function ensureItemSortOrderColumn(database: Database): void {
+  if (tableHasColumn(database, 'items', 'sort_order')) return
+  database.run(`ALTER TABLE items ADD COLUMN sort_order INTEGER`)
 }
 
 /** Lessons can be grouped in a Book (additive column on existing vaults). */

@@ -420,6 +420,7 @@ function mapItem(r: Record<string, SqlValue>): Item {
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
     due_at: mapDueDay(r.due_at),
+    sort_order: r.sort_order == null ? null : Number(r.sort_order),
     dashboard_hidden: Number(r.dashboard_hidden ?? 0) === 1,
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
@@ -931,6 +932,18 @@ export function listDashboardItems(): Array<{
     tema: item.tema_id ? getTema(item.tema_id) : null,
     project: getProject(item.project_id)!,
   }))
+}
+
+/** Save the order the user gave by dragging; it is not a content change. */
+export function setItemOrder(ids: string[]): void {
+  const db = getDatabase()
+  ids.forEach((id, index) => {
+    db.run(`UPDATE items SET sort_order = :sort_order WHERE id = :id`, {
+      ':sort_order': index,
+      ':id': id,
+    })
+  })
+  persistDatabase()
 }
 
 export function updateItem(

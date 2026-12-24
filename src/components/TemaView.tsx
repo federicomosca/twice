@@ -1,3 +1,4 @@
+import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
 import { useState } from 'react'
 import type { Account, Item, Project, Tema } from '../db/types'
 import { getProjectConfig, getWorkspaceEntityConfig } from '../db/queries'
@@ -11,7 +12,7 @@ import {
   TEMA_STATUS_GROUP_ORDER,
   temaStatusIconClass,
 } from '../lib/itemStatus'
-import { sortListedItems } from '../lib/itemSort'
+import { moveInOrder, sortListedItems } from '../lib/itemSort'
 import type { ItemListSortPref } from '../lib/itemListSortPref'
 import { optionLabel } from '../lib/projectConfig'
 import {
@@ -53,6 +54,10 @@ type Props = {
   onOpenAccount?: () => void
   onOpenProject: () => void
   onOpenItem: (id: string) => void
+  /** Drop of one of these Items on another status group. */
+  onItemStatusChange: (itemId: string, status: Item['status']) => void
+  /** Drop inside a status group: the group's Items in their new order. */
+  onItemReorder: (ids: string[]) => void
   onCreateItem: () => void
   onDelete?: () => void
   onChange: (
@@ -79,6 +84,8 @@ export function TemaView({
   onOpenAccount,
   onOpenProject,
   onOpenItem,
+  onItemStatusChange,
+  onItemReorder,
   onCreateItem,
   onDelete,
   onChange,
@@ -112,6 +119,18 @@ export function TemaView({
               : tr('Done'),
     }
   })
+
+  /** While an Item is dragged, empty groups show up as targets too. */
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [dropStatus, setDropStatus] = useState<Item['status'] | null>(null)
+  const [dropRow, setDropRow] = useState<string | null>(null)
+  const dragged = items.find((i) => i.id === draggingId)
+  const dragging = draggingId !== null
+  const endDrag = () => {
+    setDraggingId(null)
+    setDropStatus(null)
+    setDropRow(null)
+  }
 
   return (
     <div className="pane tema-pane">
@@ -304,22 +323,73 @@ export function TemaView({
             itemSort.dir,
             () => tema.stage,
           )
-          if (groupItems.length === 0 && group.status !== 'todo') {
+          if (groupItems.length === 0 && group.status !== 'todo' && !dragging) {
             return null
           }
           return (
             <section
               key={group.status}
-              className={`tema-item-group status-${group.status}`}
+              className={`tema-item-group status-${group.status} ${dropStatus === group.status ? 'drop-target' : ''}`.trim()}
+              onDragOver={(e) => {
+                if (acceptInProject(e, project.id))
+                  setDropStatus(dragged?.status === group.status ? null : group.status)
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  setDropStatus(null)
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                endDrag()
+                const itemId = draggedItemId(e)
+                // An Item of another Topic (from the sidebar) keeps its status.
+                if (items.some((i) => i.id === itemId))
+                  onItemStatusChange(itemId, group.status)
+              }}
             >
               <h2 className="tema-item-group-heading">
                 {group.label}
                 <span className="muted small">{groupItems.length}</span>
               </h2>
               <ul className="moc-items flat">
-                {groupItems.map((item) => (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => onOpenItem(item.id)}>
+                {groupItems.map((item, index) => (
+                  <li
+                    key={item.id}
+                    className={
+                      dropRow === item.id && dragged
+                        ? groupItems.indexOf(dragged) < index
+                          ? 'drop-after'
+                          : 'drop-before'
+                        : undefined
+                    }
+                    onDragOver={(e) => {
+                      // Rows take the drop only to reorder their own group.
+                      if (dragged?.status !== group.status) return
+                      if (acceptInProject(e, project.id))
+                        setDropRow(dragged.id === item.id ? null : item.id)
+                    }}
+                    onDrop={(e) => {
+                      const itemId = draggedItemId(e)
+                      const ids = groupItems.map((i) => i.id)
+                      if (!ids.includes(itemId)) return
+                      e.preventDefault()
+                      e.stopPropagation()
+                      endDrag()
+                      if (itemId !== item.id)
+                        onItemReorder(moveInOrder(ids, itemId, item.id))
+                    }}
+                  >
+                    <button
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        dragItemInProject(e, item.id, project.id)
+                        // Changing the page inside dragstart cancels the drag.
+                        window.setTimeout(() => setDraggingId(item.id))
+                      }}
+                      onDragEnd={endDrag}
+                      onClick={() => onOpenItem(item.id)}
+                    >
                       <StatusMark
                         status={item.status}
                         toRelease={item.to_release}

@@ -170,10 +170,10 @@ import {
   markNoteAsLesson,
   addItemRelation,
   moveItem,
+  setItemOrder,
   listArchivedProjects,
   listItemsForProject,
   moveProject,
-  moveTema,
   repairImportedAccounts,
   setProjectArchived,
   setProjectHot,
@@ -225,6 +225,7 @@ import { EntityLinksContext } from './lib/entityLinksContext'
 import { buildHits, rankHits } from './lib/quickSearch'
 import { readVaultSettings, type CopiedSettings } from './db/vaultSettings'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
+import type { ItemStatus } from './db/types'
 import { useBoolPref } from './hooks/useBoolPref'
 import { useNarrowWindow } from './hooks/useNarrowWindow'
 import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
@@ -1016,6 +1017,32 @@ const handleRenameWorkspace = useCallback(
     setHelpFarewellOpen(false)
   }
 
+  /** A drop of an Item on a Topic, or on Quick Items (`temaId` null). */
+  const moveItemTo = (itemId: string, projectId: string, temaId: string | null) => {
+    if (getItem(itemId)?.tema_id === temaId) return
+    moveItem(itemId, projectId, temaId)
+    refresh()
+    showFlash(temaId ? tr('Item moved') : tr('Item moved to Quick Items'))
+  }
+
+  /** A drop of an Item on a status group of its Topic. */
+  const setItemStatus = (itemId: string, status: ItemStatus) => {
+    const item = getItem(itemId)
+    if (!item || item.status === status) return
+    logActivity('status_changed', itemId, `${item.status} → ${status}`)
+    updateItem(itemId, { status })
+    refresh()
+  }
+
+  /** A drop inside a status group: the list goes to manual order. */
+  const reorderItems = (ids: string[]) => {
+    setItemOrder(ids)
+    const next: ItemListSortPref = { field: 'manual', dir: 'asc' }
+    setItemListSort(next)
+    saveItemListSortPref(next)
+    refresh()
+  }
+
   const selectedProjectId = useMemo(() => {
     if (selection.kind === 'project') return selection.id
     if (selection.kind === 'tema') return getTema(selection.id)?.project_id ?? null
@@ -1675,16 +1702,7 @@ const handleRenameWorkspace = useCallback(
         onCreateItem={(projectId, temaId) =>
           setDialog({ type: 'item', projectId, temaId })
         }
-        onMoveTema={(temaId, projectId) => {
-          moveTema(temaId, projectId)
-          refresh()
-          showFlash(tr('Topic moved'))
-        }}
-        onMoveItem={(itemId, projectId, temaId) => {
-          moveItem(itemId, projectId, temaId)
-          refresh()
-          showFlash(temaId ? tr('Item moved') : tr('Item moved to Quick Items'))
-        }}
+        onMoveItem={moveItemTo}
         lessonsCount={lessons.length}
         onOpenNotes={openNotes}
         onOpenTodaySal={openTodaySal}
@@ -2174,6 +2192,7 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'project' && projectBundle && (
           <ProjectView
+            onMoveItem={moveItemTo}
             project={projectBundle.project}
             account={projectBundle.account}
             accounts={tree}
@@ -2321,6 +2340,8 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'tema' && selectedTema && projectBundle && (
           <TemaView
+            onItemStatusChange={setItemStatus}
+            onItemReorder={reorderItems}
             tema={selectedTema}
             project={projectBundle.project}
             account={projectBundle.account}

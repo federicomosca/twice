@@ -25,8 +25,28 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '2.6.0',
     date: '2026-12-24',
-    summary: 'A new welcome page, and help on every page instead of the guided tour.',
+    summary: 'Drag and drop, a Production column on the Pipeline, a new welcome page and help on every page.',
     items: [
+      {
+        kind: 'feature',
+        text: 'Drag an Item onto a Topic or onto Quick Items, on the project page and in the sidebar, or onto another status on the Topic page. It stays inside its project. Inside a status, dragging sets your own order.',
+      },
+      {
+        kind: 'feature',
+        text: 'Pipeline has a Production column: drag a component to the next stage. Each Topic there shows how many Items are still to go, and leaves when all are done and released.',
+      },
+      {
+        kind: 'fix',
+        text: 'Drag and drop now works in the desktop app.',
+      },
+      {
+        kind: 'improvement',
+        text: 'On the project page, URLs, local paths and documents are chosen from one list, Additional features.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Custom stage and custom type are off by default; turn them on in the vault settings.',
+      },
       {
         kind: 'feature',
         text: 'A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.',

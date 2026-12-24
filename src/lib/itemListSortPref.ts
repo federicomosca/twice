@@ -7,6 +7,7 @@ export type ItemListSortField =
   | 'created'
   | 'modified'
   | 'name'
+  | 'manual'
 
 export type ItemListSortDir = 'asc' | 'desc'
 
@@ -27,6 +28,7 @@ export const ITEM_LIST_SORT_FIELDS: {
   { value: 'created', label: 'Created' },
   { value: 'modified', label: 'Modified' },
   { value: 'name', label: 'Name' },
+  { value: 'manual', label: 'Manual' },
 ]
 
 /** Match Pickup: status (in progress → todo → suspended → done) first. */
@@ -41,7 +43,8 @@ function isField(v: unknown): v is ItemListSortField {
     v === 'status' ||
     v === 'created' ||
     v === 'modified' ||
-    v === 'name'
+    v === 'name' ||
+    v === 'manual'
   )
 }
 

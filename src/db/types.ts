@@ -253,6 +253,8 @@ export type Tema = {
 }
 
 export type Item = {
+  /** Manual position set by dragging; null = never moved. */
+  sort_order: number | null
   id: string
   project_id: string
   tema_id: string | null
