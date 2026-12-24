@@ -578,18 +578,21 @@ export function SettingsView({
                     }
                   />
                   {idleTaskbarFlash ? (
-                    <>
-                      <p className="muted small">{tr('Time without a timer')}</p>
-                      <SettingsChipGroup
-                        label={tr('Time without a timer')}
-                        value={String(idleFlashMinutes)}
-                        onChange={(minutes) => setIdleFlashMinutes(Number(minutes))}
-                        options={IDLE_FLASH_MINUTES_OPTIONS.map((m) => ({
-                          value: String(m),
-                          label: tr('{0} min', m),
-                        }))}
-                      />
-                    </>
+                    <div className="settings-select-field">
+                      <label>
+                        <span>{tr('Time without a timer')}</span>
+                        <select
+                          value={idleFlashMinutes}
+                          onChange={(e) => setIdleFlashMinutes(Number(e.target.value))}
+                        >
+                          {IDLE_FLASH_MINUTES_OPTIONS.map((m) => (
+                            <option key={m} value={m}>
+                              {tr('{0} min', m)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
                   ) : null}
                 </div>
                 <div className="settings-block workspaces-settings-card">

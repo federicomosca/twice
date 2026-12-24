@@ -817,7 +817,7 @@ button.brand-home:active {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
-  color: var(--sidebar-muted);
+  color: var(--sidebar-text);
 }
 
 .side-icon-btn .kind-icon {
@@ -1619,7 +1619,6 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   flex: 0 0 auto;
   width: 0.95rem;
   height: 0.95rem;
-  opacity: 0.85;
 }
 
 .kind-icon.muted-icon {
@@ -6444,8 +6443,12 @@ body.has-titlebar .app-shell { padding-top: 4px; }
 
 .shell-timer-btn.primary {
   border-color: transparent;
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.shell-timer-btn.primary.record {
+  background: color-mix(in srgb, var(--priority) 16%, transparent);
 }
 
 .shell-timer-btn.danger {
@@ -6877,11 +6880,8 @@ button.shell-timer-chip {
   top: 20px;
   left: 90px;
   background: var(--panel);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  color: var(--accent);
-  box-shadow:
-    var(--shadow-card),
-    0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
 }
 
 .app-shell.sidebar-rail .main {

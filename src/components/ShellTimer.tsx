@@ -504,7 +504,7 @@ export function ShellTimer({
             <>
               <button
                 type="button"
-                className="shell-timer-btn primary"
+                className="shell-timer-btn primary record"
                 onClick={startFree}
                 title={tr('Start timer')}
                 aria-label={tr('Start timer')}
@@ -552,7 +552,7 @@ export function ShellTimer({
           <div className="shell-timer-line">
             <button
               type="button"
-              className="shell-timer-btn primary"
+              className="shell-timer-btn primary record"
               onClick={startFree}
               title={tr('Start timer')}
               aria-label={tr('Start timer')}
