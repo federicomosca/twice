@@ -5,7 +5,7 @@ import { useI18n } from '../hooks/useI18n'
 import {
   IconExport,
   IconImport,
-  IconWorkspace,
+  IconWorkspaceSettings,
 } from './KindIcons'
 import { ConfirmDialog } from './ConfirmDialog'
 import { PaneBackNav } from './PaneBackNav'
@@ -228,7 +228,7 @@ export function WorkspaceSettingsView({
         <div>
           <PaneBackNav
             kind={t('workspaces.settings')}
-            kindIcon={<IconWorkspace className="kind-icon" />}
+            kindIcon={<IconWorkspaceSettings className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
