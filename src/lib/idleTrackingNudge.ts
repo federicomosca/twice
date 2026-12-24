@@ -1,9 +1,10 @@
 import { getAnyRunningTimer } from '../db/timeAndActivity'
 import { isDesktopApp } from '../db/desktopStore'
 import { isDraftRunning } from './draftTimer'
+import { DEFAULT_IDLE_FLASH_MINUTES } from './idleFlashMinutesPref'
 
-/** Hidden idle window: flash taskbar after this long with no active tracking. */
-export const IDLE_TRACKING_MS = 23 * 60 * 1000
+/** Idle window used when the caller gives none; the app passes the one in Settings. */
+export const IDLE_TRACKING_MS = DEFAULT_IDLE_FLASH_MINUTES * 60 * 1000
 
 /** How many times the Windows taskbar icon flashes on nudge. */
 export const IDLE_TASKBAR_FLASH_TIMES = 5
@@ -48,10 +49,10 @@ export type IdleTrackingNudgeOptions = {
 }
 
 /**
- * Hidden monitor: if no time entry is actively recording for 23 minutes,
+ * Hidden monitor: if no time entry is actively recording for the chosen time,
  * flash the taskbar icon 5 times (no OS notification toast).
  * Running a timer counts as activity and resets the idle clock.
- * Paused / stopped do not — after 23m idle the nudge fires, then the clock
+ * Paused / stopped do not — once idle that long the nudge fires, then the clock
  * restarts so another nudge can occur later if still idle.
  */
 export function startIdleTrackingNudge(

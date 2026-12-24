@@ -1171,17 +1171,18 @@ export function mapWorkspaceSettings(
   const tplRaw = r.default_project_template_id
   const entityRaw = String(r.entity_config_json ?? '').trim()
   return {
-    show_time_tracking: bool(Number(r.show_time_tracking ?? 1)),
-    accounts_enabled: bool(Number(r.accounts_enabled ?? 1)),
+    // Every page is always on. The columns stay, for older copies of the app.
+    show_time_tracking: true,
+    accounts_enabled: true,
     default_project_template_id:
       tplRaw == null || String(tplRaw).trim() === ''
         ? null
         : String(tplRaw),
-    nav_pipeline: bool(Number(r.nav_pipeline ?? 1)),
-    nav_time: bool(Number(r.nav_time ?? 1)),
-    nav_learn: bool(Number(r.nav_learn ?? 1)),
-    nav_accounts: bool(Number(r.nav_accounts ?? 1)),
-    nav_calendar: bool(Number(r.nav_calendar ?? 1)),
+    nav_pipeline: true,
+    nav_time: true,
+    nav_learn: true,
+    nav_accounts: true,
+    nav_calendar: true,
     entity_config_json:
       entityRaw || DEFAULT_WORKSPACE_SETTINGS.entity_config_json,
   }
@@ -1276,27 +1277,6 @@ export function updateWorkspaceSettings(
 /** Time feature + nav are one toggle (kept in sync). */
 export function workspaceShowsTimeNav(s: WorkspaceSettings): boolean {
   return s.show_time_tracking
-}
-
-/**
- * Settings as the app should behave: with “core features only” every
- * additional feature is off. The stored values stay untouched, so turning it
- * off again restores them.
- */
-export function effectiveWorkspaceSettings(
-  s: WorkspaceSettings,
-): WorkspaceSettings {
-  if (!parseWorkspaceEntityConfig(s.entity_config_json).core_only) return s
-  return {
-    ...s,
-    show_time_tracking: false,
-    accounts_enabled: false,
-    nav_pipeline: false,
-    nav_time: false,
-    nav_learn: false,
-    nav_accounts: false,
-    nav_calendar: false,
-  }
 }
 
 /** Accounts feature + nav are one toggle (kept in sync). */

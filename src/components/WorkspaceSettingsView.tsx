@@ -18,7 +18,6 @@ import {
 } from './VaultBackupSection'
 import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
 import { VaultEncryptSection } from './VaultEncryptSection'
-import { VaultLockSettings } from './VaultLockSettings'
 import { VaultSecurityStatus } from './VaultSecurityStatus'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
@@ -29,7 +28,6 @@ type Props = {
   busy?: boolean
   /** The vault list, shown as the first section. */
   vaultsSection: ReactNode
-  onChange: (patch: Partial<WorkspaceSettings>) => void
   onChangeEntityConfig: (
     patch: Partial<ReturnType<typeof parseWorkspaceEntityConfig>>,
   ) => void
@@ -41,16 +39,6 @@ type Props = {
   /** Reload settings after a restore from a settings backup file. */
   onSettingsRestored?: () => void
   onFlash?: (message: string, openPath?: string) => void
-}
-
-type NavDraft = {
-  show_time_tracking: boolean
-  nav_time: boolean
-  nav_pipeline: boolean
-  nav_learn: boolean
-  accounts_enabled: boolean
-  nav_accounts: boolean
-  nav_calendar: boolean
 }
 
 type ProjectDraft = {
@@ -70,21 +58,6 @@ type TemaDraft = {
   tema_due_dates: boolean
   tema_priority: boolean
 }
-
-type FeatureRow =
-  | {
-      kind: 'paired'
-      key: 'show_time_tracking' | 'accounts_enabled'
-      pairedNav: 'nav_time' | 'nav_accounts'
-      label: string
-      hint: string
-    }
-  | {
-      kind: 'nav'
-      key: 'nav_pipeline' | 'nav_learn' | 'nav_calendar'
-      label: string
-      hint: string
-    }
 
 /** One label + short caption on the left, On / Off on the right. */
 function ToggleRow({
@@ -134,7 +107,6 @@ export function WorkspaceSettingsView({
   settings,
   busy = false,
   vaultsSection,
-  onChange,
   onChangeEntityConfig,
   onBack,
   backLabel = 'Home',
@@ -150,15 +122,6 @@ export function WorkspaceSettingsView({
     [settings.entity_config_json],
   )
 
-  const savedNav: NavDraft = {
-    show_time_tracking: settings.show_time_tracking,
-    nav_time: settings.nav_time,
-    nav_pipeline: settings.nav_pipeline,
-    nav_learn: settings.nav_learn,
-    accounts_enabled: settings.accounts_enabled,
-    nav_accounts: settings.nav_accounts,
-    nav_calendar: settings.nav_calendar,
-  }
   const savedProject: ProjectDraft = {
     project_urls: entity.project_urls,
     project_local_paths: entity.project_local_paths,
@@ -174,32 +137,25 @@ export function WorkspaceSettingsView({
     item_custom_stage: entity.item_custom_stage,
     item_custom_type: entity.item_custom_type,
   }
-  const savedCore = { core_only: entity.core_only }
-
-  const core = useSectionDraft(savedCore)
   const custom = useSectionDraft(savedCustom)
   const auto = useAutoBackupDraft()
   const team = useTeamDraft()
-  const nav = useSectionDraft(savedNav)
   const project = useSectionDraft(savedProject)
   const tema = useSectionDraft(savedTema)
 
-  const entityDirty = project.dirty || tema.dirty || custom.dirty || core.dirty
-  const pageDirty = nav.dirty || entityDirty || auto.dirty || team.dirty
+  const entityDirty = project.dirty || tema.dirty || custom.dirty
+  const pageDirty = entityDirty || auto.dirty || team.dirty
   const commitPage = () => {
-    if (nav.dirty) nav.save((d) => onChange(d))
     if (entityDirty) {
       // One patch for every entity section: separate saves would overwrite each other.
       const patch = {
         ...project.draft,
         ...tema.draft,
         ...custom.draft,
-        ...core.draft,
       }
       if (project.dirty) project.save(() => {})
       if (tema.dirty) tema.save(() => {})
       if (custom.dirty) custom.save(() => {})
-      if (core.dirty) core.save(() => {})
       onChangeEntityConfig(patch)
     }
     if (auto.dirty) auto.save()
@@ -210,52 +166,12 @@ export function WorkspaceSettingsView({
     if ((await auto.checkFolder()) && (await team.checkFolder())) commitPage()
   }
   const cancelPage = () => {
-    nav.cancel()
     project.cancel()
     tema.cancel()
     custom.cancel()
-    core.cancel()
     auto.cancel()
     team.cancel()
   }
-
-  const coreOnly = core.draft.core_only
-
-  /** Order: Time tracking, Pipeline, Learn, Accounts, Calendar. */
-  const featureRows: FeatureRow[] = [
-    {
-      kind: 'paired',
-      key: 'show_time_tracking',
-      pairedNav: 'nav_time',
-      label: t('workspaces.timeTracking'),
-      hint: tr('Timer and the Time page.'),
-    },
-    {
-      kind: 'nav',
-      key: 'nav_pipeline',
-      label: t('workspaces.nav.pipeline'),
-      hint: tr('Finished components waiting for release.'),
-    },
-    {
-      kind: 'nav',
-      key: 'nav_learn',
-      label: t('workspaces.nav.learn'),
-      hint: tr('Pages and books you learnt.'),
-    },
-    {
-      kind: 'paired',
-      key: 'accounts_enabled',
-      pairedNav: 'nav_accounts',
-      label: t('workspaces.accounts'),
-      hint: tr('Group projects by client.'),
-    },
-    {
-      kind: 'nav',
-      key: 'nav_calendar',
-      label: t('workspaces.nav.calendar'),
-      hint: tr('Calendar of Topics and Items.'),
-    },
-  ]
 
   const projectToggles: Array<{
     key: 'project_urls' | 'project_local_paths' | 'project_documents'
@@ -330,48 +246,6 @@ export function WorkspaceSettingsView({
             label: t('nav.workspaces'),
             instant: true,
             content: vaultsSection,
-          },
-          {
-            id: 'features',
-            label: tr('Features'),
-            dirty: nav.dirty || core.dirty,
-            content: (
-              <>
-                <SettingsSectionCard
-                  title={tr('Features')}
-                  showActions={false}
-                  hideHeading
-                >
-                  <ToggleRow
-                    label={tr('Keep core features only')}
-                    hint={tr('Hide Time, Pipeline, Calendar, Books and Accounts.')}
-                    value={coreOnly}
-                    disabled={busy}
-                    onChange={(on) => core.setDraft({ core_only: on })}
-                  />
-                  {featureRows.map((row) => (
-                    <ToggleRow
-                      key={String(row.key)}
-                      label={row.label}
-                      hint={row.hint}
-                      value={Boolean(nav.draft[row.key])}
-                      disabled={busy || coreOnly}
-                      onChange={(on) => {
-                        if (row.kind === 'paired') {
-                          nav.setDraft({
-                            ...nav.draft,
-                            [row.key]: on,
-                            [row.pairedNav]: on,
-                          })
-                          return
-                        }
-                        nav.setDraft({ ...nav.draft, [row.key]: on })
-                      }}
-                    />
-                  ))}
-                </SettingsSectionCard>
-              </>
-            ),
           },
           {
             id: 'project',
@@ -481,7 +355,6 @@ export function WorkspaceSettingsView({
                     onEncryptionChange={onEncryptionChange}
                   />
                 </SettingsSectionCard>
-                <VaultLockSettings />
               </>
             ),
           },

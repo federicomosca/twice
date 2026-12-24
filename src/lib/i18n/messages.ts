@@ -87,7 +87,7 @@ const EN = {
   'settings.workspaceMode.multi': 'Multi',
   'settings.idleFlash': 'Taskbar idle flash',
   'settings.idleFlashHint':
-    'Flash the taskbar after 23 minutes with no running timer.',
+    'Flash the taskbar when no timer has been running for a while.',
   'settings.encryptAllHint':
     'When on, Export all vaults asks for a password and encrypts plaintext dumps (AES-GCM). Vaults already encrypted stay as they are. Per-vault Encrypt data lives in Vault settings.',
   'settings.officeArrival': 'Office arrival prompt',

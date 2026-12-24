@@ -837,8 +837,7 @@ button.brand-home:active {
   background: var(--paper);
 }
 
-.side-icon-btn:disabled,
-.side-icon-btn.nav-tile-disabled {
+.side-icon-btn:disabled {
   color: color-mix(in srgb, var(--sidebar-muted) 55%, var(--sidebar));
   background: color-mix(in srgb, var(--sidebar) 70%, var(--paper-2));
   border-color: color-mix(in srgb, var(--line) 55%, var(--sidebar));
@@ -6723,14 +6722,6 @@ button.shell-timer-chip {
 }
 
 /* “Keep core features only”: the four core tiles share the whole console */
-.sidebar-nav-grid.core-only {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.sidebar-nav-grid.core-only .side-icon-btn {
-  aspect-ratio: 5 / 3;
-}
-
 /* ProjectView */
 .project-pane {
   --c: var(--accent);

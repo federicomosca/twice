@@ -69,7 +69,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'settings.workspaceMode.single': 'Singolo',
   'settings.idleFlash': 'Avviso di inattività sulla barra',
   'settings.idleFlashHint':
-    'Fa lampeggiare l’icona dopo 23 minuti senza un timer attivo.',
+    'Fa lampeggiare l’icona quando nessun timer è attivo da un po’.',
   'settings.encryptAllHint':
     'Se attivo, Esporta tutti i vault chiede una password e cifra quelli in chiaro (AES-GCM). Quelli già cifrati restano come sono. La cifratura di ogni vault è nelle sue impostazioni.',
   'settings.officeArrival': 'Richiesta orario di arrivo',

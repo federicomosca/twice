@@ -1,5 +1,4 @@
 /** Settings of a vault, to copy them into a new one. Never writes to the source. */
-import { loadAutoLockPref, type AutoLockPref } from '../lib/autoLockPref'
 import {
   parseWorkspaceEntityConfig,
   serializeWorkspaceEntityConfig,
@@ -14,7 +13,6 @@ import type { WorkspaceSettings } from './types'
 
 export type CopiedSettings = {
   settings: WorkspaceSettings
-  autoLock: AutoLockPref
 }
 
 export async function readVaultSettings(
@@ -46,6 +44,5 @@ export async function readVaultSettings(
         artifact_tags: [],
       }),
     },
-    autoLock: loadAutoLockPref(workspaceId),
   }
 }

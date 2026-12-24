@@ -11,7 +11,6 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { CreateDialog, type CreateParent } from './components/CreateDialog'
 import {
   CreateWorkspaceDialog,
-  type NewWorkspaceNavChoices,
 } from './components/CreateWorkspaceDialog'
 import { DeleteWorkspaceDialog } from './components/DeleteWorkspaceDialog'
 import { ImportExportDialog } from './components/ImportExportDialog'
@@ -45,7 +44,6 @@ import {
   serializeWorkspaceEntityConfig,
   type WorkspaceEntityConfig,
 } from './lib/workspaceEntityConfig'
-import { saveAutoLockPref } from './lib/autoLockPref'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
@@ -116,6 +114,7 @@ import { downloadTextFile, exportProjectAsMarkdown } from './db/exportMarkdown'
 import { logActivity } from './db/timeAndActivity'
 import { startIdleTrackingNudge } from './lib/idleTrackingNudge'
 import { useIdleTaskbarFlash } from './hooks/useIdleTaskbarFlash'
+import { useIdleFlashMinutes } from './hooks/useIdleFlashMinutes'
 import {
   setTimerTaskbarOverlay,
   syncTimerTaskbarOverlay,
@@ -185,7 +184,6 @@ import {
   updateTema,
   updateWorkspaceSettings,
   upsertOfficeArrival,
-  effectiveWorkspaceSettings,
   workspaceShowsAccountsNav,
   workspaceShowsTimeNav,
 } from './db/queries'
@@ -254,7 +252,7 @@ function plural(n: number, one: string, many: string): string {
 function resolveStartupSelection(
   rawSettings?: WorkspaceSettings,
 ): NavSelection {
-  const settings = rawSettings ? effectiveWorkspaceSettings(rawSettings) : undefined
+  const settings = rawSettings
   let page = loadDefaultPagePref()
   if (page === 'last') {
     const last = loadLastPage(getActiveWorkspaceId())
@@ -329,6 +327,7 @@ export default function App() {
   const rail = narrow || sidebarCollapsed
   const { workspaceMode } = useWorkspaceMode()
   const { idleTaskbarFlash } = useIdleTaskbarFlash()
+  const idleFlashMinutes = useIdleFlashMinutes()
   useEffect(() => {
     void applyStoredOpenAtLogin()
   }, [])
@@ -336,14 +335,7 @@ export default function App() {
   // (with “core features only” every additional feature is off).
   const [rawWorkspaceSettings, setWorkspaceSettings] =
     useState<WorkspaceSettings>(() => ({ ...DEFAULT_WORKSPACE_SETTINGS }))
-  const workspaceSettings = useMemo(
-    () => effectiveWorkspaceSettings(rawWorkspaceSettings),
-    [rawWorkspaceSettings],
-  )
-  const coreOnly = useMemo(
-    () => parseWorkspaceEntityConfig(rawWorkspaceSettings.entity_config_json).core_only,
-    [rawWorkspaceSettings],
-  )
+  const workspaceSettings = rawWorkspaceSettings
   const showTimeTrackingUi = workspaceSettings.show_time_tracking
   const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
   const showAccountsNav = workspaceShowsAccountsNav(workspaceSettings)
@@ -477,7 +469,7 @@ export default function App() {
       if (
         !selectionAllowedBySettings(
           selectionRef.current,
-          effectiveWorkspaceSettings(next),
+          next,
         )
       ) {
         setSelection({ kind: 'schematic' })
@@ -595,21 +587,9 @@ export default function App() {
     [activeWorkspaceId, reloadWorkspaceUi, showFlash, workspaceBusy],
   )
 
-  const applyNewWorkspaceNav = useCallback(
-    (nav: NewWorkspaceNavChoices) => {
-      // Time / Account: one toggle = feature + nav (no separate split).
-      applyWorkspaceSettingsPatch({
-        ...nav,
-        show_time_tracking: nav.nav_time,
-        accounts_enabled: nav.nav_accounts,
-      })
-    },
-    [applyWorkspaceSettingsPatch],
-  )
-
-  /** Settings taken from another vault; the dialog's toggles win over them. */
+  /** Settings taken from another vault. */
   const applyCopiedSettings = useCallback(
-    (nav: NewWorkspaceNavChoices, copy: CopiedSettings | null) => {
+    (copy: CopiedSettings | null) => {
       if (!copy) return
       const config = parseWorkspaceEntityConfig(
         copy.settings.entity_config_json,
@@ -618,11 +598,9 @@ export default function App() {
         default_project_template_id: null,
         entity_config_json: serializeWorkspaceEntityConfig({
           ...config,
-          // Turning a feature on means not keeping the core ones only.
-          core_only: config.core_only && !Object.values(nav).some(Boolean),
+          core_only: false,
         }),
       })
-      saveAutoLockPref(copy.autoLock)
     },
     [applyWorkspaceSettingsPatch],
   )
@@ -630,7 +608,6 @@ export default function App() {
   const handleCreateWorkspace = useCallback(
     async (
       name: string,
-      nav: NewWorkspaceNavChoices,
       copy: CopiedSettings | null,
     ) => {
       if (workspaceBusy) return
@@ -638,8 +615,7 @@ export default function App() {
       setWorkspaceBusy(true)
       try {
         const meta = await createAndOpenVault(name)
-        applyCopiedSettings(nav, copy)
-        applyNewWorkspaceNav(nav)
+        applyCopiedSettings(copy)
         reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
         showFlash(tr('Created vault “{0}”', meta.name))
       } catch (e) {
@@ -653,7 +629,6 @@ export default function App() {
     },
     [
       applyCopiedSettings,
-      applyNewWorkspaceNav,
       reloadWorkspaceUi,
       showFlash,
       workspaceBusy,
@@ -661,8 +636,7 @@ export default function App() {
   )
 
   /** Choices of “create and import”, applied again over the imported file. */
-  const pendingCreateNavRef = useRef<{
-    nav: NewWorkspaceNavChoices
+  const pendingCreateRef = useRef<{
     copy: CopiedSettings | null
   } | null>(null)
 
@@ -942,11 +916,11 @@ const handleRenameWorkspace = useCallback(
     saveLastPage(activeWorkspaceId, selection)
   }, [selection, ready, locked, activeWorkspaceId])
 
-  // Idle nudge: 23m without an active timer → taskbar flashes 5× (no toast).
+  // Idle nudge: the time set in Settings without an active timer → taskbar flashes 5× (no toast).
   useEffect(() => {
     if (!ready || locked || !showTimeTrackingUi || !idleTaskbarFlash) return
-    return startIdleTrackingNudge()
-  }, [ready, locked, showTimeTrackingUi, idleTaskbarFlash])
+    return startIdleTrackingNudge({ idleMs: idleFlashMinutes * 60 * 1000 })
+  }, [ready, locked, showTimeTrackingUi, idleTaskbarFlash, idleFlashMinutes])
 
   // Leave disabled pages / clear tray overlay when workspace settings change.
   useEffect(() => {
@@ -1152,23 +1126,17 @@ const handleRenameWorkspace = useCallback(
     (fileName: string, encrypted: boolean) => {
       const fix = repairImportedAccounts()
       const sal = migrateLeftoverSalProjects()
-      const pending = pendingCreateNavRef.current
-      const pendingNav = pending?.nav
-      if (pending && pendingNav) {
-        applyCopiedSettings(pendingNav, pending.copy)
-        applyWorkspaceSettingsPatch({
-          ...pendingNav,
-          show_time_tracking: pendingNav.nav_time,
-          accounts_enabled: pendingNav.nav_accounts,
-        })
-        pendingCreateNavRef.current = null
+      const pending = pendingCreateRef.current
+      if (pending) {
+        applyCopiedSettings(pending.copy)
+        pendingCreateRef.current = null
       }
       refresh()
       navHistoryRef.current = []
       navForwardRef.current = []
       setNavHistoryLen(0)
       replaceNav(
-        pendingNav ? { kind: 'workspace-settings' } : { kind: 'schematic' },
+        pending ? { kind: 'workspace-settings' } : { kind: 'schematic' },
       )
       setWelcome(false)
       setReady(true)
@@ -1251,23 +1219,21 @@ const handleRenameWorkspace = useCallback(
   const handleCreateWorkspaceImport = useCallback(
     (
       name: string,
-      nav: NewWorkspaceNavChoices,
       copy: CopiedSettings | null,
     ) => {
       if (workspaceBusy) return
-      pendingCreateNavRef.current = { nav, copy }
+      pendingCreateRef.current = { copy }
       setWorkspaceDialogOpen(false)
       void (async () => {
         setWorkspaceBusy(true)
         try {
           const meta = await createAndOpenVault(name)
-          applyCopiedSettings(nav, copy)
-          applyNewWorkspaceNav(nav)
+          applyCopiedSettings(copy)
           reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
           showFlash(tr('Created vault “{0}” — pick a dump to import', meta.name))
           openImportPicker()
         } catch (e) {
-          pendingCreateNavRef.current = null
+          pendingCreateRef.current = null
           const msg =
             e instanceof Error ? e.message : tr('Failed to create vault')
           showFlash(msg)
@@ -1279,7 +1245,6 @@ const handleRenameWorkspace = useCallback(
     },
     [
       applyCopiedSettings,
-      applyNewWorkspaceNav,
       openImportPicker,
       reloadWorkspaceUi,
       showFlash,
@@ -1684,7 +1649,6 @@ const handleRenameWorkspace = useCallback(
         </div>
       ) : null}
       <Sidebar
-        coreOnly={coreOnly}
         onTimerChanged={refresh}
         onFlash={showFlash}
         rail={rail && !flyout}
@@ -1878,7 +1842,6 @@ const handleRenameWorkspace = useCallback(
             workspaceName={getActiveWorkspace().name}
             settings={rawWorkspaceSettings}
             busy={workspaceBusy}
-            onChange={applyWorkspaceSettingsPatch}
             onChangeEntityConfig={applyEntityConfig}
             backLabel={historyBackLabel ?? tk('nav.home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
@@ -1886,7 +1849,7 @@ const handleRenameWorkspace = useCallback(
               exportVault()
             }}
             onImport={() => {
-              pendingCreateNavRef.current = null
+              pendingCreateRef.current = null
               openImportPicker()
             }}
             vaultsSection={
@@ -1915,7 +1878,7 @@ const handleRenameWorkspace = useCallback(
                 })
               }}
               onOpenImportExport={() => {
-                pendingCreateNavRef.current = null
+                pendingCreateRef.current = null
                 setImportExportOpen(true)
               }}
             />
@@ -2723,11 +2686,11 @@ const handleRenameWorkspace = useCallback(
           onCancel={() => setWorkspaceDialogOpen(false)}
           vaults={workspaces}
           loadSettings={readVaultSettings}
-          onCreate={(name, nav, copy) => {
-            void handleCreateWorkspace(name, nav, copy)
+          onCreate={(name, copy) => {
+            void handleCreateWorkspace(name, copy)
           }}
-          onImport={(name, nav, copy) => {
-            handleCreateWorkspaceImport(name, nav, copy)
+          onImport={(name, copy) => {
+            handleCreateWorkspaceImport(name, copy)
           }}
         />
       )}
