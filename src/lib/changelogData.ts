@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.6.1',
+    date: '2026-12-24',
+    summary: 'A new logo and app icon.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'TWICE has a new logo: two open arcs around a dot, in the sidebar, on the welcome page and on the app icon.',
+      },
+    ],
+  },
+  {
     version: '2.6.0',
     date: '2026-12-24',
     summary: 'Drag and drop, a Production column on the Pipeline, a new welcome page and help on every page.',

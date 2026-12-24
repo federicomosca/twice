@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.6.1 — 2026-12-24
+
+A new logo and app icon.
+
+- **Improved** TWICE has a new logo: two open arcs around a dot, in the sidebar, on the welcome page and on the app icon.
+
 ## 2.6.0 — 2026-12-24
 
 Drag and drop, a Production column on the Pipeline, a new welcome page and help on every page.
