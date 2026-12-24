@@ -210,6 +210,7 @@ CREATE INDEX IF NOT EXISTS idx_sal_entries_sal ON sal_entries(sal_id);
 CREATE TABLE IF NOT EXISTS office_days (
   day TEXT PRIMARY KEY,
   arrived_at TEXT NOT NULL,
+  leave_minutes INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

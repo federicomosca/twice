@@ -1,4 +1,5 @@
 import { formatDate, formatLocalDay } from './formatDate'
+import { loadOfficeMinutesPref } from './officeHoursPref'
 
 /** Local wall-clock ISO `YYYY-MM-DDTHH:MM:SS` (no Z, no UTC shift). */
 export function localDateTimeIso(date = new Date()): string {
@@ -45,11 +46,14 @@ function parseLocalDateTime(value: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-/** Expected leave = arrival + 9 hours (local wall clock). */
-export function expectedLeaveAt(arrivedAt: string): string {
+/** Expected leave = arrival + the time set in Settings (local wall clock). */
+export function expectedLeaveAt(
+  arrivedAt: string,
+  minutes = loadOfficeMinutesPref(),
+): string {
   const d = parseLocalDateTime(arrivedAt)
   if (!d) return arrivedAt
-  d.setHours(d.getHours() + 9)
+  d.setMinutes(d.getMinutes() + minutes)
   return localDateTimeIso(d)
 }
 

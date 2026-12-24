@@ -19,6 +19,7 @@ export function VaultSecurityStatus() {
           {encrypted && triggers.length ? triggers.join(' and ') : tr('off')}
         </li>
       </ul>
+      <p className="muted small">{tr('Set for the whole app, in Settings under Security.')}</p>
     </SettingsSectionCard>
   )
 }

@@ -20,7 +20,7 @@ const session = await import('../lib/timerSession.ts')
 const draft = await import('../lib/draftTimer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
-const { saveAutoLockPref } = await import('../lib/autoLockPref.ts')
+const { loadAutoLockPref, saveAutoLockPref } = await import('../lib/autoLockPref.ts')
 const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
 
 async function newVault(name: string): Promise<string> {
@@ -91,11 +91,21 @@ test('the proposal is chosen once and stays dismissed', () => {
   assert.equal(resumeOfferFor('v', () => 'third'), null)
 })
 
+test('the auto lock is one for the app, the strictest of the old per-vault ones', async () => {
+  const first = await newVault('Lenient')
+  const second = await newVault('Strict')
+  storage.delete('twice.autoLock.v2')
+  storage.set(`twice.autoLock.v1.${first}`, '{"onWindowsLock":true,"idleMinutes":0}')
+  storage.set(`twice.autoLock.v1.${second}`, '{"onWindowsLock":false,"idleMinutes":15}')
+  assert.deepEqual(loadAutoLockPref(), { onWindowsLock: true, idleMinutes: 15 })
+  saveAutoLockPref({ idleMinutes: 30 })
+  assert.deepEqual(loadAutoLockPref(), { onWindowsLock: true, idleMinutes: 30 })
+})
+
 test('settings are read from a closed, encrypted vault without changing it', async () => {
   const source = await newVault('Source')
   q.updateWorkspaceSettings({ nav_learn: false })
   q.updateWorkspaceEntityConfig({ tema_due_dates: false, artifact_tags: ['x'] })
-  saveAutoLockPref({ idleMinutes: 5 })
   await client.enableVaultEncryption('secret-password')
   await client.flushPersist()
   await newVault('Other')
@@ -106,8 +116,8 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   await assert.rejects(readVaultSettings(source), /Password required/)
   await assert.rejects(readVaultSettings(source, 'wrong'), /Wrong password/)
   const copy = await readVaultSettings(source, 'secret-password')
-  assert.equal(copy.settings.nav_learn, false)
-  assert.equal(copy.autoLock.idleMinutes, 5)
+  // Every page is always on, whatever an older vault stored.
+  assert.equal(copy.settings.nav_learn, true)
   const config = JSON.parse(copy.settings.entity_config_json)
   assert.equal(config.tema_due_dates, false)
   assert.deepEqual(config.artifact_tags, [])

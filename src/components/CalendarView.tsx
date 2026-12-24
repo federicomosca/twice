@@ -225,7 +225,10 @@ function markersByDay(officeDays: OfficeDay[]): Map<string, DayMarker[]> {
     map.set(day, list)
   }
   for (const office of officeDays) {
-    const leaveAt = expectedLeaveAt(office.arrived_at)
+    const leaveAt = expectedLeaveAt(
+      office.arrived_at,
+      office.leave_minutes ?? undefined,
+    )
     push(office.day, {
       kind: 'arrival',
       officeDay: office,
@@ -302,7 +305,10 @@ export function CalendarView({
     ? (officeByDay.get(selectedDay) ?? [])
     : []
   const selectedLeave = selectedOffice
-    ? expectedLeaveAt(selectedOffice.arrived_at)
+    ? expectedLeaveAt(
+        selectedOffice.arrived_at,
+        selectedOffice.leave_minutes ?? undefined,
+      )
     : null
 
   return (
@@ -625,17 +631,17 @@ export function CalendarView({
       {editOpen && selectedDay ? (
         <OfficeArrivalDialog
           title={selectedOffice ? tr('Edit office arrival') : tr('Set office arrival')}
-          lead={tr('Saved as a Calendar marker. Expected leave is arrival + 9 hours — not a time-track entry.')}
           confirmLabel={tr('Save')}
           initialArrivedAt={
             selectedOffice?.arrived_at ??
             `${selectedDay}T${defaultOfficeArrival().slice(11)}`
           }
+          initialMinutes={selectedOffice?.leave_minutes}
           onCancel={() => setEditOpen(false)}
-          onConfirm={(arrivedAt) => {
+          onConfirm={(arrivedAt, leaveMinutes) => {
             const prevDay = selectedOffice?.day
             const nextDay = dayOfLocalDateTime(arrivedAt)
-            upsertOfficeArrival(arrivedAt)
+            upsertOfficeArrival(arrivedAt, leaveMinutes)
             if (prevDay && prevDay !== nextDay) {
               deleteOfficeDay(prevDay)
             }

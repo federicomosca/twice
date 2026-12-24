@@ -31,9 +31,20 @@ import {
 import { useCloseBehavior } from '../hooks/useCloseBehavior'
 import { useDefaultPage } from '../hooks/useDefaultPage'
 import { useIdleTaskbarFlash } from '../hooks/useIdleTaskbarFlash'
+import {
+  IDLE_FLASH_MINUTES_OPTIONS,
+  loadIdleFlashMinutesPref,
+  saveIdleFlashMinutesPref,
+} from '../lib/idleFlashMinutesPref'
+import { IDLE_MINUTES, loadAutoLockPref, saveAutoLockPref } from '../lib/autoLockPref'
 import { useOpenAtLogin } from '../hooks/useOpenAtLogin'
 import { useI18n } from '../hooks/useI18n'
+import { DurationFields } from './DurationFields'
 import { useOfficeArrivalPrompt } from '../hooks/useOfficeArrivalPrompt'
+import {
+  loadOfficeMinutesPref,
+  saveOfficeMinutesPref,
+} from '../lib/officeHoursPref'
 import { useOpenOnCreate } from '../hooks/useOpenOnCreate'
 import { useSpellcheck } from '../hooks/useSpellcheck'
 import { useWorkspaceMode } from '../hooks/useWorkspaceMode'
@@ -141,9 +152,13 @@ export function SettingsView({
     openOnCreate: savedOpenOnCreate,
     closeBehavior: savedCloseBehavior,
     officeArrivalPrompt: savedOfficeArrival,
+    officeMinutes: loadOfficeMinutesPref(),
     defaultPage: savedDefaultPage,
     workspaceMode: savedWorkspaceMode,
     idleTaskbarFlash: savedIdleFlash,
+    idleFlashMinutes: loadIdleFlashMinutesPref(),
+    lockOnWindows: loadAutoLockPref().onWindowsLock,
+    lockIdleMinutes: loadAutoLockPref().idleMinutes,
     openAtLogin: savedOpenAtLogin,
     pageHelp: savedPageHelp,
     checkOnStartup: loadCheckOnStartup(),
@@ -158,9 +173,13 @@ export function SettingsView({
     openOnCreate,
     closeBehavior,
     officeArrivalPrompt,
+    officeMinutes,
     defaultPage,
     workspaceMode,
     idleTaskbarFlash,
+    idleFlashMinutes,
+    lockOnWindows,
+    lockIdleMinutes,
     openAtLogin,
     pageHelp,
     checkOnStartup,
@@ -174,8 +193,10 @@ export function SettingsView({
   const setOpenOnCreate = (v: boolean) => patch({ openOnCreate: v })
   const setCloseBehavior = (v: CloseBehavior) => patch({ closeBehavior: v })
   const setOfficeArrivalPrompt = (v: boolean) => patch({ officeArrivalPrompt: v })
+  const setOfficeMinutes = (v: number) => patch({ officeMinutes: v })
   const setDefaultPage = (v: DefaultPageKind) => patch({ defaultPage: v })
   const setWorkspaceMode = (v: WorkspaceMode) => patch({ workspaceMode: v })
+  const setIdleFlashMinutes = (v: number) => patch({ idleFlashMinutes: v })
   const setIdleTaskbarFlash = (v: boolean) => patch({ idleTaskbarFlash: v })
   const setOpenAtLogin = (v: boolean) => patch({ openAtLogin: v })
   const setPageHelp = (v: boolean) => patch({ pageHelp: v })
@@ -195,8 +216,19 @@ export function SettingsView({
         applyCloseBehavior(d.closeBehavior)
       if (d.officeArrivalPrompt !== saved.officeArrivalPrompt)
         applyOfficeArrival(d.officeArrivalPrompt)
+      if (d.officeMinutes !== saved.officeMinutes) saveOfficeMinutesPref(d.officeMinutes)
       if (d.defaultPage !== saved.defaultPage) applyDefaultPage(d.defaultPage)
       if (d.workspaceMode !== saved.workspaceMode) applyWorkspaceMode(d.workspaceMode)
+      if (
+        d.lockOnWindows !== saved.lockOnWindows ||
+        d.lockIdleMinutes !== saved.lockIdleMinutes
+      )
+        saveAutoLockPref({
+          onWindowsLock: d.lockOnWindows,
+          idleMinutes: d.lockIdleMinutes,
+        })
+      if (d.idleFlashMinutes !== saved.idleFlashMinutes)
+        saveIdleFlashMinutesPref(d.idleFlashMinutes)
       if (d.idleTaskbarFlash !== saved.idleTaskbarFlash)
         applyIdleFlash(d.idleTaskbarFlash)
       if (d.openAtLogin !== saved.openAtLogin) applyOpenAtLogin(d.openAtLogin)
@@ -545,6 +577,20 @@ export function SettingsView({
                       ] as const
                     }
                   />
+                  {idleTaskbarFlash ? (
+                    <>
+                      <p className="muted small">{tr('Time without a timer')}</p>
+                      <SettingsChipGroup
+                        label={tr('Time without a timer')}
+                        value={String(idleFlashMinutes)}
+                        onChange={(minutes) => setIdleFlashMinutes(Number(minutes))}
+                        options={IDLE_FLASH_MINUTES_OPTIONS.map((m) => ({
+                          value: String(m),
+                          label: tr('{0} min', m),
+                        }))}
+                      />
+                    </>
+                  ) : null}
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{t('settings.officeArrival')}</h2>
@@ -560,6 +606,12 @@ export function SettingsView({
                       ] as const
                     }
                   />
+                  {officeArrivalPrompt ? (
+                    <DurationFields
+                      minutes={officeMinutes}
+                      onChange={setOfficeMinutes}
+                    />
+                  ) : null}
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{tr('Help on every page')}</h2>
@@ -689,8 +741,32 @@ export function SettingsView({
                       </li>
                     ))}
                   </ul>
-                  <p className="muted small">{tr('Encryption, password and lock are set in each vault’s settings, under Security.')}</p>
+                  <p className="muted small">{tr('Encryption and password are set in each vault’s settings, under Security.')}</p>
                 </div>
+                {desktop ? (
+                  <div className="settings-block workspaces-settings-card">
+                    <h2>{tr('Automatic lock')}</h2>
+                    <p className="muted small">{tr('Applies to every encrypted vault. Vaults without encryption do not lock.')}</p>
+                    <label className="vault-backup-row">
+                      <input
+                        type="checkbox"
+                        checked={lockOnWindows}
+                        onChange={(e) => patch({ lockOnWindows: e.target.checked })}
+                      />
+                      <span>{tr('Lock when Windows locks')}</span>
+                    </label>
+                    <p className="muted small">{tr('Lock after this long without using the PC:')}</p>
+                    <SettingsChipGroup
+                      label={tr('Lock after inactivity')}
+                      value={String(lockIdleMinutes)}
+                      onChange={(minutes) => patch({ lockIdleMinutes: Number(minutes) })}
+                      options={IDLE_MINUTES.map((m) => ({
+                        value: String(m),
+                        label: m === 0 ? tr('Never') : tr('{0} min', m),
+                      }))}
+                    />
+                  </div>
+                ) : null}
                 <div className="settings-block workspaces-settings-card">
                   <h2>{tr('Encrypt the all-vaults export')}</h2>
                   <SettingsChipGroup

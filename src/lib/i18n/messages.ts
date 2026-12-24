@@ -87,7 +87,7 @@ const EN = {
   'settings.workspaceMode.multi': 'Multi',
   'settings.idleFlash': 'Taskbar idle flash',
   'settings.idleFlashHint':
-    'Flash the taskbar after 23 minutes with no running timer.',
+    'Flash the taskbar when no timer has been running for a while.',
   'settings.encryptAllHint':
     'When on, Export all vaults asks for a password and encrypts plaintext dumps (AES-GCM). Vaults already encrypted stay as they are. Per-vault Encrypt data lives in Vault settings.',
   'settings.officeArrival': 'Office arrival prompt',
@@ -129,9 +129,6 @@ const EN = {
 
   // Office arrival
   'officeArrival.title': 'Office arrival',
-  'officeArrival.lead':
-    'First open today — set when you arrived. Expected leave is arrival + 9 hours (Calendar marker only; no time track).',
-  'officeArrival.saved': 'Office arrival saved · leave marker +9h on Calendar',
   'officeArrival.arrival': 'Arrival',
   'officeArrival.notNow': 'Not now',
   'officeArrival.save': 'Save',
