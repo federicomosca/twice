@@ -5,29 +5,35 @@ import {
   toOfficeDatetimeLocalValue,
 } from '../lib/officeArrival'
 import { useI18n } from '../hooks/useI18n'
+import { loadOfficeMinutesPref } from '../lib/officeHoursPref'
+import { DurationFields } from './DurationFields'
 
 type Props = {
   /** Prefill; defaults to now − 5 minutes. */
   initialArrivedAt?: string
+  /** Time until leaving saved for this day; defaults to the one in Settings. */
+  initialMinutes?: number | null
   confirmLabel?: string
   title?: string
-  lead?: string
-  onConfirm: (arrivedAt: string) => void
+  onConfirm: (arrivedAt: string, leaveMinutes: number) => void
   onCancel: () => void
 }
 
 /** First-open / Calendar prompt for office arrival time. */
 export function OfficeArrivalDialog({
   initialArrivedAt,
+  initialMinutes,
   confirmLabel,
   title,
-  lead,
   onConfirm,
   onCancel,
 }: Props) {
   const { t } = useI18n()
   const [value, setValue] = useState(() =>
     toOfficeDatetimeLocalValue(initialArrivedAt ?? defaultOfficeArrival()),
+  )
+  const [minutes, setMinutes] = useState(
+    () => initialMinutes ?? loadOfficeMinutesPref(),
   )
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -43,12 +49,12 @@ export function OfficeArrivalDialog({
     return () => window.removeEventListener('keydown', onKey)
   }, [onCancel])
 
-  const canSubmit = Boolean(normalizeOfficeArrivalInput(value))
+  const canSubmit = Boolean(normalizeOfficeArrivalInput(value)) && minutes > 0
 
   const submit = () => {
     const stored = normalizeOfficeArrivalInput(value)
-    if (!stored) return
-    onConfirm(stored)
+    if (!stored || minutes <= 0) return
+    onConfirm(stored, minutes)
   }
 
   return (
@@ -67,9 +73,6 @@ export function OfficeArrivalDialog({
         <h2 id="office-arrival-title">
           {title ?? t('officeArrival.title')}
         </h2>
-        <p className="muted small password-dialog-lead">
-          {lead ?? t('officeArrival.lead')}
-        </p>
         <label>
           <span>{t('officeArrival.arrival')}</span>
           <input
@@ -79,6 +82,7 @@ export function OfficeArrivalDialog({
             onChange={(e) => setValue(e.target.value)}
           />
         </label>
+        <DurationFields minutes={minutes} onChange={setMinutes} />
         <div className="modal-actions">
           <button type="button" className="ghost" onClick={onCancel}>
             {t('officeArrival.notNow')}

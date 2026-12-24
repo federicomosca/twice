@@ -129,9 +129,6 @@ const EN = {
 
   // Office arrival
   'officeArrival.title': 'Office arrival',
-  'officeArrival.lead':
-    'First open today — set when you arrived. Expected leave is arrival + 9 hours (Calendar marker only; no time track).',
-  'officeArrival.saved': 'Office arrival saved · leave marker +9h on Calendar',
   'officeArrival.arrival': 'Arrival',
   'officeArrival.notNow': 'Not now',
   'officeArrival.save': 'Save',

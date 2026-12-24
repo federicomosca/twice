@@ -33,7 +33,12 @@ import { useDefaultPage } from '../hooks/useDefaultPage'
 import { useIdleTaskbarFlash } from '../hooks/useIdleTaskbarFlash'
 import { useOpenAtLogin } from '../hooks/useOpenAtLogin'
 import { useI18n } from '../hooks/useI18n'
+import { DurationFields } from './DurationFields'
 import { useOfficeArrivalPrompt } from '../hooks/useOfficeArrivalPrompt'
+import {
+  loadOfficeMinutesPref,
+  saveOfficeMinutesPref,
+} from '../lib/officeHoursPref'
 import { useOpenOnCreate } from '../hooks/useOpenOnCreate'
 import { useSpellcheck } from '../hooks/useSpellcheck'
 import { useWorkspaceMode } from '../hooks/useWorkspaceMode'
@@ -141,6 +146,7 @@ export function SettingsView({
     openOnCreate: savedOpenOnCreate,
     closeBehavior: savedCloseBehavior,
     officeArrivalPrompt: savedOfficeArrival,
+    officeMinutes: loadOfficeMinutesPref(),
     defaultPage: savedDefaultPage,
     workspaceMode: savedWorkspaceMode,
     idleTaskbarFlash: savedIdleFlash,
@@ -158,6 +164,7 @@ export function SettingsView({
     openOnCreate,
     closeBehavior,
     officeArrivalPrompt,
+    officeMinutes,
     defaultPage,
     workspaceMode,
     idleTaskbarFlash,
@@ -174,6 +181,7 @@ export function SettingsView({
   const setOpenOnCreate = (v: boolean) => patch({ openOnCreate: v })
   const setCloseBehavior = (v: CloseBehavior) => patch({ closeBehavior: v })
   const setOfficeArrivalPrompt = (v: boolean) => patch({ officeArrivalPrompt: v })
+  const setOfficeMinutes = (v: number) => patch({ officeMinutes: v })
   const setDefaultPage = (v: DefaultPageKind) => patch({ defaultPage: v })
   const setWorkspaceMode = (v: WorkspaceMode) => patch({ workspaceMode: v })
   const setIdleTaskbarFlash = (v: boolean) => patch({ idleTaskbarFlash: v })
@@ -195,6 +203,7 @@ export function SettingsView({
         applyCloseBehavior(d.closeBehavior)
       if (d.officeArrivalPrompt !== saved.officeArrivalPrompt)
         applyOfficeArrival(d.officeArrivalPrompt)
+      if (d.officeMinutes !== saved.officeMinutes) saveOfficeMinutesPref(d.officeMinutes)
       if (d.defaultPage !== saved.defaultPage) applyDefaultPage(d.defaultPage)
       if (d.workspaceMode !== saved.workspaceMode) applyWorkspaceMode(d.workspaceMode)
       if (d.idleTaskbarFlash !== saved.idleTaskbarFlash)
@@ -560,6 +569,12 @@ export function SettingsView({
                       ] as const
                     }
                   />
+                  {officeArrivalPrompt ? (
+                    <DurationFields
+                      minutes={officeMinutes}
+                      onChange={setOfficeMinutes}
+                    />
+                  ) : null}
                 </div>
                 <div className="settings-block workspaces-settings-card">
                   <h2>{tr('Help on every page')}</h2>

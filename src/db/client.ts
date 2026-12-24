@@ -287,6 +287,7 @@ function migrateSchema(database: Database): void {
   expandItemStatusInProgress(database)
   normalizeWorkspaceEntityLists(database)
   ensureSalThinkColumn(database)
+  ensureOfficeLeaveColumn(database)
   ensureCalendarStartDateColumns(database)
   ensureEndDateColumns(database)
   // relaxTemplateDimensionChecks rebuilds temi without priority; restore it.
@@ -451,6 +452,16 @@ function ensureSalThinkColumn(database: Database): void {
     database.run(
       'ALTER TABLE sal_entries ADD COLUMN think INTEGER NOT NULL DEFAULT 0',
     )
+  } catch {
+    /* column already exists */
+  }
+}
+
+/** Time until leaving chosen for that day; NULL follows Settings. */
+function ensureOfficeLeaveColumn(database: Database): void {
+  if (tableHasColumn(database, 'office_days', 'leave_minutes')) return
+  try {
+    database.run('ALTER TABLE office_days ADD COLUMN leave_minutes INTEGER')
   } catch {
     /* column already exists */
   }

@@ -2783,6 +2783,7 @@ function mapOfficeDay(r: Record<string, SqlValue>): OfficeDay {
   return {
     day: String(r.day),
     arrived_at: String(r.arrived_at),
+    leave_minutes: r.leave_minutes == null ? null : Number(r.leave_minutes),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
@@ -2803,7 +2804,10 @@ export function getTodayOfficeDay(): OfficeDay | null {
  * Upsert office arrival for the arrival’s calendar day.
  * Does not create time_entries — Calendar markers only.
  */
-export function upsertOfficeArrival(arrivedAt: string): OfficeDay {
+export function upsertOfficeArrival(
+  arrivedAt: string,
+  leaveMinutes: number,
+): OfficeDay {
   const arrived_at = normalizeOfficeArrivalInput(arrivedAt)
   if (!arrived_at) throw new Error(tr('Arrival time required'))
   const day = dayOfLocalDateTime(arrived_at)
@@ -2811,19 +2815,25 @@ export function upsertOfficeArrival(arrivedAt: string): OfficeDay {
   const updated_at = nowIso()
   if (existing) {
     getDatabase().run(
-      `UPDATE office_days SET arrived_at = :arrived_at, updated_at = :updated_at WHERE day = :day`,
-      { ':day': day, ':arrived_at': arrived_at, ':updated_at': updated_at },
+      `UPDATE office_days SET arrived_at = :arrived_at, leave_minutes = :leave_minutes, updated_at = :updated_at WHERE day = :day`,
+      {
+        ':day': day,
+        ':arrived_at': arrived_at,
+        ':leave_minutes': leaveMinutes,
+        ':updated_at': updated_at,
+      },
     )
     persistDatabase()
     return getOfficeDay(day)!
   }
   const created_at = updated_at
   getDatabase().run(
-    `INSERT INTO office_days (day, arrived_at, created_at, updated_at)
-     VALUES (:day, :arrived_at, :created_at, :updated_at)`,
+    `INSERT INTO office_days (day, arrived_at, leave_minutes, created_at, updated_at)
+     VALUES (:day, :arrived_at, :leave_minutes, :created_at, :updated_at)`,
     {
       ':day': day,
       ':arrived_at': arrived_at,
+      ':leave_minutes': leaveMinutes,
       ':created_at': created_at,
       ':updated_at': updated_at,
     },

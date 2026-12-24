@@ -993,6 +993,37 @@ button.brand-home:active {
   max-width: 18rem;
 }
 
+fieldset.duration-fields {
+  display: flex;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.duration-fields legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.82rem;
+}
+
+fieldset.duration-fields label {
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+fieldset.duration-fields input {
+  width: 4.5rem;
+}
+
+/* Keep the arrows visible, not only on hover. */
+fieldset.duration-fields input::-webkit-inner-spin-button {
+  opacity: 1;
+}
+
 .settings-select-field select {
   width: 100%;
   font: inherit;

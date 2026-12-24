@@ -214,13 +214,15 @@ export const SAL_TILE_COLORS = ACCOUNT_COLORS
 
 /**
  * Office arrival for a local calendar day.
- * Expected leave is derived (arrival + 9h) — Calendar markers only, not time track.
+ * Expected leave is derived (arrival + leave_minutes, else the time in Settings) — Calendar markers only, not time track.
  */
 export type OfficeDay = {
   /** Local calendar day YYYY-MM-DD (arrival day). */
   day: string
   /** Local wall-clock ISO YYYY-MM-DDTHH:MM:SS. */
   arrived_at: string
+  /** Minutes until leaving chosen for this day; null on older days. */
+  leave_minutes: number | null
   created_at: string
   updated_at: string
 }

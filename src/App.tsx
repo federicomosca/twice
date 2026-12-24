@@ -190,6 +190,7 @@ import {
   workspaceShowsTimeNav,
 } from './db/queries'
 import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
+import { formatOfficeDuration } from './lib/officeHoursPref'
 import {
   defaultPageSelection,
   loadDefaultPagePref,
@@ -2589,12 +2590,14 @@ const handleRenameWorkspace = useCallback(
             officeArrivalSkippedRef.current = true
             setOfficeArrivalOpen(false)
           }}
-          onConfirm={(arrivedAt) => {
-            upsertOfficeArrival(arrivedAt)
+          onConfirm={(arrivedAt, leaveMinutes) => {
+            upsertOfficeArrival(arrivedAt, leaveMinutes)
             officeArrivalSkippedRef.current = false
             setOfficeArrivalOpen(false)
             refresh()
-            showFlash(tk('officeArrival.saved'))
+            showFlash(
+              tr('Office arrival saved · leave marker +{0} on Calendar', formatOfficeDuration(leaveMinutes)),
+            )
           }}
         />
       ) : null}

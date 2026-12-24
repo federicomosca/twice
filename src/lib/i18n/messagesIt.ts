@@ -104,9 +104,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'settings.exportAllDone': 'Esportati {n} vault.',
   'settings.exportAllEmpty': 'Nessun vault da esportare.',
   'officeArrival.title': 'Arrivo in ufficio',
-  'officeArrival.lead':
-    'Prima apertura di oggi: indica quando sei arrivato. L’uscita prevista è arrivo + 9 ore (solo un segno sul calendario).',
-  'officeArrival.saved': 'Arrivo salvato · uscita a +9h sul calendario',
   'officeArrival.arrival': 'Arrivo',
   'officeArrival.notNow': 'Non ora',
   'officeArrival.save': 'Salva',
