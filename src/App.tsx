@@ -1634,7 +1634,7 @@ const handleRenameWorkspace = useCallback(
           aria-label={tr('Expand sidebar')}
           aria-expanded={false}
         >
-          <IconSidebarToggle />
+          <IconSidebarToggle expand />
         </button>
       ) : null}
       {rail && !flyout && workspaceSettings.show_time_tracking ? (

@@ -247,12 +247,11 @@ export function IconDailyNote(props: IconProps) {
   )
 }
 
-/** Vault switcher — stacked panels */
+/** Vault switcher — two opposite arrows: swap. */
 export function IconWorkspace(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M6 4.5h12M8.5 8h7" />
-      <rect x="3.5" y="11.5" width="17" height="9" rx="2.5" />
+      <path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5M20 16H6M9.5 12.5 6 16l3.5 3.5" />
     </Line>
   )
 }
@@ -286,23 +285,27 @@ export function IconUpdateAvailable(props: IconProps) {
   )
 }
 
-/** Settings — gear */
+/** Settings — gear with eight plain teeth. */
 export function IconSettings(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M12.00 4.60 L13.87 2.58 L15.67 3.13 L16.11 5.85 L17.23 6.77 L19.98 6.67 L20.87 8.33 L19.26 10.56 L19.40 12.00 L21.42 13.87 L20.87 15.67 L18.15 16.11 L17.23 17.23 L17.33 19.98 L15.67 20.87 L13.44 19.26 L12.00 19.40 L10.13 21.42 L8.33 20.87 L7.89 18.15 L6.77 17.23 L4.02 17.33 L3.13 15.67 L4.74 13.44 L4.60 12.00 L2.58 10.13 L3.13 8.33 L5.85 7.89 L6.77 6.77 L6.67 4.02 L8.33 3.13 L10.56 4.74Z" />
-      <circle cx="12" cy="12" r="2.8" />
+      <circle cx="12" cy="12" r="6.5" />
+      <circle cx="12" cy="12" r="2.3" />
+      <path
+        strokeWidth={3}
+        d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"
+      />
     </Line>
   )
 }
 
-/** Vault settings — vault door */
+/** Vault settings — safe with its dial. */
 export function IconWorkspaceSettings(props: IconProps) {
   return (
     <Line {...props}>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 12l1.6-1.6M7 19.5v1.5M17 19.5v1.5" />
+      <rect x="3" y="3.5" width="18" height="15.5" rx="3" />
+      <circle cx="12" cy="11.2" r="4" />
+      <path d="M12 7.2v2M12 13.2v2M8 11.2h2M14 11.2h2M7 19v2M17 19v2" />
     </Line>
   )
 }
@@ -348,13 +351,14 @@ export function IconQuestion(props: IconProps) {
   )
 }
 
-/** Properties editor — sliders */
+/** Properties editor — upright sliders, as on a mixer. */
 export function IconPropertiesEditor(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-      <circle cx="15" cy="7" r="2" />
-      <circle cx="9" cy="17" r="2" />
+      <path d="M5 3.5v17M12 3.5v17M19 3.5v17" />
+      <circle cx="5" cy="15" r="2.4" fill="currentColor" />
+      <circle cx="12" cy="8" r="2.4" fill="currentColor" />
+      <circle cx="19" cy="13" r="2.4" fill="currentColor" />
     </Line>
   )
 }
@@ -369,38 +373,38 @@ export function IconPenLine(props: IconProps) {
   )
 }
 
-/** Expand all — double chevron down */
+/** Expand all — chevrons opening apart. */
 export function IconExpand(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M7 7l5 5 5-5M7 13l5 5 5-5" />
+      <path d="M7 8.5l5-5 5 5M7 15.5l5 5 5-5" />
     </Line>
   )
 }
 
-/** Collapse all — double chevron up */
+/** Collapse all — chevrons closing in. */
 export function IconCollapse(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M7 11l5-5 5 5M7 17l5-5 5 5" />
+      <path d="M7 4l5 5 5-5M7 20l5-5 5 5" />
     </Line>
   )
 }
 
-/** List-tree twisty collapsed (points right) */
+/** List-tree twisty collapsed (solid, points right) */
 export function IconTreeCollapsed(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M9.5 6l6 6-6 6" />
+      <path d="M8.5 6l8 6-8 6Z" fill="currentColor" />
     </Line>
   )
 }
 
-/** List-tree twisty expanded (points down) */
+/** List-tree twisty expanded (solid, points down) */
 export function IconTreeExpanded(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M6 9.5l6 6 6-6" />
+      <path d="M6 8.5l6 8 6-8Z" fill="currentColor" />
     </Line>
   )
 }
@@ -509,13 +513,12 @@ export function IconLock(props: IconProps) {
   )
 }
 
-/** Sidebar toggle */
-export function IconSidebarToggle(props: IconProps) {
+/** Sidebar toggle — the arrow points where the sidebar is about to go. */
+export function IconSidebarToggle({ expand, ...props }: IconProps & { expand?: boolean }) {
   return (
     <Line {...props}>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-      <path d="M9.5 4.5v15" />
+      <rect x="3" y="4.5" width="18" height="15" rx="3" />
+      <path d={expand ? 'M9 4.5v15M13.5 9.5 16 12l-2.5 2.5' : 'M9 4.5v15M16 9.5 13.5 12l2.5 2.5'} />
     </Line>
   )
 }
-
