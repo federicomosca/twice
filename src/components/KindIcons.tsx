@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { ItemPriority } from '../db/types'
 
 /**
- * Entity + nav + action icons. One style: 24×24 grid, 1.75 outline stroke,
+ * Entity + nav + action icons. One style: 24×24 grid, 2 outline stroke,
  * round caps and joins, live area 3–21. Item status dots and priority
  * diamonds keep their own geometry.
  */
@@ -38,7 +38,7 @@ function Line({ children, ...props }: IconProps & { children: ReactNode }) {
       <g
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.75}
+        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -48,12 +48,12 @@ function Line({ children, ...props }: IconProps & { children: ReactNode }) {
   )
 }
 
-/** Account — person */
+/** Account — two people. */
 export function IconAccount(props: IconProps) {
   return (
     <Line {...props}>
-      <circle cx="12" cy="8" r="3.7" />
-      <path d="M4.8 20.2c.4-3.9 3.3-6.2 7.2-6.2s6.8 2.3 7.2 6.2Z" />
+      <circle cx="9" cy="8.5" r="3.5" />
+      <path d="M2.5 20c.4-3.6 3-5.7 6.5-5.7s6.1 2.1 6.5 5.7M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.7c2.4.7 3.8 2.6 4 5.3" />
     </Line>
   )
 }
@@ -145,45 +145,43 @@ export function IconPriority3(props: IconProps) {
   return <PriorityCaret {...props} color="#4CAF50" d="M12 19 24 31 36 19" />
 }
 
-/** Pickup nav — loop arrow (pick up where you left) */
+/** Pickup nav — resume: carry on from where you stopped. */
 export function IconPickup(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M19.8 12.2A8 8 0 1 1 17.4 6.4" />
-      <path d="M19.6 3.8v4.7h-4.7" />
+      <path strokeWidth={3} d="M5 5v14" />
+      <path d="M10 5.5 20 12l-10 6.5Z" />
     </Line>
   )
 }
 
-/** SAL nav — claw hammer */
+/** Progress nav — three tracks, each filled as far as it has got. */
 export function IconSal(props: IconProps) {
   return (
     <Line {...props}>
-      <g transform="translate(12 12) rotate(38) scale(.9) translate(-12 -12)">
-        <path d="M3.5 8C4.6 5.2 7 3.5 10 3.5h8.5A1.5 1.5 0 0 1 20 5v3a1.5 1.5 0 0 1-1.5 1.5H10.5C8 9.5 5.6 9 3.5 8Z" />
-        <rect x="10.4" y="9.5" width="3.4" height="11.5" rx="1.6" />
-      </g>
+      <path strokeWidth={3} opacity={0.3} d="M4.5 6h15M4.5 12h15M4.5 18h15" />
+      <path strokeWidth={3} d="M4.5 6h12M4.5 12h8M4.5 18h4" />
     </Line>
   )
 }
 
-/** Pipeline nav — S-pipe */
+/** Pipeline nav — pipe elbow with its two flanges. */
 export function IconPipeline(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M6.5 6H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h8.5" />
-      <circle cx="4" cy="6" r="1.8" />
-      <circle cx="20" cy="20" r="1.8" />
+      <rect x="2.5" y="3" width="3.6" height="10" rx="1.2" />
+      <rect x="11" y="17.9" width="10" height="3.6" rx="1.2" />
+      <path d="M6.1 4.5H11a8.5 8.5 0 0 1 8.5 8.5v4.9M6.1 11.5H11a1.5 1.5 0 0 1 1.5 1.5v4.9" />
     </Line>
   )
 }
 
-/** Time — clock */
+/** Time — stopwatch: time that was measured. */
 export function IconTimeline(props: IconProps) {
   return (
     <Line {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5.2l3.4 2" />
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 13.5V9.5M9.5 2.8h5M12 2.8V6M18 6.5l1.5-1.5" />
     </Line>
   )
 }
@@ -228,12 +226,13 @@ export function IconTracking(props: IconProps) {
   )
 }
 
-/** Calendar */
+/** Calendar — a sheet with one day marked. */
 export function IconCalendar(props: IconProps) {
   return (
     <Line {...props}>
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
       <path d="M3.5 10.2h17M8 3v4M16 3v4" />
+      <rect x="13" y="13" width="4.5" height="4.5" rx="1" fill="currentColor" />
     </Line>
   )
 }
@@ -308,12 +307,12 @@ export function IconWorkspaceSettings(props: IconProps) {
   )
 }
 
-/** Learn — open book */
+/** Learn — graduation cap. */
 export function IconBook(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M12 6.6C10.4 5 8 4.5 4.5 4.5v13c3.5 0 5.9.5 7.5 2 1.6-1.5 4-2 7.5-2v-13C16 4.5 13.6 5 12 6.6Z" />
-      <path d="M12 6.6v12.9" />
+      <path d="M12 4.5 22 9l-10 4.5L2 9Z" />
+      <path d="M6.5 11.2v5c3 2.8 8 2.8 11 0v-5M21.5 9.5v6" />
     </Line>
   )
 }
@@ -360,12 +359,12 @@ export function IconPropertiesEditor(props: IconProps) {
   )
 }
 
-/** Write — pen over a line */
+/** Notes — sticky note with a folded corner. */
 export function IconPenLine(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M14.5 4.5l5 5L9 20H4v-5Z" />
-      <path d="M12 7l5 5" />
+      <path d="M5.5 3.5h13a2 2 0 0 1 2 2V14L14 20.5H5.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" />
+      <path d="M20.5 14H16a2 2 0 0 0-2 2v4.5" />
     </Line>
   )
 }

@@ -817,7 +817,7 @@ button.brand-home:active {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
-  color: var(--sidebar-muted);
+  color: var(--sidebar-text);
 }
 
 .side-icon-btn .kind-icon {
@@ -1619,7 +1619,6 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   flex: 0 0 auto;
   width: 0.95rem;
   height: 0.95rem;
-  opacity: 0.85;
 }
 
 .kind-icon.muted-icon {
