@@ -1,18 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <radialGradient id="twice-rings" cx="64" cy="64" r="57" gradientUnits="userSpaceOnUse">
-      <stop offset="0.3" stop-color="#3a9a70" />
-      <stop offset="1" stop-color="#92d0b3" />
-    </radialGradient>
-    <radialGradient id="twice-ball" cx="0.36" cy="0.32" r="0.72">
-      <stop offset="0" stop-color="#b5f5d8" />
-      <stop offset="0.35" stop-color="#45ad80" />
-      <stop offset="1" stop-color="#22593f" />
-    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17302a" />
+      <stop offset="1" stop-color="#0a1512" />
+    </linearGradient>
+    <linearGradient id="arc" x1="22" y1="22" x2="106" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fffd0" />
+      <stop offset="1" stop-color="#14a06a" />
+    </linearGradient>
   </defs>
-  <g fill="none" stroke="url(#twice-rings)" stroke-width="11">
-    <circle cx="64" cy="64" r="57" />
-    <circle cx="64" cy="64" r="36" />
+  <rect width="128" height="128" rx="30" fill="url(#bg)" />
+  <g transform="translate(6 0)">
+    <g fill="none" stroke="url(#arc)" stroke-width="9" stroke-linecap="round">
+      <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
+      <path d="M81 47 A24 24 0 1 0 81 81" />
+    </g>
+    <circle cx="64" cy="64" r="9" fill="#8fffd0" />
   </g>
-  <circle cx="64" cy="64" r="20" fill="url(#twice-ball)" />
 </svg>

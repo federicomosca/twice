@@ -1,6 +1,6 @@
 /**
- * TWICE mark: a still sphere inside two rings fading outwards.
- * Same colors as the app icon (public/favicon.svg) in both themes.
+ * TWICE mark: two open arcs around a dot, reading as the “c” of the wordmark.
+ * Same drawing as brand/symbol.svg and the app icon, in both themes.
  */
 export function BrandMark({ className = 'brand-logo' }: { className?: string }) {
   return (
@@ -11,21 +11,23 @@ export function BrandMark({ className = 'brand-logo' }: { className?: string }) 
       focusable="false"
     >
       <defs>
-        <radialGradient id="twice-rings" cx="64" cy="64" r="57" gradientUnits="userSpaceOnUse">
-          <stop offset="0.3" stopColor="#3a9a70" />
-          <stop offset="1" stopColor="#92d0b3" />
-        </radialGradient>
-        <radialGradient id="twice-ball" cx="0.36" cy="0.32" r="0.72">
-          <stop offset="0" stopColor="#b5f5d8" />
-          <stop offset="0.35" stopColor="#45ad80" />
-          <stop offset="1" stopColor="#22593f" />
-        </radialGradient>
+        <linearGradient id="twice-tile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#17302a" />
+          <stop offset="1" stopColor="#0a1512" />
+        </linearGradient>
+        <linearGradient id="twice-arc" x1="22" y1="22" x2="106" y2="106" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#8fffd0" />
+          <stop offset="1" stopColor="#14a06a" />
+        </linearGradient>
       </defs>
-      <g fill="none" stroke="url(#twice-rings)" strokeWidth={11}>
-        <circle cx={64} cy={64} r={57} />
-        <circle cx={64} cy={64} r={36} />
+      <rect width="128" height="128" rx="30" fill="url(#twice-tile)" />
+      <g transform="translate(6 0)">
+        <g fill="none" stroke="url(#twice-arc)" strokeWidth="9" strokeLinecap="round">
+          <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
+          <path d="M81 47 A24 24 0 1 0 81 81" />
+        </g>
+        <circle cx="64" cy="64" r="9" fill="#8fffd0" />
       </g>
-      <circle cx={64} cy={64} r={20} fill="url(#twice-ball)" />
     </svg>
   )
 }
