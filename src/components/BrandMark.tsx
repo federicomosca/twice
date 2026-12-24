@@ -17,13 +17,12 @@ export function BrandMark({ className = 'brand-logo' }: { className?: string }) 
           <stop offset="1" style={{ stopColor: 'var(--mark-to)' }} />
         </linearGradient>
       </defs>
-      <g transform="translate(6 0)">
-        <g fill="none" stroke="url(#twice-arc)" strokeWidth="9" strokeLinecap="round">
-          <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
-          <path d="M81 47 A24 24 0 1 0 81 81" />
-        </g>
-        <circle cx="64" cy="64" r="9" fill="url(#twice-arc)" />
+      {/* Centred on the arcs, so it sits true inside the round button. */}
+      <g fill="none" stroke="url(#twice-arc)" strokeWidth="9" strokeLinecap="round">
+        <path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7" />
+        <path d="M81 47 A24 24 0 1 0 81 81" />
       </g>
+      <circle cx="64" cy="64" r="9" fill="url(#twice-arc)" />
     </svg>
   )
 }
