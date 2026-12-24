@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.6.2',
+    date: '2026-12-24',
+    summary: 'The logo follows the theme, and the installer has the new look.',
+    items: [
+      {
+        kind: 'fix',
+        text: 'The logo inside the app has no dark tile any more: its colours follow the light or dark theme.',
+      },
+      {
+        kind: 'fix',
+        text: 'Installing or updating puts TWICE back in the Start menu if its shortcut is missing.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The Windows setup wizard shows the new logo.',
+      },
+    ],
+  },
+  {
     version: '2.6.1',
     date: '2026-12-24',
     summary: 'A new logo and app icon.',

@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.6.2 — 2026-12-24
+
+The logo follows the theme, and the installer has the new look.
+
+- **Fixed** The logo inside the app has no dark tile any more: its colours follow the light or dark theme.
+- **Fixed** Installing or updating puts TWICE back in the Start menu if its shortcut is missing.
+- **Improved** The Windows setup wizard shows the new logo.
+
 ## 2.6.1 — 2026-12-24
 
 A new logo and app icon.
