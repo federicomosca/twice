@@ -1,5 +1,7 @@
 :root,
 [data-theme='light'] {
+  --mark-from: #24c486;
+  --mark-to: #0b6e4f;
   --ink: #1b2420;
   --ink-soft: #3d4a43;
   --muted: #4f5d56;
@@ -32,6 +34,8 @@
 }
 
 [data-theme='dark'] {
+  --mark-from: #8fffd0;
+  --mark-to: #14a06a;
   --ink: #e2e7e4;
   --ink-soft: #bcc5c0;
   --muted: #98a39d;
