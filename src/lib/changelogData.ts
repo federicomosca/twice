@@ -23,6 +23,21 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.7.3',
+    date: '2026-12-24',
+    summary: 'A new logo that no longer looks like a euro sign.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'The logo now opens to the top right, in the app, its icons and the installer.',
+      },
+      {
+        kind: 'improvement',
+        text: 'After an update Windows reads the app icon again, so a pinned Twice should not keep the old one.',
+      },
+    ],
+  },
+  {
     version: '2.7.2',
     date: '2026-12-24',
     summary: 'A failed update now says so and lets you try again.',

@@ -6,6 +6,13 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.7.3 — 2026-12-24
+
+A new logo that no longer looks like a euro sign.
+
+- **Improved** The logo now opens to the top right, in the app, its icons and the installer.
+- **Improved** After an update Windows reads the app icon again, so a pinned Twice should not keep the old one.
+
 ## 2.7.2 — 2026-12-24
 
 A failed update now says so and lets you try again.
