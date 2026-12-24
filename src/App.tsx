@@ -49,13 +49,14 @@ import { saveAutoLockPref } from './lib/autoLockPref'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
-import { TutorialOverlay } from './components/TutorialOverlay'
+import { WelcomeView } from './components/WelcomeView'
 import { TimelineView } from './components/TimelineView'
 import {
   isWorkspaceEncrypted,
   loadDatabaseFromImportText,
   openDatabase,
   type OpenDatabaseResult,
+  startFirstVault,
   switchDatabaseWorkspace,
   unlockVaultWithPassword,
   verifyWorkspacePassword,
@@ -88,15 +89,15 @@ import {
   saveLastSeenWhatsNewVersion,
   type WhatsNewPayload,
 } from './lib/whatsNewPrefs'
-import {
-  loadTutorialPref,
-  saveTutorialPref,
-  TUTORIAL_START_EVENT,
-} from './lib/tutorialPref'
-import { TUTORIAL_STEPS } from './lib/tutorialSteps'
 import { useCloseBehavior } from './hooks/useCloseBehavior'
 import { useUpdateAvailable } from './hooks/useUpdateAvailable'
 import { loadCloseBehaviorPref } from './lib/closeBehaviorPref'
+import {
+  isHelpFarewellDue,
+  markHelpFarewellShown,
+  PAGE_HELP_CLOSED_EVENT,
+  pageHelpPref,
+} from './lib/pageHelp'
 import {
   clearDesktopCloseAsk,
   CLOSE_REQUESTED_EVENT,
@@ -304,7 +305,7 @@ async function switchVault(
   const before = loadWorkspaceRegistry()
   try {
     return await switchDatabaseWorkspace(updateRegistry(), {
-      seedIfEmpty: false,
+      welcomeIfEmpty: false,
     })
   } catch (err) {
     saveWorkspaceRegistry(before)
@@ -400,7 +401,6 @@ export default function App() {
     openPath?: string
   } | null>(null)
   const flashTimerRef = useRef<number | null>(null)
-  const [importHint, setImportHint] = useState(false)
   const [tick, setTick] = useState(0)
   const [noteFocusBody, setNoteFocusBody] = useState(false)
   const [itemListSort, setItemListSort] = useState<ItemListSortPref>(
@@ -411,16 +411,19 @@ export default function App() {
   const [updatePromptOpen, setUpdatePromptOpen] = useState(false)
   /** Transient post-update notes — never pushed onto nav history. */
   const [whatsNew, setWhatsNew] = useState<WhatsNewPayload | null>(null)
-  /** Guided tour: current step index, or null when closed. */
-  const [tutorialStep, setTutorialStep] = useState<number | null>(null)
-  /** True on a fresh install: tour wins over What’s new on that first launch. */
-  const tutorialFirstRunRef = useRef(false)
+  /** First launch: the welcome page is open and no vault is saved yet. */
+  const [welcome, setWelcome] = useState(false)
+  /** True on a first launch: there is no “What’s new” to show. */
+  const firstLaunchRef = useRef(false)
   /** First open of the day: office arrival prompt (Calendar markers only). */
   const [officeArrivalOpen, setOfficeArrivalOpen] = useState(false)
   const officeArrivalSkippedRef = useRef(false)
   /** First window-close: ask tray vs quit (desktop). */
   const [closePromptOpen, setClosePromptOpen] = useState(false)
   const { setCloseBehavior } = useCloseBehavior()
+  /** The last “?” was just closed: offer to turn them all off. */
+  const [helpFarewellOpen, setHelpFarewellOpen] = useState(false)
+  const [, setPageHelpOn] = useBoolPref(pageHelpPref)
   /** Length mirror so Back labels re-render; stack lives in the ref. */
   const [navHistoryLen, setNavHistoryLen] = useState(0)
   const navHistoryRef = useRef<NavSelection[]>([])
@@ -854,6 +857,11 @@ const handleRenameWorkspace = useCallback(
           setReady(false)
           return
         }
+        if (result.firstLaunch) {
+          firstLaunchRef.current = true
+          setWelcome(true)
+          return
+        }
         repairImportedAccounts()
         migrateLeftoverSalProjects()
         setTree(listTree())
@@ -864,19 +872,8 @@ const handleRenameWorkspace = useCallback(
         selectionRef.current = start
         setSelection(start)
         setLocked(false)
-        if (result.freshDesktopSeed && loadTutorialPref() == null) {
-          tutorialFirstRunRef.current = true
-          setTutorialStep(0)
-        }
         setReady(true)
         syncTimerTaskbarOverlay()
-        if (
-          result.freshDesktopSeed &&
-          isDesktopApp() &&
-          localStorage.getItem('twice.desktop.importHintDismissed') !== '1'
-        ) {
-          setImportHint(true)
-        }
       } catch (e) {
         const msg = e instanceof Error ? e.message : tr('Failed to load database')
         setVaultUnreadable(e instanceof VaultUnreadableError)
@@ -896,8 +893,8 @@ const handleRenameWorkspace = useCallback(
     void (async () => {
       const version = await resolveRunningAppVersion()
       if (cancelled) return
-      if (tutorialFirstRunRef.current) {
-        // First install: no "what changed" — the tour is the welcome.
+      if (firstLaunchRef.current) {
+        // First install: no "what changed" — the welcome page came instead.
         saveLastSeenWhatsNewVersion(version)
         return
       }
@@ -942,35 +939,6 @@ const handleRenameWorkspace = useCallback(
     if (!ready || locked) return
     saveLastPage(activeWorkspaceId, selection)
   }, [selection, ready, locked, activeWorkspaceId])
-
-  // Replay from Settings (or anywhere) via window event.
-  useEffect(() => {
-    const onStart = () => setTutorialStep(0)
-    window.addEventListener(TUTORIAL_START_EVENT, onStart)
-    return () => window.removeEventListener(TUTORIAL_START_EVENT, onStart)
-  }, [])
-
-  // Show the page that belongs to the current tour step (no history entries).
-  useEffect(() => {
-    if (tutorialStep == null || !ready || locked) return
-    const nav = TUTORIAL_STEPS[tutorialStep]?.nav
-    if (!nav) return
-    // Pipeline can be switched off per vault: stay on Home instead of a blank page.
-    if (nav.kind === 'pipeline' && !workspaceSettings.nav_pipeline) {
-      replaceNav({ kind: 'home' })
-      return
-    }
-    replaceNav(nav)
-  }, [tutorialStep, ready, locked, replaceNav, workspaceSettings.nav_pipeline])
-
-  const closeTutorial = useCallback(
-    (finished: boolean) => {
-      saveTutorialPref(finished ? 'done' : 'skipped')
-      setTutorialStep(null)
-      replaceNav({ kind: 'home' })
-    },
-    [replaceNav],
-  )
 
   // Idle nudge: 23m without an active timer → taskbar flashes 5× (no toast).
   useEffect(() => {
@@ -1026,6 +994,27 @@ const handleRenameWorkspace = useCallback(
       window.removeEventListener(CLOSE_REQUESTED_EVENT, onCloseRequested)
     }
   }, [])
+
+  useEffect(() => {
+    let timer = 0
+    const onClosed = () => {
+      // Let a click that closed the help finish before the notice covers it.
+      timer = window.setTimeout(() => {
+        if (isHelpFarewellDue(workspaceSettings)) setHelpFarewellOpen(true)
+      }, 250)
+    }
+    window.addEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
+    }
+  }, [workspaceSettings])
+
+  const answerHelpFarewell = (turnOff: boolean) => {
+    markHelpFarewellShown()
+    if (turnOff) setPageHelpOn(false)
+    setHelpFarewellOpen(false)
+  }
 
   const selectedProjectId = useMemo(() => {
     if (selection.kind === 'project') return selection.id
@@ -1101,6 +1090,19 @@ const handleRenameWorkspace = useCallback(
     [reloadWorkspaceUi, showFlash],
   )
 
+  const startFromWelcome = useCallback(
+    (withSampleData: boolean) => {
+      startFirstVault(withSampleData)
+      reloadWorkspaceUi(
+        getActiveWorkspace().id,
+        withSampleData ? undefined : { kind: 'new-project' },
+      )
+      setWelcome(false)
+      setReady(true)
+    },
+    [reloadWorkspaceUi],
+  )
+
   const exportVault = useCallback(() => {
     void (async () => {
       try {
@@ -1140,10 +1142,8 @@ const handleRenameWorkspace = useCallback(
       replaceNav(
         pendingNav ? { kind: 'workspace-settings' } : { kind: 'schematic' },
       )
-      if (isDesktopApp()) {
-        setImportHint(false)
-        localStorage.setItem('twice.desktop.importHintDismissed', '1')
-      }
+      setWelcome(false)
+      setReady(true)
       const bits = [
         isDesktopApp()
           ? tr('Imported {0} into AppData', fileName)
@@ -1526,6 +1526,91 @@ const handleRenameWorkspace = useCallback(
     )
   }
 
+  const importControls = (
+    <>
+      <input
+        ref={importFileRef}
+        type="file"
+        accept=".b64,.json,text/plain,application/json"
+        hidden
+        onChange={async (e) => {
+          const file = e.target.files?.[0] ?? null
+          e.target.value = ''
+          if (!file) return
+          await importVaultFromText(file)
+        }}
+      />
+
+      {importPasswordOpen ? (
+        <PasswordDialog
+          mode="import"
+          busy={importPasswordBusy}
+          error={importPasswordError}
+          onSubmit={(pw) => {
+            void importEncryptedWithPassword(pw)
+          }}
+          onCancel={() => {
+            if (importPasswordBusy) return
+            setImportPasswordOpen(false)
+            setPendingImportText(null)
+            setImportPasswordError(null)
+          }}
+        />
+      ) : null}
+    </>
+  )
+
+  const flashToast = flash && (
+    <div className="flash-toast" role="status">
+      <span className="flash-toast-message">{flash.message}</span>
+      {flash.openPath ? (
+        <button
+          type="button"
+          className="flash-toast-open"
+          title={flash.openPath}
+          onClick={() => {
+            void revealInFolder(flash.openPath!)
+          }}
+        >{tr('Open')}</button>
+      ) : null}
+    </div>
+  )
+
+  const closePrompt = closePromptOpen ? (
+    <CloseBehaviorDialog
+      onCancel={() => {
+        setClosePromptOpen(false)
+        void clearDesktopCloseAsk()
+      }}
+      onBackground={() => {
+        setCloseBehavior('background')
+        setClosePromptOpen(false)
+        void hideMainToTray()
+      }}
+      onQuit={() => {
+        setCloseBehavior('quit')
+        setClosePromptOpen(false)
+        void quitDesktopApp()
+      }}
+    />
+  ) : null
+
+  if (welcome) {
+    return (
+      <>
+        <WelcomeView
+          busy={importPasswordBusy}
+          onNewProject={() => startFromWelcome(false)}
+          onDemo={() => startFromWelcome(true)}
+          onImport={openImportPicker}
+        />
+        {importControls}
+        {flashToast}
+        {closePrompt}
+      </>
+    )
+  }
+
   if (!ready) {
     return (
       <div className="boot">
@@ -1615,35 +1700,7 @@ const handleRenameWorkspace = useCallback(
         onCreateVault={() => setWorkspaceDialogOpen(true)}
       />
 
-      <input
-        ref={importFileRef}
-        type="file"
-        accept=".b64,.json,text/plain,application/json"
-        hidden
-        onChange={async (e) => {
-          const file = e.target.files?.[0] ?? null
-          e.target.value = ''
-          if (!file) return
-          await importVaultFromText(file)
-        }}
-      />
-
-      {importPasswordOpen ? (
-        <PasswordDialog
-          mode="import"
-          busy={importPasswordBusy}
-          error={importPasswordError}
-          onSubmit={(pw) => {
-            void importEncryptedWithPassword(pw)
-          }}
-          onCancel={() => {
-            if (importPasswordBusy) return
-            setImportPasswordOpen(false)
-            setPendingImportText(null)
-            setImportPasswordError(null)
-          }}
-        />
-      ) : null}
+      {importControls}
 
       <main className="main">
         {whatsNew ? (
@@ -1655,11 +1712,6 @@ const handleRenameWorkspace = useCallback(
           <>
         {selection.kind === 'home' && (
           <HomeView
-            importHint={importHint}
-            onDismissImportHint={() => {
-              localStorage.setItem('twice.desktop.importHintDismissed', '1')
-              setImportHint(false)
-            }}
             onOpenUpdates={() => navigate({ kind: 'updates' })}
             showTimeTrackingUi={showTimeTrackingUi}
             workspaceSettings={workspaceSettings}
@@ -1676,6 +1728,12 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'schematic' && (
           <SchematicView
             tick={tick}
+            onCreateFirstProject={
+              tree.every((a) => a.projects.length === 0) &&
+              unassignedProjects.length === 0
+                ? () => navigate({ kind: 'new-project' })
+                : undefined
+            }
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenProject={(id) => navigate({ kind: 'project', id })}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
@@ -2427,21 +2485,7 @@ const handleRenameWorkspace = useCallback(
 
       <VaultLock key={activeWorkspaceId} onError={showFlash} />
 
-      {flash && (
-        <div className="flash-toast" role="status">
-          <span className="flash-toast-message">{flash.message}</span>
-          {flash.openPath ? (
-            <button
-              type="button"
-              className="flash-toast-open"
-              title={flash.openPath}
-              onClick={() => {
-                void revealInFolder(flash.openPath!)
-              }}
-            >{tr('Open')}</button>
-          ) : null}
-        </div>
-      )}
+      {flashToast}
 
       {updatePromptOpen && availableUpdate ? (
         <ConfirmDialog
@@ -2517,14 +2561,6 @@ const handleRenameWorkspace = useCallback(
         />
       )}
 
-      {tutorialStep != null && ready && !locked ? (
-        <TutorialOverlay
-          step={tutorialStep}
-          onStep={setTutorialStep}
-          onClose={closeTutorial}
-        />
-      ) : null}
-
       {officeArrivalOpen && ready && !locked ? (
         <OfficeArrivalDialog
           initialArrivedAt={defaultOfficeArrival()}
@@ -2542,22 +2578,17 @@ const handleRenameWorkspace = useCallback(
         />
       ) : null}
 
-      {closePromptOpen ? (
-        <CloseBehaviorDialog
-          onCancel={() => {
-            setClosePromptOpen(false)
-            void clearDesktopCloseAsk()
-          }}
-          onBackground={() => {
-            setCloseBehavior('background')
-            setClosePromptOpen(false)
-            void hideMainToTray()
-          }}
-          onQuit={() => {
-            setCloseBehavior('quit')
-            setClosePromptOpen(false)
-            void quitDesktopApp()
-          }}
+      {closePrompt}
+
+      {helpFarewellOpen ? (
+        <ConfirmDialog
+          title={tr('You have seen all the help')}
+          message={tr('You have opened the “?” of every page, so the tutorials are now turned off: you can turn them back on in Settings. If you still have some doubts and prefer to keep seeing the helpers, we leave the setting on, and you can turn this feature off at any time in Settings.')}
+          confirmLabel={tr('Got it')}
+          cancelLabel={tr('Keep the tutorials on')}
+          danger={false}
+          onCancel={() => answerHelpFarewell(false)}
+          onConfirm={() => answerHelpFarewell(true)}
         />
       ) : null}
 

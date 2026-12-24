@@ -25,7 +25,7 @@ const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
 
 async function newVault(name: string): Promise<string> {
   const meta = createWorkspace(name)
-  await client.switchDatabaseWorkspace(meta.id, { seedIfEmpty: false })
+  await client.switchDatabaseWorkspace(meta.id, { welcomeIfEmpty: false })
   return meta.id
 }
 

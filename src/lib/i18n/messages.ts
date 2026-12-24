@@ -93,55 +93,6 @@ const EN = {
   'settings.officeArrival': 'Office arrival prompt',
   'settings.officeArrivalHint':
     'Ask for the arrival time on the first open of a weekday.',
-  'settings.replayTutorial': 'Guided tour',
-  'settings.replayTutorialHint':
-    'Walk through the main pages again, using your current vault as the example.',
-  'settings.replayTutorialButton': 'Replay tutorial',
-  'tutorial.next': 'Next',
-  'tutorial.prev': 'Back',
-  'tutorial.skip': 'Skip tour',
-  'tutorial.done': 'Done',
-  'tutorial.step': 'Step',
-  'tutorial.welcome.title': 'Welcome to TWICE',
-  'tutorial.welcome.body':
-    'A short tour of a normal working day: open the app, see what is pending, work with a timer, take notes, prepare your Progress. The demo vault is only an example — nothing here changes your data.',
-  'tutorial.arrival.title': 'Start with your arrival time',
-  'tutorial.arrival.body':
-    'Each morning the app can ask when you clocked in. Knowing it, you also know when your day ends: arriving at 8:15 with 8 hours plus a 1-hour break means leaving at 17:15.',
-  'tutorial.arrival.toggle': 'Ask for my arrival time on the first open of each weekday',
-  'tutorial.pickup.title': 'Pickup: your starting page',
-  'tutorial.pickup.body':
-    'Everything still open, sorted by priority — the most important at the top. This is where you land after opening the app ({key:pickup}).',
-  'tutorial.containers.title': 'Everything lives in containers',
-  'tutorial.containers.body':
-    'An Item is the only real content. Everything else is a container: a Topic holds Items, a Project holds Topics, an Account (the customer) holds Projects, and the Vault holds it all. One Vault is usually enough; create more only if you want fully separate spaces.',
-  'tutorial.temi.title': 'Topics and Items',
-  'tutorial.temi.body':
-    'A Topic is what you have to achieve at a macro level; its Items are the steps to get there. Items have a type (bug fix, new feature, change to an existing one) and follow the usual life cycle up to production. Use the + on a project to add a Topic.',
-  'tutorial.pipeline.title': 'Pipeline: what still has to move',
-  'tutorial.pipeline.body':
-    'Not every finished Item is a component of the software. Turn on Release for the ones that are (a web resource, a plugin, a configuration record…). Once Done they wait here, per Topic, until you promote them from Dev to UAT to Production — then they disappear.',
-  'tutorial.sal.title': 'Progress: the overview of all projects',
-  'tutorial.sal.body':
-    'See at a glance which projects are open, on stand-by, in production (nothing left to do) or archived because they are closed for good ({key:sal}).',
-  'tutorial.salMemo.title': 'Progress as your memo',
-  'tutorial.salMemo.body':
-    'Before meeting your manager, review the Progress page: fix what changed and write down the next steps. You are never unprepared. Afterwards, turn what was asked into new Topics and Items.',
-  'tutorial.time.title': 'Track time on every activity',
-  'tutorial.time.body':
-    'Start a timer on what you are doing. The Time dashboard then shows how long each project took ({key:time}).',
-  'tutorial.calendar.title': 'Calendar',
-  'tutorial.calendar.body':
-    'Due dates, planned activities and your arrival markers, on a plain calendar ({key:calendar}).',
-  'tutorial.notes.title': 'Notes, always ready',
-  'tutorial.notes.body':
-    'Press {key:notes} and type straight away: it lands in the daily note. Later you can keep it, move it into an Item, or mark it as Knowledge to tell lasting notes from quick ones.',
-  'tutorial.learn.title': 'Books: your personal wiki',
-  'tutorial.learn.body':
-    'Whatever you learn while working goes here. From an Item, make it a page: the link remembers why the page exists — the problem you hit and solved.',
-  'tutorial.finish.title': 'You are ready',
-  'tutorial.finish.body':
-    'Open the app, check Pickup, Calendar and Progress, work with a timer, keep notes and pages. You can read the same flow again on the Home page.',
   'settings.timeTracking': 'Time tracking UI',
   'settings.timeTrackingHint':
     'Moved to Vault settings — each vault controls Time tracking and additional nav.',
@@ -193,27 +144,6 @@ const EN = {
   'home.updates': 'Updates',
   'home.openUpdates': 'Open updates history',
   'home.shortcuts': 'Shortcuts',
-  'home.feature.tree.title': 'Accounts → Projects → Topics → Items',
-  'home.feature.tree.body':
-    'Organize client work in a tree. Topics group related Items; Items carry status and priority.',
-  'home.feature.pickup.title': 'Pickup',
-  'home.feature.pickup.body':
-    'To do and in-progress Items across projects, grouped by Topic — Hot first. Suspended at the bottom.',
-  'home.feature.pipeline.title': 'Pipeline',
-  'home.feature.pipeline.body':
-    'Board of Topics in Think, DEV, and UAT — change stage on the Topic page.',
-  'home.feature.sal.title': 'Progress',
-  'home.feature.sal.body':
-    'Daily status for projects: Hot, online/offline, phase (when the project type enables it), and notes for the day.',
-  'home.feature.time.title': 'Time',
-  'home.feature.time.body':
-    'Track time on Items and Topics; filter by account, project, and period in grid or list.',
-  'home.feature.notes.title': 'Notes, Books & Calendar',
-  'home.feature.notes.body':
-    'Daily and free notes (knowledge / question flags), pages in Books copied from knowledge notes or Items, and Topic due dates.',
-  'home.feature.workspaces.title': 'Vaults',
-  'home.feature.workspaces.body':
-    'Local-only data. Manage vaults from Vault settings (vault icon next to app Settings); export/import a .b64 dump there. Optional encryption per vault. App Settings can export all vaults.',
 
   // Time tracker
   'timeTracker.title': 'Time tracker',

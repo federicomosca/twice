@@ -20,6 +20,7 @@ import {
   SettingsSectionCard,
   useSectionDraft,
 } from './settingsSection'
+import { PageHelp } from './PageHelp'
 
 type EntityRow = {
   logicalName: string
@@ -265,7 +266,10 @@ export function PropertiesEditorView({
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{t('workspaces.entity.propertiesEditor')}</h1>
+          <div className="page-title">
+            <h1>{t('workspaces.entity.propertiesEditor')}</h1>
+            <PageHelp page="properties" />
+          </div>
         </div>
       </header>
 

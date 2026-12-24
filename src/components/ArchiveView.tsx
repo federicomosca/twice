@@ -3,6 +3,7 @@ import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActi
 import { IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   projects: ArchivedProjectRow[]
@@ -41,7 +42,10 @@ export function ArchiveView({
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{tr('Archive')}</h1>
+          <div className="page-title">
+            <h1>{tr('Archive')}</h1>
+            <PageHelp page="archive" />
+          </div>
         </div>
       </header>
 

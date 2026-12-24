@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { tr } from '../lib/i18n/tr'
+import type { PageHelpId } from '../lib/pageHelp'
+import { PageHelp } from './PageHelp'
 
 export type PaneCrumb = {
   label: string
@@ -15,6 +17,8 @@ type Props = {
   onBack?: () => void
   /** Parent path above the title (Account › Project …) */
   crumbs?: PaneCrumb[]
+  /** Shows the “?” of this page next to the kind label. */
+  help?: PageHelpId
 }
 
 /**
@@ -27,6 +31,7 @@ export function PaneBackNav({
   backLabel,
   onBack,
   crumbs = [],
+  help,
 }: Props) {
   const showBack = Boolean(onBack && backLabel)
   return (
@@ -50,6 +55,7 @@ export function PaneBackNav({
             <span>{kind}</span>
           </p>
         ) : null}
+        {help ? <PageHelp page={help} /> : null}
         {crumbs.length > 0 ? (
           <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
             {crumbs.map((crumb, i) => (

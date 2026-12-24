@@ -8,6 +8,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type ListProps = {
   lessons: Lesson[]
@@ -90,7 +91,10 @@ export function LessonsListView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Books')}</h1>
+          <div className="page-title">
+            <h1>{tr('Books')}</h1>
+            <PageHelp page="books" />
+          </div>
         </div>
       </header>
 
@@ -264,7 +268,7 @@ export function LessonEditorView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind={tr('Books')} backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav kind={tr('Books')} help="books" backLabel={backLabel} onBack={onBack} />
           <TitleInput
             value={lesson.title}
             aria-label={tr('Page title')}

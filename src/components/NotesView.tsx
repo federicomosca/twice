@@ -23,6 +23,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type DailyProps = {
   note: Note
@@ -149,7 +150,10 @@ export function DailyNotesView({
             backLabel={tr('Home')}
             onBack={onBack}
           />
-          <h1>{tr('Notes')}</h1>
+          <div className="page-title">
+            <h1>{tr('Notes')}</h1>
+            <PageHelp page="notes" />
+          </div>
         </div>
       </header>
 
@@ -316,7 +320,7 @@ export function NoteEditorView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav help="notes" backLabel={backLabel} onBack={onBack} />
           <TitleInput
             value={note.title}
             aria-label={tr('Note title')}

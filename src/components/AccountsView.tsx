@@ -4,6 +4,7 @@ import { formatTrackedDuration, sumTrackedMsForAccount } from '../db/timeAndActi
 import { IconAccount, IconPlus, IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type ListProps = {
   tree: TreeAccount[]
@@ -36,7 +37,10 @@ export function AccountsListView({
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{tr('Accounts')}</h1>
+          <div className="page-title">
+            <h1>{tr('Accounts')}</h1>
+            <PageHelp page="accounts" />
+          </div>
         </div>
         <div className="pane-actions">
           <button type="button" className="add-action" onClick={onCreate}>

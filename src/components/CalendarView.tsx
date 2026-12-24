@@ -32,6 +32,7 @@ import { ListPriorityMark } from './PriorityMark'
 import { OfficeArrivalDialog } from './OfficeArrivalDialog'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   tree: TreeAccount[]
@@ -309,7 +310,10 @@ export function CalendarView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Calendar')}</h1>
+          <div className="page-title">
+            <h1>{tr('Calendar')}</h1>
+            <PageHelp page="calendar" />
+          </div>
         </div>
       </header>
 

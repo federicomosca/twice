@@ -12,6 +12,7 @@ import { temaStatusRowClass } from '../lib/itemStatus'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   /** Bump to refresh after mutations. */
@@ -25,6 +26,8 @@ type Props = {
   /** Create Tema already bound to this project. */
   onCreateTema: (projectId: string) => void
   onChanged: () => void
+  /** Set while the vault has no projects: the empty page offers to create one. */
+  onCreateFirstProject?: () => void
 }
 
 export function SchematicView({
@@ -36,6 +39,7 @@ export function SchematicView({
   onCreateItem,
   onCreateTema,
   onChanged,
+  onCreateFirstProject,
 }: Props) {
   const { active: groups, inactive: suspended } = useMemo(
     () => listSchematicPickup(),
@@ -49,12 +53,23 @@ export function SchematicView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Pickup')}</h1>
+          <div className="page-title">
+            <h1>{tr('Pickup')}</h1>
+            <PageHelp page="pickup" />
+          </div>
         </div>
       </header>
 
       {groups.length === 0 && suspended.length === 0 ? (
-        <p className="empty-hint">{tr('No open tasks.')}</p>
+        <>
+          <p className="empty-hint">{tr('No open tasks.')}</p>
+          {onCreateFirstProject ? (
+            <button type="button" className="add-action" onClick={onCreateFirstProject}>
+              <IconPlus className="kind-icon" />
+              {tr('Create my first project')}
+            </button>
+          ) : null}
+        </>
       ) : (
         <>
           {hot.length > 0 && (

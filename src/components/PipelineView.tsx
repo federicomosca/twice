@@ -5,6 +5,7 @@ import { visiblePipelineColumns, type PipelineColumn } from '../lib/pipelineColu
 import { optionLabel } from '../lib/projectConfig'
 import { IconItem, IconTema } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   tree: TreeAccount[]
@@ -126,7 +127,10 @@ export function PipelineView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Pipeline')}</h1>
+          <div className="page-title">
+            <h1>{tr('Pipeline')}</h1>
+            <PageHelp page="pipeline" />
+          </div>
         </div>
       </header>
 

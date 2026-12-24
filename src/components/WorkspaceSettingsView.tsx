@@ -21,6 +21,7 @@ import { VaultEncryptSection } from './VaultEncryptSection'
 import { VaultLockSettings } from './VaultLockSettings'
 import { VaultSecurityStatus } from './VaultSecurityStatus'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   workspaceName: string
@@ -315,7 +316,10 @@ export function WorkspaceSettingsView({
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{t('workspaces.settings')}</h1>
+          <div className="page-title">
+            <h1>{t('workspaces.settings')}</h1>
+            <PageHelp page="vaultSettings" />
+          </div>
         </div>
       </header>
 

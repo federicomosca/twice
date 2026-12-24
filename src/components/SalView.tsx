@@ -22,6 +22,7 @@ import {
   IconTrash,
 } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type ListProps = {
   onOpen: (id: string) => void
@@ -44,7 +45,10 @@ export function SalListView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Progress history')}</h1>
+          <div className="page-title">
+            <h1>{tr('Progress history')}</h1>
+            <PageHelp page="progress" />
+          </div>
         </div>
         <button type="button" onClick={onOpenToday}>{tr('Today’s Progress')}</button>
       </header>
@@ -288,7 +292,10 @@ export function SalEditorView({
           ) : null}
         </div>
       </div>
-      <h1 className="sal-day-title">{salTitle(sal)}</h1>
+      <div className="page-title sal-day-title">
+        <h1>{salTitle(sal)}</h1>
+        <PageHelp page="progress" />
+      </div>
 
       <div className="sal-tiles">
         {hotEntries.length > 0 ? (

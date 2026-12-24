@@ -273,7 +273,6 @@ function ProjectBranch({
           className="ghost tiny"
           title={tr('New topic')}
           aria-label={tr('New topic')}
-          data-tour="new-tema"
           onClick={() => onCreateTema(project.id)}
         >
           <IconPlus className="kind-icon" />
@@ -672,7 +671,6 @@ export function Sidebar({
             onClick={() => onSelect({ kind: 'settings' })}
             title={t('nav.settings')}
             aria-label={t('nav.settings')}
-          data-tour="nav-settings"
           >
             <IconSettings />
           </button>
@@ -739,16 +737,16 @@ export function Sidebar({
           Core (always on, bottom-right 2×2): SAL | Notes / Projects (cube) | Pickup
         */}
         {!coreOnly ? (
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }${showTimeNav ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'timeline' })}            disabled={!showTimeNav}            title={t('nav.time')}            aria-label={t('nav.time')}            data-tour="nav-time"          >            <IconTimeline />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }${showTimeNav ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'timeline' })}            disabled={!showTimeNav}            title={t('nav.time')}            aria-label={t('nav.time')}          >            <IconTimeline />          </button>
         ) : null}
         {!coreOnly ? (
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }${workspaceSettings.nav_pipeline ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'pipeline' })}            disabled={!workspaceSettings.nav_pipeline}            title={t('nav.pipeline')}            aria-label={t('nav.pipeline')}            data-tour="nav-pipeline"          >            <IconPipeline />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }${workspaceSettings.nav_pipeline ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'pipeline' })}            disabled={!workspaceSettings.nav_pipeline}            title={t('nav.pipeline')}            aria-label={t('nav.pipeline')}          >            <IconPipeline />          </button>
         ) : null}
         {!coreOnly ? (
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }${workspaceSettings.nav_calendar ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'calendar' })}            disabled={!workspaceSettings.nav_calendar}            title={t('nav.calendar')}            aria-label={t('nav.calendar')}            data-tour="nav-calendar"          >            <IconCalendar />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }${workspaceSettings.nav_calendar ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'calendar' })}            disabled={!workspaceSettings.nav_calendar}            title={t('nav.calendar')}            aria-label={t('nav.calendar')}          >            <IconCalendar />          </button>
         ) : null}
         {!coreOnly ? (
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }${workspaceSettings.nav_learn ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'lessons' })}            disabled={!workspaceSettings.nav_learn}            title={              lessonsCount                ? `${t('nav.learn')} · ${lessonsCount}`                : t('nav.learn')            }            aria-label={              lessonsCount                ? `${t('nav.learn')}, ${lessonsCount}`                : t('nav.learn')            }            data-tour="nav-learn"          >            <IconBook />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }${workspaceSettings.nav_learn ? '' : ' nav-tile-disabled'}`}            onClick={() => onSelect({ kind: 'lessons' })}            disabled={!workspaceSettings.nav_learn}            title={              lessonsCount                ? `${t('nav.learn')} · ${lessonsCount}`                : t('nav.learn')            }            aria-label={              lessonsCount                ? `${t('nav.learn')}, ${lessonsCount}`                : t('nav.learn')            }          >            <IconBook />          </button>
         ) : null}
         <button
           type="button"
@@ -760,7 +758,6 @@ export function Sidebar({
           }
           title={t('nav.sal')}
           aria-label={t('nav.sal')}
-          data-tour="nav-sal"
         >
           <IconSal />
         </button>
@@ -775,7 +772,6 @@ export function Sidebar({
           disabled={!onOpenNotes}
           title={t('nav.notes')}
           aria-label={t('nav.notes')}
-          data-tour="nav-notes"
         >
           <IconPenLine />
         </button>
@@ -790,7 +786,6 @@ export function Sidebar({
           onClick={() => onSelect({ kind: 'projects' })}
           title={t('nav.projects')}
           aria-label={t('nav.projects')}
-          data-tour="nav-projects"
         >
           <IconProject />
         </button>
@@ -800,7 +795,6 @@ export function Sidebar({
           onClick={() => onSelect({ kind: 'schematic' })}
           title={t('nav.pickup')}
           aria-label={t('nav.pickup')}
-          data-tour="nav-pickup"
         >
           <IconPickup />
         </button>

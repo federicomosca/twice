@@ -164,6 +164,7 @@ export function ProjectView({
         <div>
           <PaneBackNav
             kind={tr('Project')}
+            help="project"
             kindIcon={
               <IconProject className="kind-icon" />
             }

@@ -22,6 +22,7 @@ import {
 import { loadLanguagePref } from '../lib/languagePref'
 import { timePdf } from '../lib/timePdf'
 import { tr } from '../lib/i18n/tr'
+import { PageHelp } from './PageHelp'
 
 type Props = {
   tree: TreeAccount[]
@@ -277,7 +278,10 @@ export function TimelineView({
       <header className="pane-header">
         <div>
           <button type="button" className="linkish" onClick={onBack}>{tr('← Home')}</button>
-          <h1>{tr('Time')}</h1>
+          <div className="page-title">
+            <h1>{tr('Time')}</h1>
+            <PageHelp page="time" />
+          </div>
         </div>
       </header>
 
