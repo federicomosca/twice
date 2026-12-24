@@ -1,4 +1,4 @@
-export type PipelineColumn = 'sviluppo' | 'collaudo' | 'custom'
+export type PipelineColumn = 'sviluppo' | 'collaudo' | 'produzione' | 'custom'
 
 /**
  * Columns to show on the Pipeline. With the item custom stage switched off,
@@ -9,6 +9,18 @@ export function visiblePipelineColumns(
   customCount: number,
 ): PipelineColumn[] {
   return customStageAllowed || customCount > 0
-    ? ['sviluppo', 'collaudo', 'custom']
-    : ['sviluppo', 'collaudo']
+    ? ['sviluppo', 'collaudo', 'produzione', 'custom']
+    : ['sviluppo', 'collaudo', 'produzione']
+}
+
+/**
+ * Items still keeping a Topic open: not done, or to release and not yet in
+ * production. At zero the Topic is closed and leaves Production.
+ */
+export function topicItemsToGo(
+  items: { status: string; to_release: boolean; stage: string | null }[],
+): number {
+  return items.filter(
+    (i) => i.status !== 'done' || (i.to_release && i.stage !== 'produzione'),
+  ).length
 }

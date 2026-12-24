@@ -1,4 +1,6 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { MultiPicklist } from './MultiPicklist'
+import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
+import { useMemo, useState, type CSSProperties , type DragEvent } from 'react'
 import type {
   Account,
   Item,
@@ -34,7 +36,6 @@ import { ItemListSortControls } from './ItemListSortControls'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { ProjectDocumentsSection } from './ProjectDocumentsSection'
-import { SettingsChipGroup } from './SettingsChips'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { TitleInput } from './TitleInput'
@@ -52,6 +53,8 @@ type Props = {
   backLabel?: string
   onOpenAccount?: () => void
   onOpenItem: (id: string) => void
+  /** Drop of an Item on a Topic, or on Quick Items (`temaId` null). */
+  onMoveItem: (itemId: string, projectId: string, temaId: string | null) => void
   onOpenTema: (id: string) => void
   onCreateTema: () => void
   onCreateItem: (temaId: string | null) => void
@@ -104,6 +107,7 @@ export function ProjectView({
   backLabel = 'Home',
   onOpenAccount,
   onOpenItem,
+  onMoveItem,
   onOpenTema,
   onCreateTema,
   onCreateItem,
@@ -154,6 +158,24 @@ export function ProjectView({
   const toggleTema = (id: string) => {
     setExpandedTemi((prev) => ({ ...prev, [id]: !prev[id] }))
   }
+
+  /** Topic id, or 'quick', under the pointer while one of its Items is dragged. */
+  const [dropTarget, setDropTarget] = useState<string | null>(null)
+  const dropZone = (key: string, temaId: string | null) => ({
+    onDragOver: (e: DragEvent) => {
+      if (acceptInProject(e, project.id)) setDropTarget(key)
+    },
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+        setDropTarget(null)
+    },
+    onDrop: (e: DragEvent) => {
+      e.preventDefault()
+      setDropTarget(null)
+      const itemId = draggedItemId(e)
+      if (itemId) onMoveItem(itemId, project.id, temaId)
+    },
+  })
 
   return (
     <div
@@ -252,42 +274,25 @@ export function ProjectView({
             onChange={(e) => onStartDateChange(e.target.value)}
           />
         </label>
-        {onSectionFlagsChange
-          ? (
-              [
-                {
-                  key: 'project_urls' as const,
-                  label: tr('URLs'),
-                  value: showUrls,
-                },
-                {
-                  key: 'project_local_paths' as const,
-                  label: tr('Local paths'),
-                  value: showLocalPaths,
-                },
-                {
-                  key: 'project_documents' as const,
-                  label: tr('Documents'),
-                  value: showDocuments,
-                },
-              ] as const
-            ).map((row) => (
-              <div key={row.key} className="inline-field project-flag-inline">
-                <span>{row.label}</span>
-                <SettingsChipGroup
-                  label={row.label}
-                  value={row.value}
-                  onChange={(on) => onSectionFlagsChange({ [row.key]: on })}
-                  options={
-                    [
-                      { value: true, label: tr('On') },
-                      { value: false, label: tr('Off') },
-                    ] as const
-                  }
-                />
-              </div>
-            ))
-          : null}
+        {onSectionFlagsChange ? (
+          <MultiPicklist
+            label={tr('Additional features')}
+            options={[
+              { key: 'project_urls' as const, label: tr('URLs'), on: showUrls },
+              {
+                key: 'project_local_paths' as const,
+                label: tr('Local paths'),
+                on: showLocalPaths,
+              },
+              {
+                key: 'project_documents' as const,
+                label: tr('Documents'),
+                on: showDocuments,
+              },
+            ]}
+            onToggle={(key, on) => onSectionFlagsChange({ [key]: on })}
+          />
+        ) : null}
       </div>
 
       <EntityLinksSection
@@ -345,7 +350,8 @@ export function ProjectView({
             return (
               <li
                 key={tema.id}
-                className={`moc-tema ${temaStatusRowClass(tema.items)}`.trim()}
+                className={`moc-tema ${temaStatusRowClass(tema.items)} ${dropTarget === tema.id ? 'drop-target' : ''}`.trim()}
+                {...dropZone(tema.id, tema.id)}
               >
                 <div className="moc-tema-row">
                   <button
@@ -390,6 +396,8 @@ export function ProjectView({
                       <li key={item.id}>
                         <button
                           type="button"
+                          draggable
+                          onDragStart={(e) => dragItemInProject(e, item.id, project.id)}
                           onClick={() => onOpenItem(item.id)}
                         >
                           <StatusMark
@@ -417,7 +425,10 @@ export function ProjectView({
         </ul>
       </section>
 
-      <section className="moc-section">
+      <section
+        className={`moc-section ${dropTarget === 'quick' ? 'drop-target' : ''}`.trim()}
+        {...dropZone('quick', null)}
+      >
         <div className="section-head">
           <h2 className="section-head-title">
             <IconQuickItems className="kind-icon" />{tr('Quick Items')}</h2>
@@ -434,7 +445,12 @@ export function ProjectView({
           <ul className="moc-items flat">
             {sortedLooseItems.map((item) => (
               <li key={item.id}>
-                <button type="button" onClick={() => onOpenItem(item.id)}>
+                <button
+                  type="button"
+                  draggable
+                  onDragStart={(e) => dragItemInProject(e, item.id, project.id)}
+                  onClick={() => onOpenItem(item.id)}
+                >
                   <StatusMark
                     status={item.status}
                     toRelease={item.to_release}

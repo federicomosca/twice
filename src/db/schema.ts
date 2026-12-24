@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS temi (
 );
 
 CREATE TABLE IF NOT EXISTS items (
+  /** Manual position set by dragging; NULL = never moved. */
+  sort_order INTEGER,
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   tema_id TEXT REFERENCES temi(id) ON DELETE SET NULL,

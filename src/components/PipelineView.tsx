@@ -1,7 +1,12 @@
-import type { CSSProperties } from 'react'
-import type { Item, Tema, TreeAccount, TreeProject } from '../db/types'
+import { useState, type CSSProperties } from 'react'
+import type { Item, TreeAccount, TreeProject } from '../db/types'
 import { getWorkspaceEntityConfig, updateItem } from '../db/queries'
-import { visiblePipelineColumns, type PipelineColumn } from '../lib/pipelineColumns'
+import { acceptToStage, dragItemToStage, draggedItemId } from '../lib/dnd'
+import {
+  topicItemsToGo,
+  visiblePipelineColumns,
+  type PipelineColumn,
+} from '../lib/pipelineColumns'
 import { optionLabel } from '../lib/projectConfig'
 import { IconItem, IconTema } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
@@ -28,6 +33,8 @@ type Group = {
   temaId: string | null
   title: string
   context: string
+  /** Items still keeping the Topic open (0 for Quick Items). */
+  toGo: number
   items: Item[]
 }
 
@@ -38,10 +45,14 @@ type Collected = {
 function columnOf(item: Item): PipelineColumn {
   if (!item.stage || item.stage === 'sviluppo') return 'sviluppo'
   if (item.stage === 'collaudo') return 'collaudo'
+  if (item.stage === 'produzione') return 'produzione'
   return 'custom'
 }
 
-/** Done + flagged items that have not reached production, grouped by Tema. */
+/**
+ * Done + flagged items grouped by Tema. Those in production stay until their
+ * Topic is closed; a Quick Item has no Topic and leaves at once.
+ */
 function collect(
   tree: TreeAccount[],
   unassigned: TreeProject[],
@@ -49,6 +60,7 @@ function collect(
   const columns: Record<PipelineColumn, Group[]> = {
     sviluppo: [],
     collaudo: [],
+    produzione: [],
     custom: [],
   }
 
@@ -58,11 +70,12 @@ function collect(
     title: string,
     context: string,
     item: Item,
+    toGo: number,
   ) => {
     const key = `${temaId ?? `loose:${item.project_id}`}`
     let group = columns[col].find((g) => g.key === key)
     if (!group) {
-      group = { key, temaId, title, context, items: [] }
+      group = { key, temaId, title, context, toGo, items: [] }
       columns[col].push(group)
     }
     group.items.push(item)
@@ -70,15 +83,18 @@ function collect(
 
   const visit = (project: TreeProject, accountName: string) => {
     const context = accountName ? `${accountName} · ${project.name}` : project.name
-    const take = (item: Item, tema: Tema | null) => {
+    const take = (item: Item, tema: TreeProject['temi'][number] | null) => {
       if (item.status !== 'done' || !item.to_release) return
-      if (item.stage === 'produzione') return
+      const toGo = tema ? topicItemsToGo(tema.items) : 0
+      // Closed (or no Topic): nothing left to wait for.
+      if (item.stage === 'produzione' && toGo === 0) return
       add(
         columnOf(item),
         tema?.id ?? null,
         tema?.title ?? tr('Quick Items'),
         context,
         item,
+        toGo,
       )
     }
     for (const tema of project.temi) {
@@ -114,6 +130,16 @@ export function PipelineView({
   const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))
   const total = visible.reduce((n, c) => n + countIn(c), 0)
 
+  /** Column under the pointer while a component that can go there is dragged. */
+  const [dropCol, setDropCol] = useState<PipelineColumn | null>(null)
+
+  const dropOn = (itemId: string, stage: PipelineColumn) => {
+    if (stage !== 'collaudo' && stage !== 'produzione') return
+    // Status stays Done: only the stage moves.
+    updateItem(itemId, { stage })
+    onChanged()
+  }
+
   const promote = (item: Item) => {
     const next = NEXT_STAGE[item.stage ?? 'sviluppo']
     if (!next) return
@@ -135,7 +161,7 @@ export function PipelineView({
       </header>
 
       {total === 0 ? (
-        <p className="muted empty-hint">{tr('Nothing to promote. Mark an Item as ')}<strong>{tr('Release')}</strong>{tr(' and set it to Done: it will show up here until it reaches production.')}</p>
+        <p className="muted empty-hint">{tr('Nothing to promote. Mark an Item as ')}<strong>{tr('Release')}</strong>{tr(' and set it to Done: it will show up here.')}</p>
       ) : null}
 
       <div
@@ -146,7 +172,24 @@ export function PipelineView({
           const groups = columns[col]
           const heading = col === 'custom' ? tr('Custom') : stageLabel(col)
           return (
-            <section key={col} className="pipeline-col" data-stage={col}>
+            <section
+              key={col}
+              className={`pipeline-col ${dropCol === col ? 'drop-target' : ''}`.trim()}
+              data-stage={col}
+              onDragOver={(e) => {
+                if (acceptToStage(e, col)) setDropCol(col)
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                  setDropCol(null)
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDropCol(null)
+                const itemId = draggedItemId(e)
+                if (itemId) dropOn(itemId, col)
+              }}
+            >
               <header>
                 <h2>{heading}</h2>
                 <span className="muted small">{countIn(col)}</span>
@@ -158,24 +201,36 @@ export function PipelineView({
                 {groups.map((group) => (
                   <li key={`${col}:${group.key}`} className="pipeline-tema-group">
                     <div className="pipeline-tema-title">
-                      {group.temaId ? (
-                        <button
-                          type="button"
-                          className="linkish"
-                          onClick={() => onOpenTema(group.temaId!)}
-                        >
-                          <IconTema className="kind-icon" /> {group.title}
-                        </button>
-                      ) : (
-                        <span>{group.title}</span>
-                      )}
+                      <span className="pipeline-tema-name">
+                        {group.temaId ? (
+                          <button
+                            type="button"
+                            className="linkish"
+                            onClick={() => onOpenTema(group.temaId!)}
+                          >
+                            <IconTema className="kind-icon" /> {group.title}
+                          </button>
+                        ) : (
+                          <span>{group.title}</span>
+                        )}
+                      </span>
+                      {col === 'produzione' ? (
+                        <span className="pipeline-to-go">{tr('{0} to go', group.toGo)}</span>
+                      ) : null}
                       <span className="muted small"> {group.context}</span>
                     </div>
                     <ul className="pipeline-comp-list">
                       {group.items.map((item) => {
                         const next = NEXT_STAGE[item.stage ?? 'sviluppo']
                         return (
-                          <li key={item.id} className="pipeline-comp">
+                          <li
+                            key={item.id}
+                            className="pipeline-comp"
+                            draggable={Boolean(next)}
+                            onDragStart={(e) => {
+                              if (next) dragItemToStage(e, item.id, next)
+                            }}
+                          >
                             <button
                               type="button"
                               className="linkish pipeline-comp-open"

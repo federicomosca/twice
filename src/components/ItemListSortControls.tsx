@@ -32,7 +32,7 @@ export function ItemListSortControls({ value, onChange }: Props) {
           ))}
         </select>
       </label>
-      <label className="inline-field">
+      <label className="inline-field" hidden={value.field === 'manual'}>
         <span>{tr('Order')}</span>
         <select
           value={value.dir}

@@ -57,6 +57,8 @@ export type ItemSortable = Pick<
   end_at?: Item['end_at']
   /** Required for type-field sort on Tema/Project lists. */
   item_type?: Item['item_type']
+  /** Position given by dragging (manual sort). */
+  sort_order?: Item['sort_order']
 }
 
 const STATUS_RANK: Record<ItemStatus, number> = Object.fromEntries(
@@ -138,6 +140,8 @@ function fieldCompare(
       return (a.created_at || '').localeCompare(b.created_at || '')
     case 'modified':
       return (a.updated_at || '').localeCompare(b.updated_at || '')
+    case 'manual':
+      return 0 // handled by `compareItemsManual`
     case 'name':
       return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
   }
@@ -177,6 +181,32 @@ export function sortItemsByField<T extends ItemSortable>(
 }
 
 /**
+ * Manual order inside each status. Items never dragged follow the dragged
+ * ones, in the usual ranking.
+ */
+export function compareItemsManual(
+  a: ItemSortable,
+  b: ItemSortable,
+  stageA: TemaStage | null | undefined = null,
+  stageB: TemaStage | null | undefined = null,
+): number {
+  const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status]
+  if (byStatus !== 0) return byStatus
+  const orderA = a.sort_order ?? Number.MAX_SAFE_INTEGER
+  const orderB = b.sort_order ?? Number.MAX_SAFE_INTEGER
+  return orderA - orderB || compareItems(a, b, stageA, stageB)
+}
+
+/** `ids` with `id` moved to the place `targetId` holds. */
+export function moveInOrder(ids: string[], id: string, targetId: string): string[] {
+  const to = ids.indexOf(targetId)
+  if (to < 0 || !ids.includes(id)) return ids
+  const next = ids.filter((x) => x !== id)
+  next.splice(to, 0, id)
+  return next
+}
+
+/**
  * Tema/Project item lists: status uses the shared Pickup helper (`sortItems`).
  * Other fields keep the user single-field sort.
  */
@@ -186,6 +216,11 @@ export function sortListedItems<T extends ItemSortable>(
   dir: ItemListSortDir,
   getStage?: (item: T) => TemaStage | null | undefined,
 ): T[] {
+  if (field === 'manual') {
+    return [...items].sort((a, b) =>
+      compareItemsManual(a, b, getStage?.(a) ?? null, getStage?.(b) ?? null),
+    )
+  }
   if (field === 'status') {
     const sorted = sortItems(items, getStage)
     return dir === 'desc' ? sorted.reverse() : sorted
