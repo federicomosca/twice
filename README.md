@@ -2,7 +2,7 @@
 
 **Measure twice, cut once.** Twice is a light, local-first Windows app for people who work in IT: plan your projects, write everything down where you need it, and keep it all on your PC. It is free and it will stay free. No account, no cloud, no in-app agent. In English and Italian.
 
-[Website](https://www.dogsproject.it/twice/en/) · [Download](https://github.com/federicomosca/twice/releases/latest) · [What’s new](./CHANGELOG.md)
+[Website](https://www.twice-app.com/en/) · [Download](https://github.com/federicomosca/twice/releases/latest) · [What’s new](./CHANGELOG.md)
 
 - **Console:** nine buttons and keyboard shortcuts reach every page.
 - **Pickup, Pipeline, Progress:** open work, components still to release, and the state of each project.
