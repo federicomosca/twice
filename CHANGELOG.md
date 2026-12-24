@@ -6,6 +6,16 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.7.0 — 2026-12-24
+
+Every page always on, one automatic lock for the app, and you choose your working day.
+
+- **Added** Choose how long your working day lasts, in hours and minutes: in Settings, and for a single day when Twice asks when you arrived.
+- **Added** Choose after how long without a timer the taskbar flashes, from 1 to 60 minutes. It was 23 minutes; now it is 30 unless you change it.
+- **Improved** Every page is always on. The feature switches of each vault are gone, and pages you had turned off are back with their data.
+- **Improved** Automatic lock is set once, in Settings under Security, for every encrypted vault. It starts from the strictest of your vaults.
+- **Improved** The logo in the sidebar looks like the button it is.
+
 ## 2.6.2 — 2026-12-24
 
 The logo follows the theme, and the installer has the new look.
