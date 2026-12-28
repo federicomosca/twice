@@ -32,6 +32,7 @@ import {
   IconProject,
   IconQuickItems,
   IconTema,
+  IconArchive,
   IconTrash,
   IconTreeCollapsed,
   IconTreeExpanded,
@@ -64,7 +65,6 @@ type Props = {
   onCreateTema: () => void
   onCreateItem: (temaId: string | null) => void
   onDelete?: () => void
-  onExport: () => void
   onArchive?: () => void
   onUnarchive?: () => void
   onToggleHot?: () => void
@@ -117,7 +117,6 @@ export function ProjectView({
   onCreateTema,
   onCreateItem,
   onDelete,
-  onExport,
   onArchive,
   onUnarchive,
   onToggleHot,
@@ -226,13 +225,20 @@ export function ProjectView({
               onClick={onToggleHot}
             >{tr('HOT')}</button>
           ) : null}
-          <button type="button" className="ghost" onClick={onExport}>{tr('Export Markdown')}</button>
           {project.archived
             ? onUnarchive && (
                 <button type="button" className="ghost" onClick={onUnarchive}>{tr('Unarchive')}</button>
               )
             : onArchive && (
-                <button type="button" className="ghost" onClick={onArchive}>{tr('Archive')}</button>
+                <button
+                  type="button"
+                  className="ghost icon-action"
+                  title={tr('Archive')}
+                  aria-label={tr('Archive')}
+                  onClick={onArchive}
+                >
+                  <IconArchive className="kind-icon" />
+                </button>
               )}
           {onDelete ? (
             <button

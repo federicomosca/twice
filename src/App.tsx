@@ -111,7 +111,6 @@ import {
 } from './db/exportJson'
 import { PasswordDialog } from './components/PasswordDialog'
 import { VaultLock } from './components/VaultLock'
-import { downloadTextFile, exportProjectAsMarkdown } from './db/exportMarkdown'
 import { logActivity } from './db/timeAndActivity'
 import { startIdleTrackingNudge } from './lib/idleTrackingNudge'
 import { useIdleTaskbarFlash } from './hooks/useIdleTaskbarFlash'
@@ -2228,29 +2227,6 @@ const handleRenameWorkspace = useCallback(
                   ? { kind: 'account', id: projectBundle.account.id }
                   : { kind: 'projects' },
               })
-            }}
-            onExport={() => {
-              void (async () => {
-                try {
-                  const file = exportProjectAsMarkdown(
-                    projectBundle.project.id,
-                  )
-                  if (isDesktopApp()) {
-                    const path = await saveExportFile(
-                      file.filename,
-                      file.content,
-                    )
-                    showFlash(tr('Exported {0}', file.filename), path)
-                  } else {
-                    downloadTextFile(file.filename, file.content)
-                    showFlash(tr('Exported {0}', file.filename))
-                  }
-                } catch (err) {
-                  showFlash(
-                    err instanceof Error ? err.message : tr('Export failed'),
-                  )
-                }
-              })()
             }}
             onArchive={() => {
               setProjectArchived(projectBundle.project.id, true)

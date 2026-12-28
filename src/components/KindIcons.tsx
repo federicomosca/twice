@@ -58,6 +58,15 @@ export function IconAccount(props: IconProps) {
   )
 }
 
+/** Archive — box with a lid. */
+export function IconArchive(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M3.5 4.5h17v4h-17ZM5 8.5v11h14v-11M9.5 12.5h5" />
+    </Line>
+  )
+}
+
 /** Documents — paper clip. */
 export function IconDocument(props: IconProps) {
   return (

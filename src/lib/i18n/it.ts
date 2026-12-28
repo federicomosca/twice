@@ -366,7 +366,6 @@ export const IT: Record<string, string> = {
   'Priority 1': 'Priorità 1',
   'Unmark HOT': 'Togli HOT',
   'Mark HOT': 'Segna HOT',
-  'Export Markdown': 'Esporta Markdown',
   'Unarchive': 'Ripristina dall’archivio',
   'Tracked time': 'Tempo registrato',
   'Project account': 'Account del progetto',

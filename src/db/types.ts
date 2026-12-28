@@ -62,7 +62,7 @@ export type Project = {
   end_date: string | null
   /**
    * Legacy single repo URL — kept in sync with the first project URL link
-   * for Markdown export / older dumps.
+   * for older dumps.
    */
   gitlab_url: string | null
   /** “Hot” flag for schematic focus / sidebar Hot group. */
