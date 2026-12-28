@@ -49,7 +49,7 @@ export const PAGE_HELP = {
   notes: {
     question: 'Where do I write this down?',
     about: 'Today’s note is always open. Your other notes are listed below it.',
-    start: 'just type. **Save as Quick Note** keeps the text and gives you an empty page.',
+    start: 'just type. Press **New note** when something deserves a note of its own.',
     shortcut: 'notes',
   },
   books: {

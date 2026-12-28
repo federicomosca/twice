@@ -162,12 +162,11 @@ import {
   listPastDailyNotes,
   listTemiForProject,
   rollDailyNoteIfNeeded,
-  saveTodayDailyAsQuickNote,
   saveTodayDailyNoteBody,
   listTree,
   listUnassignedTreeProjects,
   markItemAsLesson,
-  markNoteAsLesson,
+  copyNoteToLesson,
   addItemRelation,
   moveItem,
   setItemOrder,
@@ -1925,15 +1924,6 @@ const handleRenameWorkspace = useCallback(
               navigate({ kind: 'note', id })
             }}
             onCreateNote={() => setDialog({ type: 'note', noteKind: 'quick' })}
-            onSaveAsQuickNote={() => {
-              const { quickNote, reason } = saveTodayDailyAsQuickNote()
-              refresh()
-              if (reason === 'empty' || !quickNote) {
-                showFlash(tr('Write something in today’s Daily Note first'))
-                return
-              }
-              showFlash(tr('Saved as Quick Note — fresh Daily Note ready'))
-            }}
           />
         )}
 
@@ -1959,19 +1949,20 @@ const handleRenameWorkspace = useCallback(
                 after: { kind: 'notes' },
               })
             }}
-            onMarkAsLesson={() => {
-              const note = getNote(selection.id)
-              if (!note || note.kind !== 'knowledge') return
-              const lesson = markNoteAsLesson(note)
-              refresh()
-              showFlash(tr('Page created — left Notes'))
-              setNoteFocusBody(false)
-              if (loadOpenOnCreatePref()) {
-                replaceNav({ kind: 'lesson', id: lesson.id })
-              } else {
-                replaceNav({ kind: 'notes' })
-              }
-            }}
+            onMarkAsLesson={
+              workspaceSettings.nav_learn
+                ? () => {
+                    const note = getNote(selection.id)
+                    if (!note) return
+                    const lesson = copyNoteToLesson(note)
+                    refresh()
+                    showFlash(tr('Page created — the note stays in Notes'))
+                    if (loadOpenOnCreatePref()) {
+                      navigate({ kind: 'lesson', id: lesson.id })
+                    }
+                  }
+                : undefined
+            }
             onChange={(patch) => {
               const current = getNote(selection.id)
               if (!current) return

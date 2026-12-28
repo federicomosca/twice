@@ -129,16 +129,7 @@ export function buildHits(
       id: `note:${note.id}`,
       kind: 'note',
       title: note.title || tr('Untitled note'),
-      subtitle:
-        note.kind === 'knowledge'
-          ? tr('Knowledge')
-          : note.kind === 'question'
-            ? tr('Question')
-            : note.kind === 'daily'
-              ? tr('Daily note')
-              : note.kind === 'quick'
-                ? tr('Quick note')
-                : tr('Notes'),
+      subtitle: tr('Notes'),
       selection: { kind: 'note', id: note.id },
     })
   }

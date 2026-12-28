@@ -4142,152 +4142,30 @@ textarea {
   padding-left: 0;
 }
 
-.daily-note-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0.15rem 0 0.55rem;
-}
-
-.notes-save-quick-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.daily-note-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .notes-list-top {
   display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  margin: 0.35rem 0 0.85rem;
-}
-
-.notes-list-toolbar {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem 0.75rem;
+  gap: 0.75rem;
+  margin: 1rem 0 0.75rem;
 }
 
-.notes-list-filters {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.notes-kind-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  align-self: center;
-  padding: 0.22rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.01em;
-}
-
-.notes-kind-filter .kind-icon {
-  width: 0.9rem;
-  height: 0.9rem;
-  opacity: 0.85;
-}
-
-.notes-kind-filter:hover {
-  color: var(--ink-soft);
-  background: var(--paper-2);
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
-}
-
-.notes-kind-filter.active {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: color-mix(in srgb, var(--accent) 9%, var(--paper-2));
-}
-
-.notes-kind-filter.active .kind-icon {
-  opacity: 1;
-}
-
-.notes-question-filter:hover {
-  border-color: color-mix(in srgb, #5b7c99 28%, var(--line));
-}
-
-.notes-question-filter.active {
-  color: #5b7c99;
-  border-color: color-mix(in srgb, #5b7c99 42%, var(--line));
-  background: color-mix(in srgb, #5b7c99 10%, var(--paper-2));
-}
-
-[data-theme='dark'] .notes-question-filter.active {
-  color: #8eabc4;
-  border-color: color-mix(in srgb, #8eabc4 42%, var(--line));
-  background: color-mix(in srgb, #8eabc4 12%, var(--paper-2));
-}
-
-.notes-quick-filter:hover,
-.notes-daily-filter:hover {
-  border-color: color-mix(in srgb, var(--muted) 35%, var(--line));
-}
-
-.notes-quick-filter.active,
-.notes-daily-filter.active {
-  color: var(--ink-soft);
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: color-mix(in srgb, var(--muted) 10%, var(--paper-2));
-}
-
-.notes-daily-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  text-align: left;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line-strong));
-  background: color-mix(in srgb, var(--accent) 10%, var(--paper-2));
-  border-radius: var(--radius);
-  color: var(--ink);
-}
-
-.notes-daily-btn .notes-list-index {
-  flex: 0 0 1.5rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
-  font-weight: 650;
-}
-
-.notes-daily-btn:hover {
-  background: color-mix(in srgb, var(--accent) 16%, var(--paper-2));
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-strong));
-}
-
-.notes-daily-btn .kind-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex: 0 0 auto;
-  color: var(--accent);
-  opacity: 1;
-}
-
-.notes-daily-btn-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.notes-daily-btn-label strong {
-  font-weight: 650;
-  font-size: 0.95rem;
+.notes-list-top input {
+  flex: 1 1 auto;
+  max-width: 20rem;
 }
 
 .notes-new-btn {
-  align-self: flex-start;
+  order: 1;
+  margin-left: auto;
   padding: 0.35rem 0.55rem;
 }
 
@@ -4333,108 +4211,14 @@ textarea {
   white-space: nowrap;
 }
 
-.notes-list-item.knowledge > button {
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.notes-list-item.knowledge > button:hover {
-  background: color-mix(in srgb, var(--accent) 12%, var(--paper-2));
-}
-
-.notes-list-item.question > button {
-  background: color-mix(in srgb, #5b7c99 8%, transparent);
-  border: 1px solid color-mix(in srgb, #5b7c99 20%, transparent);
-}
-
-.notes-list-item.question > button:hover {
-  background: color-mix(in srgb, #5b7c99 14%, var(--paper-2));
-}
-
-[data-theme='dark'] .notes-list-item.question > button {
-  background: color-mix(in srgb, #8eabc4 9%, transparent);
-  border: 1px solid color-mix(in srgb, #8eabc4 22%, transparent);
-}
-
-[data-theme='dark'] .notes-list-item.question > button:hover {
-  background: color-mix(in srgb, #8eabc4 15%, var(--paper-2));
-}
-
-.notes-list-item.daily > button,
-.notes-list-item.quick > button {
-  border: 1px solid transparent;
-}
-
-.notes-knowledge-badge,
-.notes-question-badge,
-.notes-daily-badge,
-.notes-quick-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-left: auto;
-  flex: 0 0 auto;
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  opacity: 0.9;
-}
-
-.notes-knowledge-badge {
-  color: var(--accent);
-}
-
-.notes-question-badge {
-  color: #5b7c99;
-}
-
-[data-theme='dark'] .notes-question-badge {
-  color: #8eabc4;
-}
-
-.notes-daily-badge {
-  color: var(--muted);
-}
-
-.notes-quick-badge {
-  color: var(--muted);
-}
-
-.notes-knowledge-badge .kind-icon,
-.notes-question-badge .kind-icon,
-.notes-daily-badge .kind-icon,
-.notes-quick-badge .kind-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
-.notes-knowledge-toggle,
-.notes-question-toggle,
 .notes-lesson-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
 }
-
-.notes-knowledge-toggle .kind-icon,
-.notes-question-toggle .kind-icon,
 .notes-lesson-toggle .kind-icon {
   width: 1rem;
   height: 1rem;
-}
-
-.notes-knowledge-toggle.active {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--paper-2));
-}
-
-.notes-question-toggle.active {
-  color: #5b7c99;
-  background: color-mix(in srgb, #5b7c99 12%, var(--paper-2));
-}
-
-[data-theme='dark'] .notes-question-toggle.active {
-  color: #8eabc4;
-  background: color-mix(in srgb, #8eabc4 14%, var(--paper-2));
 }
 
 /* Status icons in lists — SVG (same as sidebar IconItem) */
@@ -4564,8 +4348,6 @@ textarea.title-input {
   flex-wrap: wrap;
   gap: 0.28rem;
 }
-
-
 
 .item-type-option {
   display: inline-flex;

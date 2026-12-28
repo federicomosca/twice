@@ -26,7 +26,7 @@ import {
   isPickupSuspendedStatus,
   isTemaComplete,
 } from '../lib/itemStatus'
-import { formatLocalStamp, formatNoteTitleNow } from '../lib/formatDate'
+import { formatLocalStamp } from '../lib/formatDate'
 import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDates'
 import {
   canonicalItemStatuses,
@@ -2360,11 +2360,6 @@ function inferNoteKind(title: string, stored: SqlValue | undefined): NoteKind {
   return 'knowledge'
 }
 
-/** Base kind after clearing knowledge/question flags. */
-export function baseNoteKindForTitle(title: string): NoteKind {
-  return isCalendarDailyNoteTitle(title) ? 'daily' : 'quick'
-}
-
 function mapNote(r: Record<string, SqlValue>): Note {
   const title = String(r.title)
   return {
@@ -2587,33 +2582,6 @@ export function saveTodayDailyNoteBody(body: string): {
 }
 
 /**
- * Persist today’s Daily Note early as a Quick Note in the list, then open a
- * fresh Daily Note shell for the rest of the day (before end-of-day roll).
- * Empty dailies are not saved — returns reason `'empty'`.
- */
-export function saveTodayDailyAsQuickNote(): {
-  quickNote: Note | null
-  daily: Note
-  reason?: 'empty'
-} {
-  const day = todayLocalDay()
-  const existing = findDailyNoteForDay(day)
-  if (!existing || calendarDailyBodyEmpty(existing.body)) {
-    return {
-      quickNote: null,
-      daily: makeEphemeralDailyNote(day),
-      reason: 'empty',
-    }
-  }
-  // Leave the calendar shell titles free for a new Daily Note today.
-  const quickNote = updateNote(existing.id, {
-    title: formatNoteTitleNow(),
-    kind: 'quick',
-  })
-  return { quickNote, daily: makeEphemeralDailyNote(day) }
-}
-
-/**
  * End-of-day roll: if the local calendar day changed since last session,
  * keep a contentful previous Daily Note and open today’s editor shell
  * (ephemeral until typed). Empty shells are pruned, never listed.
@@ -2811,20 +2779,12 @@ export function markItemAsLesson(item: Item): Lesson {
   })
 }
 
-/**
- * Move a knowledge note into Learn: editable lesson copy, then remove
- * the note from Notes (same copy-to-Learn pattern as items, then leave Notes).
- */
-export function markNoteAsLesson(note: Note): Lesson {
-  if (note.kind !== 'knowledge') {
-    throw new Error(tr('Only knowledge notes can be marked as page'))
-  }
-  const lesson = createLesson({
+/** Copy a note into Books as an editable page. The note stays where it is. */
+export function copyNoteToLesson(note: Note): Lesson {
+  return createLesson({
     title: note.title,
     body: note.body,
   })
-  deleteNote(note.id)
-  return lesson
 }
 
 function mapOfficeDay(r: Record<string, SqlValue>): OfficeDay {

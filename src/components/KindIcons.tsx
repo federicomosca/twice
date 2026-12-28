@@ -245,16 +245,6 @@ export function IconCalendar(props: IconProps) {
   )
 }
 
-/** Daily note — page with a plus */
-export function IconDailyNote(props: IconProps) {
-  return (
-    <Line {...props}>
-      <path d="M7 3.5h7l4.5 4.5v11.5A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3.5Z" />
-      <path d="M14 3.5V8h4.5M12 11v6M9 14h6" />
-    </Line>
-  )
-}
-
 /** Vault switcher — two opposite arrows: swap. */
 export function IconWorkspace(props: IconProps) {
   return (
@@ -334,27 +324,6 @@ export function IconPage(props: IconProps) {
     <Line {...props}>
       <path d="M7 3.5h7l4.5 4.5v11.5A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 7 3.5Z" />
       <path d="M14 3.5V8h4.5M9 13h6M9 16.5h4" />
-    </Line>
-  )
-}
-
-/** Knowledge — bulb */
-export function IconKnowledge(props: IconProps) {
-  return (
-    <Line {...props}>
-      <path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2v1h5v-1c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3.5Z" />
-      <path d="M10 20.5h4" />
-    </Line>
-  )
-}
-
-/** Help — question mark */
-export function IconQuestion(props: IconProps) {
-  return (
-    <Line {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.4 9.5c.2-1.5 1.3-2.4 2.7-2.4 1.5 0 2.6 1 2.6 2.4 0 1.1-.6 1.7-1.5 2.3-.7.4-1.1.9-1.1 1.7" />
-      <path d="M12.1 16.9h.01" />
     </Line>
   )
 }
