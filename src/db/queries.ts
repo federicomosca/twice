@@ -3069,12 +3069,51 @@ function syncProjectGitlabUrlFromLinks(projectId: string): void {
   })
 }
 
+const LINK_SWITCH = {
+  url: { column: 'urls_on', flag: 'project_urls' },
+  path: { column: 'paths_on', flag: 'project_local_paths' },
+} as const
+
+/** Whether a Topic or an Item shows its URLs or Local paths: its own choice, else the project's. */
+export function linksOn(
+  kind: DocumentOwnerKind,
+  id: string,
+  linkKind: EntityLinkKind,
+): boolean {
+  const { column, flag } = LINK_SWITCH[linkKind]
+  const row = oneRow(
+    `SELECT project_id, ${column} AS own FROM ${ownerTable(kind)} WHERE id = :id`,
+    { ':id': id },
+  )
+  if (!row) return false
+  if (row.own != null) return Boolean(Number(row.own))
+  const project = getProject(String(row.project_id))
+  return project ? Boolean(getProjectConfig(project)[flag]) : true
+}
+
+export function setLinksOn(
+  kind: DocumentOwnerKind,
+  id: string,
+  linkKind: EntityLinkKind,
+  on: boolean,
+): void {
+  getDatabase().run(
+    `UPDATE ${ownerTable(kind)} SET ${LINK_SWITCH[linkKind].column} = :on WHERE id = :id`,
+    { ':on': on ? 1 : 0, ':id': id },
+  )
+  persistDatabase()
+}
+
 export function addEntityLink(
   ownerKind: EntityLinkOwnerKind,
   ownerId: string,
   linkKind: EntityLinkKind,
   value = '',
 ): EntityLink {
+  // What is added must also show, even where the section was turned off.
+  if (ownerKind !== 'project' && !linksOn(ownerKind, ownerId, linkKind)) {
+    setLinksOn(ownerKind, ownerId, linkKind, true)
+  }
   const db = getDatabase()
   const id = uuid()
   const created_at = nowIso()

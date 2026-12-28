@@ -102,7 +102,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
                 {conflict?.id === a.id ? (
                   <div className="shortcut-conflict small" role="alert">
                     <span>
-                      {formatCombo(conflict.combo)}{tr(' is already used by “')}{tr(SHORTCUT_ACTIONS.find((x) => x.id === conflict.other)?.label ?? '')}{tr('”. Swapping gives it ')}{formatCombo(bound[a.id])}{tr(' instead.')}</span>
+                      {formatCombo(conflict.combo)}{tr(' is already used by “')}{tr(SHORTCUT_ACTIONS.find((x) => x.id === conflict.other)?.label ?? '')}{tr('”. Swapping gives it ')}{formatCombo(bound[a.id]) || tr('None')}{tr(' instead.')}</span>
                     <button
                       type="button"
                       onClick={() => {

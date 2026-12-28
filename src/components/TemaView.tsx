@@ -1,5 +1,5 @@
 import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
-import { useState } from 'react'
+import { useState, useLayoutEffect, useRef } from 'react'
 import type { Account, Item, Project, Tema } from '../db/types'
 import { getProjectConfig, getWorkspaceEntityConfig } from '../db/queries'
 import {
@@ -22,6 +22,7 @@ import {
 import { linkSections } from '../db/linkSections'
 import { manualPagesCiting } from '../db/manual'
 import { EntityDocuments } from './EntityDocuments'
+import { EntityFeatures } from './EntityFeatures'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { CustomOptionRadios } from './CustomOptionRadios'
@@ -140,6 +141,25 @@ export function TemaView({
     setDropRow(null)
   }
 
+  // The list grows up to its sixth Item, then it scrolls.
+  const listRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const fit = () => {
+      const rows = list.querySelectorAll('button[draggable]')
+      list.style.maxHeight =
+        rows.length > 6
+          ? `${rows[5].getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop}px`
+          : ''
+    }
+    fit()
+    // Titles wrap differently when the width changes.
+    const resized = new ResizeObserver(() => requestAnimationFrame(fit))
+    resized.observe(list)
+    return () => resized.disconnect()
+  })
+
   const cited = manualPagesCiting(tema.id)
   return (
     <div className="pane tema-pane">
@@ -181,10 +201,6 @@ export function TemaView({
           ) : null}
         </div>
       </header>
-      <p className="tema-timestamps">
-        <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
-        <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
-      </p>
       <div className="tracked-row">
         {showTimeTrackingUi ? (
           <div
@@ -198,123 +214,221 @@ export function TemaView({
             </span>
           </div>
         ) : null}
-        <div className="tema-manual">
-          {cited.length > 0 ? (
-            <>
-              <span>{tr('Described in Knowledge:')}</span>
-              {cited.map((p) => (
-                <button key={p.id} type="button" className="manual-open" onClick={() => onOpenManual(p.id)}>
-                  <IconManual className="kind-icon" />{p.title}
-                </button>
-              ))}
-            </>
-          ) : (
-            <button type="button" className="manual-open" onClick={onAddToManual}>
-              <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
-          )}
-        </div>
       </div>
-      {showTimeTrackingUi ? (
-        <TimeTracker
-          subject={{ kind: 'tema', id: tema.id }}
-          onTimeChanged={onTimeChanged}
-        />
-      ) : null}
-      <section className="props" aria-label={tr('Properties')}>
-        <div className="props-head">
-          <span>{tr('Properties')}</span>
-        </div>
-        {temaCfg.dimensions.type ? (
-          <div
-            className="prop-row tema-type-row"
-            role="radiogroup"
-            aria-label={tr('Type')}
-          >
-            <div className="prop-key">{tr('type')}</div>
+      <EntityFeatures
+        ownerKind="tema"
+        ownerId={tema.id}
+        onChanged={onLinksChanged}
+        end={
+          <div className="tema-manual">
+            {cited.length > 0 ? (
+              <>
+                <span>{tr('Described in Knowledge:')}</span>
+                {cited.map((p) => (
+                  <button key={p.id} type="button" className="manual-open" onClick={() => onOpenManual(p.id)}>
+                    <IconManual className="kind-icon" />{p.title}
+                  </button>
+                ))}
+              </>
+            ) : (
+              <button type="button" className="manual-open" onClick={onAddToManual}>
+                <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
+            )}
+          </div>
+        }
+      />
+
+      <div className="props-split">
+        <section className="props" aria-label={tr('Properties')}>
+          <div className="props-head">
+            <span>{tr('Properties')}</span>
+          </div>
+          {temaCfg.dimensions.type ? (
+            <div
+              className="prop-row tema-type-row"
+              role="radiogroup"
+              aria-label={tr('Type')}
+            >
+              <div className="prop-key">{tr('type')}</div>
+              <div className="prop-val">
+                <CustomOptionRadios
+                  name={`tema-type-${tema.id}`}
+                  value={tema.tema_type === 'mixed' ? null : tema.tema_type}
+                  options={typeOpts}
+                  allowCustom={entity.tema_custom_type}
+                  onChange={(tema_type) => onChange({ tema_type })}
+                  iconFor={(id) => <TemaTypeIcon type={id} />}
+                />
+              </div>
+            </div>
+          ) : null}
+          <div className="prop-row tema-stage-row" role="group" aria-label={tr('Stage')}>
+            <div className="prop-key">{tr('stage')}</div>
             <div className="prop-val">
               <CustomOptionRadios
-                name={`tema-type-${tema.id}`}
-                value={tema.tema_type === 'mixed' ? null : tema.tema_type}
-                options={typeOpts}
-                allowCustom={entity.tema_custom_type}
-                onChange={(tema_type) => onChange({ tema_type })}
-                iconFor={(id) => <TemaTypeIcon type={id} />}
+                name={`tema-stage-${tema.id}`}
+                value={tema.stage}
+                options={stageOpts}
+                allowCustom={entity.tema_custom_stage}
+                onChange={(stage) => onChange({ stage })}
               />
             </div>
           </div>
-        ) : null}
-        <div className="prop-row tema-stage-row" role="group" aria-label={tr('Stage')}>
-          <div className="prop-key">{tr('stage')}</div>
-          <div className="prop-val">
-            <CustomOptionRadios
-              name={`tema-stage-${tema.id}`}
-              value={tema.stage}
-              options={stageOpts}
-              allowCustom={entity.tema_custom_stage}
-              onChange={(stage) => onChange({ stage })}
-            />
-          </div>
-        </div>
-        <TeamRows
-          kind="tema"
-          owner={tema}
-          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
-          onChanged={onLinksChanged}
-        />
-        {showTemaPriority ? (
-          <div
-            className="prop-row tema-priority-row"
-            role="group"
-            aria-label={tr('Priority')}
-          >
-            <div className="prop-key">{tr('priority')}</div>
-            <div className="prop-val">
-              {temaCfg.priorities.map((p) => (
-                <label key={p.value} className="check item-priority-option">
-                  <input
-                    type="radio"
-                    name={`tema-priority-${tema.id}`}
-                    checked={tema.priority === p.value}
-                    onChange={() => onChange({ priority: p.value })}
-                  />
-                  <PriorityMark
-                    className="priority-mark inline"
-                    size={14}
-                    level={p.value}
-                  />
-                  {optionLabel(p, String(p.value))}
-                </label>
-              ))}
+          <TeamRows
+            kind="tema"
+            owner={tema}
+            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+            onChanged={onLinksChanged}
+          />
+          {showTemaPriority ? (
+            <div
+              className="prop-row tema-priority-row"
+              role="group"
+              aria-label={tr('Priority')}
+            >
+              <div className="prop-key">{tr('priority')}</div>
+              <div className="prop-val">
+                {temaCfg.priorities.map((p) => (
+                  <label key={p.value} className="check item-priority-option">
+                    <input
+                      type="radio"
+                      name={`tema-priority-${tema.id}`}
+                      checked={tema.priority === p.value}
+                      onChange={() => onChange({ priority: p.value })}
+                    />
+                    <PriorityMark
+                      className="priority-mark inline"
+                      size={14}
+                      level={p.value}
+                    />
+                    {optionLabel(p, String(p.value))}
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
-        ) : null}
-        {entity.tema_due_dates ? (
-          <CalendarDateFields
-            startDate={tema.start_date}
-            endDate={tema.end_date}
-            dueAt={tema.due_at}
-            onDueChange={(due_at) => onChange({ due_at })}
+          ) : null}
+          {entity.tema_due_dates ? (
+            <CalendarDateFields
+              startDate={tema.start_date}
+              endDate={tema.end_date}
+              dueAt={tema.due_at}
+              onDueChange={(due_at) => onChange({ due_at })}
+            />
+          ) : null}
+        </section>
+        {showTimeTrackingUi ? (
+          <TimeTracker
+            subject={{ kind: 'tema', id: tema.id }}
+            logPopup
+            onTimeChanged={onTimeChanged}
           />
         ) : null}
-      </section>
-      <EntityLinksSection
-        // The Project's section switches apply to its Temi and Items too.
-        {...linkSections(project)}
-        ownerKind="tema"
-        ownerId={tema.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
-
-      <EntityDocuments
-        ownerKind="tema"
-        ownerId={tema.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
-
+      </div>
+      <div className="tema-items">
+        <div className="item-list-sort-bar">
+          <ItemListSortControls value={itemSort} onChange={onItemSortChange} />
+        </div>
+        <div className="tema-item-groups" ref={listRef}>
+          {groups.map((group) => {
+            const groupItems = sortListedItems(
+              items.filter((item) => item.status === group.status),
+              itemSort.field,
+              itemSort.dir,
+              () => tema.stage,
+            )
+            if (groupItems.length === 0 && group.status !== 'todo' && !dragging) {
+              return null
+            }
+            return (
+              <section
+                key={group.status}
+                className={`tema-item-group status-${group.status} ${dropStatus === group.status ? 'drop-target' : ''}`.trim()}
+                onDragOver={(e) => {
+                  if (acceptInProject(e, project.id))
+                    setDropStatus(dragged?.status === group.status ? null : group.status)
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                    setDropStatus(null)
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  endDrag()
+                  const itemId = draggedItemId(e)
+                  // An Item of another Topic (from the sidebar) keeps its status.
+                  if (items.some((i) => i.id === itemId))
+                    onItemStatusChange(itemId, group.status)
+                }}
+              >
+                <h2 className="tema-item-group-heading">
+                  {group.label}
+                  <span className="muted small">{groupItems.length}</span>
+                </h2>
+                <ul className="moc-items flat">
+                  {groupItems.map((item, index) => (
+                    <li
+                      key={item.id}
+                      className={
+                        dropRow === item.id && dragged
+                          ? groupItems.indexOf(dragged) < index
+                            ? 'drop-after'
+                            : 'drop-before'
+                          : undefined
+                      }
+                      onDragOver={(e) => {
+                        // Rows take the drop only to reorder their own group.
+                        if (dragged?.status !== group.status) return
+                        if (acceptInProject(e, project.id))
+                          setDropRow(dragged.id === item.id ? null : item.id)
+                      }}
+                      onDrop={(e) => {
+                        const itemId = draggedItemId(e)
+                        const ids = groupItems.map((i) => i.id)
+                        if (!ids.includes(itemId)) return
+                        e.preventDefault()
+                        e.stopPropagation()
+                        endDrag()
+                        if (itemId !== item.id)
+                          onItemReorder(moveInOrder(ids, itemId, item.id))
+                      }}
+                    >
+                      <button
+                        type="button"
+                        draggable
+                        onDragStart={(e) => {
+                          dragItemInProject(e, item.id, project.id)
+                          // Changing the page inside dragstart cancels the drag.
+                          window.setTimeout(() => setDraggingId(item.id))
+                        }}
+                        onDragEnd={endDrag}
+                        onClick={() => onOpenItem(item.id)}
+                      >
+                        <StatusMark
+                          status={item.status}
+                          toRelease={item.to_release}
+                          stage={item.stage}
+                        />
+                        {item.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })}
+        </div>
+        {/* Outside the scrolling list, so it is always at hand. */}
+        <ul className="moc-items flat tema-item-add">
+          <li>
+            <button
+              type="button"
+              className="add-inline add-action"
+              onClick={onCreateItem}
+            >
+              <IconPlus className="kind-icon" />{tr('Item')}</button>
+          </li>
+        </ul>
+      </div>
       <div className="body-field tema-notes-field">
         <button
           type="button"
@@ -346,108 +460,27 @@ export function TemaView({
           </div>
         ) : null}
       </div>
-      <div className="item-list-sort-bar">
-        <ItemListSortControls value={itemSort} onChange={onItemSortChange} />
-      </div>
-      <div className="tema-item-groups">
-        {groups.map((group) => {
-          const groupItems = sortListedItems(
-            items.filter((item) => item.status === group.status),
-            itemSort.field,
-            itemSort.dir,
-            () => tema.stage,
-          )
-          if (groupItems.length === 0 && group.status !== 'todo' && !dragging) {
-            return null
-          }
-          return (
-            <section
-              key={group.status}
-              className={`tema-item-group status-${group.status} ${dropStatus === group.status ? 'drop-target' : ''}`.trim()}
-              onDragOver={(e) => {
-                if (acceptInProject(e, project.id))
-                  setDropStatus(dragged?.status === group.status ? null : group.status)
-              }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-                  setDropStatus(null)
-              }}
-              onDrop={(e) => {
-                e.preventDefault()
-                endDrag()
-                const itemId = draggedItemId(e)
-                // An Item of another Topic (from the sidebar) keeps its status.
-                if (items.some((i) => i.id === itemId))
-                  onItemStatusChange(itemId, group.status)
-              }}
-            >
-              <h2 className="tema-item-group-heading">
-                {group.label}
-                <span className="muted small">{groupItems.length}</span>
-              </h2>
-              <ul className="moc-items flat">
-                {groupItems.map((item, index) => (
-                  <li
-                    key={item.id}
-                    className={
-                      dropRow === item.id && dragged
-                        ? groupItems.indexOf(dragged) < index
-                          ? 'drop-after'
-                          : 'drop-before'
-                        : undefined
-                    }
-                    onDragOver={(e) => {
-                      // Rows take the drop only to reorder their own group.
-                      if (dragged?.status !== group.status) return
-                      if (acceptInProject(e, project.id))
-                        setDropRow(dragged.id === item.id ? null : item.id)
-                    }}
-                    onDrop={(e) => {
-                      const itemId = draggedItemId(e)
-                      const ids = groupItems.map((i) => i.id)
-                      if (!ids.includes(itemId)) return
-                      e.preventDefault()
-                      e.stopPropagation()
-                      endDrag()
-                      if (itemId !== item.id)
-                        onItemReorder(moveInOrder(ids, itemId, item.id))
-                    }}
-                  >
-                    <button
-                      type="button"
-                      draggable
-                      onDragStart={(e) => {
-                        dragItemInProject(e, item.id, project.id)
-                        // Changing the page inside dragstart cancels the drag.
-                        window.setTimeout(() => setDraggingId(item.id))
-                      }}
-                      onDragEnd={endDrag}
-                      onClick={() => onOpenItem(item.id)}
-                    >
-                      <StatusMark
-                        status={item.status}
-                        toRelease={item.to_release}
-                        stage={item.stage}
-                      />
-                      {item.title}
-                    </button>
-                  </li>
-                ))}
-                {group.status === 'todo' ? (
-                  <li>
-                    <button
-                      type="button"
-                      className="add-inline add-action"
-                      onClick={onCreateItem}
-                    >
-                      <IconPlus className="kind-icon" />{tr('Item')}</button>
-                  </li>
-                ) : null}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
+      <EntityLinksSection
+        {...linkSections('tema', tema.id)}
+        ownerKind="tema"
+        ownerId={tema.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <EntityDocuments
+        ownerKind="tema"
+        ownerId={tema.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <p className="page-timestamps">
+        <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
+        <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
+      </p>
     </div>
   )
 }

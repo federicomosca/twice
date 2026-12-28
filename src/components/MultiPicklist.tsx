@@ -39,7 +39,12 @@ export function MultiPicklist<K extends string>({ label, options, onToggle }: Pr
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {picked.length ? picked.join(', ') : tr('— None —')} ▾
+        {picked.length
+          ? picked.map((name) => (
+              <span key={name} className="multi-picklist-pick">{name}</span>
+            ))
+          : tr('— None —')}{' '}
+        ▾
       </button>
       {open ? (
         <div className="multi-picklist-menu" role="group" aria-label={label}>

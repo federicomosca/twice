@@ -2,16 +2,20 @@ import { tr } from './i18n/tr'
 /** Keyboard shortcuts: defaults plus the user's own bindings (machine-local). */
 
 export const SHORTCUT_ACTIONS = [
-  { id: 'newTopic', label: 'New topic', keys: 'Alt+K', group: 'app' },
+  { id: 'newTopic', label: 'New topic', keys: 'Alt+T', group: 'app' },
   { id: 'newItem', label: 'New Item', keys: 'Alt+I', group: 'app' },
-  { id: 'newAccount', label: 'New account', keys: 'Alt+A', group: 'app' },
+  { id: 'newAccount', label: 'New account', keys: '', group: 'app' },
+  { id: 'home', label: 'Home', keys: 'Alt+W', group: 'app' },
+  { id: 'documents', label: 'Documents', keys: 'Alt+A', group: 'app' },
+  { id: 'portfolio', label: 'Portfolio', keys: 'Alt+F', group: 'app' },
+  { id: 'knowledge', label: 'Knowledge', keys: 'Alt+K', group: 'app' },
   { id: 'pickup', label: 'Pickup', keys: 'Alt+U', group: 'app' },
   { id: 'pipeline', label: 'Pipeline', keys: 'Alt+P', group: 'app' },
   { id: 'sal', label: 'Today’s Progress', keys: 'Alt+S', group: 'app' },
   { id: 'learn', label: 'Books', keys: 'Alt+L', group: 'app' },
   { id: 'notes', label: 'Notes', keys: 'Alt+N', group: 'app' },
   { id: 'calendar', label: 'Calendar', keys: 'Alt+D', group: 'app' },
-  { id: 'time', label: 'Time', keys: 'Alt+T', group: 'app' },
+  { id: 'time', label: 'Time', keys: 'Alt+H', group: 'app' },
   { id: 'goToTimer', label: 'Go to timer', keys: 'Alt+B', group: 'app' },
   { id: 'rename', label: 'Rename page', keys: 'Alt+R', group: 'app' },
   { id: 'quickSwitcher', label: 'Quick switcher', keys: 'Alt+E', group: 'app' },
@@ -77,8 +81,13 @@ function loadOverrides(): Partial<Record<ShortcutId, string>> {
 
 export function loadShortcuts(): Record<ShortcutId, string> {
   const overrides = loadOverrides()
+  const chosen = new Set(Object.values(overrides))
+  // A combination the user gave to an action wins over another's default.
   return Object.fromEntries(
-    SHORTCUT_ACTIONS.map((a) => [a.id, overrides[a.id] ?? a.keys]),
+    SHORTCUT_ACTIONS.map((a) => [
+      a.id,
+      overrides[a.id] ?? (chosen.has(a.keys) ? '' : a.keys),
+    ]),
   ) as Record<ShortcutId, string>
 }
 

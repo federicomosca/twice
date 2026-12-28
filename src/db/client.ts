@@ -1225,10 +1225,12 @@ function ensureEntityDocuments(database: Database): void {
       created_at TEXT NOT NULL
     )
   `)
-  // NULL = no choice of its own yet: see documentsOn in queries.ts.
+  // NULL = no choice of its own yet: see documentsOn and linksOn in queries.ts.
   for (const table of ['temi', 'items']) {
-    if (!tableHasColumn(database, table, 'documents_on')) {
-      database.run(`ALTER TABLE ${table} ADD COLUMN documents_on INTEGER`)
+    for (const column of ['documents_on', 'urls_on', 'paths_on']) {
+      if (!tableHasColumn(database, table, column)) {
+        database.run(`ALTER TABLE ${table} ADD COLUMN ${column} INTEGER`)
+      }
     }
   }
 }

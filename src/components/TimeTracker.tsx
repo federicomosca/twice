@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   createTimeEntry,
   deleteTimeEntry,
@@ -50,6 +51,8 @@ const TEMA_GROUP_KEY = '__tema__'
 type Props = {
   subject: TimeSubject
   onTimeChanged?: () => void
+  /** Show the log in a panel on the right, not under the counter. */
+  logPopup?: boolean
 }
 
 function parseEntryMs(iso: string): number {
@@ -68,9 +71,13 @@ function formatElapsed(ms: number): string {
   return `${pad(m)}:${pad(s)}`
 }
 
-export function TimeTracker({ subject, onTimeChanged }: Props) {
+export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
   const { t } = useI18n()
-  const [logOpen, setLogOpen] = useBoolPref(timeLogOpenPref)
+  const [logPinned, setLogPinned] = useBoolPref(timeLogOpenPref)
+  // A panel over the page does not stay open from one Topic to the next.
+  const [popupOpen, setPopupOpen] = useState(false)
+  const logOpen = logPopup ? popupOpen : logPinned
+  const setLogOpen = logPopup ? setPopupOpen : setLogPinned
   const [running, setRunning] = useState<TimeEntry | null>(null)
   const [session, setSession] = useState<TimerSession | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -108,6 +115,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
     setEditingId(null)
     setPendingDelete(null)
     setEditError(null)
+    setPopupOpen(false)
     reloadTimers()
   }, [subject.kind, subject.id])
 
@@ -390,8 +398,85 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
             )
   }
 
+  const showLog = (history.length > 0 || isAdding) && (logOpen || isAdding)
+  const closePopup = () => {
+    setPopupOpen(false)
+    cancelEdit()
+  }
+
+  useEffect(() => {
+    // Escape belongs to the confirmation while one is asked.
+    if (!logPopup || !showLog || pendingDelete) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePopup()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // The panel stays by the frame of the page, wherever the sidebar leaves it.
+  const sectionRef = useRef<HTMLElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const popup = popupRef.current
+    const pane = sectionRef.current?.closest('.pane')
+    if (!popup || !pane) return
+    const place = () => {
+      const beside = pane.getBoundingClientRect().right + 32
+      const widest = document.documentElement.clientWidth - popup.offsetWidth - 16
+      popup.style.left = `${Math.max(8, Math.min(beside, widest))}px`
+    }
+    place()
+    const resized = new ResizeObserver(() => requestAnimationFrame(place))
+    resized.observe(pane)
+    if (pane.parentElement) resized.observe(pane.parentElement)
+    window.addEventListener('resize', place)
+    return () => {
+      resized.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  })
+
+  const logList = (
+    <ul className="timer-history">
+      {isAdding ? (
+        <li key="new" className="editing">
+          {renderEditForm('new')}
+        </li>
+      ) : null}
+      {groups
+        ? groups.map((group) => {
+            const open = isGroupOpen(group)
+            return (
+              <li key={group.key} className="timer-group">
+                <button
+                  type="button"
+                  className="timer-group-head"
+                  aria-expanded={open}
+                  onClick={() => toggleGroup(group.key)}
+                >
+                  <span className="timer-group-caret" aria-hidden>
+                    {open ? '▾' : '▸'}
+                  </span>
+                  <span className="timer-group-title">{group.title}</span>
+                  <span className="timer-history-duration">
+                    {formatElapsed(group.totalMs)}
+                  </span>
+                </button>
+                {open ? (
+                  <ul className="timer-group-entries">
+                    {group.entries.map(renderEntry)}
+                  </ul>
+                ) : null}
+              </li>
+            )
+          })
+        : history.map(renderEntry)}
+    </ul>
+  )
+
   return (
-    <section className="timer-section" aria-label={t('timeTracker.title')}>
+    <section ref={sectionRef} className="timer-section" aria-label={t('timeTracker.title')}>
       <div className="props-head">
         <span>{t('timeTracker.title')}</span>
         {history.length > 0 ? (
@@ -401,7 +486,7 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
             onClick={() => setLogOpen(!logOpen)}
             aria-expanded={logOpen}
           >
-            {logOpen ? tr('Hide') : tr('Show')}{tr(' log (')}{history.length})
+            {logOpen ? tr('Hide') : tr('Show')}{tr(' log')}
           </button>
         ) : null}
       </div>
@@ -469,45 +554,21 @@ export function TimeTracker({ subject, onTimeChanged }: Props) {
           >{tr('Add entry')}</button>
         </div>
       </div>
-      {(history.length > 0 || isAdding) && (logOpen || isAdding) && (
-        <ul className="timer-history">
-          {isAdding ? (
-            <li key="new" className="editing">
-              {renderEditForm('new')}
-            </li>
-          ) : null}
-          {groups
-            ? groups.map((group) => {
-                const open = isGroupOpen(group)
-                return (
-                  <li key={group.key} className="timer-group">
-                    <button
-                      type="button"
-                      className="timer-group-head"
-                      aria-expanded={open}
-                      onClick={() => toggleGroup(group.key)}
-                    >
-                      <span className="timer-group-caret" aria-hidden>
-                        {open ? '▾' : '▸'}
-                      </span>
-                      <span className="timer-group-title">{group.title}</span>
-                      <span className="muted small">
-                        {group.entries.length}
-                      </span>
-                      <span className="timer-history-duration">
-                        {formatElapsed(group.totalMs)}
-                      </span>
-                    </button>
-                    {open ? (
-                      <ul className="timer-group-entries">
-                        {group.entries.map(renderEntry)}
-                      </ul>
-                    ) : null}
-                  </li>
-                )
-              })
-            : history.map(renderEntry)}
-        </ul>
+      {!showLog ? null : logPopup ? (
+        createPortal(
+          <div ref={popupRef} className="timer-popup" role="dialog" aria-label={t('timeTracker.title')}>
+            <div className="props-head">
+              <span>{t('timeTracker.title')}</span>
+              <button type="button" className="timer-log-toggle" onClick={closePopup}>
+                {tr('Hide')}
+              </button>
+            </div>
+            {logList}
+          </div>,
+          document.body,
+        )
+      ) : (
+        logList
       )}
       {pendingDelete ? (
         <ConfirmDialog

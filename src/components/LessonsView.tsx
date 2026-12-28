@@ -4,7 +4,7 @@ import type { Book, Item, Lesson } from '../db/types'
 import { UNTITLED_LESSON } from '../db/queries'
 import { ColorPicker } from './ColorPicker'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconPlus, IconTrash, IconManual } from './KindIcons'
+import { IconPlus, IconTrash, IconManual, IconItem } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
@@ -321,36 +321,40 @@ export function LessonEditorView({
         ) : null}
       </header>
 
-      {lesson.source_item_id ? (
-        <p className="lesson-source">
-          {sourceItem ? (
-            <button
-              type="button"
-              className="linkish"
-              onClick={() => onOpenSourceItem(lesson.source_item_id!)}
-            >{tr('Source item: ')}{sourceItem.title}
-            </button>
-          ) : (
-            <span className="muted small">{tr('Source Item no longer available')}</span>
-          )}
-        </p>
-      ) : null}
-
-      <label className="book-pick">
-        <span className="muted small">{tr('Book')}</span>
-        <select
-          value={lesson.book_id ?? ''}
-          onChange={(e) => onChange({ book_id: e.target.value || null })}
-          aria-label={tr('Book')}
-        >
-          <option value="">{tr('Loose pages')}</option>
-          {books.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="book-row">
+        <label className="book-pick">
+          <span className="muted small">{tr('Book')}</span>
+          <select
+            value={lesson.book_id ?? ''}
+            onChange={(e) => onChange({ book_id: e.target.value || null })}
+            aria-label={tr('Book')}
+          >
+            <option value="">{tr('Loose pages')}</option>
+            {books.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        {lesson.source_item_id ? (
+          <p className="lesson-source">
+            {sourceItem ? (
+              <button
+                type="button"
+                className="manual-open lesson-source-open"
+                onClick={() => onOpenSourceItem(lesson.source_item_id!)}
+              >
+                <IconItem className="kind-icon" />
+                <span className="lesson-source-label">{tr('Source item: ')}</span>
+                {sourceItem.title}
+              </button>
+            ) : (
+              <span className="muted small">{tr('Source Item no longer available')}</span>
+            )}
+          </p>
+        ) : null}
+      </div>
 
       <label className="body-field">
         <span>{tr('Notes')}</span>

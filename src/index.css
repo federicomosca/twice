@@ -1485,6 +1485,37 @@ button.schematic-tema-heading.schematic-tema-link:hover {
   margin: 0.15rem 0 0.85rem;
 }
 
+/* A page of Books: the way back to the Item it comes from. */
+/* The book on the left, the source Item at the end of the same row. */
+.book-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.85rem;
+}
+
+.book-row > .book-pick,
+.book-row > .lesson-source {
+  margin: 0;
+}
+
+.book-row > .lesson-source {
+  margin-left: auto;
+}
+
+.lesson-source-open {
+  text-align: left;
+}
+
+.lesson-source-label {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 .toolbar-actions {
   display: flex;
   align-items: center;
@@ -4112,7 +4143,160 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* The Items sit above the time tracker: room around them. */
+.tema-items {
+  margin: 0.75rem 0;
+  padding: 0 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tema-items .item-list-sort-bar {
+  margin: 0 -0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.tema-items .tema-item-add {
+  margin-top: 0.4rem;
+  padding-left: 0;
+}
+
+/* Properties, with the time tracker in a small box beside them. */
+.props-split {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin: 0.85rem 0 0.6rem;
+}
+
+.props-split > .props {
+  flex: 1 1 26rem;
+  min-width: 0;
+  margin: 0;
+}
+
+/* As tall as the Properties: its own content, a long log too, does not count. */
+.props-split > .timer-section {
+  flex: 0 1 17rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  contain: size;
+}
+
+/* On a line of its own, in a narrow window, it takes its natural height. */
+@container (max-width: 43.75rem) {
+  .props-split > .timer-section {
+    flex-basis: 100%;
+    contain: none;
+  }
+}
+
+/* Item: the artifact in a small box of their own, over the tracker. */
+.props-split > .props-side {
+  flex: 0 1 17rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  contain: size;
+}
+
+.props-side > .props-mini {
+  margin: 0;
+  overflow: visible;
+}
+
+.props-side .props-mini .prop-row {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+}
+
+/* The tag field takes the width of the small box, not its own. */
+.props-side .props-mini .artifact-tag-input {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.props-side .props-mini .artifact-tag-input input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+/* A little more room in the artifact box; the tracker gets what is left. */
+.props-side .props-mini .prop-row.prop-row {
+  padding: 0.65rem 0.85rem;
+}
+
+.props-side .timer-row.timer-row {
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+}
+
+.props-side > .timer-section {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@container (max-width: 43.75rem) {
+  .props-split > .props-side {
+    flex-basis: 100%;
+    contain: none;
+  }
+}
+
+.props-split .timer-row {
+  flex: 1;
+  align-content: center;
+  justify-content: center;
+}
+
+/* The log of that box, in a panel on the right of the window. */
+.timer-popup {
+  position: fixed;
+  top: 5rem;
+  z-index: 15; /* under the dialogs */
+  width: min(24rem, calc(100vw - 3rem));
+  max-height: calc(100vh - 10rem);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.timer-popup .timer-history {
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 0;
+}
+
+/* In the small box the button already carries the record sign. */
+.props-split .timer-glyph {
+  display: none;
+}
+
+.props-split .timer-controls {
+  width: 100%;
+  margin-left: 0;
+  justify-content: center;
+}
+
 .tema-item-groups {
+  overflow-y: auto;
+  /* Room for the outline of a drop target, not cut by the scrolling. */
+  padding: 2px;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
@@ -4698,14 +4882,19 @@ button.pane-crumb:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.tema-timestamps {
+/* Created and updated, at the bottom of Topic and Item. */
+.page-timestamps {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem 1.1rem;
-  margin: 0.15rem 0 0.55rem;
+  margin: 1.1rem 0 0;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  font-weight: 600;
   color: var(--muted);
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .tema-tracked-tile {
@@ -7228,6 +7417,37 @@ button.due-time-toggle.on {
   flex: 0 0 auto;
 }
 
+.meta-row > .tema-manual {
+  margin-left: auto;
+}
+
+/* As visible as the Knowledge button, in the label style. */
+.props-side .props-mini .item-release-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.props-mini .item-release .toggle-btn {
+  width: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-color: var(--accent);
+  border-radius: var(--radius);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.props-mini .item-release .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
 /* Item status and Release: a slightly shorter button */
 .item-status-row .toggle-btn,
 .item-release .toggle-btn {
@@ -7955,6 +8175,20 @@ button.due-time-toggle.on {
 
 .multi-picklist {
   position: relative;
+}
+
+/* Each option turned on, outlined. */
+.multi-picklist-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.multi-picklist-pick {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 0.4rem;
 }
 
 .multi-picklist-menu {

@@ -102,3 +102,19 @@ test('a loose document moves where it is linked, turning Documents on there', ()
     ['item', 'project', 'tema'],
   )
 })
+
+test('URLs and Local paths follow the project until a Topic or an Item chooses', () => {
+  const { project, tema, item } = tree('P')
+  assert.equal(q.linksOn('item', item.id, 'path'), true)
+  q.updateProjectSectionFlags(project.id, { project_local_paths: false })
+  assert.equal(q.linksOn('tema', tema.id, 'path'), false)
+  assert.equal(q.linksOn('tema', tema.id, 'url'), true)
+
+  q.setLinksOn('item', item.id, 'url', false)
+  assert.equal(q.linksOn('item', item.id, 'url'), false)
+  assert.equal(q.linksOn('tema', tema.id, 'url'), true)
+
+  // Adding one turns its section back on.
+  q.addEntityLink('item', item.id, 'url', 'https://example.com')
+  assert.equal(q.linksOn('item', item.id, 'url'), true)
+})

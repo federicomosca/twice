@@ -37,7 +37,15 @@ type Options = {
   onQuickNote?: () => void
   /** Open Calendar (Tema due dates) — Alt+D. */
   onCalendar?: () => void
-  /** Open Time dashboard — Alt+T. */
+  /** Open Home — Alt+W. */
+  onHome?: () => void
+  /** Open Documents — Alt+A. */
+  onDocuments?: () => void
+  /** Open Portfolio (Projects / Accounts) — Alt+F. */
+  onPortfolio?: () => void
+  /** Open the Knowledge of a project — Alt+K. */
+  onKnowledge?: (projectId: string) => void
+  /** Open Time dashboard — Alt+H. */
   onTime?: () => void
   /** Open what the timer is tracking — Alt+B. */
   onGoToTimer?: () => void
@@ -80,6 +88,10 @@ export function useAppShortcuts({
   onLessons,
   onQuickNote,
   onCalendar,
+  onHome,
+  onDocuments,
+  onPortfolio,
+  onKnowledge,
   onTime,
   onGoToTimer,
   onPickup,
@@ -122,7 +134,7 @@ export function useAppShortcuts({
       if (dialogOpen) return
       // The editor's own shortcuts are handled by the editor.
       if (
-        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time', 'goToTimer', 'rename', 'pipeline'].includes(action)
+        !['newTopic', 'newItem', 'newAccount', 'pickup', 'sal', 'learn', 'notes', 'calendar', 'time', 'goToTimer', 'rename', 'pipeline', 'home', 'documents', 'portfolio', 'knowledge'].includes(action)
       ) {
         return
       }
@@ -159,6 +171,33 @@ export function useAppShortcuts({
 
       if (action === 'calendar') {
         onCalendar?.()
+        return
+      }
+
+      if (action === 'home') {
+        onHome?.()
+        return
+      }
+
+      if (action === 'documents') {
+        onDocuments?.()
+        return
+      }
+
+      if (action === 'portfolio') {
+        onPortfolio?.()
+        return
+      }
+
+      if (action === 'knowledge') {
+        // Already there: keep the area being read.
+        if (selection.kind === 'manual') return
+        const projectId = resolveProjectId(selection)
+        if (!projectId) {
+          onFlash?.(tr('Open a project to see its Knowledge ({0}).', shortcutLabel('knowledge')))
+          return
+        }
+        onKnowledge?.(projectId)
         return
       }
 
@@ -227,6 +266,10 @@ export function useAppShortcuts({
     onLessons,
     onQuickNote,
     onCalendar,
+    onHome,
+    onDocuments,
+    onPortfolio,
+    onKnowledge,
     onTime,
     onGoToTimer,
     onPickup,

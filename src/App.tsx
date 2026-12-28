@@ -1343,6 +1343,11 @@ const handleRenameWorkspace = useCallback(
     onCalendar: workspaceSettings.nav_calendar
       ? () => navigate({ kind: 'calendar' })
       : undefined,
+    onHome: () => navigate({ kind: 'home' }),
+    onDocuments: () => navigate({ kind: 'documents' }),
+    onPortfolio: () =>
+      navigate({ kind: showAccountsNav ? projectsView : 'projects' }),
+    onKnowledge: (id) => navigate({ kind: 'manual', id }),
     onTime: showTimeNav ? () => navigate({ kind: 'timeline' }) : undefined,
     onGoToTimer: workspaceSettings.show_time_tracking
       ? () => {

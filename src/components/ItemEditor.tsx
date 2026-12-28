@@ -18,9 +18,10 @@ import { optionLabel } from '../lib/projectConfig'
 import { projectConfigFromEntity } from '../lib/workspaceEntityConfig'
 import { linkSections } from '../db/linkSections'
 import { EntityDocuments } from './EntityDocuments'
+import { EntityFeatures } from './EntityFeatures'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemRelationsSection } from './ItemRelationsSection'
-import { IconBook, IconItem, IconTrash } from './KindIcons'
+import { IconBook, IconItem, IconPipeline, IconTrash } from './KindIcons'
 import { ItemTypeIcon } from './ItemTypeTag'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
@@ -128,6 +129,13 @@ export function ItemEditor({
     else onBackToProject()
   }
 
+  const flagToRelease = (tag: string | null) => {
+    const artifact = parseCrmArtifact(tag ?? '')
+    if (!artifact) return
+    onChange({ crm_artifact: artifact, to_release: true })
+    setReleasePromptOpen(false)
+  }
+
   return (
     <div className="pane item-pane">
       <header className="pane-header">
@@ -227,195 +235,191 @@ export function ItemEditor({
         </p>
       ) : null}
 
-      <section className="props" aria-label={tr('Properties')}>
-        <div className="props-head">
-          <span>{tr('Properties')}</span>
-        </div>
+      <EntityFeatures
+        ownerKind="item"
+        ownerId={item.id}
+        onChanged={onLinksChanged}
+      />
 
-        <div className="prop-row">
-          <div className="prop-key">{tr('topic')}</div>
-          <div className="prop-val">
-            <select
-              value={item.tema_id ?? ''}
-              onChange={(e) =>
-                onChange({ tema_id: e.target.value ? e.target.value : null })
-              }
-            >
-              <option value="">{tr('— Quick Item —')}</option>
-              {temi.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
+      <div className="props-split">
+        <section className="props" aria-label={tr('Properties')}>
+          <div className="props-head">
+            <span>{tr('Properties')}</span>
           </div>
-        </div>
 
-        <div className="prop-row item-status-row" role="group" aria-label={tr('Status')}>
-          <div className="prop-key">{tr('status')}</div>
-          <div className="prop-val">
-            {showStatus
-              ? statusOptions.map((s) => (
-                  <ToggleButton
-                    key={s.value}
-                    pressed={item.status === s.value}
-                    // One status is always on: pressing it again changes nothing.
-                    onChange={(on) => {
-                      if (on) onChange({ status: s.value })
-                    }}
-                  >
-                    {s.label}
-                  </ToggleButton>
-                ))
-              : null}
+          <div className="prop-row">
+            <div className="prop-key">{tr('topic')}</div>
+            <div className="prop-val">
+              <select
+                value={item.tema_id ?? ''}
+                onChange={(e) =>
+                  onChange({ tema_id: e.target.value ? e.target.value : null })
+                }
+              >
+                <option value="">{tr('— Quick Item —')}</option>
+                {temi.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
 
-        {showType ? (
-          <div className="prop-row" role="radiogroup" aria-label={tr('Type')}>
-            <div className="prop-key">{tr('type')}</div>
+          <div className="prop-row item-status-row" role="group" aria-label={tr('Status')}>
+            <div className="prop-key">{tr('status')}</div>
+            <div className="prop-val">
+              {showStatus
+                ? statusOptions.map((s) => (
+                    <ToggleButton
+                      key={s.value}
+                      pressed={item.status === s.value}
+                      // One status is always on: pressing it again changes nothing.
+                      onChange={(on) => {
+                        if (on) onChange({ status: s.value })
+                      }}
+                    >
+                      {s.label}
+                    </ToggleButton>
+                  ))
+                : null}
+            </div>
+          </div>
+
+          {showType ? (
+            <div className="prop-row" role="radiogroup" aria-label={tr('Type')}>
+              <div className="prop-key">{tr('type')}</div>
+              <div className="prop-val">
+                <CustomOptionRadios
+                  name={`item-type-${item.id}`}
+                  value={item.item_type}
+                  options={typeOptions}
+                  allowCustom={customTypeAllowed}
+                  onChange={(item_type) => onChange({ item_type })}
+                  iconFor={(id) => <ItemTypeIcon type={id} />}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          <div
+            className="prop-row item-stage-row"
+            role="radiogroup"
+            aria-label={tr('Stage')}
+          >
+            <div className="prop-key">{tr('stage')}</div>
             <div className="prop-val">
               <CustomOptionRadios
-                name={`item-type-${item.id}`}
-                value={item.item_type}
-                options={typeOptions}
-                allowCustom={customTypeAllowed}
-                onChange={(item_type) => onChange({ item_type })}
-                iconFor={(id) => <ItemTypeIcon type={id} />}
+                name={`item-stage-${item.id}`}
+                value={item.stage}
+                options={stageOptions}
+                allowCustom={customStageAllowed}
+                onChange={(stage) => onChange({ stage })}
               />
             </div>
           </div>
-        ) : null}
 
-        <div
-          className="prop-row item-stage-row"
-          role="radiogroup"
-          aria-label={tr('Stage')}
-        >
-          <div className="prop-key">{tr('stage')}</div>
-          <div className="prop-val">
-            <CustomOptionRadios
-              name={`item-stage-${item.id}`}
-              value={item.stage}
-              options={stageOptions}
-              allowCustom={customStageAllowed}
-              onChange={(stage) => onChange({ stage })}
+          <TeamRows
+            kind="item"
+            owner={item}
+            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+            onChanged={onLinksChanged}
+          />
+
+          {showPriority ? (
+            <div
+              className="prop-row"
+              role="radiogroup"
+              aria-label={tr('Priority')}
+            >
+              <div className="prop-key">{tr('priority')}</div>
+              <div className="prop-val">
+                {(config.priorities.length > 0
+                  ? config.priorities
+                  : ITEM_PRIORITIES.map((p) => ({
+                      value: p.value,
+                      label_en: p.label,
+                      label_it: p.label,
+                    }))
+                ).map((p) => (
+                  <label key={p.value} className="check item-priority-option">
+                    <input
+                      type="radio"
+                      name={`item-priority-${item.id}`}
+                      checked={item.priority === p.value}
+                      onChange={() => onChange({ priority: p.value })}
+                    />
+                    <PriorityMark
+                      className="priority-mark inline"
+                      size={14}
+                      level={p.value}
+                    />
+                    {optionLabel(p, String(p.value))}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <CalendarDateFields
+            startDate={item.start_date}
+            endDate={item.end_date}
+            dueAt={item.due_at}
+            dueMax={parentTema?.due_at}
+            onDueChange={(due_at) => onChange({ due_at })}
+          />
+        </section>
+        <div className="props-side">
+          <section className="props props-mini" aria-label={tr('Artifact')}>
+            <div className="prop-row item-crm-artifact-row">
+                <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>{tr('artifact')}</label>
+                <div className="prop-val">
+                  <ArtifactTagInput
+                    // Remount when the value is set from outside (release prompt),
+                    // otherwise the field keeps showing its empty edit state.
+                    key={`${item.id}:${item.crm_artifact ?? ''}`}
+                    id={`item-crm-artifact-${item.id}`}
+                    value={item.crm_artifact}
+                    tags={listArtifactTags()}
+                    onChange={(next) =>
+                      onChange({ crm_artifact: parseCrmArtifact(next ?? '') })
+                    }
+                    onRemember={rememberArtifactTag}
+                  />
+                </div>
+              </div>
+            <div className="prop-row item-release-row">
+              {/* A flag of its own: it stays on whatever the status. */}
+              <span className="item-release">
+                <ToggleButton
+                  id={`item-to-release-${item.id}`}
+                  pressed={item.to_release}
+                  onChange={(on) => {
+                    if (!on) {
+                      onChange({ to_release: false })
+                    } else if (item.crm_artifact?.trim()) {
+                      onChange({ to_release: true })
+                    } else {
+                      // Needs a component name (artifact) before it can be released.
+                      setReleaseDraft(null)
+                      setReleasePromptOpen(true)
+                    }
+                  }}
+                ><IconPipeline className="kind-icon" />{tr('Release artifact')}</ToggleButton>
+              </span>
+            </div>
+          </section>
+          {showTimeTrackingUi ? (
+            <TimeTracker
+              subject={{ kind: 'item', id: item.id }}
+              logPopup
+              onTimeChanged={onTimeChanged}
             />
-          </div>
+          ) : null}
         </div>
 
-        <div className="prop-row item-crm-artifact-row">
-            <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>{tr('artifact')}</label>
-            <div className="prop-val">
-              <ArtifactTagInput
-                // Remount when the value is set from outside (release prompt),
-                // otherwise the field keeps showing its empty edit state.
-                key={`${item.id}:${item.crm_artifact ?? ''}`}
-                id={`item-crm-artifact-${item.id}`}
-                value={item.crm_artifact}
-                tags={listArtifactTags()}
-                onChange={(next) =>
-                  onChange({ crm_artifact: parseCrmArtifact(next ?? '') })
-                }
-                onRemember={rememberArtifactTag}
-              />
-            {/* A flag of its own: it stays on whatever the status. */}
-            <span className="item-release">
-              <ToggleButton
-                id={`item-to-release-${item.id}`}
-                pressed={item.to_release}
-                onChange={(on) => {
-                  if (!on) {
-                    onChange({ to_release: false })
-                  } else if (item.crm_artifact?.trim()) {
-                    onChange({ to_release: true })
-                  } else {
-                    // Needs a component name (artifact) before it can be released.
-                    setReleaseDraft(null)
-                    setReleasePromptOpen(true)
-                  }
-                }}
-              >{tr('Release')}</ToggleButton>
-            </span>
-            </div>
-          </div>
 
-        <TeamRows
-          kind="item"
-          owner={item}
-          onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
-          onChanged={onLinksChanged}
-        />
-
-        {showPriority ? (
-          <div
-            className="prop-row"
-            role="radiogroup"
-            aria-label={tr('Priority')}
-          >
-            <div className="prop-key">{tr('priority')}</div>
-            <div className="prop-val">
-              {(config.priorities.length > 0
-                ? config.priorities
-                : ITEM_PRIORITIES.map((p) => ({
-                    value: p.value,
-                    label_en: p.label,
-                    label_it: p.label,
-                  }))
-              ).map((p) => (
-                <label key={p.value} className="check item-priority-option">
-                  <input
-                    type="radio"
-                    name={`item-priority-${item.id}`}
-                    checked={item.priority === p.value}
-                    onChange={() => onChange({ priority: p.value })}
-                  />
-                  <PriorityMark
-                    className="priority-mark inline"
-                    size={14}
-                    level={p.value}
-                  />
-                  {optionLabel(p, String(p.value))}
-                </label>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        <CalendarDateFields
-          startDate={item.start_date}
-          endDate={item.end_date}
-          dueAt={item.due_at}
-          dueMax={parentTema?.due_at}
-          onDueChange={(due_at) => onChange({ due_at })}
-        />
-      </section>
-
-      {showTimeTrackingUi ? (
-        <TimeTracker
-          subject={{ kind: 'item', id: item.id }}
-          onTimeChanged={onTimeChanged}
-        />
-      ) : null}
-
-      <EntityLinksSection
-        // The Project's section switches apply to its Temi and Items too.
-        {...linkSections(project)}
-        ownerKind="item"
-        ownerId={item.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
-
-      <EntityDocuments
-        ownerKind="item"
-        ownerId={item.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
-
+      </div>
       {onOpenItem && onCreateRelatedItem ? (
         <ItemRelationsSection
           item={item}
@@ -438,10 +442,27 @@ export function ItemEditor({
         />
       </label>
 
-      <footer className="editor-meta">
+      <EntityLinksSection
+        {...linkSections('item', item.id)}
+        ownerKind="item"
+        ownerId={item.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <EntityDocuments
+        ownerKind="item"
+        ownerId={item.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <p className="page-timestamps">
         <span>{tr('created ')}{formatDateTime(item.created_at)}</span>
         <span>{tr('updated ')}{formatDateTime(item.updated_at)}</span>
-      </footer>
+      </p>
 
       {releasePromptOpen ? (
         <PromptDialog
@@ -450,12 +471,7 @@ export function ItemEditor({
           confirmLabel={tr('Flag to release')}
           canConfirm={Boolean(releaseDraft?.trim())}
           onCancel={() => setReleasePromptOpen(false)}
-          onConfirm={() => {
-            const artifact = parseCrmArtifact(releaseDraft ?? '')
-            if (!artifact) return
-            onChange({ crm_artifact: artifact, to_release: true })
-            setReleasePromptOpen(false)
-          }}
+          onConfirm={() => flagToRelease(releaseDraft)}
         >
           <ArtifactTagInput
             id={`item-release-artifact-${item.id}`}
@@ -463,6 +479,7 @@ export function ItemEditor({
             tags={listArtifactTags()}
             onChange={setReleaseDraft}
             onRemember={rememberArtifactTag}
+            onEnter={flagToRelease}
           />
         </PromptDialog>
       ) : null}

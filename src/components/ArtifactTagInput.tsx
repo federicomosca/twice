@@ -7,6 +7,8 @@ type Props = {
   tags: string[]
   onChange: (next: string | null) => void
   onRemember: (tag: string) => void
+  /** Enter on a typed tag, after it is committed: lets a dialog go on. */
+  onEnter?: (tag: string) => void
 }
 
 /** Free-text artifact tag: type, Enter to confirm, shown as a chip. */
@@ -16,6 +18,7 @@ export function ArtifactTagInput({
   tags,
   onChange,
   onRemember,
+  onEnter,
 }: Props) {
   const committed = value?.trim() || ''
   const [editing, setEditing] = useState(!committed)
@@ -88,6 +91,7 @@ export function ArtifactTagInput({
           if (e.key === 'Enter') {
             e.preventDefault()
             commit(draft)
+            if (draft.trim()) onEnter?.(draft)
           }
           if (e.key === 'Escape') {
             e.preventDefault()

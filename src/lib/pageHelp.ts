@@ -25,7 +25,7 @@ export const PAGE_HELP = {
     question: 'What is still to be released?',
     about: 'Finished components on their way to production. A Topic leaves the last column when all its Items are done and released.',
     start:
-      'on an Item turn on **Release**, name the component and mark the Item **Done**. It will show up here.',
+      'on an Item turn on **Release artifact**, name the component and mark the Item **Done**. It will show up here.',
     shortcut: 'pipeline',
   },
   progress: {
@@ -62,21 +62,25 @@ export const PAGE_HELP = {
     question: 'What does this software do today?',
     about: 'The Knowledge of a project: one page per area, with links to the Topics behind it.',
     start: 'create an area, or write a few lines when a Topic closes. Type [[ to link a Topic.',
+    shortcut: 'knowledge',
   },
   documents: {
     question: 'Where did I put that file?',
     about: 'Every document you imported, linked to your work or not.',
     start: 'press **Import** or drop a file here. You can link it to a project, Topic, Item or note later.',
+    shortcut: 'documents',
   },
   accounts: {
     question: 'Who do I work for?',
     about: 'Your clients. Each account holds its own projects.',
     start: 'create an account with the name of a client, then add a project to it.',
+    shortcut: 'portfolio',
   },
   projects: {
     question: 'What am I working on?',
     about: 'All your projects, grouped by client.',
     start: 'create a project and open it to add its Topics.',
+    shortcut: 'portfolio',
   },
   account: {
     question: 'What do I do for this client?',

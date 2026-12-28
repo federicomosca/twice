@@ -1,15 +1,13 @@
-import { getProjectConfig } from './queries'
-import type { Project } from './types'
+import { linksOn } from './queries'
+import type { DocumentOwnerKind } from './types'
 
-/** Which link blocks a Project, its Temi and its Items show. */
-export function linkSections(project: Project | null | undefined): {
-  showUrls: boolean
-  showLocalPaths: boolean
-} {
-  if (!project) return { showUrls: true, showLocalPaths: true }
-  const config = getProjectConfig(project)
+/** Which link blocks a Topic or an Item shows. */
+export function linkSections(
+  kind: DocumentOwnerKind,
+  id: string,
+): { showUrls: boolean; showLocalPaths: boolean } {
   return {
-    showUrls: Boolean(config.project_urls),
-    showLocalPaths: Boolean(config.project_local_paths),
+    showUrls: linksOn(kind, id, 'url'),
+    showLocalPaths: linksOn(kind, id, 'path'),
   }
 }
