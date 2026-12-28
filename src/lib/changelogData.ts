@@ -23,6 +23,49 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.8.0',
+    date: '2026-12-28',
+    summary: 'A Documents page for every file of the vault, and simpler Notes.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'New Documents page: every imported file in one place, with search by file or project. Open, go to where it came from, or delete.',
+      },
+      {
+        kind: 'feature',
+        text: 'Import files straight into Documents, with the button or by dropping them, and link them later to a project, Topic, Item or note.',
+      },
+      {
+        kind: 'feature',
+        text: 'Topics and Items can hold documents too. A new one starts with the choice of its Project.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Notes are simply notes: today’s quick note and one searchable list. The kinds, filters and “Save as Quick Note” are gone; no note is changed or deleted.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Any note can be copied to Books, and stays in Notes.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Documents takes the place of Accounts in the sidebar. Accounts is a button on the Projects page.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Buttons that add or create something have no border, and “+ Project” sits above the list.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The team dashboard page has no caption at the bottom.',
+      },
+      {
+        kind: 'fix',
+        text: 'On screens at 100% scaling the taskbar showed a simpler logo than the current one.',
+      },
+    ],
+  },
+  {
     version: '2.7.4',
     date: '2026-12-24',
     summary: 'One “Back to” button everywhere, and a warning before hiding saved data.',

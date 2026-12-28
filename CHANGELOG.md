@@ -6,6 +6,20 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.8.0 — 2026-12-28
+
+A Documents page for every file of the vault, and simpler Notes.
+
+- **New** New Documents page: every imported file in one place, with search by file or project. Open, go to where it came from, or delete.
+- **New** Import files straight into Documents, with the button or by dropping them, and link them later to a project, Topic, Item or note.
+- **New** Topics and Items can hold documents too. A new one starts with the choice of its Project.
+- **Improved** Notes are simply notes: today’s quick note and one searchable list. The kinds, filters and “Save as Quick Note” are gone; no note is changed or deleted.
+- **Improved** Any note can be copied to Books, and stays in Notes.
+- **Improved** Documents takes the place of Accounts in the sidebar. Accounts is a button on the Projects page.
+- **Improved** Buttons that add or create something have no border, and “+ Project” sits above the list.
+- **Improved** The team dashboard page has no caption at the bottom.
+- **Fixed** On screens at 100% scaling the taskbar showed a simpler logo than the current one.
+
 ## 2.7.4 — 2026-12-24
 
 One “Back to” button everywhere, and a warning before hiding saved data.
