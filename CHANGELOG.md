@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.8.1 — 2026-12-28
+
+A tidier Project page.
+
+- **Improved** Archive is an icon button on the Project page.
+- **Improved** Export Markdown is gone from the Project page.
+- **Improved** The text above a list of documents is shorter and on two lines.
+
 ## 2.8.0 — 2026-12-28
 
 A Documents page for every file of the vault, and simpler Notes.

@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.8.1',
+    date: '2026-12-28',
+    summary: 'A tidier Project page.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Archive is an icon button on the Project page.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Export Markdown is gone from the Project page.',
+      },
+      {
+        kind: 'improvement',
+        text: 'The text above a list of documents is shorter and on two lines.',
+      },
+    ],
+  },
+  {
     version: '2.8.0',
     date: '2026-12-28',
     summary: 'A Documents page for every file of the vault, and simpler Notes.',
