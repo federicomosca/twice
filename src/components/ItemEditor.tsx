@@ -17,6 +17,7 @@ import {
 import { optionLabel } from '../lib/projectConfig'
 import { projectConfigFromEntity } from '../lib/workspaceEntityConfig'
 import { linkSections } from '../db/linkSections'
+import { EntityDocuments } from './EntityDocuments'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemRelationsSection } from './ItemRelationsSection'
 import { IconBook, IconItem, IconTrash } from './KindIcons'
@@ -400,6 +401,14 @@ export function ItemEditor({
       <EntityLinksSection
         // The Project's section switches apply to its Temi and Items too.
         {...linkSections(project)}
+        ownerKind="item"
+        ownerId={item.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <EntityDocuments
         ownerKind="item"
         ownerId={item.id}
         tick={linksTick}

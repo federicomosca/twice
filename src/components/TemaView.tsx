@@ -20,6 +20,7 @@ import {
   saveTemaNotesOpenPref,
 } from '../lib/temaNotesOpenPref'
 import { linkSections } from '../db/linkSections'
+import { EntityDocuments } from './EntityDocuments'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { CustomOptionRadios } from './CustomOptionRadios'
@@ -274,6 +275,14 @@ export function TemaView({
       <EntityLinksSection
         // The Project's section switches apply to its Temi and Items too.
         {...linkSections(project)}
+        ownerKind="tema"
+        ownerId={tema.id}
+        tick={linksTick}
+        onChanged={onLinksChanged}
+        onFlash={onFlash}
+      />
+
+      <EntityDocuments
         ownerKind="tema"
         ownerId={tema.id}
         tick={linksTick}

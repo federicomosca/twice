@@ -58,6 +58,8 @@ export function navTitle(sel: NavSelection): string {
       const sal = getSal(sel.id)
       return sal ? `${tr('Progress')} ${sal.day}` : t('nav.sal', lang)
     }
+    case 'documents':
+      return t('nav.documents', lang)
     case 'accounts':
       return t('nav.accounts', lang)
     case 'account':

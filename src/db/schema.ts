@@ -303,6 +303,23 @@ CREATE INDEX IF NOT EXISTS idx_note_documents_note
   ON note_documents(note_id);
 
 /**
+ * Documents imported into a Topic or an Item — bytes stay in the local vault only.
+ */
+CREATE TABLE IF NOT EXISTS entity_documents (
+  id TEXT PRIMARY KEY,
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('tema', 'item')),
+  owner_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+  content_b64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
+  ON entity_documents(owner_kind, owner_id);
+
+/**
  * Per-vault workspace settings (single row id=1).
  * Time-track / accounts / additional nav toggles + entity config JSON.
  */

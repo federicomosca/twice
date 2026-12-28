@@ -23,6 +23,8 @@ type ListProps = {
   backLabel?: string
   onOpen: (projectId: string) => void
   onCreate: () => void
+  /** Open the Accounts page; absent when the vault has no Accounts. */
+  onOpenAccounts?: () => void
   /** When Accounts are enabled, group projects under their account. */
   showAccounts?: boolean
   showTimeTrackingUi?: boolean
@@ -38,6 +40,7 @@ export function ProjectsListView({
   backLabel = tr('Pickup'),
   onOpen,
   onCreate,
+  onOpenAccounts,
   showAccounts = true,
   showTimeTrackingUi = true,
 }: ListProps) {
@@ -79,6 +82,11 @@ export function ProjectsListView({
           </div>
         </div>
         <div className="pane-actions">
+          {onOpenAccounts ? (
+            <button type="button" className="ghost" onClick={onOpenAccounts}>
+              {t('nav.accounts')}
+            </button>
+          ) : null}
           <button type="button" className="add-action" onClick={onCreate}>
             <IconPlus className="kind-icon" />
             {t('project.add')}

@@ -20,6 +20,7 @@ const EN = {
   'nav.learn': 'Books',
   'nav.sal': 'Progress',
   'nav.accounts': 'Accounts',
+  'nav.documents': 'Documents',
   'nav.account': 'Account',
   'nav.projects': 'Projects',
   'nav.archive': 'Archive',
@@ -273,6 +274,8 @@ export function defaultPageLabel(
       return translate(lang, 'nav.calendar')
     case 'accounts':
       return translate(lang, 'nav.accounts')
+    case 'documents':
+      return translate(lang, 'nav.documents')
     case 'projects':
       return translate(lang, 'nav.projects')
     case 'workspaces':
@@ -294,6 +297,7 @@ export const DEFAULT_PAGE_OPTIONS: DefaultPageKind[] = [
   'lessons',
   'calendar',
   'accounts',
+  'documents',
   'workspaces',
   'settings',
 ]

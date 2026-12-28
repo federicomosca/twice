@@ -27,6 +27,7 @@ import {
   IconQuickItems,
   IconSal,
   IconCollapse,
+  IconDocument,
   IconExpand,
   IconPlus,
   IconPickup,
@@ -673,7 +674,7 @@ export function Sidebar({
       >
         {/*
           3×3 shortcuts, always all of them:
-          Time | Pipeline | Calendar / Books | Progress | Notes / Accounts | Projects | Pickup
+          Time | Pipeline | Calendar / Books | Progress | Notes / Documents | Projects | Pickup
         */}
           <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'timeline' })} title={t('nav.time')}            aria-label={t('nav.time')}          >            <IconTimeline />          </button>
           <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'pipeline' })} title={t('nav.pipeline')}            aria-label={t('nav.pipeline')}          >            <IconPipeline />          </button>
@@ -706,7 +707,15 @@ export function Sidebar({
         >
           <IconPenLine />
         </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'accounts' || selection.kind === 'account'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'accounts' })} title={t('nav.accounts')}            aria-label={t('nav.accounts')}          >            <IconAccount />          </button>
+        <button
+          type="button"
+          className={`side-icon-btn ${isSel('documents') ? 'active' : ''}`}
+          onClick={() => onSelect({ kind: 'documents' })}
+          title={t('nav.documents')}
+          aria-label={t('nav.documents')}
+        >
+          <IconDocument />
+        </button>
         <button
           type="button"
           className={`side-icon-btn ${

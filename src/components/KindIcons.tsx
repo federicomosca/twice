@@ -58,6 +58,16 @@ export function IconAccount(props: IconProps) {
   )
 }
 
+/** Document — sheet with a folded corner. */
+export function IconDocument(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M6 3h8l4 4v14H6Z" />
+      <path d="M14 3v4h4M9 12.5h6M9 16.5h6" />
+    </Line>
+  )
+}
+
 /** Project — box. */
 export function IconProject(props: IconProps) {
   return (

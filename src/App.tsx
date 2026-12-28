@@ -28,6 +28,7 @@ import { PipelineView } from './components/PipelineView'
 import { NewProjectView } from './components/NewProjectView'
 import { ProjectView } from './components/ProjectView'
 import { AccountsListView } from './components/AccountsView'
+import { DocumentsView } from './components/DocumentsView'
 import { ArchiveView } from './components/ArchiveView'
 import { ProjectsListView } from './components/ProjectsView'
 import { QuickSwitcher } from './components/QuickSwitcher'
@@ -2058,8 +2059,8 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'accounts' && showAccountsNav && (
           <AccountsListView
             tree={tree}
-            onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
+            backLabel={historyBackLabel ?? tk('nav.projects')}
             onOpen={(id) => navigate({ kind: 'account', id })}
             onCreate={() => setDialog({ type: 'account' })}
             onColorChange={(id, color) => {
@@ -2070,6 +2071,15 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
+        {selection.kind === 'documents' && (
+          <DocumentsView
+            onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
+            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            onOpen={(sel) => navigate(sel)}
+            onFlash={showFlash}
+          />
+        )}
+
         {selection.kind === 'projects' && (
           <ProjectsListView
             projects={projectsBrowseList}
@@ -2077,6 +2087,11 @@ const handleRenameWorkspace = useCallback(
             backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
+            onOpenAccounts={
+              showAccountsNav
+                ? () => navigate({ kind: 'accounts' })
+                : undefined
+            }
             showAccounts={accountsEnabled}
             showTimeTrackingUi={showTimeTrackingUi}
           />

@@ -70,6 +70,9 @@ import type {
   Lesson,
   Note,
   NoteDocument,
+  ArchivedDocument,
+  DocumentOwnerKind,
+  EntityDocument,
   NoteKind,
   OfficeDay,
   Project,
@@ -240,6 +243,7 @@ export function updateProjectSectionFlags(
       snap.project_documents ??
       entity.project_documents,
   }
+  stampDocumentFlags({ projectId })
   return updateProject(projectId, {
     config_json: serializeProjectConfig(next),
   })
@@ -887,6 +891,8 @@ export function deleteTema(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
+  deleteEntityDocuments('tema', [id])
+  deleteEntityDocuments('item', itemIds)
   deleteAssignments('tema', [id])
   deleteAssignments('item', itemIds)
   db.run(`DELETE FROM items WHERE tema_id = :id`, { ':id': id })
@@ -1108,6 +1114,7 @@ export function deleteItem(id: string): void {
     { ':id': id },
   )
   deleteRelationsForItems([id])
+  deleteEntityDocuments('item', [id])
   deleteAssignments('item', [id])
   db.run(`DELETE FROM items WHERE id = :id`, { ':id': id })
   persistDatabase()
@@ -1276,6 +1283,7 @@ export function getWorkspaceSettings(): WorkspaceSettings {
 export function updateWorkspaceSettings(
   patch: Partial<WorkspaceSettings>,
 ): WorkspaceSettings {
+  if (patch.entity_config_json !== undefined) stampDocumentFlags()
   const current = getWorkspaceSettings()
   const next: WorkspaceSettings = {
     ...current,
@@ -1474,6 +1482,8 @@ export function deleteProject(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
+  deleteEntityDocuments('tema', temaIds)
+  deleteEntityDocuments('item', itemIds)
   deleteAssignments('tema', temaIds)
   deleteAssignments('item', itemIds)
   db.run(`DELETE FROM projects WHERE id = :id`, { ':id': id })
@@ -1506,6 +1516,7 @@ export function moveTema(temaId: string, projectId: string): Tema {
   if (!tema) throw new Error(tr('Topic not found'))
   if (!project) throw new Error(tr('Project not found'))
   if (tema.project_id === projectId) return tema
+  stampDocumentFlags({ temaId })
   const db = getDatabase()
   db.run(`UPDATE temi SET project_id = :project_id, updated_at = :updated_at WHERE id = :id`, {
     ':project_id': projectId,
@@ -1542,6 +1553,7 @@ export function moveItem(
     }
   }
   if (item.project_id === projectId && item.tema_id === temaId) return item
+  stampDocumentFlags({ itemId })
   const db = getDatabase()
   db.run(
     `UPDATE items SET project_id = :project_id, tema_id = :tema_id, updated_at = :updated_at WHERE id = :id`,
@@ -3271,4 +3283,192 @@ export function deleteNoteDocument(id: string): void {
   const db = getDatabase()
   db.run(`DELETE FROM note_documents WHERE id = :id`, { ':id': id })
   persistDatabase()
+}
+
+// ——— Documents of Topics and Items ———
+
+/**
+ * Give the Topics and Items without a choice of their own what their Project
+ * shows now, so a later change to the Project (or a move) leaves them alone.
+ */
+function stampDocumentFlags(
+  only: { projectId?: string; temaId?: string; itemId?: string } = {},
+): void {
+  const db = getDatabase()
+  const stamp = (table: 'temi' | 'items', where: string, id: string) => {
+    for (const row of allRows(
+      `SELECT DISTINCT project_id FROM ${table} WHERE documents_on IS NULL AND ${where}`,
+      { ':id': id },
+    )) {
+      const project = getProject(String(row.project_id))
+      if (!project) continue
+      const on = getProjectConfig(project).project_documents ? 1 : 0
+      db.run(
+        `UPDATE ${table} SET documents_on = :on
+         WHERE documents_on IS NULL AND project_id = :project AND ${where}`,
+        { ':on': on, ':project': project.id, ':id': id },
+      )
+    }
+  }
+  if (only.itemId) stamp('items', 'id = :id', only.itemId)
+  else if (only.temaId) {
+    stamp('temi', 'id = :id', only.temaId)
+    stamp('items', 'tema_id = :id', only.temaId)
+  } else if (only.projectId) {
+    stamp('temi', 'project_id = :id', only.projectId)
+    stamp('items', 'project_id = :id', only.projectId)
+  } else {
+    stamp('temi', ':id = :id', '')
+    stamp('items', ':id = :id', '')
+  }
+}
+
+const ownerTable = (kind: DocumentOwnerKind) =>
+  kind === 'tema' ? 'temi' : 'items'
+
+/** Whether a Topic or an Item shows its Documents section. */
+export function documentsOn(kind: DocumentOwnerKind, id: string): boolean {
+  const row = oneRow(
+    `SELECT project_id, documents_on FROM ${ownerTable(kind)} WHERE id = :id`,
+    { ':id': id },
+  )
+  if (!row) return false
+  if (row.documents_on != null) return Boolean(Number(row.documents_on))
+  const project = getProject(String(row.project_id))
+  return project ? Boolean(getProjectConfig(project).project_documents) : false
+}
+
+export function setDocumentsOn(
+  kind: DocumentOwnerKind,
+  id: string,
+  on: boolean,
+): void {
+  getDatabase().run(
+    `UPDATE ${ownerTable(kind)} SET documents_on = :on WHERE id = :id`,
+    { ':on': on ? 1 : 0, ':id': id },
+  )
+  persistDatabase()
+}
+
+function mapEntityDocument(r: Record<string, SqlValue>): EntityDocument {
+  return {
+    id: String(r.id),
+    owner_kind: String(r.owner_kind) as DocumentOwnerKind,
+    owner_id: String(r.owner_id),
+    name: String(r.name),
+    mime: String(r.mime ?? 'application/octet-stream'),
+    content_b64: String(r.content_b64 ?? ''),
+    size_bytes: Number(r.size_bytes ?? 0),
+    created_at: String(r.created_at),
+  }
+}
+
+export function listEntityDocuments(
+  kind: DocumentOwnerKind,
+  ownerId: string,
+): EntityDocument[] {
+  return allRows(
+    `SELECT * FROM entity_documents
+     WHERE owner_kind = :kind AND owner_id = :id
+     ORDER BY created_at DESC, name`,
+    { ':kind': kind, ':id': ownerId },
+  ).map(mapEntityDocument)
+}
+
+export function getEntityDocument(id: string): EntityDocument | null {
+  const row = oneRow(`SELECT * FROM entity_documents WHERE id = :id`, {
+    ':id': id,
+  })
+  return row ? mapEntityDocument(row) : null
+}
+
+export function importEntityDocument(input: {
+  owner_kind: DocumentOwnerKind
+  owner_id: string
+  name: string
+  mime?: string
+  content_b64: string
+  size_bytes: number
+}): EntityDocument {
+  if (input.owner_kind === 'tema' && !getTema(input.owner_id))
+    throw new Error(tr('Topic not found'))
+  if (input.owner_kind === 'item' && !getItem(input.owner_id))
+    throw new Error(tr('Item not found'))
+  if (input.size_bytes > MAX_PROJECT_DOCUMENT_BYTES) {
+    throw new Error(
+      tr('File too large (max {0} MB)', Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
+    )
+  }
+  const id = uuid()
+  getDatabase().run(
+    `INSERT INTO entity_documents
+      (id, owner_kind, owner_id, name, mime, content_b64, size_bytes, created_at)
+     VALUES (:id, :kind, :owner, :name, :mime, :content_b64, :size_bytes, :created_at)`,
+    {
+      ':id': id,
+      ':kind': input.owner_kind,
+      ':owner': input.owner_id,
+      ':name': input.name.trim() || 'document',
+      ':mime': input.mime?.trim() || 'application/octet-stream',
+      ':content_b64': input.content_b64,
+      ':size_bytes': input.size_bytes,
+      ':created_at': nowIso(),
+    },
+  )
+  persistDatabase()
+  return getEntityDocument(id)!
+}
+
+export function deleteEntityDocument(id: string): void {
+  getDatabase().run(`DELETE FROM entity_documents WHERE id = :id`, { ':id': id })
+  persistDatabase()
+}
+
+function deleteEntityDocuments(kind: DocumentOwnerKind, ownerIds: string[]): void {
+  for (const id of ownerIds) {
+    getDatabase().run(
+      `DELETE FROM entity_documents WHERE owner_kind = :kind AND owner_id = :id`,
+      { ':kind': kind, ':id': id },
+    )
+  }
+}
+
+// ——— Documents page ———
+
+/** Every imported document of the vault, newest first. Contents are not loaded. */
+export function listDocumentArchive(): ArchivedDocument[] {
+  return allRows(
+    `SELECT d.id, 'project' AS source, p.id AS owner_id, p.name AS owner_title,
+            p.id AS project_id, p.name AS project_name, p.archived,
+            d.name, d.size_bytes, d.created_at
+       FROM project_documents d JOIN projects p ON p.id = d.project_id
+     UNION ALL
+     SELECT d.id, 'tema', t.id, t.title, p.id, p.name, p.archived,
+            d.name, d.size_bytes, d.created_at
+       FROM entity_documents d
+       JOIN temi t ON d.owner_kind = 'tema' AND t.id = d.owner_id
+       JOIN projects p ON p.id = t.project_id
+     UNION ALL
+     SELECT d.id, 'item', i.id, i.title, p.id, p.name, p.archived,
+            d.name, d.size_bytes, d.created_at
+       FROM entity_documents d
+       JOIN items i ON d.owner_kind = 'item' AND i.id = d.owner_id
+       JOIN projects p ON p.id = i.project_id
+     UNION ALL
+     SELECT d.id, 'note', n.id, n.title, NULL, NULL, 0,
+            d.name, d.size_bytes, d.created_at
+       FROM note_documents d JOIN notes n ON n.id = d.note_id
+     ORDER BY 10 DESC, 8`,
+  ).map((r) => ({
+    id: String(r.id),
+    source: String(r.source) as ArchivedDocument['source'],
+    owner_id: String(r.owner_id),
+    owner_title: String(r.owner_title ?? ''),
+    project_id: r.project_id == null ? null : String(r.project_id),
+    project_name: r.project_name == null ? null : String(r.project_name),
+    archived: Boolean(Number(r.archived)),
+    name: String(r.name),
+    size_bytes: Number(r.size_bytes ?? 0),
+    created_at: String(r.created_at),
+  }))
 }

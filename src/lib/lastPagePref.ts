@@ -18,6 +18,7 @@ const PLAIN = new Set<NavSelection['kind']>([
   'lessons',
   'sals',
   'accounts',
+  'documents',
   'projects',
   'archive',
 ])

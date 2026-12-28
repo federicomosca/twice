@@ -58,6 +58,11 @@ export const PAGE_HELP = {
     start: 'press **New page**, or the book button on an Item you have solved.',
     shortcut: 'learn',
   },
+  documents: {
+    question: 'Where did I put that file?',
+    about: 'Every document you imported, from projects, Topics, Items and notes.',
+    start: 'import a file from a project, a Topic, an Item or a note. It shows up here.',
+  },
   accounts: {
     question: 'Who do I work for?',
     about: 'Your clients. Each account holds its own projects.',

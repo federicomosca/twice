@@ -298,6 +298,8 @@ function migrateSchema(database: Database): void {
   ensureBookColorColumn(database)
   ensureDashboardHiddenColumns(database)
   ensureItemSortOrderColumn(database)
+  // Last: earlier steps rebuild temi and items, which would drop its column.
+  ensureEntityDocuments(database)
 }
 
 /**
@@ -1146,6 +1148,32 @@ function ensureNoteDocuments(database: Database): void {
     `)
   } catch {
     /* ignore */
+  }
+}
+
+/** Documents of Topics and Items (also in SCHEMA_SQL), and their on/off choice. */
+function ensureEntityDocuments(database: Database): void {
+  database.run(`
+    CREATE TABLE IF NOT EXISTS entity_documents (
+      id TEXT PRIMARY KEY,
+      owner_kind TEXT NOT NULL CHECK (owner_kind IN ('tema', 'item')),
+      owner_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+      content_b64 TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )
+  `)
+  database.run(`
+    CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
+      ON entity_documents(owner_kind, owner_id)
+  `)
+  // NULL = no choice of its own yet: see documentsOn in queries.ts.
+  for (const table of ['temi', 'items']) {
+    if (!tableHasColumn(database, table, 'documents_on')) {
+      database.run(`ALTER TABLE ${table} ADD COLUMN documents_on INTEGER`)
+    }
   }
 }
 

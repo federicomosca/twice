@@ -130,6 +130,34 @@ export type ProjectDocument = {
 }
 
 /** File imported into a note — content stays in the local vault. */
+export type DocumentOwnerKind = 'tema' | 'item'
+
+export type EntityDocument = {
+  id: string
+  owner_kind: DocumentOwnerKind
+  owner_id: string
+  name: string
+  mime: string
+  content_b64: string
+  size_bytes: number
+  created_at: string
+}
+
+/** One row of the Documents page: where a file is, without its content. */
+export type ArchivedDocument = {
+  id: string
+  source: 'project' | 'tema' | 'item' | 'note'
+  owner_id: string
+  owner_title: string
+  /** Null for the documents of a note. */
+  project_id: string | null
+  project_name: string | null
+  archived: boolean
+  name: string
+  size_bytes: number
+  created_at: string
+}
+
 export type NoteDocument = {
   id: string
   note_id: string
@@ -361,6 +389,7 @@ export type NavSelection =
   | { kind: 'sals' }
   | { kind: 'sal'; id: string }
   | { kind: 'accounts' }
+  | { kind: 'documents' }
   | { kind: 'account'; id: string }
   /** Browse-all Projects list (core nav; always available). */
   | { kind: 'projects' }

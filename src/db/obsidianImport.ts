@@ -136,6 +136,7 @@ export function importObsidianVault(files: ImportFile[], opts?: { replace?: bool
   }
 
   if (opts?.replace) {
+    db.run('DELETE FROM entity_documents')
     db.run('DELETE FROM items')
     db.run('DELETE FROM temi')
     db.run('DELETE FROM projects')

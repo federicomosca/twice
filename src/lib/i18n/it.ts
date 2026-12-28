@@ -895,4 +895,12 @@ export const IT: Record<string, string> = {
   'This project has saved data that will be hidden ({0}). Nothing is deleted: turn it back on to see it again.': 'Questo progetto ha dati salvati che verranno nascosti ({0}). Non si cancella niente: riattivando li rivedi.',
   'Hide saved data?': 'Nascondere i dati salvati?',
   'Turning this off hides saved data ({0}). Nothing is deleted: turn it back on to see it again.': 'Disattivando nascondi dati salvati ({0}). Non si cancella niente: riattivando li rivedi.',
+  'Where did I put that file?': 'Dove ho messo quel file?',
+  'Every document you imported, from projects, Topics, Items and notes.': 'Tutti i documenti che hai importato in progetti, Topic, Item e note.',
+  'import a file from a project, a Topic, an Item or a note. It shows up here.': 'importa un file da un progetto, un Topic, un Item o una nota. Lo trovi qui.',
+  'Search by file or project': 'Cerca per file o progetto',
+  'Files: {0} · {1}': 'File: {0} · {1}',
+  'No documents match.': 'Nessun documento corrisponde.',
+  'Go to {0}': 'Vai a {0}',
+  'Archived': 'Archiviato',
 }
