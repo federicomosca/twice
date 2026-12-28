@@ -319,6 +319,43 @@ CREATE TABLE IF NOT EXISTS entity_documents (
 CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
   ON entity_documents(owner_kind, owner_id);
 
+/** Knowledge of a project: one row per area (see manual.ts). */
+CREATE TABLE IF NOT EXISTS manual_pages (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_manual_pages_project
+  ON manual_pages(project_id);
+
+/** The Topics an area of Knowledge points to. */
+CREATE TABLE IF NOT EXISTS manual_page_topics (
+  page_id TEXT NOT NULL REFERENCES manual_pages(id) ON DELETE CASCADE,
+  tema_id TEXT NOT NULL,
+  PRIMARY KEY (page_id, tema_id)
+);
+
+/** The fields of a Knowledge, named by whoever writes them. */
+CREATE TABLE IF NOT EXISTS manual_fields (
+  id TEXT PRIMARY KEY,
+  project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  name TEXT NOT NULL DEFAULT '',
+  value TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+/** Starting points for a Knowledge: property names and areas, as JSON. */
+CREATE TABLE IF NOT EXISTS manual_templates (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  content TEXT NOT NULL
+);
+
 /** Documents imported from the Documents page, not linked to anything yet. */
 CREATE TABLE IF NOT EXISTS loose_documents (
   id TEXT PRIMARY KEY,

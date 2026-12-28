@@ -857,6 +857,11 @@ function clampItemsDueToTema(temaId: string, temaDue: string | null): void {
   }
 }
 
+/** Set by the app, to react when the last Item of a Topic is marked Done. */
+export const topicClosed = {
+  notify: (_temaId: string): void => {},
+}
+
 function stampTemaEndIfComplete(temaId: string, stampAt: string): void {
   const tema = getTema(temaId)
   if (!tema || tema.end_date) return
@@ -873,6 +878,7 @@ function stampTemaEndIfComplete(temaId: string, stampAt: string): void {
       ':id': temaId,
     },
   )
+  topicClosed.notify(temaId)
 }
 
 /** Delete tema and its items (time entries cascade). */
@@ -1488,6 +1494,12 @@ export function deleteProject(id: string): void {
   deleteEntityDocuments('item', itemIds)
   deleteAssignments('tema', temaIds)
   deleteAssignments('item', itemIds)
+  db.run(
+    `DELETE FROM manual_page_topics WHERE page_id IN (SELECT id FROM manual_pages WHERE project_id = :id)`,
+    { ':id': id },
+  )
+  db.run(`DELETE FROM manual_pages WHERE project_id = :id`, { ':id': id })
+  db.run(`DELETE FROM manual_fields WHERE project_id = :id`, { ':id': id })
   db.run(`DELETE FROM projects WHERE id = :id`, { ':id': id })
   persistDatabase()
 }

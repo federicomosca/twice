@@ -37,6 +37,7 @@ export function HomeView({
     ['time', t('nav.time'), showTime],
     ['calendar', t('nav.calendar'), workspaceSettings.nav_calendar],
     ['notes', t('nav.notes'), true],
+    ['manual', tr('Knowledge'), true],
     ['books', t('nav.learn'), workspaceSettings.nav_learn],
   ]
   return (

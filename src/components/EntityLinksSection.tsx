@@ -11,6 +11,7 @@ import {
   openExternalUrl,
   revealInFolder,
 } from '../db/desktopStore'
+import { DuplicateLink } from './DuplicateLink'
 import { IconPlus, IconTrash } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 
@@ -199,6 +200,7 @@ function LinkRows({
                 >
                   <IconTrash className="kind-icon" />
                 </button>
+                <DuplicateLink linkId={row.id} onUseThat={() => removeRow(row.id)} />
               </li>
             )
           })}

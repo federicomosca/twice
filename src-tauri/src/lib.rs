@@ -321,6 +321,19 @@ fn save_export_file(app: AppHandle, filename: String, content: String) -> Result
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// Like `save_export_file`, for files that are not text.
+#[tauri::command]
+fn save_export_bytes(app: AppHandle, filename: String, content: Vec<u8>) -> Result<String, String> {
+    let name = sanitize_export_filename(&filename);
+    let path = downloads_or_exports_dir(&app)?.join(&name);
+    let mut tmp_os = path.as_os_str().to_os_string();
+    tmp_os.push(".tmp");
+    let tmp = PathBuf::from(tmp_os);
+    fs::write(&tmp, &content).map_err(|e| format!("write export temp: {e}"))?;
+    fs::rename(&tmp, &path).map_err(|e| format!("replace export file: {e}"))?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Write a vault backup and keep only the newest `keep` copies of that vault.
 /// `folder` empty → `<app data>/backups/<workspace>`. Returns the absolute path written.
 /// Copies are matched by `prefix` + a `.b64` / `.twiceenc.json` (or the older `.mtcoenc.json`) extension, so other
@@ -1601,6 +1614,7 @@ pub fn run() {
             delete_db_dump,
             get_app_version,
             save_export_file,
+            save_export_bytes,
             save_backup_file,
             folder_state,
             create_folder,

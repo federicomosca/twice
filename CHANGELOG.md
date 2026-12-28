@@ -6,6 +6,17 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.9.0 — 2026-12-28
+
+A Knowledge for every project: what the software does today.
+
+- **New** New Knowledge page for each project, one area under the other, each with its text and the Topics behind it. Open it from the project page or from Portfolio; all of them are also in Books.
+- **New** When a Topic closes, Twice asks for a few lines to add to the Knowledge. You can also add them earlier, from the Topic page.
+- **New** Name your own properties for a project, such as environments or contacts.
+- **New** Resources gathers the URLs, local paths and documents of a project, its Topics and its Items. An address already there is pointed out, and the same file is not imported twice in a project.
+- **New** Save the property names and areas of a Knowledge as a template, and start another from it. Manage templates in the vault settings.
+- **New** Export the Knowledge as an OpenDocument file (.odt) for Word, LibreOffice or Google Docs, with a clickable index; resources are included only if you ask.
+
 ## 2.8.2 — 2026-12-28
 
 Projects and Accounts are two views of one Portfolio page.

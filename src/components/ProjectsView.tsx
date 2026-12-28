@@ -1,6 +1,7 @@
 import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
 import { useI18n } from '../hooks/useI18n'
 import {
+  IconManual,
   IconPlus,
   IconProject,
   IconPortfolio,
@@ -25,6 +26,7 @@ type ListProps = {
   backLabel?: string
   onOpen: (projectId: string) => void
   onCreate: () => void
+  onOpenManual: (projectId: string) => void
   /** Switch to the Accounts view; absent when the vault has no Accounts. */
   onSwitchView?: (view: ProjectsView) => void
   /** When Accounts are enabled, group projects under their account. */
@@ -42,6 +44,7 @@ export function ProjectsListView({
   backLabel = tr('Pickup'),
   onOpen,
   onCreate,
+  onOpenManual,
   onSwitchView,
   showAccounts = true,
   showTimeTrackingUi = true,
@@ -104,24 +107,35 @@ export function ProjectsListView({
                   {group.name ?? t('projects.noAccount')}
                 </h2>
               ) : null}
-              <ul className={`list-rows ${showAccounts ? 'indented' : ''}`}>
+              <ul className={`list-rows with-side ${showAccounts ? 'indented' : ''}`}>
                 {group.rows.map((project) => (
-                  <li key={project.id} className="list-row">
+                  <li key={project.id} className="project-line">
+                    <div className="list-row">
+                      <button
+                        type="button"
+                        className="list-row-open"
+                        onClick={() => onOpen(project.id)}
+                      >
+                        <IconProject className="kind-icon" />
+                        <span className="list-row-name">{project.name}</span>
+                        {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
+                      </button>
+                      {showTimeTrackingUi ? (
+                        <span className="list-row-time muted small">
+                          {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                          <IconClock className="kind-icon" />
+                        </span>
+                      ) : null}
+                    </div>
                     <button
                       type="button"
-                      className="list-row-open"
-                      onClick={() => onOpen(project.id)}
+                      className="ghost row-manual"
+                      title={tr('Knowledge')}
+                      aria-label={`${tr('Knowledge')} · ${project.name}`}
+                      onClick={() => onOpenManual(project.id)}
                     >
-                      <IconProject className="kind-icon" />
-                      <span className="list-row-name">{project.name}</span>
-                      {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
+                      <IconManual className="kind-icon" />
                     </button>
-                    {showTimeTrackingUi ? (
-                      <span className="list-row-time muted small">
-                        {formatTrackedDuration(sumTrackedMsForProject(project.id))}
-                        <IconClock className="kind-icon" />
-                      </span>
-                    ) : null}
                   </li>
                 ))}
               </ul>

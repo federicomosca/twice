@@ -23,6 +23,8 @@ type Props = {
     size_bytes: number
   }) => void
   remove: (id: string) => void
+  /** Where these bytes already are in the project, if they are. */
+  alreadyOn?: (contentB64: string) => string | null
   tick?: number
   onChanged?: () => void
   onFlash?: (message: string) => void
@@ -34,6 +36,7 @@ export function DocumentsSection({
   list,
   add,
   remove,
+  alreadyOn,
   tick,
   onChanged,
   onFlash,
@@ -68,6 +71,11 @@ export function DocumentsSection({
       try {
         const buffer = await file.arrayBuffer()
         const content_b64 = bytesToBase64(new Uint8Array(buffer))
+        const where = alreadyOn?.(content_b64)
+        if (where) {
+          onFlash?.(tr('“{0}” is already in this project, on {1}', file.name, where))
+          continue
+        }
         add({
           name: file.name,
           mime: file.type || 'application/octet-stream',

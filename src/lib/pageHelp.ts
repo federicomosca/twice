@@ -58,6 +58,11 @@ export const PAGE_HELP = {
     start: 'press **New page**, or the book button on an Item you have solved.',
     shortcut: 'learn',
   },
+  manual: {
+    question: 'What does this software do today?',
+    about: 'The Knowledge of a project: one page per area, with links to the Topics behind it.',
+    start: 'create an area, or write a few lines when a Topic closes. Type [[ to link a Topic.',
+  },
   documents: {
     question: 'Where did I put that file?',
     about: 'Every document you imported, linked to your work or not.',

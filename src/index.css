@@ -8088,3 +8088,490 @@ button.due-time-toggle.on {
   width: 1.1rem;
   height: 1.1rem;
 }
+
+/* Knowledge of a project */
+.manual-areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 48rem;
+  margin-bottom: 1rem;
+}
+
+/* The bar stays in view while the areas scroll under it. */
+.manual-areas {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.4rem 0;
+  background: var(--paper);
+}
+
+.manual-page {
+  margin-bottom: 1.6rem;
+  padding: 0.2rem 0.5rem 0.5rem;
+  border-radius: var(--radius-lg);
+  /* Room for the bar when an area is scrolled to. */
+  scroll-margin-top: 3.6rem;
+}
+
+.manual-page.flash {
+  animation: manual-flash 1.8s ease-out;
+}
+
+@keyframes manual-flash {
+  0%, 35% { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  100% { background: transparent; }
+}
+
+.manual-page,
+.manual-empty {
+  max-width: 48rem;
+}
+
+.manual-page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+}
+
+.manual-outline {
+  margin-bottom: 0.5rem;
+}
+
+.manual-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.manual-open .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
+/* Tracked time on the left, Knowledge at the end of the same row. */
+.tracked-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+}
+
+.tracked-row .project-tracked,
+.tracked-row .tema-tracked-tile {
+  margin: 0;
+}
+
+.tracked-row > .manual-open,
+.tracked-row .tema-manual {
+  margin-left: auto;
+}
+
+.tema-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.manual-dialog textarea,
+.manual-dialog input,
+.manual-dialog select {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.manual-dialog .manual-skip {
+  margin-right: auto;
+}
+
+/* The book the app makes: one entry per project with some Knowledge. */
+.book-grid .book-section.manuals-book {
+  --book-color: var(--accent);
+}
+
+/* Projects: beside each row, outside its border, the way to its Knowledge.
+   The list is wider by that much, so the rows keep their width. */
+.list-rows.with-side {
+  max-width: 50.6rem;
+}
+
+.project-line {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.project-line .list-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row-manual {
+  flex: 0 0 2.2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+}
+
+.row-manual:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.row-manual .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* The sheet: one line per field until there is more to say. */
+.manual-sheet {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.manual-field {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.3rem;
+}
+
+.manual-field + .manual-field {
+  border-top: 1px solid var(--line);
+}
+
+.manual-field input {
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  padding: 0.3rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.manual-sheet textarea {
+  width: 100%;
+  min-height: 0;
+  field-sizing: content;
+  resize: none;
+  border-color: transparent;
+  background: transparent;
+  padding: 0.25rem 0.4rem;
+  line-height: 1.5;
+}
+
+/* As tall as its areas, or the bar would stop following after one screen. */
+.main > .manual-pane {
+  flex: 1 0 auto;
+}
+
+.manual-area[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--panel);
+}
+
+/* One line of areas, however many: it scrolls sideways and “+” stays put. */
+.main .manual-areas {
+  flex-wrap: nowrap;
+}
+
+.manual-strip {
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  /* Left to “auto”, or the pseudo-elements below would be ignored. */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* A hair of a scrollbar, barely there. */
+.manual-strip::-webkit-scrollbar {
+  height: 2px;
+}
+
+.manual-strip::-webkit-scrollbar-button {
+  display: none;
+}
+
+.manual-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.manual-strip::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
+  border-radius: 2px;
+}
+
+.manual-strip .manual-area {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.manual-new {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* The one field of a prompt takes the width of the dialog. */
+.prompt-dialog-body > input,
+.prompt-dialog-body > select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* The Topics of an area: an optional field, above its text. */
+.manual-topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.manual-topics-label {
+  margin-right: 0.3rem;
+  font-weight: 650;
+  font-size: 0.82rem;
+}
+
+.manual-topic {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.manual-topic button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.manual-topic button + button {
+  color: var(--muted);
+  padding-left: 0.2rem;
+}
+
+.manual-topics select {
+  max-width: 16rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 0.15rem 0.3rem;
+}
+
+.prompt-dialog-body > input + select {
+  margin-top: 0.5rem;
+}
+
+/* Back to top: stays in the bottom corner of the view while scrolled. */
+.manual-top {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  color: var(--muted);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.manual-top:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Templates of Knowledge. */
+.manual-from-template {
+  display: block;
+  margin-bottom: 1rem;
+  max-width: 20rem;
+}
+
+.manual-templates {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.manual-template {
+  justify-self: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.5rem;
+}
+
+.manual-template-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.manual-template-head input {
+  flex: 1;
+  min-width: 0;
+}
+
+.manual-template-body {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 0.75rem 0 0.35rem;
+}
+
+.manual-template-body > label,
+.manual-template-area {
+  justify-self: stretch;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.manual-template-body > label > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* What goes into a template: two short checklists. */
+.template-choices {
+  display: grid;
+  gap: 0.6rem;
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-top: 0.75rem;
+}
+
+.template-choices fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.template-choices legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.modal .template-choices label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.15rem 0;
+}
+
+.template-choices input {
+  width: auto;
+  margin: 0;
+}
+
+/* Resources of the whole project, inside its Knowledge. */
+.manual-resources {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.resource-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.7rem;
+}
+
+.resource-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resource-head h3 {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.resource-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+}
+
+.resource-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource-row input.resource-title {
+  flex: 0 0 10rem;
+}
+
+.resource-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resource-owner {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.duplicate-link {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.1rem 0 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.entity-link-row:has(.duplicate-link) {
+  flex-wrap: wrap;
+}
+
+.modal label.manual-with-resources {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.manual-with-resources input {
+  width: auto;
+  margin: 0;
+}

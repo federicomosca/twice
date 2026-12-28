@@ -1,9 +1,10 @@
+import { listProjectsWithManual } from '../db/manual'
 import { useState, type CSSProperties } from 'react'
 import type { Book, Item, Lesson } from '../db/types'
 import { UNTITLED_LESSON } from '../db/queries'
 import { ColorPicker } from './ColorPicker'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconPlus, IconTrash } from './KindIcons'
+import { IconPlus, IconTrash, IconManual } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
@@ -21,6 +22,8 @@ type ListProps = {
   onCreateBook: (title: string) => void
   onRenameBook: (id: string, title: string) => void
   onBookColor: (id: string, color: string) => void
+  /** Open the Knowledge of a project. */
+  onOpenManual: (projectId: string) => void
   onDeleteBook: (id: string) => void
 }
 
@@ -65,6 +68,7 @@ export function LessonsListView({
   onRenameBook,
   onBookColor,
   onDeleteBook,
+  onOpenManual,
 }: ListProps) {
   const [newBook, setNewBook] = useState('')
   const [sort, setSort] = useState(loadBookSort)
@@ -85,6 +89,7 @@ export function LessonsListView({
     </ol>
   )
 
+  const manuals = listProjectsWithManual()
   const bookIds = new Set(books.map((b) => b.id))
   const ungrouped = lessons.filter((l) => !l.book_id || !bookIds.has(l.book_id))
 
@@ -144,11 +149,33 @@ export function LessonsListView({
         </label>
       ) : null}
 
-      {lessons.length === 0 && books.length === 0 ? (
+      {lessons.length === 0 && books.length === 0 && manuals.length === 0 ? (
         <p className="empty-hint">{tr('Nothing in Books yet. Create a page, or mark an Item as one.')}</p>
       ) : null}
 
       <div className="book-grid">
+        {/* Made by the app: the Knowledge of each project, not renamed or deleted here. */}
+        {manuals.length > 0 ? (
+          <details className="book-section has-color manuals-book" open>
+            <summary>
+              <IconManual className="kind-icon" />
+              <span className="book-title-static">{tr('Knowledge')}</span>
+              <span className="muted small">{manuals.length}</span>
+            </summary>
+            <ol className="notes-numbered-list">
+              {manuals.map((m, index) => (
+                <li key={m.projectId}>
+                  <button type="button" onClick={() => onOpenManual(m.projectId)}>
+                    <span className="notes-list-index" aria-hidden>
+                      {index + 1}.
+                    </span>
+                    <span className="notes-list-title">{m.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
         {sortBooks(books, lessons, sort).map((book) => {
           const inBook = lessons.filter((l) => l.book_id === book.id)
           return (

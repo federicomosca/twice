@@ -1,4 +1,5 @@
 /** Finding accounts, projects, Items, notes… by name. */
+import { listManualFields, listAllManualPages, listProjectsWithManual } from '../db/manual'
 import { listLessons, listPastDailyNotes, listSals } from '../db/queries'
 import type {
   Item,
@@ -12,7 +13,9 @@ import { compareItems } from './itemSort'
 
 export type SwitcherHit = {
   id: string
-  kind: 'account' | 'project' | 'tema' | 'item' | 'note' | 'lesson' | 'sal'
+  kind: 'account' | 'project' | 'tema' | 'item' | 'manual' | 'note' | 'lesson' | 'sal'
+  /** Text searched too, below any match of name or subtitle. */
+  body?: string
   title: string
   subtitle: string
   selection: NavSelection
@@ -25,6 +28,7 @@ const KIND_ORDER: SwitcherHit['kind'][] = [
   'project',
   'tema',
   'item',
+  'manual',
   'note',
   'lesson',
   'sal',
@@ -124,6 +128,32 @@ export function buildHits(
     pushProjectHits(hits, project, '')
   }
 
+  for (const { projectId, name } of listProjectsWithManual()) {
+    const body = listManualFields(projectId)
+      .map((f) => `${f.name}: ${f.value}`)
+      .join('\n')
+    if (!body) continue
+    hits.push({
+      id: `manual:${projectId}`,
+      kind: 'manual',
+      title: tr('Properties'),
+      subtitle: `${tr('Knowledge')} · ${name}`,
+      body,
+      selection: { kind: 'manual', id: projectId },
+    })
+  }
+
+  for (const page of listAllManualPages()) {
+    hits.push({
+      id: `manual:${page.id}`,
+      kind: 'manual',
+      title: page.title,
+      subtitle: `${tr('Knowledge')} · ${page.project_name}`,
+      body: page.body,
+      selection: { kind: 'manual', id: page.project_id, pageId: page.id },
+    })
+  }
+
   for (const note of listPastDailyNotes()) {
     hits.push({
       id: `note:${note.id}`,
@@ -164,7 +194,12 @@ export function rankHits(
   limit: number,
 ): SwitcherHit[] {
   return catalog
-    .map((hit) => ({ hit, score: scoreMatch(query, hit.title, hit.subtitle) }))
+    .map((hit) => ({
+      hit,
+      score:
+        scoreMatch(query, hit.title, hit.subtitle) ||
+        (hit.body && normalize(hit.body).includes(normalize(query)) ? 20 : 0),
+    }))
     .filter((r) => r.score > 0)
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score

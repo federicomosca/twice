@@ -29,6 +29,7 @@ import { compareTemiInProject, sortListedItems } from '../lib/itemSort'
 import {
   IconClock,
   IconPlus,
+  IconManual,
   IconProject,
   IconQuickItems,
   IconTema,
@@ -66,6 +67,7 @@ type Props = {
   onCreateItem: (temaId: string | null) => void
   onDelete?: () => void
   onArchive?: () => void
+  onOpenManual: () => void
   onUnarchive?: () => void
   onToggleHot?: () => void
   projectConfig: ProjectConfig
@@ -118,6 +120,7 @@ export function ProjectView({
   onCreateItem,
   onDelete,
   onArchive,
+  onOpenManual,
   onUnarchive,
   onToggleHot,
   onNameChange,
@@ -254,14 +257,18 @@ export function ProjectView({
         </div>
       </header>
 
-      {showTimeTrackingUi ? (
-        <div className="project-tracked" title={tr('Tracked time')}>
-          <IconClock className="kind-icon" />
-          <span className="tracked-total" aria-label={tr('Tracked time')}>
-            {formatTrackedDuration(projectTrackedMs)}
-          </span>
-        </div>
-      ) : null}
+      <div className="tracked-row">
+        {showTimeTrackingUi ? (
+          <div className="project-tracked" title={tr('Tracked time')}>
+            <IconClock className="kind-icon" />
+            <span className="tracked-total" aria-label={tr('Tracked time')}>
+              {formatTrackedDuration(projectTrackedMs)}
+            </span>
+          </div>
+        ) : null}
+        <button type="button" className="manual-open" onClick={onOpenManual}>
+          <IconManual className="kind-icon" />{tr('Knowledge')}</button>
+      </div>
 
       <div className="meta-row meta-row-edit">
         {accountsEnabled ? (

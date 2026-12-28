@@ -300,6 +300,7 @@ function migrateSchema(database: Database): void {
   ensureItemSortOrderColumn(database)
   // Last: earlier steps rebuild temi and items, which would drop its column.
   ensureEntityDocuments(database)
+  ensureManual(database)
 }
 
 /**
@@ -1148,6 +1149,51 @@ function ensureNoteDocuments(database: Database): void {
     `)
   } catch {
     /* ignore */
+  }
+}
+
+/** Knowledge of the projects (also in SCHEMA_SQL). */
+function ensureManual(database: Database): void {
+  database.run(`
+    CREATE TABLE IF NOT EXISTS manual_pages (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+  `)
+  database.run(`
+    CREATE INDEX IF NOT EXISTS idx_manual_pages_project
+      ON manual_pages(project_id)
+  `)
+  database.run(`
+    CREATE TABLE IF NOT EXISTS manual_fields (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      name TEXT NOT NULL DEFAULT '',
+      value TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    )
+  `)
+  database.run(`
+    CREATE TABLE IF NOT EXISTS manual_page_topics (
+      page_id TEXT NOT NULL REFERENCES manual_pages(id) ON DELETE CASCADE,
+      tema_id TEXT NOT NULL,
+      PRIMARY KEY (page_id, tema_id)
+    )
+  `)
+  database.run(`
+    CREATE TABLE IF NOT EXISTS manual_templates (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      content TEXT NOT NULL
+    )
+  `)
+  if (!tableHasColumn(database, 'temi', 'manual_skipped')) {
+    database.run(`ALTER TABLE temi ADD COLUMN manual_skipped INTEGER`)
   }
 }
 

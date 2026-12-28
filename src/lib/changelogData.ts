@@ -23,6 +23,37 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.9.0',
+    date: '2026-12-28',
+    summary: 'A Knowledge for every project: what the software does today.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'New Knowledge page for each project, one area under the other, each with its text and the Topics behind it. Open it from the project page or from Portfolio; all of them are also in Books.',
+      },
+      {
+        kind: 'feature',
+        text: 'When a Topic closes, Twice asks for a few lines to add to the Knowledge. You can also add them earlier, from the Topic page.',
+      },
+      {
+        kind: 'feature',
+        text: 'Name your own properties for a project, such as environments or contacts.',
+      },
+      {
+        kind: 'feature',
+        text: 'Resources gathers the URLs, local paths and documents of a project, its Topics and its Items. An address already there is pointed out, and the same file is not imported twice in a project.',
+      },
+      {
+        kind: 'feature',
+        text: 'Save the property names and areas of a Knowledge as a template, and start another from it. Manage templates in the vault settings.',
+      },
+      {
+        kind: 'feature',
+        text: 'Export the Knowledge as an OpenDocument file (.odt) for Word, LibreOffice or Google Docs, with a clickable index; resources are included only if you ask.',
+      },
+    ],
+  },
+  {
     version: '2.8.2',
     date: '2026-12-28',
     summary: 'Projects and Accounts are two views of one Portfolio page.',

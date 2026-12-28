@@ -7,6 +7,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -33,14 +34,14 @@ for (const [dir, pkg] of Object.entries(lock.packages)) {
   })
 }
 
-const about = JSON.parse(
-  execFileSync('cargo', ['about', 'generate', '--locked', '--format', 'json'], {
-    cwd: path.join(root, 'src-tauri'),
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'inherit'],
-  }),
-)
+// Through a file: cargo-about refuses a redirected output under PowerShell.
+const aboutFile = path.join(os.tmpdir(), `twice-about-${process.pid}.json`)
+execFileSync('cargo', ['about', 'generate', '--locked', '--format', 'json', '-o', aboutFile], {
+  cwd: path.join(root, 'src-tauri'),
+  stdio: 'inherit',
+})
+const about = JSON.parse(fs.readFileSync(aboutFile, 'utf8'))
+fs.rmSync(aboutFile)
 for (const license of about.licenses) {
   const users = license.used_by
     .map((u) => u.crate)

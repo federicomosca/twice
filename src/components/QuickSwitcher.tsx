@@ -16,6 +16,7 @@ import {
   IconProject,
   IconSal,
   IconTema,
+  IconManual,
 } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 
@@ -34,6 +35,7 @@ const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
   project: 'Project',
   tema: 'Topic',
   item: 'Item',
+  manual: 'Knowledge',
   note: 'Notes',
   lesson: 'Books',
   sal: 'Progress',
@@ -42,6 +44,8 @@ const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
 function KindIcon({ kind }: { kind: SwitcherHit['kind'] }) {
   const className = 'quick-switcher-kind-icon'
   switch (kind) {
+    case 'manual':
+      return <IconManual className={className} />
     case 'account':
       return <IconAccount className={className} />
     case 'project':

@@ -1,5 +1,19 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'A Knowledge for every project: what the software does today.':
+    'Un Manuale per ogni progetto: cosa fa oggi il software.',
+  'New Knowledge page for each project, one area under the other, each with its text and the Topics behind it. Open it from the project page or from Portfolio; all of them are also in Books.':
+    'Nuova pagina Manuale per ogni progetto: le aree una sotto l’altra, ognuna con il suo testo e i Topic da cui nasce. Si apre dalla pagina di progetto o da Portfolio; li trovi tutti anche nei Libri.',
+  'When a Topic closes, Twice asks for a few lines to add to the Knowledge. You can also add them earlier, from the Topic page.':
+    'Quando si chiude un Topic, Twice chiede due righe da aggiungere al Manuale. Puoi aggiungerle anche prima, dalla pagina del Topic.',
+  'Name your own properties for a project, such as environments or contacts.':
+    'Dai a ogni progetto le proprietà che vuoi, con il nome che scegli: per esempio ambienti o referenti.',
+  'Resources gathers the URLs, local paths and documents of a project, its Topics and its Items. An address already there is pointed out, and the same file is not imported twice in a project.':
+    'Risorse raccoglie URL, percorsi locali e documenti di un progetto, dei suoi Topic e dei suoi Item. Un indirizzo già presente viene segnalato, e lo stesso file non si importa due volte in un progetto.',
+  'Save the property names and areas of a Knowledge as a template, and start another from it. Manage templates in the vault settings.':
+    'Salva i nomi delle proprietà e delle aree di un Manuale come template, e partine per un altro. I template si gestiscono nelle impostazioni del vault.',
+  'Export the Knowledge as an OpenDocument file (.odt) for Word, LibreOffice or Google Docs, with a clickable index; resources are included only if you ask.':
+    'Esporta il Manuale in un file OpenDocument (.odt) per Word, LibreOffice o Google Docs, con l’indice cliccabile; le risorse entrano solo se lo chiedi.',
   'Projects and Accounts are two views of one Portfolio page.':
     'Progetti e Account sono due viste di un’unica pagina Portfolio.',
   'New Portfolio page with a briefcase icon: switch between Projects and Accounts at the top. It reopens on the view you used last.':

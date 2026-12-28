@@ -416,8 +416,21 @@ export type NavSelection =
   /** Dedicated create-project page; optional Account prefill. */
   | { kind: 'new-project'; accountId?: string }
   | { kind: 'project'; id: string }
+  /** Knowledge of a project; `id` is the project. */
+  | { kind: 'manual'; id: string; pageId?: string }
   | { kind: 'tema'; id: string }
   | { kind: 'item'; id: string }
+
+/** One area of the Knowledge of a project. */
+export type ManualField = { id: string; name: string; value: string }
+
+export type ManualPage = {
+  id: string
+  project_id: string
+  title: string
+  body: string
+  updated_at: string
+}
 
 /** Nested project node in the sidebar / Pipeline tree. */
 export type TreeProject = Project & {

@@ -20,12 +20,14 @@ import {
   saveTemaNotesOpenPref,
 } from '../lib/temaNotesOpenPref'
 import { linkSections } from '../db/linkSections'
+import { manualPagesCiting } from '../db/manual'
 import { EntityDocuments } from './EntityDocuments'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { CustomOptionRadios } from './CustomOptionRadios'
 import { TemaTypeIcon } from './ItemTypeTag'
 import {
+  IconManual,
   IconPlus,
   IconTema,
   IconTimeline,
@@ -55,6 +57,9 @@ type Props = {
   onOpenAccount?: () => void
   onOpenProject: () => void
   onOpenItem: (id: string) => void
+  /** Open the Knowledge of the project on this area. */
+  onOpenManual: (pageId: string) => void
+  onAddToManual: () => void
   /** Drop of one of these Items on another status group. */
   onItemStatusChange: (itemId: string, status: Item['status']) => void
   /** Drop inside a status group: the group's Items in their new order. */
@@ -84,6 +89,8 @@ export function TemaView({
   backLabel = tr('Project'),
   onOpenAccount,
   onOpenProject,
+  onOpenManual,
+  onAddToManual,
   onOpenItem,
   onItemStatusChange,
   onItemReorder,
@@ -133,6 +140,7 @@ export function TemaView({
     setDropRow(null)
   }
 
+  const cited = manualPagesCiting(tema.id)
   return (
     <div className="pane tema-pane">
       <header className="pane-header">
@@ -177,8 +185,8 @@ export function TemaView({
         <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
         <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
       </p>
-      {showTimeTrackingUi ? (
-        <>
+      <div className="tracked-row">
+        {showTimeTrackingUi ? (
           <div
             className="tema-tracked-tile"
             title={tr('Tracked time')}
@@ -189,11 +197,28 @@ export function TemaView({
               {formatTrackedDuration(trackedMs)}
             </span>
           </div>
-          <TimeTracker
-            subject={{ kind: 'tema', id: tema.id }}
-            onTimeChanged={onTimeChanged}
-          />
-        </>
+        ) : null}
+        <div className="tema-manual">
+          {cited.length > 0 ? (
+            <>
+              <span>{tr('Described in Knowledge:')}</span>
+              {cited.map((p) => (
+                <button key={p.id} type="button" className="manual-open" onClick={() => onOpenManual(p.id)}>
+                  <IconManual className="kind-icon" />{p.title}
+                </button>
+              ))}
+            </>
+          ) : (
+            <button type="button" className="manual-open" onClick={onAddToManual}>
+              <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
+          )}
+        </div>
+      </div>
+      {showTimeTrackingUi ? (
+        <TimeTracker
+          subject={{ kind: 'tema', id: tema.id }}
+          onTimeChanged={onTimeChanged}
+        />
       ) : null}
       <section className="props" aria-label={tr('Properties')}>
         <div className="props-head">

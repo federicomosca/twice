@@ -27,6 +27,7 @@ const PLAIN = new Set<NavSelection['kind']>([
 export function lastPageOf(sel: NavSelection): NavSelection | null {
   if (PLAIN.has(sel.kind)) return { kind: sel.kind } as NavSelection
   switch (sel.kind) {
+    case 'manual':
     case 'project':
     case 'tema':
     case 'item':

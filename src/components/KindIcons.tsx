@@ -76,6 +76,15 @@ export function IconDocument(props: IconProps) {
   )
 }
 
+/** Knowledge — open book. */
+export function IconManual(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5ZM12 6.5V20" />
+    </Line>
+  )
+}
+
 /** Project — box. */
 export function IconProject(props: IconProps) {
   return (

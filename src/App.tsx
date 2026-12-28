@@ -29,6 +29,9 @@ import { NewProjectView } from './components/NewProjectView'
 import { ProjectView } from './components/ProjectView'
 import { AccountsListView } from './components/AccountsView'
 import { DocumentsView } from './components/DocumentsView'
+import { ManualAddDialog } from './components/ManualAddDialog'
+import { ManualView } from './components/ManualView'
+import { shouldAskForManual } from './db/manual'
 import { ArchiveView } from './components/ArchiveView'
 import { ProjectsListView } from './components/ProjectsView'
 import { QuickSwitcher } from './components/QuickSwitcher'
@@ -186,6 +189,7 @@ import {
   upsertOfficeArrival,
   workspaceShowsAccountsNav,
   workspaceShowsTimeNav,
+  topicClosed,
 } from './db/queries'
 import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
 import { formatOfficeDuration } from './lib/officeHoursPref'
@@ -340,6 +344,13 @@ export default function App() {
   const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
   const showAccountsNav = workspaceShowsAccountsNav(workspaceSettings)
   const [projectsView, setProjectsView] = useState(loadProjectsView)
+  // The Topic whose piece of Knowledge is being asked for.
+  const [manualAsk, setManualAsk] = useState<{ temaId: string; closing: boolean } | null>(null)
+  useEffect(() => {
+    topicClosed.notify = (temaId) => {
+      if (shouldAskForManual(temaId)) setManualAsk({ temaId, closing: true })
+    }
+  }, [])
   const accountsEnabled = workspaceSettings.accounts_enabled
   const { officeArrivalPrompt } = useOfficeArrivalPrompt()
   const [ready, setReady] = useState(false)
@@ -1994,6 +2005,7 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'lessons' && workspaceSettings.nav_learn && (
           <LessonsListView
+            onOpenManual={(id) => navigate({ kind: 'manual', id })}
             lessons={lessons}
             books={books}
             onCreateLesson={(bookId) => {
@@ -2086,10 +2098,26 @@ const handleRenameWorkspace = useCallback(
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
             backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
+            onOpenManual={(id) => navigate({ kind: 'manual', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
             onSwitchView={showAccountsNav ? switchProjectsView : undefined}
             showAccounts={accountsEnabled}
             showTimeTrackingUi={showTimeTrackingUi}
+          />
+        )}
+
+        {selection.kind === 'manual' && getProject(selection.id) && (
+          <ManualView
+            key={selection.id}
+            project={getProject(selection.id)!}
+            pageId={selection.pageId}
+            onSelectPage={(pageId) => replaceNav({ kind: 'manual', id: selection.id, pageId })}
+            onBack={() => goBack(() => replaceNav({ kind: 'project', id: selection.id }))}
+            backLabel={historyBackLabel ?? getProject(selection.id)!.name}
+            onChanged={refresh}
+            onOpenTema={(id) => navigate({ kind: 'tema', id })}
+            onOpenItem={(id) => navigate({ kind: 'item', id })}
+            onNotify={showFlash}
           />
         )}
 
@@ -2175,6 +2203,7 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'project' && projectBundle && (
           <ProjectView
+            onOpenManual={() => navigate({ kind: 'manual', id: projectBundle.project.id })}
             onMoveItem={moveItemTo}
             project={projectBundle.project}
             account={projectBundle.account}
@@ -2300,6 +2329,10 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'tema' && selectedTema && projectBundle && (
           <TemaView
+            onOpenManual={(pageId) =>
+              navigate({ kind: 'manual', id: selectedTema.project_id, pageId })
+            }
+            onAddToManual={() => setManualAsk({ temaId: selectedTema.id, closing: false })}
             onItemStatusChange={setItemStatus}
             onItemReorder={reorderItems}
             tema={selectedTema}
@@ -2744,6 +2777,16 @@ const handleRenameWorkspace = useCallback(
           onClose={() => setQuickSwitcherOpen(false)}
         />
       )}
+
+      {manualAsk && getTema(manualAsk.temaId) ? (
+        <ManualAddDialog
+          key={manualAsk.temaId}
+          tema={getTema(manualAsk.temaId)!}
+          closing={manualAsk.closing}
+          onClose={() => setManualAsk(null)}
+          onAdded={refresh}
+        />
+      ) : null}
     </div>
     </EntityLinksContext.Provider>
   )

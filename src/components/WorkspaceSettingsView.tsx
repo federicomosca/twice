@@ -9,6 +9,7 @@ import {
   IconWorkspaceSettings,
 } from './KindIcons'
 import { ConfirmDialog } from './ConfirmDialog'
+import { ManualTemplatesSection } from './ManualTemplatesSection'
 import { PaneBackNav } from './PaneBackNav'
 import { SettingsChipGroup } from './SettingsChips'
 import { SettingsPageActions, SettingsSectionCard, SettingsSections, useSectionDraft } from './settingsSection'
@@ -343,6 +344,12 @@ export function WorkspaceSettingsView({
                 </SettingsSectionCard>
               </>
             ),
+          },
+          {
+            id: 'knowledge',
+            label: tr('Knowledge'),
+            instant: true,
+            content: <ManualTemplatesSection />,
           },
           {
             id: 'team',

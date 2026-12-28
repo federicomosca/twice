@@ -3,6 +3,7 @@ import {
   importProjectDocument,
   listProjectDocuments,
 } from '../db/queries'
+import { findSameDocument, resourceOwnerLabel } from '../db/resources'
 import { DocumentsSection } from './DocumentsSection'
 
 type Props = {
@@ -20,6 +21,10 @@ export function ProjectDocumentsSection({ projectId, ...rest }: Props) {
       list={() => listProjectDocuments(projectId)}
       add={(file) => importProjectDocument({ project_id: projectId, ...file })}
       remove={deleteProjectDocument}
+      alreadyOn={(content) => {
+        const same = findSameDocument('project', projectId, content)
+        return same ? resourceOwnerLabel(same) : null
+      }}
     />
   )
 }

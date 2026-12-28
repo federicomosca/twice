@@ -372,3 +372,8 @@ export async function removeDashboard(
 async function logDesktopError(cmd: string, err: unknown): Promise<void> {
   await appendCrashLog('ERROR', `Tauri ${cmd}: ${errorDetail(err)}`)
 }
+
+/** Write a binary export file under Downloads; returns its path. */
+export async function saveExportBytes(filename: string, bytes: Uint8Array): Promise<string> {
+  return invokeDesktop<string>('save_export_bytes', { filename, content: Array.from(bytes) })
+}

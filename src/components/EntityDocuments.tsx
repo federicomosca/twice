@@ -7,6 +7,7 @@ import {
   setDocumentsOn,
 } from '../db/queries'
 import type { DocumentOwnerKind } from '../db/types'
+import { findSameDocument, resourceOwnerLabel } from '../db/resources'
 import { tr } from '../lib/i18n/tr'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DocumentsSection } from './DocumentsSection'
@@ -85,6 +86,10 @@ export function EntityDocuments({
             })
           }
           remove={deleteEntityDocument}
+          alreadyOn={(content) => {
+            const same = findSameDocument(ownerKind, ownerId, content)
+            return same ? resourceOwnerLabel(same) : null
+          }}
         />
       ) : null}
     </>
