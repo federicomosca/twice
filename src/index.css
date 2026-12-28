@@ -3881,35 +3881,125 @@ button.repo-open-link.entity-url-open:hover {
 .entity-links-empty {
   margin: 0.15rem 0 0;
 }
-.item-relations-actions {
-  display: inline-flex;
-  gap: 0.6rem;
+/* Relations of an Item: same box and same label column as the Properties. */
+.props.item-relations {
+  margin: 0.75rem 0 0;
 }
 
-.item-relation-group + .item-relation-group {
-  margin-top: 0.7rem;
+.item-relations .props-head {
+  padding-block: 0.2rem;
+  padding-right: 0.3rem;
 }
 
-.item-relation-group-title {
-  margin: 0 0 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--muted);
+.item-relations .props-head .add-action {
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.item-relation-group.prop-row {
+  align-items: start;
+  padding-block: 0.25rem;
+}
+
+.item-relation-group > .prop-key {
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.75rem;
+  text-transform: lowercase;
+}
+
+.item-relation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.item-relation-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  border-radius: var(--radius);
+}
+
+.item-relation-row:hover,
+.item-relation-row:focus-within {
+  background: var(--sidebar-hover);
 }
 
 .item-relation-open {
   flex: 1 1 auto;
   min-width: 0;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: transparent;
   text-align: left;
 }
 
+.item-relation-open:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.item-relation-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Type and removal show on the row in use; the group already says the type. */
+.item-relation-tools {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+}
+
+.item-relation-row:hover .item-relation-tools,
+.item-relation-row:focus-within .item-relation-tools {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .item-relation-tools {
+    opacity: 1;
+  }
+}
+
+.item-relation-tools select {
+  padding: 0.1rem 0.3rem;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.item-relation-tools .icon-action {
+  min-width: 1.6rem;
+  padding: 0.2rem;
+  border-color: transparent;
+}
+
+.item-relations-empty {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+}
+
 .item-relation-picker {
-  margin: 0 0 0.7rem;
   display: grid;
   gap: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.item-relation-picker:last-child {
+  border-bottom: 0;
 }
 
 .item-relation-picker-bar {
@@ -3937,8 +4027,33 @@ button.repo-open-link.entity-url-open:hover {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  border-color: transparent;
+  background: transparent;
   text-align: left;
 }
+
+.item-relation-candidates button:hover {
+  background: var(--sidebar-hover);
+}
+
+.item-relation-create {
+  justify-self: start;
+}
+
+/*VARIANTS*/
+.relations-chips .item-relation-list { display:flex; flex-wrap:wrap; gap:.35rem .45rem; padding:.15rem 0; }
+.relations-chips .item-relation-row { border:1px solid var(--line-strong); border-radius:999px; background:var(--panel); max-width:100%; position:relative; }
+.relations-chips .item-relation-open { padding:.15rem .7rem .15rem .5rem; }
+.relations-chips .item-relation-tools { display:none; }
+.relations-chips .item-relation-row:hover .item-relation-tools { display:inline-flex; }
+.relations-columns .item-relation-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.relations-columns .item-relation-group.prop-row { display:block; border-bottom:0; padding:.35rem .5rem .5rem; }
+.relations-columns .item-relation-group + .item-relation-group { border-left:1px solid var(--line); }
+.relations-columns .prop-key { padding-left:.4rem; }
+.relations-columns .item-relation-row { position:relative; }
+.relations-columns .item-relation-tools { position:absolute; right:0; background:var(--sidebar-hover); border-radius:var(--radius); }
+.relations-columns .item-relation-list:empty::after { content:'—'; padding-left:.4rem; color:var(--muted); }
+/*END*/
 
 .project-docs-hint {
   margin: -0.35rem 0 0.65rem;

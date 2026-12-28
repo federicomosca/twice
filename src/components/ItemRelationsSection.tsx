@@ -7,7 +7,7 @@ import {
   updateItemRelationMode,
 } from '../db/queries'
 import type { Item, ItemRelation, ItemRelationMode } from '../db/types'
-import { IconPlus, IconTrash } from './KindIcons'
+import { IconClose, IconPlus } from './KindIcons'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 
@@ -91,32 +91,28 @@ export function ItemRelationsSection({
     bump()
   }
 
-  const groups: { title: string; modes: ItemRelationMode[] }[] = [
-    { title: tr('Related'), modes: ['related'] },
-    { title: tr('Depends on'), modes: ['depends_on'] },
-    { title: tr('Blocks'), modes: ['blocks'] },
+  const groups: { mode: ItemRelationMode; title: string }[] = [
+    { mode: 'depends_on', title: tr('Depends on') },
+    { mode: 'related', title: tr('Related') },
+    { mode: 'blocks', title: tr('Blocks') },
   ]
+  const variant = localStorage.getItem('twice.relVariant') ?? 'rows'
 
   return (
-    <section className="entity-links-block item-relations" aria-label={tr('Relations')}>
-      <div className="section-head entity-links-head">
-        <h2 className="entity-links-title">{tr('Relations')}</h2>
-        <span className="item-relations-actions">
-          <button
-            type="button"
-            className="add-action"
-            onClick={() => setPicking((v) => !v)}
-            aria-expanded={picking}
-          >
-            <IconPlus className="kind-icon" />{tr('Add related Item')}</button>
-          <button
-            type="button"
-            className="add-action"
-            onClick={onCreateRelated}
-            title={tr('Create a new Item in this project, already related to this one')}
-          >
-            <IconPlus className="kind-icon" />{tr('Create related Item')}</button>
-        </span>
+    <section
+      className={`props item-relations relations-${variant}`}
+      aria-label={tr('Relations')}
+    >
+      <div className="props-head">
+        <span>{tr('Relations')}</span>
+        <button
+          type="button"
+          className="add-action"
+          onClick={() => setPicking((v) => !v)}
+          aria-expanded={picking}
+          title={tr('Add related Item')}
+        >
+          <IconPlus className="kind-icon" />{tr('Add')}</button>
       </div>
 
       {picking ? (
@@ -164,61 +160,75 @@ export function ItemRelationsSection({
               ))}
             </ul>
           )}
+          <button
+            type="button"
+            className="add-action item-relation-create"
+            onClick={onCreateRelated}
+            title={tr('Create a new Item in this project, already related to this one')}
+          >
+            <IconPlus className="kind-icon" />{tr('Create related Item')}</button>
         </div>
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="empty-hint entity-links-empty">{tr('No related Items yet.')}</p>
+        picking ? null : (
+          <p className="empty-hint item-relations-empty">{tr('No related Items yet.')}</p>
+        )
       ) : (
-        groups.map((group) => {
-          const groupRows = rows.filter((r) => group.modes.includes(r.mode))
-          if (groupRows.length === 0) return null
-          return (
-            <div key={group.title} className="item-relation-group">
-              <h3 className="item-relation-group-title">{group.title}</h3>
-              <ul className="entity-links-list">
-                {groupRows.map((row) => (
-                  <li key={row.id} className="entity-link-row">
-                    <button
-                      type="button"
-                      className="linkish item-relation-open"
-                      onClick={() => onOpenItem(row.other.id)}
-                    >
-                      <StatusMark
-                        status={row.other.status}
-                        toRelease={row.other.to_release}
-                        stage={row.other.stage}
-                      />
-                      {row.other.title}
-                    </button>
-                    <select
-                      value={row.mode}
-                      aria-label={tr('Relation with {0}', row.other.title)}
-                      onChange={(e) =>
-                        changeMode(row.id, e.target.value as ItemRelationMode)
-                      }
-                    >
-                      {MODES.map((m) => (
-                        <option key={m} value={m}>
-                          {tr(MODE_LABEL[m])}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="ghost danger icon-action"
-                      title={tr('Remove relation')}
-                      aria-label={tr('Remove relation')}
-                      onClick={() => remove(row.id)}
-                    >
-                      <IconTrash className="kind-icon" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        })
+        <div className="item-relation-groups">
+          {groups.map((group) => {
+            const groupRows = rows.filter((r) => r.mode === group.mode)
+            if (groupRows.length === 0 && variant !== 'columns') return null
+            return (
+              <div key={group.mode} className="prop-row item-relation-group">
+                <h3 className="prop-key">{group.title}</h3>
+                <ul className="item-relation-list">
+                  {groupRows.map((row) => (
+                    <li key={row.id} className="item-relation-row">
+                      <button
+                        type="button"
+                        className="item-relation-open"
+                        title={row.other.title}
+                        onClick={() => onOpenItem(row.other.id)}
+                      >
+                        <StatusMark
+                          status={row.other.status}
+                          toRelease={row.other.to_release}
+                          stage={row.other.stage}
+                        />
+                        <span className="item-relation-name">{row.other.title}</span>
+                      </button>
+                      <span className="item-relation-tools">
+                        <select
+                          value={row.mode}
+                          aria-label={tr('Relation with {0}', row.other.title)}
+                          onChange={(e) =>
+                            changeMode(row.id, e.target.value as ItemRelationMode)
+                          }
+                        >
+                          {MODES.map((m) => (
+                            <option key={m} value={m}>
+                              {tr(MODE_LABEL[m])}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="ghost icon-action"
+                          title={tr('Remove relation')}
+                          aria-label={tr('Remove relation')}
+                          onClick={() => remove(row.id)}
+                        >
+                          <IconClose className="kind-icon" />
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
       )}
     </section>
   )
