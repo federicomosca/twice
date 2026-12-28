@@ -312,7 +312,7 @@ export const IT: Record<string, string> = {
   'Document imported (local)': 'Documento importato (locale)',
   '{0} documents imported (local)': '{0} documenti importati (locale)',
   'Documents': 'Documenti',
-  'Stored inside the vault, never uploaded (max 5 MB each). Large files make saves and backups heavier: for big ones, keep them in a folder and note the path here.': 'Salvati nel vault, mai caricati online (max 5 MB l’uno). I file grandi appesantiscono salvataggi e backup: quelli grossi tienili in una cartella e annota qui il percorso.',
+  'Stored inside the vault (max 5 MB each).\nLarge files make saves and backups heavier: for big ones, consider keeping them in a folder and noting the local path.': 'Salvati nel vault (max 5 MB l’uno).\nI file grandi appesantiscono salvataggi e backup: quelli grossi valuta di tenerli in una cartella e annota il percorso locale.',
   'No documents imported yet.': 'Nessun documento importato.',
   'Open with default app': 'Apri con l’app predefinita',
   'Delete {0}': 'Elimina {0}',

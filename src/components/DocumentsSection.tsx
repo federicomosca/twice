@@ -109,7 +109,7 @@ export function DocumentsSection({
           onChange={(e) => void onPickFiles(e.target.files)}
         />
       </div>
-      <p className="empty-hint project-docs-hint">{tr('Stored inside the vault, never uploaded (max 5 MB each). Large files make saves and backups heavier: for big ones, keep them in a folder and note the path here.')}</p>
+      <p className="empty-hint project-docs-hint" style={{ whiteSpace: 'pre-line' }}>{tr('Stored inside the vault (max 5 MB each).\nLarge files make saves and backups heavier: for big ones, consider keeping them in a folder and noting the local path.')}</p>
       {docs.length === 0 ? (
         <p className="empty-hint">{tr('No documents imported yet.')}</p>
       ) : (
