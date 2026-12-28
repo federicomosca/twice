@@ -14,10 +14,11 @@ installCrashLogging()
 applyDocumentLanguage()
 if (isDesktopApp()) document.body.classList.add('has-titlebar')
 
-// A file dropped on the window would replace the app with that file.
+// A file dropped on the window would replace the app with that file. A page
+// that takes files has already claimed the event: leave that one alone.
 for (const type of ['dragover', 'drop'] as const) {
   window.addEventListener(type, (e) => {
-    if (!e.dataTransfer?.types.includes('Files')) return
+    if (e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return
     e.preventDefault()
     e.dataTransfer.dropEffect = 'none'
   })

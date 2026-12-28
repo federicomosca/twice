@@ -58,12 +58,11 @@ export function IconAccount(props: IconProps) {
   )
 }
 
-/** Document — sheet with a folded corner. */
+/** Documents — paper clip. */
 export function IconDocument(props: IconProps) {
   return (
     <Line {...props}>
-      <path d="M6 3h8l4 4v14H6Z" />
-      <path d="M14 3v4h4M9 12.5h6M9 16.5h6" />
+      <path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2" />
     </Line>
   )
 }

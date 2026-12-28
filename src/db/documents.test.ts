@@ -78,3 +78,27 @@ test('the archive lists every document and deletions take their files along', ()
   q.deleteProject(project.id)
   assert.deepEqual(q.listDocumentArchive().map((d) => d.source), ['note'])
 })
+
+test('a loose document moves where it is linked, turning Documents on there', () => {
+  const { project, tema, item } = tree('P')
+  q.updateProjectSectionFlags(project.id, { project_documents: false })
+  const added = q.createItem({ project_id: project.id, title: 'new' })
+
+  const link = (kind: 'project' | 'tema' | 'item', id: string) => {
+    const doc = q.importLooseDocument(file)
+    assert.equal(q.listDocumentArchive().filter((d) => d.source === 'loose').length, 1)
+    q.linkLooseDocument(doc.id, { kind, id })
+    assert.equal(q.getLooseDocument(doc.id), null)
+  }
+  link('item', added.id)
+  assert.equal(q.documentsOn('item', added.id), true)
+  link('tema', tema.id)
+  link('project', project.id)
+  assert.equal(q.getProjectConfig(q.getProject(project.id)!).project_documents, true)
+  assert.equal(q.documentsOn('item', item.id), true)
+
+  assert.deepEqual(
+    q.listDocumentArchive().map((d) => d.source).sort(),
+    ['item', 'project', 'tema'],
+  )
+})

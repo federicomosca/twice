@@ -1169,6 +1169,16 @@ function ensureEntityDocuments(database: Database): void {
     CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
       ON entity_documents(owner_kind, owner_id)
   `)
+  database.run(`
+    CREATE TABLE IF NOT EXISTS loose_documents (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+      content_b64 TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    )
+  `)
   // NULL = no choice of its own yet: see documentsOn in queries.ts.
   for (const table of ['temi', 'items']) {
     if (!tableHasColumn(database, table, 'documents_on')) {

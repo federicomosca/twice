@@ -60,8 +60,8 @@ export const PAGE_HELP = {
   },
   documents: {
     question: 'Where did I put that file?',
-    about: 'Every document you imported, from projects, Topics, Items and notes.',
-    start: 'import a file from a project, a Topic, an Item or a note. It shows up here.',
+    about: 'Every document you imported, linked to your work or not.',
+    start: 'press **Import** or drop a file here. You can link it to a project, Topic, Item or note later.',
   },
   accounts: {
     question: 'Who do I work for?',

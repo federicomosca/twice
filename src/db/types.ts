@@ -146,16 +146,35 @@ export type EntityDocument = {
 /** One row of the Documents page: where a file is, without its content. */
 export type ArchivedDocument = {
   id: string
-  source: 'project' | 'tema' | 'item' | 'note'
+  /** 'loose' = imported from the Documents page and not linked yet. */
+  source: 'loose' | 'project' | 'tema' | 'item' | 'note'
   owner_id: string
   owner_title: string
-  /** Null for the documents of a note. */
+  /** Null for loose documents and those of a note. */
   project_id: string | null
   project_name: string | null
   archived: boolean
   name: string
   size_bytes: number
   created_at: string
+}
+
+export type LooseDocument = {
+  id: string
+  name: string
+  mime: string
+  content_b64: string
+  size_bytes: number
+  created_at: string
+}
+
+/** Where a loose document can be moved. */
+export type DocumentTarget = {
+  kind: 'project' | 'tema' | 'item' | 'note'
+  id: string
+  title: string
+  /** Project (and Topic) it sits in; empty for projects and notes. */
+  context: string
 }
 
 export type NoteDocument = {

@@ -73,6 +73,8 @@ import type {
   ArchivedDocument,
   DocumentOwnerKind,
   EntityDocument,
+  DocumentTarget,
+  LooseDocument,
   NoteKind,
   OfficeDay,
   Project,
@@ -3418,6 +3420,10 @@ export function listDocumentArchive(): ArchivedDocument[] {
      SELECT d.id, 'note', n.id, n.title, NULL, NULL, 0,
             d.name, d.size_bytes, d.created_at
        FROM note_documents d JOIN notes n ON n.id = d.note_id
+     UNION ALL
+     SELECT d.id, 'loose', '', '', NULL, NULL, 0,
+            d.name, d.size_bytes, d.created_at
+       FROM loose_documents d
      ORDER BY 10 DESC, 8`,
   ).map((r) => ({
     id: String(r.id),
@@ -3431,4 +3437,109 @@ export function listDocumentArchive(): ArchivedDocument[] {
     size_bytes: Number(r.size_bytes ?? 0),
     created_at: String(r.created_at),
   }))
+}
+
+// ——— Loose documents (imported from the Documents page) ———
+
+export function getLooseDocument(id: string): LooseDocument | null {
+  const r = oneRow(`SELECT * FROM loose_documents WHERE id = :id`, { ':id': id })
+  return r
+    ? {
+        id: String(r.id),
+        name: String(r.name),
+        mime: String(r.mime ?? 'application/octet-stream'),
+        content_b64: String(r.content_b64 ?? ''),
+        size_bytes: Number(r.size_bytes ?? 0),
+        created_at: String(r.created_at),
+      }
+    : null
+}
+
+export function importLooseDocument(input: {
+  name: string
+  mime?: string
+  content_b64: string
+  size_bytes: number
+}): LooseDocument {
+  if (input.size_bytes > MAX_PROJECT_DOCUMENT_BYTES) {
+    throw new Error(
+      tr('File too large (max {0} MB)', Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
+    )
+  }
+  const id = uuid()
+  getDatabase().run(
+    `INSERT INTO loose_documents (id, name, mime, content_b64, size_bytes, created_at)
+     VALUES (:id, :name, :mime, :content_b64, :size_bytes, :created_at)`,
+    {
+      ':id': id,
+      ':name': input.name.trim() || 'document',
+      ':mime': input.mime?.trim() || 'application/octet-stream',
+      ':content_b64': input.content_b64,
+      ':size_bytes': input.size_bytes,
+      ':created_at': nowIso(),
+    },
+  )
+  persistDatabase()
+  return getLooseDocument(id)!
+}
+
+export function deleteLooseDocument(id: string): void {
+  getDatabase().run(`DELETE FROM loose_documents WHERE id = :id`, { ':id': id })
+  persistDatabase()
+}
+
+/** Everything a loose document can be linked to (archived projects excluded). */
+export function listDocumentTargets(): DocumentTarget[] {
+  return allRows(
+    `SELECT 'project' AS kind, id, name AS title, '' AS context
+       FROM projects WHERE archived = 0
+     UNION ALL
+     SELECT 'tema', t.id, t.title, p.name
+       FROM temi t JOIN projects p ON p.id = t.project_id AND p.archived = 0
+     UNION ALL
+     SELECT 'item', i.id, i.title,
+            p.name || COALESCE(' › ' || t.title, '')
+       FROM items i JOIN projects p ON p.id = i.project_id AND p.archived = 0
+       LEFT JOIN temi t ON t.id = i.tema_id
+     UNION ALL
+     SELECT 'note', id, title, '' FROM notes`,
+  ).map((r) => ({
+    kind: String(r.kind) as DocumentTarget['kind'],
+    id: String(r.id),
+    title: String(r.title ?? ''),
+    context: String(r.context ?? ''),
+  }))
+}
+
+/**
+ * Move a loose document to a project, Topic, Item or note. A Documents section
+ * that is off there is turned on, so the file stays in sight.
+ */
+export function linkLooseDocument(
+  id: string,
+  target: Pick<DocumentTarget, 'kind' | 'id'>,
+): void {
+  const doc = getLooseDocument(id)
+  if (!doc) throw new Error(tr('Document has no content'))
+  const file = {
+    name: doc.name,
+    mime: doc.mime,
+    content_b64: doc.content_b64,
+    size_bytes: doc.size_bytes,
+  }
+  if (target.kind === 'project') {
+    importProjectDocument({ project_id: target.id, ...file })
+    const project = getProject(target.id)!
+    if (!getProjectConfig(project).project_documents) {
+      updateProjectSectionFlags(target.id, { project_documents: true })
+    }
+  } else if (target.kind === 'note') {
+    importNoteDocument({ note_id: target.id, ...file })
+  } else {
+    importEntityDocument({ owner_kind: target.kind, owner_id: target.id, ...file })
+    if (!documentsOn(target.kind, target.id)) {
+      setDocumentsOn(target.kind, target.id, true)
+    }
+  }
+  deleteLooseDocument(id)
 }

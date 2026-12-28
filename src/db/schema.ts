@@ -319,6 +319,16 @@ CREATE TABLE IF NOT EXISTS entity_documents (
 CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
   ON entity_documents(owner_kind, owner_id);
 
+/** Documents imported from the Documents page, not linked to anything yet. */
+CREATE TABLE IF NOT EXISTS loose_documents (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+  content_b64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
 /**
  * Per-vault workspace settings (single row id=1).
  * Time-track / accounts / additional nav toggles + entity config JSON.
