@@ -23,6 +23,25 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.8.2',
+    date: '2026-12-28',
+    summary: 'Projects and Accounts are two views of one Portfolio page.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'New Portfolio page with a briefcase icon: switch between Projects and Accounts at the top. It reopens on the view you used last.',
+      },
+      {
+        kind: 'improvement',
+        text: '“+ Account” sits above the list of accounts, like “+ Project”.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Pointing at Books no longer shows a count.',
+      },
+    ],
+  },
+  {
     version: '2.8.1',
     date: '2026-12-28',
     summary: 'A tidier Project page.',

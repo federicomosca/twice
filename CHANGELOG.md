@@ -6,6 +6,14 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.8.2 — 2026-12-28
+
+Projects and Accounts are two views of one Portfolio page.
+
+- **New** New Portfolio page with a briefcase icon: switch between Projects and Accounts at the top. It reopens on the view you used last.
+- **Improved** “+ Account” sits above the list of accounts, like “+ Project”.
+- **Improved** Pointing at Books no longer shows a count.
+
 ## 2.8.1 — 2026-12-28
 
 A tidier Project page.

@@ -1,5 +1,13 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Projects and Accounts are two views of one Portfolio page.':
+    'Progetti e Account sono due viste di un’unica pagina Portfolio.',
+  'New Portfolio page with a briefcase icon: switch between Projects and Accounts at the top. It reopens on the view you used last.':
+    'Nuova pagina Portfolio, con l’icona della valigetta: in alto scegli tra Progetti e Account. Si riapre sull’ultima vista usata.',
+  '“+ Account” sits above the list of accounts, like “+ Project”.':
+    '“+ Account” sta sopra l’elenco degli account, come “+ Progetto”.',
+  'Pointing at Books no longer shows a count.':
+    'Passando sopra Libri non compare più il conteggio.',
   'A tidier Project page.':
     'Una pagina di progetto più ordinata.',
   'Archive is an icon button on the Project page.':
