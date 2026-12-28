@@ -6,6 +6,12 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 2.9.1 — 2026-12-28
+
+From the Knowledge, back to the project in one click.
+
+- **New** Click the project name at the top of its Knowledge to open the project.
+
 ## 2.9.0 — 2026-12-28
 
 A Knowledge for every project: what the software does today.

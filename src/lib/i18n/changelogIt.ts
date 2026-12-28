@@ -1,5 +1,9 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'From the Knowledge, back to the project in one click.':
+    'Dal Manuale si torna al progetto con un clic.',
+  'Click the project name at the top of its Knowledge to open the project.':
+    'Clicca sul nome del progetto in cima al suo Manuale per aprire il progetto.',
   'A Knowledge for every project: what the software does today.':
     'Un Manuale per ogni progetto: cosa fa oggi il software.',
   'New Knowledge page for each project, one area under the other, each with its text and the Topics behind it. Open it from the project page or from Portfolio; all of them are also in Books.':

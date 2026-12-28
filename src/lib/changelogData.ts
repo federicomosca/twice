@@ -23,6 +23,17 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.9.1',
+    date: '2026-12-28',
+    summary: 'From the Knowledge, back to the project in one click.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Click the project name at the top of its Knowledge to open the project.',
+      },
+    ],
+  },
+  {
     version: '2.9.0',
     date: '2026-12-28',
     summary: 'A Knowledge for every project: what the software does today.',
