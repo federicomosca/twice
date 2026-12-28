@@ -6,6 +6,17 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 3.1.0 — 2026-12-29
+
+Related Items you can drag from one kind to another, and tidier Topic and Item pages.
+
+- **New** Item page: drag a related Item onto another group to change the relation.
+- **Improved** Item page: the relation of a related Item is an icon with a menu, and the box has a header with its title and buttons.
+- **Improved** Topic and Item pages: the tracked total and the start and end dates sit together at the top, and URLs, Local paths and Documents are buttons under the notes.
+- **Improved** Item page: the status is chosen with one click.
+- **Fixed** Time tracker in the sidebar: the title is in line with the time and the buttons.
+- **Fixed** The small icon shows the full logo, as the large one does.
+
 ## 3.0.0 — 2026-12-28
 
 Topic and Item pages rearranged, and new shortcuts.
