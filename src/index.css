@@ -157,6 +157,17 @@ button.add-action {
   gap: 0.3rem;
 }
 
+/* Anything that adds or creates a record has no border. A form’s confirm
+   button (type=submit) is not one of these and keeps it. */
+button.add-action:not([type='submit']) {
+  border-color: transparent;
+  background: transparent;
+}
+
+button.add-action:not([type='submit']):not(:disabled):hover {
+  background: var(--sidebar-hover);
+}
+
 button.add-action .kind-icon {
   width: 0.9rem;
   height: 0.9rem;
@@ -8027,4 +8038,12 @@ button.due-time-toggle.on {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The add button of a list page: above the rows, at their right edge. */
+.list-actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 48rem;
+  margin-bottom: 0.5rem;
 }

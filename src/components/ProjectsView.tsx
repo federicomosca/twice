@@ -83,16 +83,19 @@ export function ProjectsListView({
         </div>
         <div className="pane-actions">
           {onOpenAccounts ? (
-            <button type="button" className="ghost" onClick={onOpenAccounts}>
+            <button type="button" onClick={onOpenAccounts}>
               {t('nav.accounts')}
             </button>
           ) : null}
-          <button type="button" className="add-action" onClick={onCreate}>
-            <IconPlus className="kind-icon" />
-            {t('project.add')}
-          </button>
         </div>
       </header>
+
+      <div className="list-actions">
+        <button type="button" className="ghost add-action" onClick={onCreate}>
+          <IconPlus className="kind-icon" />
+          {t('project.add')}
+        </button>
+      </div>
 
       {projects.length === 0 ? (
         <p className="empty-hint">{t('projects.empty')}</p>

@@ -115,9 +115,10 @@ export function LessonsListView({
           placeholder={tr('New Book…')}
           aria-label={tr('New Book name')}
         />
-        <button type="submit" disabled={!newBook.trim()}>{tr('Add Book')}</button>
+        <button type="submit" className="ghost add-action" disabled={!newBook.trim()}>{tr('Add Book')}</button>
         <button
           type="button"
+          className="add-action"
           onClick={() => onCreateLesson(null)}
         >
           <IconPlus className="kind-icon" />{tr('New page')}</button>
