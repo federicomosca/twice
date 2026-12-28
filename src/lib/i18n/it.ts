@@ -324,6 +324,7 @@ export const IT: Record<string, string> = {
   'Depends on': 'Dipende da',
   'Blocks': 'Blocca',
   'Add related Item': 'Aggiungi Item collegato',
+  'Related Items': 'Item collegati',
   'Create a new Item in this project, already related to this one': 'Crea un nuovo Item in questo progetto, già collegato a questo',
   'Create related Item': 'Crea Item collegato',
   'Relation type': 'Tipo di relazione',

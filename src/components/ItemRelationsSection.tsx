@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   addItemRelation,
   deleteItemRelation,
@@ -7,7 +8,14 @@ import {
   updateItemRelationMode,
 } from '../db/queries'
 import type { Item, ItemRelation, ItemRelationMode } from '../db/types'
-import { IconPlus, IconTrash } from './KindIcons'
+import {
+  IconBlocks,
+  IconChevronDown,
+  IconDependsOn,
+  IconPlus,
+  IconRelated,
+  IconTrash,
+} from './KindIcons'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 
@@ -30,6 +38,118 @@ const MODE_LABEL: Record<ItemRelationMode, string> = {
 
 const MODES: ItemRelationMode[] = ['related', 'depends_on', 'blocks']
 
+/** Carried by a dragged row, so that no other drop target takes it. */
+const DRAG_TYPE = 'application/x-twice-relation'
+
+const MODE_ICON = {
+  related: IconRelated,
+  depends_on: IconDependsOn,
+  blocks: IconBlocks,
+}
+
+function ModeIcon({ mode }: { mode: ItemRelationMode }) {
+  const Icon = MODE_ICON[mode]
+  return <Icon className="kind-icon" />
+}
+
+type ModeMenuProps = {
+  mode: ItemRelationMode
+  /** Title of the related Item, for screen readers. */
+  other: string
+  onPick: (mode: ItemRelationMode) => void
+}
+
+/** The mode as an icon; a click lists the three, so the row moves only once. */
+function ModeMenu({ mode, other, onPick }: ModeMenuProps) {
+  const button = useRef<HTMLButtonElement>(null)
+  const [at, setAt] = useState<{ top: number; right: number } | null>(null)
+  const label = tr('Relation with {0}', other)
+
+  useEffect(() => {
+    if (!at) return
+    const close = () => setAt(null)
+    window.addEventListener('resize', close)
+    window.addEventListener('wheel', close)
+    return () => {
+      window.removeEventListener('resize', close)
+      window.removeEventListener('wheel', close)
+    }
+  }, [at])
+
+  const toggle = () => {
+    const box = button.current?.getBoundingClientRect()
+    setAt(
+      at || !box
+        ? null
+        : { top: box.bottom + 4, right: window.innerWidth - box.right },
+    )
+  }
+
+  const close = () => {
+    setAt(null)
+    button.current?.focus()
+  }
+
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        className="ghost icon-action relation-mode"
+        title={tr(MODE_LABEL[mode])}
+        aria-label={`${label}: ${tr(MODE_LABEL[mode])}`}
+        aria-haspopup="menu"
+        aria-expanded={at != null}
+        onClick={toggle}
+      >
+        <ModeIcon mode={mode} />
+        <IconChevronDown className="kind-icon relation-caret" />
+      </button>
+      {at
+        ? createPortal(
+            <>
+              <div
+                className="vault-menu-backdrop"
+                role="presentation"
+                onClick={close}
+              />
+              <div
+                className="vault-menu relation-menu"
+                role="menu"
+                aria-label={label}
+                style={at}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Escape') return
+                  e.stopPropagation()
+                  close()
+                }}
+              >
+                {MODES.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={m === mode}
+                    autoFocus={m === mode}
+                    onClick={() => {
+                      close()
+                      if (m !== mode) onPick(m)
+                    }}
+                  >
+                    <ModeIcon mode={m} />
+                    <span className="vault-menu-name">{tr(MODE_LABEL[m])}</span>
+                    <span aria-hidden>{m === mode ? '✓' : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </>,
+            document.body,
+          )
+        : null}
+    </>
+  )
+}
+
 /** Relations between items of the same project (symmetric or dependency). */
 export function ItemRelationsSection({
   item,
@@ -43,6 +163,8 @@ export function ItemRelationsSection({
   const [picking, setPicking] = useState(false)
   const [query, setQuery] = useState('')
   const [pickMode, setPickMode] = useState<ItemRelationMode>('related')
+  const [drag, setDrag] = useState<ItemRelation | null>(null)
+  const [over, setOver] = useState<ItemRelationMode | null>(null)
 
   const reload = () => setRows(listItemRelations(item.id))
 
@@ -91,15 +213,22 @@ export function ItemRelationsSection({
     bump()
   }
 
-  const groups: { title: string; modes: ItemRelationMode[] }[] = [
-    { title: tr('Related to'), modes: ['related'] },
-    { title: tr('Depends on'), modes: ['depends_on'] },
-    { title: tr('Blocks'), modes: ['blocks'] },
-  ]
+  const endDrag = () => {
+    setDrag(null)
+    setOver(null)
+  }
+
+  // The empty groups show up only while dragging, after the others: a row
+  // never moves from under the cursor.
+  const filled = MODES.filter((m) => rows.some((r) => r.mode === m))
+  const groups = drag
+    ? [...filled, ...MODES.filter((m) => !filled.includes(m))]
+    : filled
 
   return (
     <section className="entity-links-block item-relations" aria-label={tr('Related to')}>
       <div className="section-head entity-links-head">
+        <span className="item-relations-title">{tr('Related Items')}</span>
         <span className="item-relations-actions">
           <button
             type="button"
@@ -169,15 +298,48 @@ export function ItemRelationsSection({
       {rows.length === 0 ? (
         <p className="empty-hint entity-links-empty">{tr('No related Items yet.')}</p>
       ) : (
-        groups.map((group) => {
-          const groupRows = rows.filter((r) => group.modes.includes(r.mode))
-          if (groupRows.length === 0) return null
+        groups.map((mode) => {
+          const groupRows = rows.filter((r) => r.mode === mode)
           return (
-            <div key={group.title} className="item-relation-group">
-              <h3 className="item-relation-group-title">{group.title}</h3>
+            <div
+              key={mode}
+              className={
+                'item-relation-group' +
+                (groupRows.length === 0 ? ' drop-empty' : '') +
+                (over === mode ? ' drop-over' : '')
+              }
+              onDragOver={(e) => {
+                if (!drag || drag.mode === mode) return
+                e.preventDefault()
+                setOver(mode)
+              }}
+              onDragLeave={(e) => {
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+                setOver(null)
+              }}
+              onDrop={(e) => {
+                if (!drag || drag.mode === mode) return
+                e.preventDefault()
+                // The row leaves its place: `dragend` may never come.
+                endDrag()
+                changeMode(drag.id, mode)
+              }}
+            >
+              <h3 className="item-relation-group-title">{tr(MODE_LABEL[mode])}</h3>
               <ul className="entity-links-list">
                 {groupRows.map((row) => (
-                  <li key={row.id} className="entity-link-row">
+                  <li
+                    key={row.id}
+                    className="entity-link-row"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(DRAG_TYPE, row.id)
+                      e.dataTransfer.effectAllowed = 'move'
+                      // Changing the page inside `dragstart` cancels the drag.
+                      setTimeout(() => setDrag(row), 0)
+                    }}
+                    onDragEnd={endDrag}
+                  >
                     <button
                       type="button"
                       className="linkish item-relation-open"
@@ -190,19 +352,11 @@ export function ItemRelationsSection({
                       />
                       {row.other.title}
                     </button>
-                    <select
-                      value={row.mode}
-                      aria-label={tr('Relation with {0}', row.other.title)}
-                      onChange={(e) =>
-                        changeMode(row.id, e.target.value as ItemRelationMode)
-                      }
-                    >
-                      {MODES.map((m) => (
-                        <option key={m} value={m}>
-                          {tr(MODE_LABEL[m])}
-                        </option>
-                      ))}
-                    </select>
+                    <ModeMenu
+                      mode={row.mode}
+                      other={row.other.title}
+                      onPick={(mode) => changeMode(row.id, mode)}
+                    />
                     <button
                       type="button"
                       className="ghost danger icon-action"

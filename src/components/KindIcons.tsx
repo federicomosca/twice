@@ -422,6 +422,43 @@ export function IconQuickItems(props: IconProps) {
   )
 }
 
+/** Relation "related to" — two chain links. */
+export function IconRelated(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L11.8 6.7M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5" />
+    </Line>
+  )
+}
+
+/** Relation "depends on" — hourglass: waits for the other one. */
+export function IconDependsOn(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.5l4 5 4-5V3.5M8 20.5V17l4-5 4 5v3.5" />
+    </Line>
+  )
+}
+
+/** Relation "blocks" — barred circle. */
+export function IconBlocks(props: IconProps) {
+  return (
+    <Line {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6 6l12 12" />
+    </Line>
+  )
+}
+
+/** Small arrow beside a control that opens a menu. */
+export function IconChevronDown(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="m6 9.5 6 6 6-6" />
+    </Line>
+  )
+}
+
 /** Plus / add */
 export function IconPlus(props: IconProps) {
   return (
