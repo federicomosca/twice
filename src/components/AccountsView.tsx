@@ -1,9 +1,12 @@
 import { ColorPicker } from './ColorPicker'
 import type { TreeAccount } from '../db/types'
 import { formatTrackedDuration, sumTrackedMsForAccount } from '../db/timeAndActivity'
-import { IconAccount, IconPlus, IconClock, IconProject } from './KindIcons'
+import { IconAccount, IconPortfolio, IconPlus, IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
+import { ViewSwitch } from './ViewSwitch'
+import { useI18n } from '../hooks/useI18n'
+import type { ProjectsView } from '../lib/projectsViewPref'
 import { PageHelp } from './PageHelp'
 
 type ListProps = {
@@ -12,6 +15,7 @@ type ListProps = {
   backLabel?: string
   onOpen: (accountId: string) => void
   onCreate: () => void
+  onSwitchView: (view: ProjectsView) => void
   onColorChange: (accountId: string, color: string) => void
   showTimeTrackingUi?: boolean
 }
@@ -24,29 +28,33 @@ export function AccountsListView({
   backLabel = 'Home',
   onOpen,
   onCreate,
+  onSwitchView,
   onColorChange,
   showTimeTrackingUi = true,
 }: ListProps) {
+  const { t } = useI18n()
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={tr('Accounts')}
-            kindIcon={<IconAccount className="kind-icon" />}
+            kind={t('nav.portfolio')}
+            kindIcon={<IconPortfolio className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{tr('Accounts')}</h1>
+            <h1>{t('nav.portfolio')}</h1>
             <PageHelp page="accounts" />
+            <ViewSwitch view="accounts" onSwitch={onSwitchView} />
           </div>
         </div>
-        <div className="pane-actions">
-          <button type="button" className="add-action" onClick={onCreate}>
-            <IconPlus className="kind-icon" />{tr('Account')}</button>
-        </div>
       </header>
+
+      <div className="list-actions roomy">
+        <button type="button" className="ghost add-action" onClick={onCreate}>
+          <IconPlus className="kind-icon" />{tr('Account')}</button>
+      </div>
 
       {tree.length === 0 ? (
         <p className="empty-hint">{tr('No accounts yet. Create one to get started.')}</p>

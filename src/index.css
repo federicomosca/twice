@@ -8047,3 +8047,44 @@ button.due-time-toggle.on {
   max-width: 48rem;
   margin-bottom: 0.5rem;
 }
+
+/* Accounts left the sidebar: on Projects it has to be easy to find. */
+.list-actions.roomy {
+  padding-bottom: 1.25rem;
+}
+
+/* Projects | Accounts: the title row is as wide as the list, so the switch
+   ends where the rows end. */
+.page-title:has(.view-switch) {
+  max-width: 48rem;
+}
+
+.view-switch {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.view-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--panel);
+  cursor: default;
+}
+
+.view-switch .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}

@@ -3,12 +3,14 @@ import { useI18n } from '../hooks/useI18n'
 import {
   IconPlus,
   IconProject,
-  IconProjects,
+  IconPortfolio,
   IconClock,
 } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { ViewSwitch } from './ViewSwitch'
+import type { ProjectsView } from '../lib/projectsViewPref'
 
 export type ProjectListRow = {
   id: string
@@ -23,8 +25,8 @@ type ListProps = {
   backLabel?: string
   onOpen: (projectId: string) => void
   onCreate: () => void
-  /** Open the Accounts page; absent when the vault has no Accounts. */
-  onOpenAccounts?: () => void
+  /** Switch to the Accounts view; absent when the vault has no Accounts. */
+  onSwitchView?: (view: ProjectsView) => void
   /** When Accounts are enabled, group projects under their account. */
   showAccounts?: boolean
   showTimeTrackingUi?: boolean
@@ -40,7 +42,7 @@ export function ProjectsListView({
   backLabel = tr('Pickup'),
   onOpen,
   onCreate,
-  onOpenAccounts,
+  onSwitchView,
   showAccounts = true,
   showTimeTrackingUi = true,
 }: ListProps) {
@@ -71,26 +73,20 @@ export function ProjectsListView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('nav.projects')}
-            kindIcon={<IconProjects className="kind-icon" />}
+            kind={t('nav.portfolio')}
+            kindIcon={<IconPortfolio className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('nav.projects')}</h1>
+            <h1>{t('nav.portfolio')}</h1>
             <PageHelp page="projects" />
+            {onSwitchView ? <ViewSwitch view="projects" onSwitch={onSwitchView} /> : null}
           </div>
-        </div>
-        <div className="pane-actions">
-          {onOpenAccounts ? (
-            <button type="button" onClick={onOpenAccounts}>
-              {t('nav.accounts')}
-            </button>
-          ) : null}
         </div>
       </header>
 
-      <div className="list-actions">
+      <div className="list-actions roomy">
         <button type="button" className="ghost add-action" onClick={onCreate}>
           <IconPlus className="kind-icon" />
           {t('project.add')}

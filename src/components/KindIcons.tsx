@@ -86,6 +86,16 @@ export function IconProject(props: IconProps) {
   )
 }
 
+/** Portfolio — briefcase: the page with the Projects and Accounts views. */
+export function IconPortfolio(props: IconProps) {
+  return (
+    <Line {...props}>
+      <rect x="3" y="7.5" width="18" height="12.5" rx="2.5" />
+      <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18M12 11v3" />
+    </Line>
+  )
+}
+
 /** Projects list nav — same box as a Project. */
 export function IconProjects(props: IconProps) {
   return <IconProject {...props} />

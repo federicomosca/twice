@@ -18,6 +18,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   'nav.accounts': 'Account',
   'nav.documents': 'Documenti',
   'nav.projects': 'Progetti',
+  'nav.portfolio': 'Portfolio',
   'nav.archive': 'Archivio',
   'nav.project': 'Progetto',
   'nav.importExport': 'Importa / Esporta',

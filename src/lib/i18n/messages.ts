@@ -23,6 +23,7 @@ const EN = {
   'nav.documents': 'Documents',
   'nav.account': 'Account',
   'nav.projects': 'Projects',
+  'nav.portfolio': 'Portfolio',
   'nav.archive': 'Archive',
   'nav.project': 'Project',
   'nav.tema': 'Topic',

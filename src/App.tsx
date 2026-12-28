@@ -46,6 +46,7 @@ import {
   type WorkspaceEntityConfig,
 } from './lib/workspaceEntityConfig'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
+import { loadProjectsView, saveProjectsView, type ProjectsView } from './lib/projectsViewPref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
 import { WelcomeView } from './components/WelcomeView'
@@ -338,6 +339,7 @@ export default function App() {
   const showTimeTrackingUi = workspaceSettings.show_time_tracking
   const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
   const showAccountsNav = workspaceShowsAccountsNav(workspaceSettings)
+  const [projectsView, setProjectsView] = useState(loadProjectsView)
   const accountsEnabled = workspaceSettings.accounts_enabled
   const { officeArrivalPrompt } = useOfficeArrivalPrompt()
   const [ready, setReady] = useState(false)
@@ -789,6 +791,13 @@ const handleRenameWorkspace = useCallback(
     },
     [clearWhatsNewIfOpen],
   )
+
+  // Projects | Accounts: the same place in history, and the choice is kept.
+  const switchProjectsView = (view: ProjectsView) => {
+    saveProjectsView(view)
+    setProjectsView(view)
+    replaceNav({ kind: view })
+  }
 
   /** Pop history; if empty, run hierarchical/default fallback. */
   const goBack = useCallback((fallback?: () => void) => {
@@ -1649,6 +1658,7 @@ const handleRenameWorkspace = useCallback(
         </div>
       ) : null}
       <Sidebar
+        projectsView={showAccountsNav ? projectsView : 'projects'}
         onTimerChanged={refresh}
         onFlash={showFlash}
         rail={rail && !flyout}
@@ -1668,7 +1678,6 @@ const handleRenameWorkspace = useCallback(
           setDialog({ type: 'item', projectId, temaId })
         }
         onMoveItem={moveItemTo}
-        lessonsCount={lessons.length}
         onOpenNotes={openNotes}
         onOpenTodaySal={openTodaySal}
         updateAvailableVersion={availableUpdate?.version ?? null}
@@ -2049,8 +2058,9 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'accounts' && showAccountsNav && (
           <AccountsListView
             tree={tree}
-            onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
-            backLabel={historyBackLabel ?? tk('nav.projects')}
+            onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
+            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            onSwitchView={switchProjectsView}
             onOpen={(id) => navigate({ kind: 'account', id })}
             onCreate={() => setDialog({ type: 'account' })}
             onColorChange={(id, color) => {
@@ -2077,11 +2087,7 @@ const handleRenameWorkspace = useCallback(
             backLabel={historyBackLabel ?? tk('nav.pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
-            onOpenAccounts={
-              showAccountsNav
-                ? () => navigate({ kind: 'accounts' })
-                : undefined
-            }
+            onSwitchView={showAccountsNav ? switchProjectsView : undefined}
             showAccounts={accountsEnabled}
             showTimeTrackingUi={showTimeTrackingUi}
           />
@@ -2112,7 +2118,7 @@ const handleRenameWorkspace = useCallback(
               accountsEnabled ? selection.accountId ?? '' : ''
             }
             onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
-            backLabel={historyBackLabel ?? tk('nav.projects')}
+            backLabel={historyBackLabel ?? tk('nav.portfolio')}
             onCreate={({ name, accountId }) => {
               const prj = createProject({
                 account_id: accountsEnabled ? accountId : null,
@@ -2137,7 +2143,7 @@ const handleRenameWorkspace = useCallback(
               tree.find((a) => a.id === selectedAccount.id)?.projects ?? []
             }
             onBack={() => goBack(() => replaceNav({ kind: 'accounts' }))}
-            backLabel={historyBackLabel ?? tr('Accounts')}
+            backLabel={historyBackLabel ?? tk('nav.portfolio')}
             onNameChange={(name) => {
               updateAccount(selectedAccount.id, { name })
               refresh()

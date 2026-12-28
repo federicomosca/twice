@@ -31,6 +31,7 @@ import {
   IconExpand,
   IconPlus,
   IconPickup,
+  IconPortfolio,
   IconSettings,
   IconSidebarToggle,
   IconTema,
@@ -55,6 +56,7 @@ import {
 } from '../lib/itemStatus'
 import { compareTemiInProject } from '../lib/itemSort'
 import { tr } from '../lib/i18n/tr'
+import type { ProjectsView } from '../lib/projectsViewPref'
 
 type FlatProject = TreeProject
 
@@ -70,13 +72,14 @@ type Props = {
   /** Projects with no Account. */
   unassignedProjects?: TreeProject[]
   selection: NavSelection
+  /** The view the Portfolio button opens. */
+  projectsView: ProjectsView
   onSelect: (sel: NavSelection) => void
   /** Opens dedicated New project page (optional Account prefill). */
   onCreateProject: (accountId?: string) => void
   onCreateTema: (projectId: string) => void
   onCreateItem: (projectId: string, temaId: string | null) => void
   onMoveItem?: (itemId: string, projectId: string, temaId: string | null) => void
-  lessonsCount?: number
   /** Opens Notes (today’s Daily Note page). */
   onOpenNotes?: () => void
   /** Opens today’s SAL directly (sidebar SAL icon). */
@@ -380,12 +383,12 @@ export function Sidebar({
   tree,
   unassignedProjects = [],
   selection,
+  projectsView,
   onSelect,
   onCreateProject,
   onCreateTema,
   onCreateItem,
   onMoveItem,
-  lessonsCount = 0,
   onOpenNotes,
   onOpenTodaySal,
   updateAvailableVersion,
@@ -679,7 +682,7 @@ export function Sidebar({
           <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'timeline' })} title={t('nav.time')}            aria-label={t('nav.time')}          >            <IconTimeline />          </button>
           <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'pipeline' })} title={t('nav.pipeline')}            aria-label={t('nav.pipeline')}          >            <IconPipeline />          </button>
           <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'calendar' })} title={t('nav.calendar')}            aria-label={t('nav.calendar')}          >            <IconCalendar />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'lessons' })} title={              lessonsCount                ? `${t('nav.learn')} · ${lessonsCount}`                : t('nav.learn')            }            aria-label={              lessonsCount                ? `${t('nav.learn')}, ${lessonsCount}`                : t('nav.learn')            }          >            <IconBook />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'lessons' })} title={t('nav.learn')} aria-label={t('nav.learn')}          >            <IconBook />          </button>
         <button
           type="button"
           className={`side-icon-btn ${
@@ -719,13 +722,13 @@ export function Sidebar({
         <button
           type="button"
           className={`side-icon-btn ${
-            selection.kind === 'projects' ? 'active' : ''
+            selection.kind === 'projects' || selection.kind === 'accounts' ? 'active' : ''
           }`}
-          onClick={() => onSelect({ kind: 'projects' })}
-          title={t('nav.projects')}
-          aria-label={t('nav.projects')}
+          onClick={() => onSelect({ kind: projectsView })}
+          title={t('nav.portfolio')}
+          aria-label={t('nav.portfolio')}
         >
-          <IconProject />
+          <IconPortfolio />
         </button>
         <button
           type="button"
