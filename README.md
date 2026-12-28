@@ -1,16 +1,20 @@
 # TWICE
 
-**Measure twice, cut once.** Twice is a light, local-first Windows app for people who work in IT: plan your projects, write everything down where you need it, and keep it all on your PC. It is free and it will stay free. No account, no cloud, no in-app agent. In English and Italian.
+**Measure twice, cut once.** Twice is a light, local-first Windows app for people who work in IT: plan your projects, write everything down where you need it, and keep it all on your PC. It is free and it will stay free. No account, no cloud, no in-app agent. It is designed for people who work on their own or in a small team. In English and Italian.
 
 [Website](https://twice-app.com/en/) · [Download](https://github.com/federicomosca/twice/releases/latest) · [What’s new](./CHANGELOG.md)
 
 - **Console:** nine buttons and keyboard shortcuts reach every page.
 - **Pickup, Pipeline, Progress:** open work, components still to release, and the state of each project.
 - **Time:** a timer and a chart of your hours by account, project or topic, with CSV and PDF export.
+- **Knowledge:** for each project, what the software does today, in areas linked to the Topics behind them, with your own properties, resources, templates and OpenDocument (.odt) export.
+- **Documents and Portfolio:** every imported file on one page; projects and accounts as two views of the same page.
 - **Books:** solved problems become pages you can find again.
 - **Notes and Calendar:** quick notes with code, checklists and links; deadlines day by day.
 
 Work is organised as **Account → Project → Topic → Item**.
+
+Found a problem or have an idea? Open an [issue](https://github.com/federicomosca/twice/issues) or start a [discussion](https://github.com/federicomosca/twice/discussions).
 
 ```bash
 git clone https://github.com/federicomosca/twice.git

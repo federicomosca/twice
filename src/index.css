@@ -8575,3 +8575,20 @@ button.due-time-toggle.on {
   width: auto;
   margin: 0;
 }
+
+/* The project's name on its Knowledge leads back to the project. */
+.manual-project {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.manual-project:hover,
+.manual-project:focus-visible {
+  background: transparent;
+  color: var(--accent);
+}

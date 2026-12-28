@@ -36,6 +36,7 @@ type Props = {
   onBack: () => void
   backLabel: string
   onChanged: () => void
+  onOpenProject: () => void
   onOpenTema: (temaId: string) => void
   onOpenItem: (itemId: string) => void
   /** A passing message; with a path, it offers to open it. */
@@ -94,7 +95,7 @@ function TopicsField({
 }
 
 /** Knowledge of one project: the sheet, then its areas, and a bar to reach each. */
-export function ManualView({ project, pageId, onSelectPage, onBack, backLabel, onChanged, onOpenTema, onOpenItem, onNotify }: Props) {
+export function ManualView({ project, pageId, onSelectPage, onBack, backLabel, onChanged, onOpenProject, onOpenTema, onOpenItem, onNotify }: Props) {
   // The name being typed for a new area; null while not adding one.
   const [adding, setAdding] = useState<string | null>(null)
   const [addingTopic, setAddingTopic] = useState('')
@@ -223,7 +224,11 @@ export function ManualView({ project, pageId, onSelectPage, onBack, backLabel, o
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{project.name}</h1>
+            <h1>
+              <button type="button" className="manual-project" onClick={onOpenProject}>
+                {project.name}
+              </button>
+            </h1>
             <PageHelp page="manual" />
           </div>
         </div>

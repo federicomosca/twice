@@ -2115,6 +2115,7 @@ const handleRenameWorkspace = useCallback(
             onBack={() => goBack(() => replaceNav({ kind: 'project', id: selection.id }))}
             backLabel={historyBackLabel ?? getProject(selection.id)!.name}
             onChanged={refresh}
+            onOpenProject={() => navigate({ kind: 'project', id: selection.id })}
             onOpenTema={(id) => navigate({ kind: 'tema', id })}
             onOpenItem={(id) => navigate({ kind: 'item', id })}
             onNotify={showFlash}
