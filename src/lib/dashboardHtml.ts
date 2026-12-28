@@ -52,10 +52,6 @@ const TEXT = {
     none: 'Niente da mostrare',
     lastDays: 'ultimi 7 giorni',
     days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
-    source: (owner: string) =>
-      `Pagina di sola lettura creata da Twice sul PC di ${owner}. Finché Twice è aperto si aggiorna a ogni modifica e almeno ogni ora: se l’ora in alto è vecchia, Twice è chiuso o la cartella non si sta sincronizzando. Ricarica la pagina per vedere le novità.`,
-    scope:
-      'Contiene solo i task non nascosti dalla dashboard. Appunti, documenti, collegamenti, clienti, email e ore di lavoro non vengono inclusi.',
   },
   en: {
     title: 'What we are working on',
@@ -71,10 +67,6 @@ const TEXT = {
     none: 'Nothing to show',
     lastDays: 'last 7 days',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    source: (owner: string) =>
-      `Read-only page made by Twice on ${owner}’s PC. While Twice is open it updates after every change and at least every hour: if the time above is old, Twice is closed or the folder is not syncing. Reload the page to see what is new.`,
-    scope:
-      'It only holds the tasks not hidden from the dashboard. Notes, documents, links, clients, emails and hours are not included.',
   },
 }
 
@@ -107,7 +99,6 @@ h4{font-size:16px;font-weight:600;line-height:1.35;display:flex;gap:7px;margin:5
 .group+.group{margin-top:16px}.group h3{font-size:13px;font-weight:500;color:var(--muted)}
 li{display:grid;grid-template-columns:17px minmax(0,1fr) 110px 104px;gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}li:first-child{border:0}.side li{grid-template-columns:17px minmax(0,1fr) 110px 48px}
 small{display:block;color:var(--muted);font-size:13px}.who{display:grid;gap:4px}.who span{display:flex;align-items:center;gap:6px;font-size:14px}.when{font-size:13px;color:var(--muted);text-align:right;padding-top:2px}
-footer{margin-top:28px;color:var(--muted);font-size:13px;display:grid;gap:4px;max-width:90ch}
 @media(max-width:900px){.lists{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){li,.side li{grid-template-columns:17px minmax(0,1fr) auto}.text{grid-column:2/4}.who{grid-column:2}.when{grid-column:3}}
 @page{margin:12mm}@media print{.pdf{display:none}:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.person,.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
@@ -239,7 +230,6 @@ ${heading('in_progress', active.length)}<div class="people">${people}</div>
 <div class="lists"><section class="panel">${heading('todo', todo.length)}${todoHtml || none}</section>
 <div class="side"><section class="panel">${heading('suspended', suspended.length)}${suspendedHtml ? `<ul>${suspendedHtml}</ul>` : none}</section>
 <section class="panel">${heading('done', t.lastDays)}${doneHtml ? `<ul>${doneHtml}</ul>` : none}</section></div></div>
-<footer><p>${esc(t.source(data.owner))}</p><p>${t.scope}</p></footer>
 </div><script>${PRINT_SCRIPT}</script></body></html>
 `
 }
