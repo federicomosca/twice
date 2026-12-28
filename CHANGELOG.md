@@ -6,6 +6,18 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 3.0.0 — 2026-12-28
+
+Topic and Item pages rearranged, and new shortcuts.
+
+- **New** New shortcuts: Alt+W Home, Alt+A Documents, Alt+F Portfolio, Alt+K Knowledge. New Topic is now Alt+T and Time is Alt+H. New account has no shortcut: set one in Settings. Shortcuts you changed yourself stay.
+- **Improved** Topic and Item pages: the time tracker sits beside the Properties and its log opens in a panel on the right.
+- **Improved** Topic page: the Items come right after the Properties, in a box that shows six and then scrolls, with the notes below them.
+- **Improved** Item page: related Items and notes come first; the artifact and Release artifact have a box of their own.
+- **New** URLs and Local paths can be turned off on a single Topic or Item, from Additional features at the top of the page.
+- **Improved** In a page of Books, the Item it comes from is a button beside the Book.
+- **Improved** Press Enter to flag a component to release, without reaching for the button.
+
 ## 2.9.1 — 2026-12-28
 
 From the Knowledge, back to the project in one click.

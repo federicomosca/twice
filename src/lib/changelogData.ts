@@ -23,6 +23,41 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.0.0',
+    date: '2026-12-28',
+    summary: 'Topic and Item pages rearranged, and new shortcuts.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'New shortcuts: Alt+W Home, Alt+A Documents, Alt+F Portfolio, Alt+K Knowledge. New Topic is now Alt+T and Time is Alt+H. New account has no shortcut: set one in Settings. Shortcuts you changed yourself stay.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Topic and Item pages: the time tracker sits beside the Properties and its log opens in a panel on the right.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Topic page: the Items come right after the Properties, in a box that shows six and then scrolls, with the notes below them.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item page: related Items and notes come first; the artifact and Release artifact have a box of their own.',
+      },
+      {
+        kind: 'feature',
+        text: 'URLs and Local paths can be turned off on a single Topic or Item, from Additional features at the top of the page.',
+      },
+      {
+        kind: 'improvement',
+        text: 'In a page of Books, the Item it comes from is a button beside the Book.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Press Enter to flag a component to release, without reaching for the button.',
+      },
+    ],
+  },
+  {
     version: '2.9.1',
     date: '2026-12-28',
     summary: 'From the Knowledge, back to the project in one click.',

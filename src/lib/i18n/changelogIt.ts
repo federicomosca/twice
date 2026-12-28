@@ -1,5 +1,21 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Topic and Item pages rearranged, and new shortcuts.':
+    'Pagine Topic e Item riorganizzate, e nuove scorciatoie.',
+  'New shortcuts: Alt+W Home, Alt+A Documents, Alt+F Portfolio, Alt+K Knowledge. New Topic is now Alt+T and Time is Alt+H. New account has no shortcut: set one in Settings. Shortcuts you changed yourself stay.':
+    'Nuove scorciatoie: Alt+W Home, Alt+A Documenti, Alt+F Portfolio, Alt+K Manuale. Il nuovo Topic ora è Alt+T e il Tempo Alt+H. Il nuovo account non ha più una scorciatoia: puoi darne una nelle Impostazioni. Le scorciatoie che avevi cambiato restano.',
+  'Topic and Item pages: the time tracker sits beside the Properties and its log opens in a panel on the right.':
+    'Pagine Topic e Item: il time tracker sta accanto alle Proprietà e il suo registro si apre in un pannello a destra.',
+  'Topic page: the Items come right after the Properties, in a box that shows six and then scrolls, with the notes below them.':
+    'Pagina Topic: gli Item vengono subito dopo le Proprietà, in un riquadro che ne mostra sei e poi scorre, con le note sotto.',
+  'Item page: related Items and notes come first; the artifact and Release artifact have a box of their own.':
+    'Pagina Item: gli item correlati e le note vengono prima; l’artifact e Rilascia artifact hanno un riquadro loro.',
+  'URLs and Local paths can be turned off on a single Topic or Item, from Additional features at the top of the page.':
+    'URL e Percorsi locali si possono spegnere sul singolo Topic o Item, da Funzioni aggiuntive in cima alla pagina.',
+  'In a page of Books, the Item it comes from is a button beside the Book.':
+    'In una pagina dei Libri, l’Item di origine è un pulsante accanto al Libro.',
+  'Press Enter to flag a component to release, without reaching for the button.':
+    'Basta Invio per segnare un componente da rilasciare, senza cercare il pulsante.',
   'From the Knowledge, back to the project in one click.':
     'Dal Manuale si torna al progetto con un clic.',
   'Click the project name at the top of its Knowledge to open the project.':
