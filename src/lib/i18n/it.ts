@@ -132,6 +132,8 @@ export const IT: Record<string, string> = {
   'Resume': 'Riprendi',
   'Stop timer': 'Ferma il timer',
   'Archive': 'Archivio',
+  'since v{0}': 'dalla v{0}',
+  'this install': 'questa installazione',
   'No archived projects.': 'Nessun progetto archiviato.',
   'No account': 'Nessun account',
   'Restore': 'Ripristina',

@@ -29,14 +29,14 @@ function VersionBlock({ entry }: { entry: ChangelogEntry }) {
           {formatDate(entry.date)}
         </time>
       </header>
-      <p className="whats-new-summary">{entry.summary}</p>
+      <p className="whats-new-summary">{tr(entry.summary)}</p>
       <ul className="whats-new-list">
         {entry.items.map((item) => (
           <li key={`${entry.version}-${item.kind}-${item.text}`}>
             <span className={`whats-new-kind kind-${item.kind}`}>
               {kindLabel(item.kind)}
             </span>
-            <span className="whats-new-text">{item.text}</span>
+            <span className="whats-new-text">{tr(item.text)}</span>
           </li>
         ))}
       </ul>
@@ -50,8 +50,8 @@ function VersionBlock({ entry }: { entry: ChangelogEntry }) {
  */
 export function WhatsNewView({ payload, onDismiss }: Props) {
   const fromLabel = payload.previousVersion
-    ? `since v${payload.previousVersion}`
-    : 'this install'
+    ? tr('since v{0}', payload.previousVersion)
+    : tr('this install')
 
   return (
     <div className="pane whats-new-pane">

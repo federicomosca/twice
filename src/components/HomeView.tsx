@@ -65,7 +65,7 @@ export function HomeView({
         {latest ? (
           <p className="home-updates-teaser muted small">{tr('Latest: v')}{latest.version}
             {latest.date ? ` · ${formatDate(latest.date)}` : ''}
-            {latest.summary ? ` — ${latest.summary}` : ''}
+            {latest.summary ? ` — ${tr(latest.summary)}` : ''}
           </p>
         ) : null}
         {onOpenUpdates ? (

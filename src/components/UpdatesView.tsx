@@ -44,14 +44,14 @@ export function UpdatesView({ onBack, backLabel = 'Home' }: Props) {
                 {formatDate(entry.date)}
               </time>
             </header>
-            <p className="home-updates-summary">{entry.summary}</p>
+            <p className="home-updates-summary">{tr(entry.summary)}</p>
             <ul className="home-updates-items">
               {entry.items.map((item) => (
                 <li key={`${entry.version}-${item.kind}-${item.text}`}>
                   <span className={`home-updates-kind kind-${item.kind}`}>
                     {kindLabel(item.kind)}
                   </span>
-                  <span>{item.text}</span>
+                  <span>{tr(item.text)}</span>
                 </li>
               ))}
             </ul>
