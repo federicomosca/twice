@@ -21,18 +21,20 @@ import { EntityDocuments } from './EntityDocuments'
 import { EntityFeatures } from './EntityFeatures'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemRelationsSection } from './ItemRelationsSection'
-import { IconBook, IconItem, IconPipeline, IconTrash } from './KindIcons'
+import { IconBook, IconItem, IconPipeline, IconTimeline, IconTrash, IconTreeCollapsed, IconTreeExpanded } from './KindIcons'
 import { ItemTypeIcon } from './ItemTypeTag'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { PromptDialog } from './PromptDialog'
 import { PriorityMark } from './PriorityMark'
-import { TeamRows } from './TeamRows'
+import { DashboardToggle, TeamRows } from './TeamRows'
 import { ToggleButton } from './ToggleButton'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
 import { tr } from '../lib/i18n/tr'
+import { loadTemaNotesOpenPref, saveTemaNotesOpenPref } from '../lib/temaNotesOpenPref'
+import { formatTrackedDuration, listTimeEntriesFor, timeEntryMs } from '../db/timeAndActivity'
 
 type Props = {
   item: Item
@@ -72,6 +74,9 @@ const FALLBACK_STATUSES: { value: ItemStatus; label: string }[] = [
   { value: 'done', label: 'Done' },
 ]
 
+/** The order the status is picked in: the work ahead first. */
+const STATUS_RADIO_ORDER: ItemStatus[] = ['todo', 'in_progress', 'done', 'suspended']
+
 export function ItemEditor({
   item,
   project,
@@ -102,6 +107,8 @@ export function ItemEditor({
   const showPriority = isActivePriorityStatus(item.status) && showPriorityDim
   const showStatus = config.dimensions.status
   const showType = config.dimensions.type
+  /** Same choice as on a Topic. */
+  const [notesOpen, setNotesOpen] = useState(loadTemaNotesOpenPref)
   const [releasePromptOpen, setReleasePromptOpen] = useState(false)
   const [releaseDraft, setReleaseDraft] = useState<string | null>(null)
   const statusOptions =
@@ -135,6 +142,11 @@ export function ItemEditor({
     onChange({ crm_artifact: artifact, to_release: true })
     setReleasePromptOpen(false)
   }
+
+  const trackedMs = listTimeEntriesFor({ kind: 'item', id: item.id }).reduce(
+    (total, entry) => total + timeEntryMs(entry),
+    0,
+  )
 
   return (
     <div className="pane item-pane">
@@ -192,8 +204,11 @@ export function ItemEditor({
             />
           </div>
         </div>
-        {onMarkAsLesson || onDelete ? (
           <div className="pane-actions">
+            <DashboardToggle
+              hidden={Boolean(item.dashboard_hidden)}
+              onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+            />
             {onMarkAsLesson ? (
               <button
                 type="button"
@@ -217,7 +232,6 @@ export function ItemEditor({
               </button>
             ) : null}
           </div>
-        ) : null}
       </header>
 
       {item.source_item_id ? (
@@ -235,11 +249,45 @@ export function ItemEditor({
         </p>
       ) : null}
 
-      <EntityFeatures
-        ownerKind="item"
-        ownerId={item.id}
-        onChanged={onLinksChanged}
-      />
+      <div className="tracked-row">
+        {showTimeTrackingUi ? (
+          <div
+            className="tema-tracked-tile"
+            title={tr('Tracked time')}
+            aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
+          >
+            <IconTimeline className="kind-icon tema-tracked-clock" />
+            <span className="tracked-total">{formatTrackedDuration(trackedMs)}</span>
+          </div>
+        ) : null}
+        <div className="tema-dates">
+          <CalendarDateFields
+            show="dates"
+            startDate={item.start_date}
+            endDate={item.end_date}
+            dueAt={item.due_at}
+            onDueChange={(due_at) => onChange({ due_at })}
+          />
+        </div>
+        {/* A flag of its own: it stays on whatever the status. */}
+        <span className="item-release">
+          <ToggleButton
+            id={`item-to-release-${item.id}`}
+            pressed={item.to_release}
+            onChange={(on) => {
+              if (!on) {
+                onChange({ to_release: false })
+              } else if (item.crm_artifact?.trim()) {
+                onChange({ to_release: true })
+              } else {
+                // Needs a component name (artifact) before it can be released.
+                setReleaseDraft(null)
+                setReleasePromptOpen(true)
+              }
+            }}
+          ><IconPipeline className="kind-icon" />{tr('Release artifact')}</ToggleButton>
+        </span>
+      </div>
 
       <div className="props-split">
         <section className="props" aria-label={tr('Properties')}>
@@ -247,7 +295,7 @@ export function ItemEditor({
             <span>{tr('Properties')}</span>
           </div>
 
-          <div className="prop-row">
+          <div className="prop-row item-topic-row">
             <div className="prop-key">{tr('topic')}</div>
             <div className="prop-val">
               <select
@@ -266,21 +314,22 @@ export function ItemEditor({
             </div>
           </div>
 
-          <div className="prop-row item-status-row" role="group" aria-label={tr('Status')}>
+          <div className="prop-row item-status-row" role="radiogroup" aria-label={tr('Status')}>
             <div className="prop-key">{tr('status')}</div>
             <div className="prop-val">
               {showStatus
-                ? statusOptions.map((s) => (
-                    <ToggleButton
-                      key={s.value}
-                      pressed={item.status === s.value}
-                      // One status is always on: pressing it again changes nothing.
-                      onChange={(on) => {
-                        if (on) onChange({ status: s.value })
-                      }}
-                    >
+                ? [...statusOptions]
+                    .sort((x, y) => STATUS_RADIO_ORDER.indexOf(x.value) - STATUS_RADIO_ORDER.indexOf(y.value))
+                    .map((s) => (
+                    <label key={s.value} className="check item-type-option">
+                      <input
+                        type="radio"
+                        name={`item-status-${item.id}`}
+                        checked={item.status === s.value}
+                        onChange={() => onChange({ status: s.value })}
+                      />
                       {s.label}
-                    </ToggleButton>
+                    </label>
                   ))
                 : null}
             </div>
@@ -322,7 +371,6 @@ export function ItemEditor({
           <TeamRows
             kind="item"
             owner={item}
-            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             onChanged={onLinksChanged}
           />
 
@@ -362,6 +410,7 @@ export function ItemEditor({
           ) : null}
 
           <CalendarDateFields
+            show="due"
             startDate={item.start_date}
             endDate={item.end_date}
             dueAt={item.due_at}
@@ -388,26 +437,6 @@ export function ItemEditor({
                   />
                 </div>
               </div>
-            <div className="prop-row item-release-row">
-              {/* A flag of its own: it stays on whatever the status. */}
-              <span className="item-release">
-                <ToggleButton
-                  id={`item-to-release-${item.id}`}
-                  pressed={item.to_release}
-                  onChange={(on) => {
-                    if (!on) {
-                      onChange({ to_release: false })
-                    } else if (item.crm_artifact?.trim()) {
-                      onChange({ to_release: true })
-                    } else {
-                      // Needs a component name (artifact) before it can be released.
-                      setReleaseDraft(null)
-                      setReleasePromptOpen(true)
-                    }
-                  }}
-                ><IconPipeline className="kind-icon" />{tr('Release artifact')}</ToggleButton>
-              </span>
-            </div>
           </section>
           {showTimeTrackingUi ? (
             <TimeTracker
@@ -431,16 +460,45 @@ export function ItemEditor({
         />
       ) : null}
 
-      <label className="body-field">
-        <span>{tr('Notes')}</span>
-        <NotesEditor
-          key={item.id}
-          value={item.body}
-          rows={14}
-          aria-label={tr('Item notes')}
-          onChange={(body) => onChange({ body })}
-        />
-      </label>
+      <div className="body-field tema-notes-field">
+        <button
+          type="button"
+          className="tema-notes-toggle"
+          aria-expanded={notesOpen}
+          aria-controls={`item-notes-${item.id}`}
+          onClick={() => {
+            const next = !notesOpen
+            setNotesOpen(next)
+            saveTemaNotesOpenPref(next)
+          }}
+        >
+          {notesOpen ? (
+            <IconTreeExpanded className="chevron kind-icon open" />
+          ) : (
+            <IconTreeCollapsed className="chevron kind-icon" />
+          )}
+          <span>{tr('Notes')}</span>
+        </button>
+        {notesOpen ? (
+          <div id={`item-notes-${item.id}`}>
+            <NotesEditor
+              key={item.id}
+              value={item.body}
+              rows={8}
+              aria-label={tr('Item notes')}
+              onChange={(body) => onChange({ body })}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="tema-foot">
+        <EntityFeatures ownerKind="item" ownerId={item.id} onChanged={onLinksChanged} />
+        <p className="page-timestamps">
+          <span>{tr('created ')}{formatDateTime(item.created_at)}</span>
+          <span>{tr('updated ')}{formatDateTime(item.updated_at)}</span>
+        </p>
+      </div>
 
       <EntityLinksSection
         {...linkSections('item', item.id)}
@@ -459,10 +517,6 @@ export function ItemEditor({
         onFlash={onFlash}
       />
 
-      <p className="page-timestamps">
-        <span>{tr('created ')}{formatDateTime(item.created_at)}</span>
-        <span>{tr('updated ')}{formatDateTime(item.updated_at)}</span>
-      </p>
 
       {releasePromptOpen ? (
         <PromptDialog

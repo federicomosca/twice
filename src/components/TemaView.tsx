@@ -40,7 +40,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { PriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
-import { TeamRows } from './TeamRows'
+import { DashboardToggle, TeamRows } from './TeamRows'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
@@ -188,6 +188,10 @@ export function TemaView({
           />
         </div>
         <div className="pane-actions">
+          <DashboardToggle
+            hidden={Boolean(tema.dashboard_hidden)}
+            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+          />
           {onDelete ? (
             <button
               type="button"
@@ -236,7 +240,7 @@ export function TemaView({
               ))}
             </>
           ) : (
-            <button type="button" className="manual-open" onClick={onAddToManual}>
+            <button type="button" className="manual-open add-knowledge" onClick={onAddToManual}>
               <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
           )}
         </div>
@@ -281,7 +285,6 @@ export function TemaView({
           <TeamRows
             kind="tema"
             owner={tema}
-            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             onChanged={onLinksChanged}
           />
           {showTemaPriority ? (
@@ -466,7 +469,7 @@ export function TemaView({
         ) : null}
       </div>
       <div className="tema-foot">
-        <EntityFeatures ownerKind="tema" ownerId={tema.id} onChanged={onLinksChanged} buttons />
+        <EntityFeatures ownerKind="tema" ownerId={tema.id} onChanged={onLinksChanged} />
         <p className="page-timestamps">
           <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
           <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>

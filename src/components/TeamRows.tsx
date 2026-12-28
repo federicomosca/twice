@@ -10,18 +10,38 @@ import { useDashboardPref } from './TeamSection'
 import { tr } from '../lib/i18n/tr'
 
 type Props = {
-  onHide: (hidden: boolean) => void
   /** People changed: re-read them. */
   onChanged?: () => void
 } & ({ kind: 'item'; owner: Item } | { kind: 'tema'; owner: Tema })
 
-/**
- * Properties row “people”, with “Hide from dashboard” at its end. Each part
- * shows only once the matching Team setting is in use.
- */
+/** On / off the dashboard, among the page actions. Shows with its Team setting. */
+export function DashboardToggle({
+  hidden,
+  onHide,
+}: {
+  hidden: boolean
+  onHide: (hidden: boolean) => void
+}) {
+  if (!useDashboardPref().enabled) return null
+  const label = hidden ? tr('Show on dashboard') : tr('Hide from dashboard')
+  return (
+    <button
+      type="button"
+      // Lit = on the dashboard (the default); dim = hidden from it.
+      className={`ghost icon-action dashboard-toggle${hidden ? '' : ' on'}`}
+      aria-pressed={!hidden}
+      aria-label={tr('Show on dashboard')}
+      title={label}
+      onClick={() => onHide(!hidden)}
+    >
+      <IconDashboard className="kind-icon" />
+    </button>
+  )
+}
+
+/** Properties row “people”, shown once there are colleagues. */
 export function TeamRows(props: Props) {
-  const { kind, owner, onHide, onChanged } = props
-  const dashboard = useDashboardPref()
+  const { kind, owner, onChanged } = props
   const people = listPeople()
   const assigned = listAssigneeIds(kind, owner.id)
   const hasColleagues = people.some((p) => !p.is_me)
@@ -42,66 +62,46 @@ export function TeamRows(props: Props) {
     onChanged?.()
   }
 
-  const hideButton = dashboard.enabled ? (
-    <button
-      id={`${kind}-hidden-${owner.id}`}
-      type="button"
-      // Lit = on the dashboard (the default); off = hidden from it.
-      className={`people-hide${owner.dashboard_hidden ? '' : ' on'}`}
-      aria-pressed={!owner.dashboard_hidden}
-      aria-label={tr('Show on dashboard')}
-      title={owner.dashboard_hidden ? tr('Show on dashboard') : tr('Hide from dashboard')}
-      onClick={() => onHide(!owner.dashboard_hidden)}
-    >
-      <IconDashboard className="kind-icon" />
-    </button>
-  ) : null
-
-  if (!hasColleagues && !hideButton) return null
+  if (!hasColleagues) return null
 
   return (
     <div className="prop-row" role="group" aria-label={tr('People')}>
-      <div className="prop-key">{hasColleagues ? tr('people') : tr('dashboard')}</div>
+      <div className="prop-key">{tr('people')}</div>
       <div className="prop-val">
-        {hasColleagues ? (
-          <>
-            {people
-              .filter((p) => shown.includes(p.id))
-              .map((p) => (
-                <span key={p.id} className="person-chip">
-                  {p.name}
-                  <button
-                    type="button"
-                    aria-label={tr('Remove {0}', p.name)}
-                    title={tr('Remove')}
-                    onClick={() => assign(p.id, false)}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            {shown.length < people.length ? (
-              <select
-                className="person-picklist"
-                aria-label={tr('Add a person')}
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) assign(e.target.value, true)
-                }}
+        {people
+          .filter((p) => shown.includes(p.id))
+          .map((p) => (
+            <span key={p.id} className="person-chip">
+              {p.name}
+              <button
+                type="button"
+                aria-label={tr('Remove {0}', p.name)}
+                title={tr('Remove')}
+                onClick={() => assign(p.id, false)}
               >
-                <option value="">{tr('Add a person…')}</option>
-                {people
-                  .filter((p) => !shown.includes(p.id))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
-            ) : null}
-          </>
+                ×
+              </button>
+            </span>
+          ))}
+        {shown.length < people.length ? (
+          <select
+            className="person-picklist"
+            aria-label={tr('Add a person')}
+            value=""
+            onChange={(e) => {
+              if (e.target.value) assign(e.target.value, true)
+            }}
+          >
+            <option value="">{tr('Add a person…')}</option>
+            {people
+              .filter((p) => !shown.includes(p.id))
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+          </select>
         ) : null}
-        {hideButton}
       </div>
     </div>
   )

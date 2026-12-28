@@ -92,15 +92,14 @@ export function ItemRelationsSection({
   }
 
   const groups: { title: string; modes: ItemRelationMode[] }[] = [
-    { title: tr('Related'), modes: ['related'] },
+    { title: tr('Related to'), modes: ['related'] },
     { title: tr('Depends on'), modes: ['depends_on'] },
     { title: tr('Blocks'), modes: ['blocks'] },
   ]
 
   return (
-    <section className="entity-links-block item-relations" aria-label={tr('Relations')}>
+    <section className="entity-links-block item-relations" aria-label={tr('Related to')}>
       <div className="section-head entity-links-head">
-        <h2 className="entity-links-title">{tr('Relations')}</h2>
         <span className="item-relations-actions">
           <button
             type="button"

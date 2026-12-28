@@ -554,8 +554,8 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
               title={tr('Stop timer')}
             >{tr('Stop')}</button>
           ) : null}
-          {/* On a Topic, a past entry is added only while no timer is on. */}
-          {subject.kind === 'tema' && active ? null : (
+          {/* A past entry is added only while no timer is on. */}
+          {active ? null : (
             <button
               type="button"
               className="ghost"

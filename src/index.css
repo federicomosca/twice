@@ -7417,75 +7417,9 @@ button.due-time-toggle.on {
   flex: 0 0 auto;
 }
 
-.meta-row > .tema-manual {
-  margin-left: auto;
-}
-
-/* As visible as the Knowledge button, in the label style. */
-.props-side .props-mini .item-release-row {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.props-mini .item-release .toggle-btn {
-  width: 100%;
-  justify-content: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.9rem;
-  border-color: var(--accent);
-  border-radius: var(--radius);
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.props-mini .item-release .kind-icon {
-  width: 1.1rem;
-  height: 1.1rem;
+/* “Hide from dashboard”, among the page actions: lit while it is shown. */
+.dashboard-toggle.on {
   color: var(--accent);
-}
-
-/* Item status and Release: a slightly shorter button */
-.item-status-row .toggle-btn,
-.item-release .toggle-btn {
-  padding-top: 0.12rem;
-  padding-bottom: 0.12rem;
-  min-height: 0;
-  line-height: 1.35;
-}
-
-/* “Hide from dashboard”: round on / off button after the people picker */
-.people-hide {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-}
-
-.people-hide:hover {
-  background: var(--paper-2);
-  color: var(--ink);
-}
-
-.people-hide.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.people-hide .kind-icon {
-  width: 1rem;
-  height: 1rem;
 }
 
 /* Item, Topic and Project pages: the glow lives in two opposite corners only,
@@ -8865,12 +8799,12 @@ button.due-time-toggle.on {
 }
 
 /* Topic: Start and Add entry read as buttons, Start first. */
-.tema-pane .props-split .timer-controls {
+:is(.tema-pane, .item-pane) .props-split .timer-controls {
   flex-wrap: nowrap;
   gap: 0.35rem;
 }
 
-.tema-pane .props-split .timer-controls button {
+:is(.tema-pane, .item-pane) .props-split .timer-controls button {
   /* All the same size, however long the word. */
   flex: 1 1 0;
   justify-content: center;
@@ -8883,34 +8817,34 @@ button.due-time-toggle.on {
   white-space: nowrap;
 }
 
-.tema-pane .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-.tema-pane .props-split .timer-controls .timer-on,
-.tema-pane .props-split .timer-controls .timer-paused {
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-on,
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-paused {
   border-color: currentColor;
 }
 
-.tema-pane .props-split .timer-row {
+:is(.tema-pane, .item-pane) .props-split .timer-row {
   padding: 0.4rem;
   row-gap: 0.35rem;
 }
 
 /* Topic: the due pickers are no taller than the other property rows. */
-.tema-pane .props .tema-due-row.prop-row {
+:is(.tema-pane, .item-pane) .props .tema-due-row.prop-row {
   padding-block: 0.2rem;
 }
 
-.tema-pane .props .tema-due-row input[type='date'],
-.tema-pane .props .tema-due-row input[type='time'] {
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'] {
   box-sizing: border-box;
   height: 1.6rem;
   padding: 0 0.45rem;
   font-size: 0.8rem;
 }
 
-.tema-pane .props .due-time-toggle {
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
   justify-content: center;
   width: 1.6rem;
   height: 1.6rem;
@@ -8918,9 +8852,9 @@ button.due-time-toggle.on {
 }
 
 /* Topic: the due pickers have no frame; focus still shows. */
-.tema-pane .props .tema-due-row input[type='date'],
-.tema-pane .props .tema-due-row input[type='time'],
-.tema-pane .props .due-time-toggle {
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'],
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
   border-color: transparent;
 }
 
@@ -8945,7 +8879,7 @@ button.due-time-toggle.on {
 }
 
 /* Topic: Documents has the same frame as URLs and Local paths. */
-.tema-pane .project-docs-section {
+:is(.tema-pane, .item-pane) .project-docs-section {
   margin: 0 0 1.1rem;
   padding: 0.6rem 0.75rem 0.7rem;
   border: 1px solid var(--line);
@@ -8977,4 +8911,116 @@ button.due-time-toggle.on {
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   color: var(--ink);
   font-weight: 600;
+}
+
+/* Add to Knowledge and Release artifact: one look, at the end of the dates line. */
+.tracked-row .add-knowledge,
+.tracked-row .item-release .toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-color: var(--accent);
+  border-radius: var(--radius);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tracked-row .item-release {
+  margin-left: auto;
+}
+
+.tracked-row .item-release .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
+/* Item: the Topic picker is no taller than the other property rows. */
+.item-pane .props .item-topic-row {
+  padding-block: 0.2rem;
+}
+
+.item-pane .props .item-topic-row select {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
+  border-color: transparent;
+  font-size: 0.8rem;
+}
+
+/* Item: the artifact stands out as a field, not as a button: a lighter
+   surface, its name in the label style. Same size. */
+.item-pane .props-side > .props-mini {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.item-pane .props-mini label.prop-key {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.item-pane .props-mini .artifact-tag-input input {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+/* Relations: the kind of relation sits under the title, its Items under it. */
+.item-relation-group {
+  padding-left: 0.9rem;
+}
+
+.item-relation-group-title {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+}
+
+.item-relation-group .entity-links-list {
+  padding-left: 0.9rem;
+}
+
+/* Relation picklist: the arrow stands away from the right edge. The system one
+   cannot be moved, so it is drawn here with the same shape. */
+.item-relations .entity-link-row select {
+  appearance: none;
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
+  padding-right: 2.2rem;
+  font-size: 0.8rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%231a1a1a' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.8rem center;
+  background-repeat: no-repeat;
+}
+
+[data-theme='dark'] .item-relations .entity-link-row select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23e8eeea' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* Relations have no title: the actions stay on the right, the groups name themselves. */
+.item-relations .item-relations-actions {
+  margin-left: auto;
+}
+
+.item-relations .item-relation-group {
+  padding-left: 0;
+}
+
+/* The first heading shares the line of the actions. */
+.item-relations > .section-head:has(+ .item-relation-group) {
+  margin-bottom: -1.2rem;
+}
+
+.item-relations > .section-head + .item-relation-group > .item-relation-group-title {
+  line-height: 1.2rem;
 }
