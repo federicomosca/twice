@@ -410,8 +410,17 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closePopup()
     }
+    // A click outside closes the panel that Add entry opened, not the log.
+    const onDown = (e: PointerEvent) => {
+      const at = e.target as Element
+      if (!popupOpen && !popupRef.current?.contains(at)) closePopup()
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown)
+    }
   })
 
   // The panel stays by the frame of the page, wherever the sidebar leaves it.
@@ -545,13 +554,16 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
               title={tr('Stop timer')}
             >{tr('Stop')}</button>
           ) : null}
-          <button
-            type="button"
-            className="ghost"
-            onClick={beginAdd}
-            disabled={isAdding}
-            title={tr('Add a past time entry')}
-          >{tr('Add entry')}</button>
+          {/* On a Topic, a past entry is added only while no timer is on. */}
+          {subject.kind === 'tema' && active ? null : (
+            <button
+              type="button"
+              className="ghost"
+              onClick={beginAdd}
+              disabled={isAdding}
+              title={tr('Add a past time entry')}
+            >{tr('Add entry')}</button>
+          )}
         </div>
       </div>
       {!showLog ? null : logPopup ? (
@@ -559,9 +571,6 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
           <div ref={popupRef} className="timer-popup" role="dialog" aria-label={t('timeTracker.title')}>
             <div className="props-head">
               <span>{t('timeTracker.title')}</span>
-              <button type="button" className="timer-log-toggle" onClick={closePopup}>
-                {tr('Hide')}
-              </button>
             </div>
             {logList}
           </div>,

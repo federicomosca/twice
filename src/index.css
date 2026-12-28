@@ -8826,3 +8826,155 @@ button.due-time-toggle.on {
   background: transparent;
   color: var(--accent);
 }
+
+/* Topic: start over end beside the tracked total, in the label style. */
+.tema-dates {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-evenly;
+  margin-left: 0.8rem;
+}
+
+.tema-dates .prop-row.prop-row {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+
+.tema-dates .prop-row .prop-key,
+.tema-dates .prop-row .prop-val span {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.tema-dates .prop-row .prop-key {
+  min-width: 3.2rem;
+}
+
+.tema-dates .prop-row .prop-val span {
+  color: var(--ink-soft);
+}
+
+/* Topic: Start and Add entry read as buttons, Start first. */
+.tema-pane .props-split .timer-controls {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+.tema-pane .props-split .timer-controls button {
+  /* All the same size, however long the word. */
+  flex: 1 1 0;
+  justify-content: center;
+  max-width: 6.75rem;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tema-pane .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.tema-pane .props-split .timer-controls .timer-on,
+.tema-pane .props-split .timer-controls .timer-paused {
+  border-color: currentColor;
+}
+
+.tema-pane .props-split .timer-row {
+  padding: 0.4rem;
+  row-gap: 0.35rem;
+}
+
+/* Topic: the due pickers are no taller than the other property rows. */
+.tema-pane .props .tema-due-row.prop-row {
+  padding-block: 0.2rem;
+}
+
+.tema-pane .props .tema-due-row input[type='date'],
+.tema-pane .props .tema-due-row input[type='time'] {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+}
+
+.tema-pane .props .due-time-toggle {
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+}
+
+/* Topic: the due pickers have no frame; focus still shows. */
+.tema-pane .props .tema-due-row input[type='date'],
+.tema-pane .props .tema-due-row input[type='time'],
+.tema-pane .props .due-time-toggle {
+  border-color: transparent;
+}
+
+/* Topic: the feature switches on the left of created and updated. */
+.tema-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.85rem;
+}
+
+.tema-foot .meta-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tema-foot .page-timestamps {
+  margin: 0 0 0 auto;
+}
+
+/* Topic: Documents has the same frame as URLs and Local paths. */
+.tema-pane .project-docs-section {
+  margin: 0 0 1.1rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The sections of a Topic, as on/off buttons. */
+.feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.feature-buttons button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.feature-buttons button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}

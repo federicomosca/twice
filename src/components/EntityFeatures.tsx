@@ -20,10 +20,12 @@ type Props = {
   onChanged?: () => void
   /** Shown at the end of the same row. */
   end?: ReactNode
+  /** One on/off button for each section, in place of the picklist. */
+  buttons?: boolean
 }
 
 /** The switches of a Topic or an Item: which sections its page shows. */
-export function EntityFeatures({ ownerKind, ownerId, onChanged, end }: Props) {
+export function EntityFeatures({ ownerKind, ownerId, onChanged, end, buttons }: Props) {
   /** A section with saved data, waiting to be turned off. */
   const [hiding, setHiding] = useState<{ key: Key; label: string; count: number } | null>(null)
   const set = (key: Key, value: boolean) => {
@@ -37,26 +39,35 @@ export function EntityFeatures({ ownerKind, ownerId, onChanged, end }: Props) {
     { key: 'documents' as const, label: tr('Documents'), on: documentsOn(ownerKind, ownerId) },
   ]
 
+  /** False when the switch waits for a confirmation. */
+  const toggle = (key: Key, value: boolean) => {
+    const count = value
+      ? 0
+      : key === 'documents'
+        ? listEntityDocuments(ownerKind, ownerId).length
+        : listEntityLinks(ownerKind, ownerId, key).length
+    if (count === 0) {
+      set(key, value)
+      return true
+    }
+    setHiding({ key, count, label: options.find((o) => o.key === key)!.label })
+    return false
+  }
+
   return (
     <>
       <div className="meta-row meta-row-edit">
-        <MultiPicklist
-          label={tr('Additional features')}
-          options={options}
-          onToggle={(key, value) => {
-            const count = value
-              ? 0
-              : key === 'documents'
-                ? listEntityDocuments(ownerKind, ownerId).length
-                : listEntityLinks(ownerKind, ownerId, key).length
-            if (count === 0) {
-              set(key, value)
-              return
-            }
-            setHiding({ key, count, label: options.find((o) => o.key === key)!.label })
-            return false
-          }}
-        />
+        {buttons ? (
+          <div className="feature-buttons" role="group" aria-label={tr('Additional features')}>
+            {options.map((o) => (
+              <button key={o.key} type="button" aria-pressed={o.on} onClick={() => toggle(o.key, !o.on)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <MultiPicklist label={tr('Additional features')} options={options} onToggle={toggle} />
+        )}
         {end}
       </div>
 
