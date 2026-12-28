@@ -365,6 +365,8 @@ export const IT: Record<string, string> = {
   'Hide': 'Nascondi',
   'Document has no content': 'Il documento è vuoto',
   'Could not open document': 'Impossibile aprire il documento',
+  'This file can run programs: open it from its folder if you trust it':
+    'Questo file può avviare programmi: aprilo dalla sua cartella se ti fidi',
   '“{0}” is too large (max {1} MB)': '“{0}” è troppo grande (max {1} MB)',
   'Could not import “{0}”': 'Impossibile importare “{0}”',
   'Document imported (local)': 'Documento importato (locale)',

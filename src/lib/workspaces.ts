@@ -207,5 +207,7 @@ export function wipeBrowserVaultStorage(workspaceId: string): void {
 /** Safe filename slug for desktop folder names (keeps uuid as-is). */
 export function workspaceFolderName(workspaceId: string): string {
   const safe = workspaceId.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80)
+  // Same rule as the desktop side: “.” and “..” are not folder names.
+  if (/^\.+$/.test(safe)) return safe.replaceAll('.', '_')
   return safe || DEFAULT_WORKSPACE_ID
 }
