@@ -1,6 +1,6 @@
 import { tr } from './i18n/tr'
 import { getAccount } from '../db/accounts'
-import { getBookPage } from '../db/books'
+import { getBook, getBookPage } from '../db/books'
 import { getItem } from '../db/items'
 import { getNote } from '../db/notes'
 import { getProgressReport } from '../db/progress'
@@ -46,6 +46,8 @@ export function navTitle(sel: NavSelection): string {
       return getNote(sel.id)?.title || tr('Note')
     case 'books':
       return tr('Books')
+    case 'book':
+      return getBook(sel.id)?.title || tr('Book')
     case 'book-page':
       return getBookPage(sel.id)?.title || tr('Books')
     case 'progress':

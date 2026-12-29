@@ -123,7 +123,7 @@ export type NewDocument = Pick<VaultDocument, 'name' | 'content_b64' | 'size_byt
 
 /** Where a document is; loose = imported from the Documents page, not linked yet. */
 export type DocumentPlace =
-  | { kind: 'project' | 'topic' | 'item' | 'note'; id: string }
+  | { kind: 'project' | 'topic' | 'item' | 'note' | 'book-page'; id: string }
   | { kind: 'loose' }
 
 export type DocumentOwnerKind = 'topic' | 'item'
@@ -134,7 +134,7 @@ export type ArchivedDocument = {
   source: DocumentPlace['kind']
   owner_id: string
   owner_title: string
-  /** Null for loose documents and those of a note. */
+  /** Null for loose documents and those of a note or a page of Books. */
   project_id: string | null
   project_name: string | null
   archived: boolean
@@ -145,10 +145,10 @@ export type ArchivedDocument = {
 
 /** Where a loose document can be moved. */
 export type DocumentTarget = {
-  kind: 'project' | 'topic' | 'item' | 'note'
+  kind: Exclude<DocumentPlace['kind'], 'loose'>
   id: string
   title: string
-  /** Project (and Topic) it sits in; empty for projects and notes. */
+  /** Project (and Topic) or book it sits in; empty for projects and notes. */
   context: string
 }
 
@@ -305,10 +305,17 @@ export type Note = {
 export type Book = {
   id: string
   title: string
+  description: string
   /** Spine colour (hex). */
   color: string
   created_at: string
   updated_at: string
+}
+
+export type BookChapter = {
+  id: string
+  book_id: string
+  title: string
 }
 
 export type BookPage = {
@@ -316,7 +323,10 @@ export type BookPage = {
   title: string
   body: string
   source_item_id: string | null
+  /** null = a loose page. */
   book_id: string | null
+  /** null = directly in the book. */
+  chapter_id: string | null
   created_at: string
   updated_at: string
 }
@@ -337,6 +347,7 @@ export type NavSelection =
   | { kind: 'notes' }
   | { kind: 'note'; id: string }
   | { kind: 'books' }
+  | { kind: 'book'; id: string }
   | { kind: 'book-page'; id: string }
   | { kind: 'progress' }
   | { kind: 'progress-report'; id: string }

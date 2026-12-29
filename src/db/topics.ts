@@ -8,6 +8,7 @@ import { intToPriority, priorityToInt } from '../lib/itemPriority'
 import { sortTopics } from '../lib/itemSort'
 import { isTopicComplete } from '../lib/itemStatus'
 import { parseTopicType } from '../lib/itemType'
+import { deleteBookPageLinks } from './books'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments, stampDocumentFlags } from './documents'
 import { deleteAssignments } from './people'
@@ -213,6 +214,7 @@ export function deleteTopic(id: string): void {
   }
   deleteRelationsForItems(itemIds)
   deleteEntityDocuments('topic', [id])
+  deleteBookPageLinks('topic', [id])
   deleteEntityDocuments('item', itemIds)
   deleteAssignments('topic', [id])
   deleteAssignments('item', itemIds)

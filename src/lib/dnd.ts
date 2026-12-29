@@ -6,13 +6,15 @@
 type Drag = { dataTransfer: DataTransfer; preventDefault: () => void }
 
 const ITEM = 'application/x-twice-item'
+const PAGE = 'application/x-twice-book-page'
 const inProject = (projectId: string) =>
   `application/x-twice-project-${projectId}`.toLowerCase()
+const inBook = (bookId: string) => `application/x-twice-book-${bookId}`.toLowerCase()
 const toStage = (stage: string) =>
   `application/x-twice-stage-${stage}`.toLowerCase()
 
-function start(e: Drag, itemId: string, scope: string): void {
-  e.dataTransfer.setData(ITEM, itemId)
+function start(e: Drag, id: string, scope: string, type = ITEM): void {
+  e.dataTransfer.setData(type, id)
   e.dataTransfer.setData(scope, '')
   e.dataTransfer.effectAllowed = 'move'
 }
@@ -27,6 +29,11 @@ export function dragItemToStage(e: Drag, itemId: string, stage: string): void {
   start(e, itemId, toStage(stage))
 }
 
+/** A page moving in its book, also to another chapter. */
+export function dragPageInBook(e: Drag, pageId: string, bookId: string): void {
+  start(e, pageId, inBook(bookId), PAGE)
+}
+
 /** Call from `onDragOver`: true, and the drop is allowed, if the target takes it. */
 function accept(e: Drag, scope: string): boolean {
   if (!e.dataTransfer.types.includes(scope)) return false
@@ -37,8 +44,13 @@ function accept(e: Drag, scope: string): boolean {
 
 export const acceptInProject = (e: Drag, projectId: string) =>
   accept(e, inProject(projectId))
+export const acceptInBook = (e: Drag, bookId: string) => accept(e, inBook(bookId))
 export const acceptToStage = (e: Drag, stage: string) => accept(e, toStage(stage))
 
 export function draggedItemId(e: Drag): string {
   return e.dataTransfer.getData(ITEM)
+}
+
+export function draggedPageId(e: Drag): string {
+  return e.dataTransfer.getData(PAGE)
 }

@@ -145,23 +145,49 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS books (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  color TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+/** Chapters are optional: a page can sit directly in its book. */
+CREATE TABLE IF NOT EXISTS book_chapters (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_chapters_book ON book_chapters(book_id);
+
 CREATE TABLE IF NOT EXISTS book_pages (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   body TEXT NOT NULL DEFAULT '',
   source_item_id TEXT,
+  /** NULL = a loose page. */
   book_id TEXT,
+  chapter_id TEXT REFERENCES book_chapters(id) ON DELETE SET NULL,
+  /** Place in the chapter, or among the pages of the book without one. */
+  sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS books (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  color TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+/** The projects and Topics a page of Books is about. */
+CREATE TABLE IF NOT EXISTS book_page_links (
+  page_id TEXT NOT NULL REFERENCES book_pages(id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('project', 'topic')),
+  owner_id TEXT NOT NULL,
+  PRIMARY KEY (page_id, owner_kind, owner_id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_book_page_links_owner
+  ON book_page_links(owner_kind, owner_id);
 
 CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at);
 CREATE INDEX IF NOT EXISTS idx_book_pages_updated ON book_pages(updated_at);
@@ -291,6 +317,22 @@ CREATE TABLE IF NOT EXISTS note_documents (
 
 CREATE INDEX IF NOT EXISTS idx_note_documents_note
   ON note_documents(note_id);
+
+/**
+ * Documents imported into a page of Books — bytes stay in the local vault only.
+ */
+CREATE TABLE IF NOT EXISTS book_page_documents (
+  id TEXT PRIMARY KEY,
+  page_id TEXT NOT NULL REFERENCES book_pages(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+  content_b64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_page_documents_page
+  ON book_page_documents(page_id);
 
 /**
  * Documents imported into a Topic or an Item — bytes stay in the local vault only.

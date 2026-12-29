@@ -15,6 +15,7 @@ import { getProjectConfig } from '../../db/vaultConfig'
 import { formatTrackedDuration } from '../../lib/duration'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
+import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
 import { DocumentsSection } from '../fields/DocumentsSection'
 import { EntityLinksSection } from '../fields/EntityLinksSection'
@@ -122,6 +123,8 @@ export function ProjectView({ project }: { project: Project }) {
         >
           <IconKnowledge className="kind-icon" />{tr('Knowledge')}</button>
       </div>
+
+      <BookLinks about={{ kind: 'project', id: project.id }} />
 
       <div className="meta-row meta-row-edit">
         <label className="inline-field">

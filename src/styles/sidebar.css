@@ -239,7 +239,8 @@ button.brand-home:active {
 .moc-topic.drop-target,
 .moc-section.drop-target,
 .pipeline-col.drop-target,
-.topic-item-group.drop-target {
+.topic-item-group.drop-target,
+.book-chapter.drop-target {
   outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
   border-radius: var(--radius);

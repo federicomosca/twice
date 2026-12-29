@@ -40,6 +40,7 @@ function lastPageOf(sel: NavSelection): NavSelection | null {
     // Detail pages without their own start page: reopen their list.
     case 'note':
       return { kind: 'notes' }
+    case 'book':
     case 'book-page':
       return { kind: 'books' }
     case 'progress-report':

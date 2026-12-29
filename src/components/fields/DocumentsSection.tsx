@@ -7,7 +7,7 @@ import { DeleteButton } from '../common/DeleteButton'
 import { IconPlus } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 
-/** The documents of a project, a Topic, an Item or a note. */
+/** The documents of a project, a Topic, an Item, a note or a page of Books. */
 export function DocumentsSection({ place }: { place: DocumentPlace & { id: string } }) {
   const { refresh, flash } = useApp()
   const docs = listDocuments(place)

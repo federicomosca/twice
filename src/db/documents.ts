@@ -1,7 +1,7 @@
 /**
- * Files imported into the vault. They sit in four tables, by where they are:
- * on a project, on a Topic or an Item, on a note, or loose (imported from the
- * Documents page and not linked yet).
+ * Files imported into the vault. They sit in five tables, by where they are: on
+ * a project, on a Topic or an Item, on a note, on a page of Books, or loose
+ * (imported from the Documents page and not linked yet).
  */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
@@ -29,6 +29,7 @@ const TABLE: Record<Source, string> = {
   topic: 'entity_documents',
   item: 'entity_documents',
   note: 'note_documents',
+  'book-page': 'book_page_documents',
   loose: 'loose_documents',
 }
 
@@ -39,6 +40,8 @@ function placeColumns(place: DocumentPlace): Record<string, string> {
       return { project_id: place.id }
     case 'note':
       return { note_id: place.id }
+    case 'book-page':
+      return { page_id: place.id }
     case 'topic':
     case 'item':
       return { owner_kind: place.kind, owner_id: place.id }
@@ -201,6 +204,10 @@ export function listDocumentArchive(): ArchivedDocument[] {
             d.name, d.size_bytes, d.created_at
        FROM note_documents d JOIN notes n ON n.id = d.note_id
      UNION ALL
+     SELECT d.id, 'book-page', b.id, b.title, NULL, NULL, 0,
+            d.name, d.size_bytes, d.created_at
+       FROM book_page_documents d JOIN book_pages b ON b.id = d.page_id
+     UNION ALL
      SELECT d.id, 'loose', '', '', NULL, NULL, 0,
             d.name, d.size_bytes, d.created_at
        FROM loose_documents d
@@ -233,7 +240,10 @@ export function listDocumentTargets(): DocumentTarget[] {
        FROM items i JOIN projects p ON p.id = i.project_id AND p.archived = 0
        LEFT JOIN topics t ON t.id = i.topic_id
      UNION ALL
-     SELECT 'note', id, title, '' FROM notes`,
+     SELECT 'note', id, title, '' FROM notes
+     UNION ALL
+     SELECT 'book-page', b.id, b.title, COALESCE(k.title, '')
+       FROM book_pages b LEFT JOIN books k ON k.id = b.book_id`,
   ).map((r) => ({
     kind: String(r.kind) as DocumentTarget['kind'],
     id: String(r.id),
@@ -243,8 +253,8 @@ export function listDocumentTargets(): DocumentTarget[] {
 }
 
 /**
- * Move a loose document to a project, Topic, Item or note. A Documents section
- * that is off there is turned on, so the file stays in sight.
+ * Move a loose document to a project, Topic, Item, note or page of Books. A
+ * Documents section that is off there is turned on, so the file stays in sight.
  */
 export function linkLooseDocument(
   id: string,
@@ -258,8 +268,8 @@ export function linkLooseDocument(
     if (project && !getProjectConfig(project).project_documents) {
       updateProjectSectionFlags(target.id, { project_documents: true })
     }
-  } else if (target.kind !== 'note' && !documentsOn(target.kind, target.id)) {
-    setDocumentsOn(target.kind, target.id, true)
+  } else if (target.kind === 'topic' || target.kind === 'item') {
+    if (!documentsOn(target.kind, target.id)) setDocumentsOn(target.kind, target.id, true)
   }
   deleteDocument('loose', id)
 }

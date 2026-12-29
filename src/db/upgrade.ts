@@ -17,11 +17,12 @@ const VAULT_VERSION = 3
 
 /**
  * Changes to the data, by the version that needs them. They run on the tables of
- * `schema.ts`, so they use its names. Version 3 only renamed (see `oldNames.ts`).
+ * `schema.ts`, so they use its names. Version 3 also renamed (see `oldNames.ts`).
  */
 const STEPS: Record<number, (database: Database) => void> = {
   1: repairOfficeArrivals,
   2: convertFirstVersions,
+  3: orderBookPages,
 }
 
 /** Create the tables, in a new vault. */
@@ -154,6 +155,17 @@ function repairOfficeArrivals(database: Database): void {
       day,
     ])
   }
+}
+
+/** The pages of a book had no order of their own: the oldest comes first. */
+function orderBookPages(database: Database): void {
+  database.run(
+    `UPDATE book_pages SET sort_order = (
+       SELECT COUNT(*) FROM book_pages p
+       WHERE p.book_id = book_pages.book_id
+         AND (p.created_at, p.rowid) < (book_pages.created_at, book_pages.rowid)
+     ) WHERE book_id IS NOT NULL`,
+  )
 }
 
 /* ---------- Version 2: everything saved up to 3.1.1 ---------- */

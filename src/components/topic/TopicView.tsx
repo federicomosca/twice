@@ -9,6 +9,7 @@ import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { isTopicListPriorityActive, topicStatusIconClass } from '../../lib/itemStatus'
+import { BookLinks } from '../fields/BookLinks'
 import { CalendarDateFields } from '../fields/CalendarDateFields'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
@@ -119,6 +120,8 @@ export function TopicView({ topic }: { topic: Topic }) {
           )}
         </div>
       </div>
+
+      <BookLinks about={{ kind: 'topic', id: topic.id }} />
 
       <div className="props-split">
         <section className="props" aria-label={tr('Properties')}>

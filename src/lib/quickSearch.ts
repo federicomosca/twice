@@ -1,6 +1,6 @@
 /** Finding accounts, projects, Items, notes… by name. */
 import { listKnowledgeFields, listAllKnowledgePages, listProjectsWithKnowledge } from '../db/knowledge'
-import { listBookPages } from '../db/books'
+import { listBookPages, listBooks } from '../db/books'
 import { listPastDailyNotes } from '../db/notes'
 import { listProgressReports } from '../db/progress'
 import type {
@@ -148,12 +148,14 @@ export function buildHits(
     })
   }
 
+  const books = new Map(listBooks().map((book) => [book.id, book.title]))
   for (const bookPage of listBookPages()) {
+    const book = bookPage.book_id && books.get(bookPage.book_id)
     hits.push({
       id: `book-page:${bookPage.id}`,
       kind: 'book-page',
       title: bookPage.title || tr('Untitled page'),
-      subtitle: tr('Books'),
+      subtitle: book ? `${tr('Books')} · ${book}` : tr('Books'),
       selection: { kind: 'book-page', id: bookPage.id },
     })
   }

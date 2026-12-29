@@ -6,7 +6,9 @@ import { CalendarView } from '../components/calendar/CalendarView'
 import { DocumentsView } from '../components/overview/DocumentsView'
 import { HomeView } from '../components/overview/HomeView'
 import { ItemEditor } from '../components/item/ItemEditor'
-import { BookPageView, BooksView } from '../components/notes/BooksView'
+import { BookPageView } from '../components/books/BookPageView'
+import { BooksView } from '../components/books/BooksView'
+import { BookView } from '../components/books/BookView'
 import { KnowledgeView } from '../components/knowledge/KnowledgeView'
 import { NewProjectView } from '../components/project/NewProjectView'
 import { DailyNotesView, NoteEditorView } from '../components/notes/NotesView'
@@ -22,7 +24,7 @@ import { TimelineView } from '../components/time/TimelineView'
 import { UpdatesView } from '../components/overview/UpdatesView'
 import { VaultSettingsView } from '../components/settings/VaultSettingsView'
 import { getAccount } from '../db/accounts'
-import { getBookPage } from '../db/books'
+import { getBook, getBookPage } from '../db/books'
 import { getItem } from '../db/items'
 import { getNote, isTodayDailyNote } from '../db/notes'
 import { getProgressReport } from '../db/progress'
@@ -85,8 +87,10 @@ export function Page({ onUpdateCheck }: { onUpdateCheck: (result: UpdateCheckRes
       )
     case 'books':
       return <BooksView />
+    case 'book':
+      return show(getBook(page.id), (book) => <BookView book={book} />)
     case 'book-page':
-      return show(getBookPage(page.id), (bookPage) => <BookPageView bookPage={bookPage} />)
+      return show(getBookPage(page.id), (bookPage) => <BookPageView page={bookPage} />)
     case 'progress':
       return <ProgressListView />
     case 'progress-report':

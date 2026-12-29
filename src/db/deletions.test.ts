@@ -24,6 +24,10 @@ const OWNED: [table: string, owner: string, owners: string][] = [
   ['progress_entries', 'progress_report_id', 'SELECT id FROM progress_reports'],
   ['progress_entries', 'project_id', 'SELECT id FROM projects'],
   ['book_pages', 'book_id', 'SELECT id FROM books'],
+  ['book_pages', 'chapter_id', 'SELECT id FROM book_chapters'],
+  ['book_chapters', 'book_id', 'SELECT id FROM books'],
+  ['book_page_links', 'page_id', 'SELECT id FROM book_pages'],
+  ['book_page_documents', 'page_id', 'SELECT id FROM book_pages'],
   ['project_documents', 'project_id', 'SELECT id FROM projects'],
   ['note_documents', 'note_id', 'SELECT id FROM notes'],
   ['item_relations', 'item_a_id', 'SELECT id FROM items'],
@@ -31,7 +35,7 @@ const OWNED: [table: string, owner: string, owners: string][] = [
   ['knowledge_pages', 'project_id', 'SELECT id FROM projects'],
   ['knowledge_fields', 'project_id', 'SELECT id FROM projects'],
   ['knowledge_page_topics', 'page_id', 'SELECT id FROM knowledge_pages'],
-  ...['entity_links', 'entity_documents', 'assignments'].map(
+  ...['entity_links', 'entity_documents', 'assignments', 'book_page_links'].map(
     (table): [string, string, string] => [
       table,
       `owner_kind || ':' || owner_id`,
@@ -64,7 +68,15 @@ function fill() {
     const quick = q.createItem({ project_id: project.id, title: 'B' })
     const note = q.createNote(name, '', project.id)
     const book = q.createBook(name)
-    const bookPage = q.createBookPage({ title: name, book_id: book.id, source_item_id: inTopic.id })
+    const bookPage = q.createBookPage({
+      title: name,
+      book_id: book.id,
+      chapter_id: q.createChapter(book.id, 'Chapter'),
+      source_item_id: inTopic.id,
+    })
+    q.linkBookPage(bookPage.id, { kind: 'project', id: project.id })
+    q.linkBookPage(bookPage.id, { kind: 'topic', id: topic.id })
+    q.addDocument({ kind: 'book-page', id: bookPage.id }, file)
     q.addItemRelation(inTopic.id, quick.id)
     q.addEntityLink('project', project.id, 'url', 'https://example.com')
     q.addEntityLink('topic', topic.id, 'url', 'https://example.com')

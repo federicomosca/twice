@@ -57,6 +57,9 @@ const USER_TABLES: Record<string, string> = {
   progress_reports: 'sals', progress_entries: 'sal_entries', entity_links: 'entity_links',
   item_relations: 'item_relations', people: 'people', assignments: 'assignments',
   project_documents: 'project_documents', note_documents: 'note_documents',
+  book_chapters: 'book_chapters', book_page_links: 'book_page_links',
+  book_page_documents: 'book_page_documents', knowledge_pages: 'manual_pages',
+  knowledge_page_topics: 'manual_page_topics', knowledge_fields: 'manual_fields',
 }
 
 const OLD_COLUMNS: Record<string, string> = {
@@ -95,9 +98,9 @@ const CONVERTED: Record<string, string> = {
   '1.0.0': `UPDATE time_entries SET tema_id = 't1' WHERE id = 'e1'`,
 }
 
-// When `v2` fails here, `schema.ts` changed and VAULT_VERSION did not. Raise it,
+// When the last one fails here, `schema.ts` changed and VAULT_VERSION did not. Raise it,
 // and save here a vault of the new version too.
-for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2']) {
+for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2', 'v3']) {
   test(`a ${version} vault keeps every row and value`, async () => {
     const old = openOld(version)
     disk.set('default', toBase64(old))
@@ -235,7 +238,21 @@ test('the names of 3.2.0 become those of today, also inside texts and choices', 
   assert.equal(config.progress_phases, false)
   // Nothing is left pointing at a table or a row that is not there.
   assert.deepEqual(now.exec('PRAGMA foreign_key_check'), [])
-  assert.equal(value(`SELECT count(*) FROM sqlite_master WHERE sql LIKE '%temi%' OR sql LIKE '%sal\_%' ESCAPE '\'`), 0)
+  assert.equal(value(`SELECT count(*) FROM sqlite_master WHERE instr(sql, 'temi') OR instr(sql, 'sal_')`), 0)
+})
+
+test('the pages of a book start from the oldest', async () => {
+  const old = openOld('v2')
+  old.run(`INSERT INTO lessons (id, title, book_id, created_at, updated_at) VALUES
+    ('l2', 'Second', 'b1', '2026-03-04T09:00:00', '2026-03-09T09:00:00'),
+    ('l0', 'First', 'b1', '2026-03-01T09:00:00', '2026-03-05T09:00:00')`)
+  disk.set('default', toBase64(old))
+  const pages = rows(await openCurrent(), 'SELECT id, sort_order FROM book_pages ORDER BY sort_order')
+  assert.deepEqual(pages, [
+    { id: 'l0', sort_order: 0 },
+    { id: 'l1', sort_order: 1 },
+    { id: 'l2', sort_order: 2 },
+  ])
 })
 
 test('a vault of a newer version is refused, and stays as it was', async () => {

@@ -5,6 +5,7 @@ import { normalizeCalendarDateTime } from '../lib/calendarDates'
 import { tr } from '../lib/i18n/tr'
 import { ITEM_LIST_ORDER_SQL, sortItems, sortTopicsInProject } from '../lib/itemSort'
 import { getAccount, mapAccount } from './accounts'
+import { deleteBookPageLinks } from './books'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments } from './documents'
 import { mapItem } from './items'
@@ -380,6 +381,8 @@ export function deleteProject(id: string): void {
   }
   deleteRelationsForItems(itemIds)
   deleteEntityDocuments('topic', topicIds)
+  deleteBookPageLinks('project', [id])
+  deleteBookPageLinks('topic', topicIds)
   deleteEntityDocuments('item', itemIds)
   deleteAssignments('topic', topicIds)
   deleteAssignments('item', itemIds)
