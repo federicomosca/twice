@@ -17,6 +17,23 @@ export function navKey(sel: NavSelection): string {
   return sel.kind
 }
 
+const RECORD = {
+  account: getAccount,
+  project: getProject,
+  knowledge: getProject,
+  topic: getTopic,
+  item: getItem,
+  note: getNote,
+  book: getBook,
+  'book-page': getBookPage,
+  'progress-report': getProgressReport,
+}
+
+/** False when the page is about a record that was deleted. */
+export function pageExists(page: NavSelection): boolean {
+  return !('id' in page) || RECORD[page.kind](page.id) !== null
+}
+
 /** Short label for Back / chrome (not internal kind ids). Language-aware. */
 export function navTitle(sel: NavSelection): string {
   switch (sel.kind) {

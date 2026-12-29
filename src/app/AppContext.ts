@@ -31,13 +31,13 @@ export type Deletion = {
 export type AppContextValue = {
   /** The page on screen. */
   page: NavSelection
-  /** Open a page; Back returns to the current one. */
+  /** Open a page; “Back to” returns to the current one. In the sidebar, to the one that holds it. */
   open: (page: NavSelection) => void
   /** Open a page in place of the current one. */
   replace: (page: NavSelection) => void
-  /** Go to the previous page, or to `fallback` when there is none. */
-  back: (fallback?: NavSelection) => void
-  /** The page Back goes to; null when there is none. */
+  /** Go to the page this one was opened from, or to `fallback` when there is none. */
+  back: (fallback: NavSelection) => void
+  /** The page this one was opened from. */
   previous: NavSelection | null
   /** Open a record just created, if the user wants so (Settings, “Open on create”). */
   openCreated: (page: NavSelection) => void

@@ -162,7 +162,6 @@ export function DocumentsView() {
       <PageHeader
         title={tr('Documents')}
         help="documents"
-        fallback={{ kind: 'pickup' }}
         actions={
           <AddButton
             onClick={() =>

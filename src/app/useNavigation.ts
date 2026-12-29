@@ -1,49 +1,25 @@
 import { useMemo, useState } from 'react'
 import type { NavSelection } from '../db/types'
-import { navKey } from '../lib/navLabel'
-
-type History = {
-  page: NavSelection
-  /** The pages Back returns to, the closest last. */
-  past: NavSelection[]
-  /** The pages left with Back, for Forward. */
-  ahead: NavSelection[]
-}
+import * as nav from '../lib/navHistory'
 
 /** The page on screen and the ones around it. `onMove` is called at each change. */
 export function useNavigation(start: NavSelection, onMove: () => void) {
-  const [history, setHistory] = useState<History>({ page: start, past: [], ahead: [] })
+  const [history, setHistory] = useState(() => nav.startAt(start))
 
   const moves = useMemo(() => {
-    const move = (next: (now: History) => History) => {
+    const move = (next: (history: nav.NavHistory) => nav.NavHistory) => {
       onMove()
       setHistory(next)
     }
     return {
-      open: (page: NavSelection) =>
-        move((now) =>
-          navKey(now.page) === navKey(page)
-            ? now
-            : { page, past: [...now.past, now.page], ahead: [] },
-        ),
-      replace: (page: NavSelection) => move((now) => ({ ...now, page, ahead: [] })),
-      back: (fallback?: NavSelection) =>
-        move((now) => {
-          const page = now.past.at(-1)
-          if (page) {
-            return { page, past: now.past.slice(0, -1), ahead: [...now.ahead, now.page] }
-          }
-          return fallback ? { ...now, page: fallback, ahead: [] } : now
-        }),
-      forward: () =>
-        move((now) => {
-          const page = now.ahead.at(-1)
-          return page
-            ? { page, past: [...now.past, now.page], ahead: now.ahead.slice(0, -1) }
-            : now
-        }),
+      open: (page: NavSelection) => move((history) => nav.openFrom(history, page)),
+      openAlone: (page: NavSelection) => move((history) => nav.openAlone(history, page)),
+      replace: (page: NavSelection) => move((history) => nav.replacePage(history, page)),
+      back: (fallback: NavSelection) => move((history) => nav.goBack(history, fallback)),
+      stepBack: () => move(nav.stepBack),
+      stepForward: () => move(nav.stepForward),
     }
   }, [onMove])
 
-  return { page: history.page, previous: history.past.at(-1) ?? null, ...moves }
+  return { page: history.now.page, previous: nav.origin(history)?.page ?? null, ...moves }
 }
