@@ -138,7 +138,7 @@ function TopicRow({ topic }: { topic: TreeTopic }) {
             {topic.title}
           </strong>
           <span>
-            {plural(topic.items.length, 'item', 'items')} · {openItems}{tr(' open')}
+            {plural(topic.items.length, 'item', 'items')} · {openItems === 1 ? tr('1 open') : tr('{0} open', openItems)}
             {tr(' · tracked {0}', tracked)}
           </span>
         </button>
