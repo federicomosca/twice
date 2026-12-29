@@ -1,7 +1,9 @@
 /** The choices of the vault: names, sections shown, artifact tags. A project can have its own. */
 import {
+  parseJsonObject,
   parseProjectOverrides,
   parseVaultEntityConfig,
+  PROJECT_CHOICES,
   uniqueTags,
   type VaultEntityConfig,
 } from '../lib/vaultEntityConfig'
@@ -16,9 +18,7 @@ export function getVaultEntityConfig(): VaultEntityConfig {
 }
 
 export function updateVaultEntityConfig(patch: Partial<VaultEntityConfig>): void {
-  if (patch.project_documents !== undefined) {
-    keepDocumentsShown(allRows(`SELECT id, config_json FROM projects`))
-  }
+  if (PROJECT_CHOICES.some((key) => patch[key] !== undefined)) keepChoicesOfProjects()
   write(
     `INSERT INTO vault_settings (id, entity_config_json) VALUES (1, :json)
      ON CONFLICT(id) DO UPDATE SET entity_config_json = excluded.entity_config_json`,
@@ -33,19 +33,20 @@ export function getProjectConfig(project: HasChoices): VaultEntityConfig {
   return { ...getVaultEntityConfig(), ...parseProjectOverrides(project.config_json) }
 }
 
-/**
- * Called before these projects show or hide Documents: the Topics and Items
- * already there keep what they show now, as their own choice.
- */
-export function keepDocumentsShown(projects: HasChoices[]): void {
-  for (const project of projects) {
-    const on = getProjectConfig(project).project_documents
-    for (const table of ['topics', 'items']) {
-      write(
-        `UPDATE ${table} SET documents_on = :on WHERE project_id = :id AND documents_on IS NULL`,
-        { on, id: project.id },
-      )
-    }
+/** What a project shows with this config, to write in it as its own choice. */
+export const projectChoices = (config: VaultEntityConfig) =>
+  Object.fromEntries(PROJECT_CHOICES.map((key) => [key, config[key]]))
+
+/** The vault decides for new projects only: those already there keep what they show now. */
+function keepChoicesOfProjects(): void {
+  for (const project of allRows<HasChoices>(`SELECT id, config_json FROM projects`)) {
+    write(`UPDATE projects SET config_json = :json WHERE id = :id`, {
+      id: project.id,
+      json: JSON.stringify({
+        ...parseJsonObject(project.config_json),
+        ...projectChoices(getProjectConfig(project)),
+      }),
+    })
   }
 }
 

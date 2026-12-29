@@ -148,9 +148,9 @@ test('switching a section off counts the data it would hide', () => {
   q.addEntityLink({ kind: 'item', id: a.id }, 'url', 'https://example.com')
   q.addEntityLink({ kind: 'project', id: project }, 'path', 'C:/a')
 
-  assert.equal(q.countInSection({ kind: 'project', id: project }, 'url'), 1)
+  // The Items of a project keep theirs.
+  assert.equal(q.countInSection({ kind: 'project', id: project }, 'url'), 0)
+  assert.equal(q.countInSection({ kind: 'item', id: a.id }, 'url'), 1)
   assert.equal(q.countInSection({ kind: 'project', id: project }, 'path'), 1)
   assert.equal(q.countInSection({ kind: 'project', id: project }, 'documents'), 0)
-  // A project keeps its own choice, so the vault switch hides nothing there.
-  assert.equal(q.countBehindSwitch('project_urls'), 0)
 })

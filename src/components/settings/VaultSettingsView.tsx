@@ -27,13 +27,16 @@ import { PageHeader } from '../common/PageHeader'
 
 type VaultSwitch =
   | HidingSwitch
+  | 'project_urls'
+  | 'project_local_paths'
+  | 'project_documents'
   | 'topic_custom_stage'
   | 'topic_custom_type'
   | 'item_custom_stage'
   | 'item_custom_type'
 type Switch<Key = VaultSwitch> = { key: Key; label: string; hint: string }
 
-const PROJECT_SWITCHES: Switch<HidingSwitch>[] = [
+const PROJECT_SWITCHES: Switch[] = [
   { key: 'project_urls', label: 'URLs', hint: 'Web links on the project page.' },
   { key: 'project_local_paths', label: 'Local paths', hint: 'Folders on this PC.' },
   { key: 'project_documents', label: 'Documents', hint: 'Files attached to the project.' },
@@ -81,8 +84,7 @@ export function VaultSettingsView() {
   /** Switches being turned off that would hide saved data, waiting for a yes. */
   const [hiding, setHiding] = useState<string | null>(null)
   const hiddenData = () =>
-    [...PROJECT_SWITCHES, ...TOPIC_SWITCHES]
-      .filter(({ key }) => entity[key] && !switches.draft[key])
+    TOPIC_SWITCHES.filter(({ key }) => entity[key] && !switches.draft[key])
       .map(({ key, label }) => ({ label: tr(label), count: countBehindSwitch(key) }))
       .filter((s) => s.count > 0)
       .map((s) => `${s.label}: ${s.count}`)
@@ -134,7 +136,11 @@ export function VaultSettingsView() {
             label: tr('Project'),
             dirty: changed(PROJECT_SWITCHES),
             content: (
-              <SettingBlock title={tr('Project Settings')} hideTitle>
+              <SettingBlock
+                title={tr('Project Settings')}
+                hint={tr('For new projects. Those you already have stay as they are: change them on their page.')}
+                hideTitle
+              >
                 {switchRows(PROJECT_SWITCHES)}
               </SettingBlock>
             ),

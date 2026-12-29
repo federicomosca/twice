@@ -45,11 +45,28 @@ test('a project change leaves the Topics and Items already there alone', () => {
   assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
 })
 
-test('the vault switch leaves existing children alone', () => {
-  const { item } = tree('P')
-  q.updateVaultEntityConfig({ project_documents: false })
-  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
+test('the switches of the vault are for new projects only', () => {
+  const { project, item } = tree('Before')
+  // An older project, without choices of its own.
+  q.updateProject(project.id, { config_json: '' })
+  const shown = (kind: 'project' | 'topic' | 'item', id: string) =>
+    (['url', 'path', 'documents'] as const).map((section) => q.sectionOn({ kind, id }, section))
+
+  q.updateVaultEntityConfig({ project_urls: false, project_documents: false })
+  assert.deepEqual(shown('project', project.id), [true, true, true])
+  assert.deepEqual(shown('item', item.id), [true, true, true])
+  const later = q.createItem({ project_id: project.id, title: 'later' })
+  assert.deepEqual(shown('item', later.id), [true, true, true])
+
+  const after = tree('After')
+  assert.deepEqual(shown('project', after.project.id), [false, true, false])
+  assert.deepEqual(shown('item', after.item.id), [false, true, false])
+
+  // Nor does turning them on change the projects without.
+  q.updateVaultEntityConfig({ project_urls: true, project_documents: true })
+  assert.deepEqual(shown('project', after.project.id), [false, true, false])
 })
+
 test('the archive lists every document and deletions take their files along', () => {
   const { project, topic, item } = tree('P')
   q.addDocument({ kind: 'project', id: project.id }, file)
@@ -95,18 +112,22 @@ test('a loose document moves where it is linked, turning Documents on there', ()
   )
 })
 
-test('URLs and Local paths follow the project until a Topic or an Item chooses', () => {
+test('URLs and Local paths of a project are for its new Topics and Items only', () => {
   const { project, topic, item } = tree('P')
-  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'path'), true)
-  q.showSection({ kind: 'project', id: project.id }, 'path', false)
-  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'path'), false)
-  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'url'), true)
+  const on = (kind: 'project' | 'topic' | 'item', id: string) => q.sectionOn({ kind, id }, 'url')
 
-  q.showSection({ kind: 'item', id: item.id }, 'url', false)
-  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'url'), false)
-  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'url'), true)
+  q.showSection({ kind: 'project', id: project.id }, 'url', false)
+  assert.equal(on('project', project.id), false)
+  assert.equal(on('topic', topic.id), true)
+  assert.equal(on('item', item.id), true)
+  assert.equal(q.sectionOn({ kind: 'project', id: project.id }, 'path'), true)
+
+  const later = q.createItem({ project_id: project.id, title: 'later' })
+  assert.equal(on('item', later.id), false)
+  q.showSection({ kind: 'project', id: project.id }, 'url', true)
+  assert.equal(on('item', later.id), false)
 
   // Adding one turns its section back on.
-  q.addEntityLink({ kind: 'item', id: item.id }, 'url', 'https://example.com')
-  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'url'), true)
+  q.addEntityLink({ kind: 'item', id: later.id }, 'url', 'https://example.com')
+  assert.equal(on('item', later.id), true)
 })

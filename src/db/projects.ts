@@ -3,7 +3,7 @@ import { normalizeCalendarDateTime } from '../lib/calendarDates'
 import { compareProjects, moveByOne } from '../lib/sort'
 import { allRows, countRows, insertRow, nextPlace, nowIso, oneRow, saveOrder, updateRow, write } from './rows'
 import type { Project } from './types'
-import { getVaultEntityConfig } from './vaultConfig'
+import { getVaultEntityConfig, projectChoices } from './vaultConfig'
 
 export const mapProject = <T extends Project>(row: T): T => ({
   ...row,
@@ -21,17 +21,10 @@ export function getProject(id: string): Project | null {
 
 export function createProject(input: { name: string; account_id?: string | null }): Project {
   // A new project starts from the choices of the vault, then keeps its own.
-  const { project_urls, project_local_paths, project_documents, progress_phases } =
-    getVaultEntityConfig()
   const id = insertRow('projects', {
     name: input.name.trim(),
     account_id: input.account_id || null,
-    config_json: JSON.stringify({
-      project_urls,
-      project_local_paths,
-      project_documents,
-      progress_phases,
-    }),
+    config_json: JSON.stringify(projectChoices(getVaultEntityConfig())),
     created_at: nowIso(),
   })
   return getProject(id)!
