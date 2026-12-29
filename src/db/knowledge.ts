@@ -112,14 +112,14 @@ export function unlinkTopic(pageId: string, topicId: string): void {
   })
 }
 
-/** The areas of this Topic: linked in their field, or cited in their text. */
-export function knowledgePagesCiting(topicId: string): KnowledgePage[] {
+/** The areas of a Topic or an Item: linked in their field, or cited in their text. */
+export function knowledgePagesCiting({ kind, id }: { kind: 'topic' | 'item'; id: string }): KnowledgePage[] {
   return allRows(
     `SELECT * FROM knowledge_pages
-     WHERE id IN (SELECT page_id FROM knowledge_page_topics WHERE topic_id = :topicId)
+     WHERE id IN (SELECT page_id FROM knowledge_page_topics WHERE topic_id = :id)
        OR instr(body, :address) > 0
      ORDER BY sort_order`,
-    { topicId, address: `(twice://topic/${topicId})` },
+    { id, address: `(twice://${kind}/${id})` },
   )
 }
 
@@ -139,5 +139,5 @@ export function skipKnowledgeFor(topicId: string): void {
 /** Whether to ask, when this Topic closes, for its piece of Knowledge. */
 export function shouldAskForKnowledge(topicId: string): boolean {
   const topic = oneRow(`SELECT knowledge_skipped FROM topics WHERE id = :topicId`, { topicId })
-  return !!topic && !topic.knowledge_skipped && knowledgePagesCiting(topicId).length === 0
+  return !!topic && !topic.knowledge_skipped && knowledgePagesCiting({ kind: 'topic', id: topicId }).length === 0
 }

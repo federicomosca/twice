@@ -6,14 +6,12 @@ import { Dialog } from '../dialogs/Dialog'
 
 type Props = {
   topic: Topic
-  /** True when the Topic has just closed: “Not needed” is offered. */
-  closing: boolean
   onClose: () => void
   onAdded: () => void
 }
 
-/** “Add to Knowledge?” — a few lines about a Topic, into one area. */
-export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) {
+/** “Add to Knowledge?” — a few lines about a Topic that has just closed, into one area. */
+export function KnowledgeAddDialog({ topic, onClose, onAdded }: Props) {
   const [pages] = useState(() => listKnowledgePages(topic.project_id))
   const [areaId, setAreaId] = useState(pages[0]?.id ?? '')
   const [areaName, setAreaName] = useState('')
@@ -30,9 +28,7 @@ export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) 
   return (
     <Dialog
       title={tr('Add to Knowledge?')}
-      message={
-        closing ? tr('You closed “{0}”. What does the software do now?', topic.title) : topic.title
-      }
+      message={tr('You closed “{0}”. What does the software do now?', topic.title)}
       className="knowledge-dialog"
       onClose={onClose}
       closeOnClickOutside={false}
@@ -40,18 +36,16 @@ export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) 
       onSubmit={add}
       actions={
         <>
-          {closing ? (
-            <button
-              type="button"
-              className="ghost knowledge-skip"
-              onClick={() => {
-                skipKnowledgeFor(topic.id)
-                onClose()
-              }}
-            >{tr('Not needed')}</button>
-          ) : null}
+          <button
+            type="button"
+            className="ghost knowledge-skip"
+            onClick={() => {
+              skipKnowledgeFor(topic.id)
+              onClose()
+            }}
+          >{tr('Not needed')}</button>
           <button type="button" className="ghost" onClick={onClose}>
-            {closing ? tr('Later') : tr('Cancel')}
+            {tr('Later')}
           </button>
           <button type="submit" disabled={!canAdd}>{tr('Add')}</button>
         </>

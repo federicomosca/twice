@@ -43,10 +43,10 @@ test('a piece added to an area links its Topic', () => {
   const body = m.getKnowledgePage(area.id)!.body
   assert.equal(body, 'Before\n\nThe CRM calls the web API.')
   assert.deepEqual(m.listPageTopics(area.id), [{ id: topic.id, title: 'Web [API]' }])
-  assert.deepEqual(m.knowledgePagesCiting(topic.id).map((p) => p.id), [area.id])
+  assert.deepEqual(m.knowledgePagesCiting({ kind: 'topic', id: topic.id }).map((p) => p.id), [area.id])
   assert.equal(m.shouldAskForKnowledge(topic.id), false)
   m.unlinkTopic(area.id, topic.id)
-  assert.deepEqual(m.knowledgePagesCiting(topic.id), [])
+  assert.deepEqual(m.knowledgePagesCiting({ kind: 'topic', id: topic.id }), [])
   m.updateKnowledgePage(area.id, { body: `See [x](twice://topic/${topic.id})` })
   assert.equal(m.shouldAskForKnowledge(topic.id), false)
 })

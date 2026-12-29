@@ -431,8 +431,7 @@ button.shell-timer-chip {
   margin-left: auto;
 }
 
-/* Add to Knowledge and Release artifact: one look, at the end of the dates line. */
-.tracked-row .add-knowledge,
+/* At the end of the dates line. */
 .tracked-row .item-release .toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -443,6 +442,11 @@ button.shell-timer-chip {
 
 .tracked-row .item-release {
   margin-left: auto;
+}
+
+/* The links to Books and to the Knowledge are already at the end. */
+.tracked-row > :is(.book-links, .topic-knowledge) ~ .item-release {
+  margin-left: 0;
 }
 
 .tracked-row .item-release .kind-icon {

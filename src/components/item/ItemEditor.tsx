@@ -14,9 +14,11 @@ import { optionLabel } from '../../lib/vaultEntityConfig'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelations } from './ItemRelations'
 import { ItemRelease } from './ItemRelease'
-import { ReferenceButton } from './ReferenceButton'
 import { MoveItemButton } from './MoveItemButton'
 import { ItemIcon } from '../common/StatusMark'
+import { BookLinks } from '../fields/BookLinks'
+import { KeepButton } from '../fields/KeepButton'
+import { KnowledgeLinks } from '../fields/KnowledgeLinks'
 import { NotesField } from '../fields/NotesField'
 import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
@@ -44,6 +46,7 @@ export function ItemEditor({ item }: { item: Item }) {
   const source = item.source_item_id ? getItem(item.source_item_id) : null
   const config = getProjectConfig(project)
 
+  const owner = { kind: 'item', id: item.id } as const
   const parent: NavSelection = topic
     ? { kind: 'topic', id: topic.id }
     : { kind: 'project', id: project.id }
@@ -78,7 +81,7 @@ export function ItemEditor({ item }: { item: Item }) {
               hidden={Boolean(item.dashboard_hidden)}
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
-            <ReferenceButton item={item} />
+            <KeepButton source={owner} title={item.title} notes={item.body} projectId={project.id} />
             <TeamButton kind="item" owner={item} />
             <MoveItemButton item={item} />
             <DeleteButton
@@ -114,6 +117,8 @@ export function ItemEditor({ item }: { item: Item }) {
       <div className="tracked-row">
         <TrackedTile ms={trackedMs({ kind: 'item', id: item.id })} />
         <StartEndDates start={item.start_date} end={item.end_date} />
+        <BookLinks about={owner} />
+        <KnowledgeLinks about={owner} />
         <ItemRelease item={item} onChange={onChange} />
       </div>
 
