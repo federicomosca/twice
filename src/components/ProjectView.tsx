@@ -18,7 +18,7 @@ import {
   countProjectSectionData,
   getWorkspaceEntityConfig,
   type ProjectSectionKey,
-} from '../db/queries'
+} from '../db/vaultConfig'
 import { ConfirmDialog } from './ConfirmDialog'
 import {
   isOpenItemStatus,
@@ -42,7 +42,7 @@ import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
-import { ProjectDocumentsSection } from './ProjectDocumentsSection'
+import { DocumentsSection } from './DocumentsSection'
 import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { TitleInput } from './TitleInput'
@@ -358,8 +358,8 @@ export function ProjectView({
       </label>
 
       {showDocuments ? (
-        <ProjectDocumentsSection
-          projectId={project.id}
+        <DocumentsSection
+          place={{ kind: 'project', id: project.id }}
           tick={linksTick}
           onChanged={onLinksChanged}
           onFlash={onFlash}

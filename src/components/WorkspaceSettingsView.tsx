@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { countVaultSwitchData } from '../db/queries'
+import { countVaultSwitchData } from '../db/vaultConfig'
 import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
 import {

@@ -4,7 +4,7 @@ import {
   type WorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
 import { getOpenVaultId, readVaultRow } from './client'
-import { getWorkspaceEntityConfig } from './queries'
+import { getWorkspaceEntityConfig } from './vaultConfig'
 
 export async function readVaultSettings(
   workspaceId: string,

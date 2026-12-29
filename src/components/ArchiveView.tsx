@@ -1,4 +1,4 @@
-import type { ArchivedProjectRow } from '../db/queries'
+import type { ArchivedProjectRow } from '../db/projects'
 import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
 import { IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'

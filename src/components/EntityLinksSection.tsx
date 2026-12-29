@@ -4,7 +4,7 @@ import {
   deleteEntityLink,
   listEntityLinks,
   updateEntityLink,
-} from '../db/queries'
+} from '../db/links'
 import type { EntityLink, EntityLinkKind, EntityLinkOwnerKind } from '../db/types'
 import {
   isDesktopApp,

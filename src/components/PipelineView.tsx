@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { Item, TreeAccount, TreeProject } from '../db/types'
-import { getWorkspaceEntityConfig, updateItem } from '../db/queries'
+import { updateItem } from '../db/items'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
 import { acceptToStage, dragItemToStage, draggedItemId } from '../lib/dnd'
 import {
   topicItemsToGo,

@@ -1,7 +1,7 @@
 import { listProjectsWithManual } from '../db/manual'
 import { useState, type CSSProperties } from 'react'
 import type { Book, Item, Lesson } from '../db/types'
-import { UNTITLED_LESSON } from '../db/queries'
+import { UNTITLED_LESSON } from '../db/books'
 import { ColorPicker } from './ColorPicker'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconPlus, IconTrash, IconManual, IconItem } from './KindIcons'

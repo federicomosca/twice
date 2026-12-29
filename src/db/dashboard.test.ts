@@ -46,7 +46,7 @@ g.window = { __TAURI_INTERNALS__: { invoke } }
 console.error = () => {}
 
 const client = await import('./client.ts')
-const q = await import('./queries.ts')
+const q = await import('../test/queries.ts')
 const people = await import('./people.ts')
 const dashboard = await import('./dashboard.ts')
 const { loadDashboardPref, saveDashboardPref, isInsideFolder } = await import(
@@ -249,6 +249,7 @@ test('a vault from before this feature opens with everything shown and nothing l
   db.run('ALTER TABLE temi DROP COLUMN dashboard_hidden')
   db.run('DROP TABLE people')
   db.run('DROP TABLE assignments')
+  db.run('PRAGMA user_version = 1')
   client.persistDatabase()
   await client.flushPersist()
   const { content } = await client.exportVaultFileContent()

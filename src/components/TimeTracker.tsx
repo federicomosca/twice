@@ -30,7 +30,8 @@ import {
   fromDatetimeLocalValue,
   toDatetimeLocalValue,
 } from '../lib/formatDate'
-import { getItem, getTema } from '../db/queries'
+import { getItem } from '../db/items'
+import { getTema } from '../db/topics'
 import { useBoolPref } from '../hooks/useBoolPref'
 import { timeLogOpenPref } from '../lib/sidebarCollapsedPref'
 import { ConfirmDialog } from './ConfirmDialog'

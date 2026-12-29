@@ -11,7 +11,8 @@ import {
   writeDashboard,
 } from './desktopStore'
 import { listPeople, peopleOnItem } from './people'
-import { getWorkspaceEntityConfig, listDashboardItems } from './queries'
+import { listDashboardItems } from './items'
+import { getWorkspaceEntityConfig } from './vaultConfig'
 import {
   renderDashboard,
   type DashboardData,

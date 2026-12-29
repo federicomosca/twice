@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { getItem, getProject, getTema } from '../db/queries'
+import { getItem } from '../db/items'
+import { getProject } from '../db/projects'
+import { getTema } from '../db/topics'
 import {
   createTimeEntry,
   lastWorkedItemId,

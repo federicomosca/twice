@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { getItem, getTema } from '../db/queries'
+import { getItem } from '../db/items'
+import { getTema } from '../db/topics'
 import type { NavSelection, NoteKind } from '../db/types'
 import { shortcutFor, shortcutLabel } from '../lib/shortcutPref'
 import { tr } from '../lib/i18n/tr'

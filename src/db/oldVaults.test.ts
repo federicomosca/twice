@@ -70,7 +70,9 @@ const CONVERTED: Record<string, string> = {
   '1.0.0': `UPDATE time_entries SET tema_id = 't1' WHERE id = 'e1'`,
 }
 
-for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0']) {
+// When `v2` fails here, `schema.ts` changed and VAULT_VERSION did not. Raise it,
+// and save here a vault of the new version too.
+for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2']) {
   test(`a ${version} vault keeps every row and value`, async () => {
     const old = openOld(version)
     disk.set('default', toBase64(old))
@@ -120,15 +122,22 @@ test('an old vault is set aside as it was, once', async () => {
   assert.equal(backups.size, 1)
 })
 
-test('an upgrade step that fails leaves the data as it was', async () => {
+test('an upgrade that fails leaves the saved vault as it was', async () => {
   const old = openOld('1.0.0')
-  // In the way of the table that the step builds.
-  old.run('CREATE TABLE temi__free_v1 (id TEXT)')
-  disk.set('default', toBase64(old))
-  const now = await openCurrent()
-  const query = 'SELECT id, title, notes FROM temi ORDER BY id'
-  assert.deepEqual(rows(now, query), rows(old, query))
-  assert.deepEqual(rows(now, 'PRAGMA foreign_keys'), [{ foreign_keys: 1 }])
+  // In the way of the table that the upgrade builds.
+  old.run('CREATE VIEW temi__new AS SELECT 1')
+  const saved = toBase64(old)
+  disk.set('default', saved)
+  await assert.rejects(openCurrent())
+  assert.equal(disk.get('default'), saved)
+})
+
+test('a column of a newer version stays, with its data', async () => {
+  const other = openOld('3.1.1')
+  other.run(`ALTER TABLE items ADD COLUMN mood TEXT; UPDATE items SET mood = 'good'`)
+  disk.set('default', toBase64(other))
+  const [item] = rows(await openCurrent(), 'SELECT mood FROM items LIMIT 1')
+  assert.deepEqual(item, { mood: 'good' })
 })
 
 test('the “top priority” of the first versions becomes a level', async () => {

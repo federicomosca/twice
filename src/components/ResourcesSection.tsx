@@ -1,26 +1,15 @@
 import { useRef } from 'react'
+import { deleteDocument, getDocument } from '../db/documents'
+import { addEntityLink, deleteEntityLink, updateEntityLink } from '../db/links'
+import { getProjectConfig, updateProjectSectionFlags } from '../db/vaultConfig'
 import {
-  addEntityLink,
-  deleteEntityLink,
-  deleteProjectDocument,
-  getEntityDocument,
-  getProjectConfig,
-  getProjectDocument,
-  importProjectDocument,
-  MAX_PROJECT_DOCUMENT_BYTES,
-  updateEntityLink,
-  updateProjectSectionFlags,
-} from '../db/queries'
-import {
-  findSameDocument,
   listProjectResources,
-  resourceOwnerLabel,
   type ProjectResource,
   type ResourceKind,
 } from '../db/resources'
 import { openExternalUrl, revealInFolder } from '../db/desktopStore'
 import type { Project } from '../db/types'
-import { bytesToBase64, openDocument } from '../lib/documents'
+import { importFiles, openDocument } from '../lib/documents'
 import { tr } from '../lib/i18n/tr'
 import { DuplicateLink } from './DuplicateLink'
 import { linkHref } from './EntityLinksSection'
@@ -58,32 +47,10 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
     onChanged()
   }
 
-  const importFiles = async (list: FileList | null) => {
-    for (const file of Array.from(list ?? [])) {
-      if (file.size > MAX_PROJECT_DOCUMENT_BYTES) {
-        onFlash(tr('“{0}” is too large (max {1} MB)', file.name, Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))))
-        continue
-      }
-      try {
-        const content_b64 = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
-        const same = findSameDocument('project', project.id, content_b64)
-        if (same) {
-          onFlash(tr('“{0}” is already in this project, on {1}', file.name, resourceOwnerLabel(same)))
-          continue
-        }
-        turnOn('doc')
-        importProjectDocument({
-          project_id: project.id,
-          name: file.name,
-          mime: file.type || 'application/octet-stream',
-          content_b64,
-          size_bytes: file.size,
-        })
-      } catch (err) {
-        onFlash(err instanceof Error ? err.message : tr('Could not import “{0}”', file.name))
-      }
-    }
+  const pickFiles = async (list: FileList | null) => {
+    const imported = await importFiles({ kind: 'project', id: project.id }, list, onFlash)
     if (files.current) files.current.value = ''
+    if (imported > 0) turnOn('doc')
     onChanged()
   }
 
@@ -91,12 +58,12 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
     const failed = (err: unknown) => onFlash(err instanceof Error ? err.message : String(err))
     if (r.kind === 'url') return void openExternalUrl(linkHref(r.value)).catch(failed)
     if (r.kind === 'path') return void revealInFolder(r.value.trim()).catch(failed)
-    const doc = r.owner === 'project' ? getProjectDocument(r.id) : getEntityDocument(r.id)
+    const doc = getDocument(r.owner, r.id)
     if (doc) void openDocument(doc, onFlash)
   }
 
   const remove = (r: ProjectResource) => {
-    if (r.kind === 'doc') deleteProjectDocument(r.id)
+    if (r.kind === 'doc') deleteDocument('project', r.id)
     else deleteEntityLink(r.id)
     onChanged()
   }
@@ -184,7 +151,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
           </div>
         )
       })}
-      <input ref={files} type="file" multiple hidden onChange={(e) => void importFiles(e.target.files)} />
+      <input ref={files} type="file" multiple hidden onChange={(e) => void pickFiles(e.target.files)} />
     </div>
   )
 }

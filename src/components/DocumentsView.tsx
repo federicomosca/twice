@@ -1,20 +1,12 @@
 import { useRef, useState } from 'react'
 import {
-  deleteEntityDocument,
-  deleteLooseDocument,
-  deleteNoteDocument,
-  deleteProjectDocument,
-  getEntityDocument,
-  getLooseDocument,
-  getNoteDocument,
-  getProjectDocument,
-  importLooseDocument,
+  deleteDocument,
+  getDocument,
   linkLooseDocument,
   listDocumentArchive,
-  MAX_PROJECT_DOCUMENT_BYTES,
-} from '../db/queries'
+} from '../db/documents'
 import type { ArchivedDocument, NavSelection } from '../db/types'
-import { bytesToBase64, formatSize, openDocument } from '../lib/documents'
+import { formatSize, importFiles, openDocument } from '../lib/documents'
 import { formatDate } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { useI18n } from '../hooks/useI18n'
@@ -47,29 +39,6 @@ const ICONS = {
   note: IconPenLine,
 }
 
-function open(doc: ArchivedDocument, onFlash?: (message: string) => void) {
-  const full =
-    doc.source === 'loose'
-      ? getLooseDocument(doc.id)
-      : doc.source === 'project'
-      ? getProjectDocument(doc.id)
-      : doc.source === 'note'
-        ? getNoteDocument(doc.id)
-        : getEntityDocument(doc.id)
-  if (full) void openDocument(full, onFlash)
-}
-
-function remove(doc: ArchivedDocument) {
-  const by = {
-    loose: deleteLooseDocument,
-    project: deleteProjectDocument,
-    tema: deleteEntityDocument,
-    item: deleteEntityDocument,
-    note: deleteNoteDocument,
-  }
-  by[doc.source](doc.id)
-}
-
 /**
  * Every imported document of the vault in one place. Files can be deleted here;
  * loose ones are also imported and linked here.
@@ -85,42 +54,20 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
   const reload = () => setRevision((n) => n + 1)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const importFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return
-    let imported = 0
-    for (const file of Array.from(files)) {
-      if (file.size > MAX_PROJECT_DOCUMENT_BYTES) {
-        onFlash?.(
-          tr('“{0}” is too large (max {1} MB)', file.name, Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
-        )
-        continue
-      }
-      try {
-        const buffer = await file.arrayBuffer()
-        importLooseDocument({
-          name: file.name,
-          mime: file.type || 'application/octet-stream',
-          content_b64: bytesToBase64(new Uint8Array(buffer)),
-          size_bytes: file.size,
-        })
-        imported += 1
-      } catch (err) {
-        const detail = err instanceof Error ? err.message : String(err)
-        onFlash?.(detail || tr('Could not import “{0}”', file.name))
-      }
-    }
+  const pickFiles = async (files: FileList | null) => {
+    const imported = await importFiles({ kind: 'loose' }, files, onFlash)
     if (inputRef.current) inputRef.current.value = ''
-    if (imported > 0) {
-      // A search would hide what was just imported.
-      setQuery('')
-      reload()
-      onFlash?.(
-        imported === 1
-          ? tr('Document imported (local)')
-          : tr('{0} documents imported (local)', imported),
-      )
-    }
+    if (imported === 0) return
+    // A search would hide what was just imported.
+    setQuery('')
+    reload()
   }
+
+  const open = (doc: ArchivedDocument) => {
+    const full = getDocument(doc.source, doc.id)
+    if (full) void openDocument(full, onFlash)
+  }
+
   const all = listDocumentArchive()
   const needle = query.trim().toLocaleLowerCase()
   const shown = needle
@@ -154,7 +101,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
               type="button"
               className="list-row-open"
               title={tr('Open with default app')}
-              onClick={() => open(doc, onFlash)}
+              onClick={() => open(doc)}
             >
               <IconDocument className="kind-icon" />
               <span className="list-row-name">{doc.name}</span>
@@ -215,7 +162,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
         if (!e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
         setDragging(false)
-        void importFiles(e.dataTransfer.files)
+        void pickFiles(e.dataTransfer.files)
       }}
     >
       <header className="pane-header">
@@ -243,7 +190,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
             type="file"
             multiple
             hidden
-            onChange={(e) => void importFiles(e.target.files)}
+            onChange={(e) => void pickFiles(e.target.files)}
           />
         </div>
       </header>
@@ -322,7 +269,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           confirmLabel={tr('Delete')}
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
-            remove(deleting)
+            deleteDocument(deleting.source, deleting.id)
             setDeleting(null)
             reload()
           }}

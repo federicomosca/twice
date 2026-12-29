@@ -66,8 +66,7 @@ import {
 } from '../lib/i18n'
 import type { DefaultPageKind } from '../lib/defaultPagePref'
 import type { WorkspaceMode } from '../lib/workspaceModePref'
-import {
-} from '../db/queries'
+
 import { IconMoon, IconSun } from './KindIcons'
 import {
   SettingsPageActions,

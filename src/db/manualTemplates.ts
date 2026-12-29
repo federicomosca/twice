@@ -5,6 +5,7 @@
 import { v4 as uuid } from 'uuid'
 import { getDatabase, persistDatabase } from './client'
 import { createManualField, createManualPage } from './manual'
+import { allRows } from './rows'
 
 export type TemplateContent = {
   properties: string[]
@@ -23,17 +24,11 @@ function parse(json: string): TemplateContent {
 }
 
 export function listManualTemplates(): ManualTemplate[] {
-  const stmt = getDatabase().prepare(`SELECT * FROM manual_templates ORDER BY name COLLATE NOCASE`)
-  const out: ManualTemplate[] = []
-  try {
-    while (stmt.step()) {
-      const r = stmt.getAsObject()
-      out.push({ id: String(r.id), name: String(r.name), content: parse(String(r.content)) })
-    }
-  } finally {
-    stmt.free()
-  }
-  return out
+  return allRows(`SELECT * FROM manual_templates ORDER BY name COLLATE NOCASE`).map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    content: parse(String(r.content)),
+  }))
 }
 
 export function createManualTemplate(

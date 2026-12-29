@@ -4,7 +4,7 @@ import {
   getOfficeDay,
   listOfficeDaysBetween,
   upsertOfficeArrival,
-} from '../db/queries'
+} from '../db/officeDays'
 import type {
   Item,
   ItemPriority,
@@ -25,7 +25,7 @@ import {
   monthAbbr,
 } from '../lib/formatDate'
 import { isTemaListPriorityActive } from '../lib/itemStatus'
-import { getWorkspaceEntityConfig } from '../db/queries'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
 import { calendarDaysOf } from '../lib/calendarDates'
 import { IconItem, IconPlus, IconTema } from './KindIcons'
 import { ListPriorityMark } from './PriorityMark'

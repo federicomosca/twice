@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { updateWorkspaceEntityConfig } from '../db/queries'
+import { updateWorkspaceEntityConfig } from '../db/vaultConfig'
 import {
   buildSettingsBackup,
   parseSettingsBackup,

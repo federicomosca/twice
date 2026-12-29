@@ -10,7 +10,7 @@ import {
   applyArtifactTagCatalog,
   listArtifactTags,
   type ArtifactTagEdit,
-} from '../db/queries'
+} from '../db/vaultConfig'
 import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconPropertiesEditor, IconTrash } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'

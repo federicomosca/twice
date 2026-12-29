@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Note } from '../db/types'
 import { formatDateTime } from '../lib/formatDate'
 import { IconBook, IconPlus, IconTrash } from './KindIcons'
-import { NoteDocumentsSection } from './NoteDocumentsSection'
+import { DocumentsSection } from './DocumentsSection'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
@@ -181,8 +181,8 @@ export function NoteEditorView({
         />
       </div>
 
-      <NoteDocumentsSection
-        noteId={note.id}
+      <DocumentsSection
+        place={{ kind: 'note', id: note.id }}
         tick={tick}
         onChanged={onDocsChanged}
         onFlash={onFlash}

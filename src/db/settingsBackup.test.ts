@@ -7,7 +7,7 @@ test('settings go to a file and come back; other files are refused', async () =>
   const client = await import('./client.ts')
   const { createWorkspace } = await import('../lib/workspaces.ts')
   await client.switchDatabaseWorkspace(createWorkspace('A').id, { welcomeIfEmpty: false })
-  const q = await import('./queries.ts')
+  const q = await import('../test/queries.ts')
   const { buildSettingsBackup, parseSettingsBackup } = await import('./settingsBackup.ts')
   q.updateWorkspaceEntityConfig({ artifact_tags: ['API'], tema_priority: false })
 

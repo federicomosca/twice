@@ -6,14 +6,14 @@ import {
   type CSSProperties,
   type DragEvent,
 } from 'react'
-import { compareHotProjects, getWorkspaceEntityConfig } from '../db/queries'
+import { compareHotProjects } from '../db/projects'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
 import type {
   NavSelection,
   TreeAccount,
   TreeProject,
 } from '../db/types'
-import {
-} from '../db/queries'
+
 import {
   IconAccount,
   IconBook,

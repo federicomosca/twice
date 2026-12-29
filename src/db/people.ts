@@ -3,26 +3,14 @@
  * its own inherits: item → its Tema → the owner of the vault. An Item whose
  * inherited people were all removed stops inheriting.
  */
-import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { getDatabase, persistDatabase } from './client'
+import { allRows } from './rows'
 import type { AssignmentOwnerKind, Item, Person } from './types'
-
-function rows(
-  sql: string,
-  params: Record<string, SqlValue> = {},
-): Record<string, SqlValue>[] {
-  const stmt = getDatabase().prepare(sql)
-  stmt.bind(params)
-  const out: Record<string, SqlValue>[] = []
-  while (stmt.step()) out.push(stmt.getAsObject())
-  stmt.free()
-  return out
-}
 
 /** The owner first, then colleagues in the order they were added. */
 export function listPeople(): Person[] {
-  return rows(
+  return allRows(
     `SELECT * FROM people ORDER BY is_me DESC, sort_order, name`,
   ).map((r) => ({
     id: String(r.id),
@@ -77,7 +65,7 @@ export function savePeople(next: Person[]): void {
 const NOBODY = ''
 
 function assignmentRows(kind: AssignmentOwnerKind, ownerId: string): string[] {
-  return rows(
+  return allRows(
     `SELECT person_id FROM assignments
      WHERE owner_kind = :kind AND owner_id = :id`,
     { ':kind': kind, ':id': ownerId },
@@ -106,7 +94,7 @@ export function setAssignee(
   // Read before the change: an Item left empty must not fall back to these.
   const inheritable =
     kind === 'item' &&
-    rows(
+    allRows(
       `SELECT 1 FROM items i JOIN assignments a
          ON a.owner_kind = 'tema' AND a.owner_id = i.tema_id
        WHERE i.id = :id LIMIT 1`,
