@@ -19,7 +19,7 @@ import { getTopic } from '../db/topics'
 import { nowIso, storedTimeMs, toStoredIso } from './formatDate'
 import { jsonPref, pref, withDefaults } from './pref'
 import { signal } from './signal'
-import { getActiveVaultId } from './vaults'
+import { getActiveVaultId } from '../vault/registry'
 
 export type Timer = { running: boolean; elapsedMs: number } & (
   | { kind: 'free'; itemId: string | null }

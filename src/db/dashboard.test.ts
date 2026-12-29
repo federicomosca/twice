@@ -45,7 +45,7 @@ g.localStorage = {
 g.window = { __TAURI_INTERNALS__: { invoke } }
 console.error = () => {}
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const people = await import('./people.ts')
 const dashboard = await import('./dashboard.ts')
@@ -88,10 +88,10 @@ beforeEach(async () => {
   storage.clear()
   shared.clear()
   queued.clear()
-  await client.switchDatabaseVault(`v${++vault}`, { welcomeIfEmpty: false })
-  const { createVault } = await import('../lib/vaults.ts')
+  await client.openDatabase(`v${++vault}`)
+  const { createVault } = await import('../vault/registry.ts')
   const meta = createVault(`Vault ${vault}`)
-  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
+  await client.openDatabase(meta.id)
   people.savePeople([person('Ada', true), person('Bob'), person('Eve')])
   await settle()
 })

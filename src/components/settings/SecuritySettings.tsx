@@ -1,8 +1,8 @@
-import { isVaultEncrypted } from '../../db/client'
+import { isVaultEncrypted } from '../../vault/password'
 import { IDLE_MINUTES } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { listVaults } from '../../lib/vaults'
+import { listVaults } from '../../vault/registry'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
 

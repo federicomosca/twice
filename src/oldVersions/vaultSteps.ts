@@ -1,147 +1,28 @@
 /**
- * Brings a vault to the tables of this version (`schema.ts`).
- *
- * To change the tables: edit `schema.ts`, add one to `VAULT_VERSION` and, when
- * the saved data must change too, add a step to `STEPS`. Existing vaults get
- * new tables and columns by themselves.
+ * What each version changed in the data already saved. You do not need it to
+ * understand the app: it runs once, on a vault of an older version.
  */
-import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
+import type { Database, SqlValue } from 'sql.js'
 import { formatLocalStamp, parseStoredDate } from '../lib/formatDate'
-import { tr } from '../lib/i18n/tr'
 import { parseVaultEntityConfig } from '../lib/vaultEntityConfig'
-import { renameOldNames } from './oldNames'
-import { SCHEMA_SQL } from './schema'
+import { renameOldNames } from './names'
 
-/** Saved in each vault as `PRAGMA user_version`. */
-const VAULT_VERSION = 3
+type Step = (database: Database) => void
 
-/**
- * Changes to the data, by the version that needs them. They run on the tables of
- * `schema.ts`, so they use its names. Version 3 also renamed (see `oldNames.ts`).
- */
-const STEPS: Record<number, (database: Database) => void> = {
+/** Before the tables become those of `schema.ts`, which would add the new ones, empty. */
+export function prepareOldVault(database: Database, version: number): void {
+  if (version < 3) renameOldNames(database)
+  convertPriorities(database)
+}
+
+/** By version. They run on the tables of `schema.ts`, so they use its names. */
+export const STEPS: Record<number, Step> = {
   1: repairOfficeArrivals,
   2: convertFirstVersions,
   3: orderBookPages,
 }
 
-/** Create the tables, in a new vault. */
-export function createTables(database: Database): void {
-  database.run(SCHEMA_SQL)
-  database.run(`PRAGMA user_version = ${VAULT_VERSION}`)
-  database.run('PRAGMA foreign_keys = ON')
-}
-
-/**
- * Upgrade a saved vault; false when it is already up to date. All or nothing:
- * after an error the vault is as it was, and the error is thrown.
- */
-export function upgradeVault(sql: SqlJsStatic, database: Database): boolean {
-  const saved = Number(values(database, 'PRAGMA user_version')[0][0])
-  if (saved > VAULT_VERSION) {
-    throw new Error(tr('it was saved by a newer version of TWICE. Update the app to open it'))
-  }
-  const upgrade = saved < VAULT_VERSION
-  if (upgrade) {
-    // On, DROP TABLE would delete the rows that refer to the table.
-    database.run('PRAGMA foreign_keys = OFF')
-    database.run('BEGIN')
-    try {
-      // Before `alignTables`, which would add the new tables, empty.
-      if (saved < 3) renameOldNames(database)
-      convertPriorities(database)
-      alignTables(sql, database)
-      for (let version = saved + 1; version <= VAULT_VERSION; version++) {
-        STEPS[version]?.(database)
-      }
-      database.run(`PRAGMA user_version = ${VAULT_VERSION}`)
-      database.run('COMMIT')
-    } catch (err) {
-      database.run('ROLLBACK')
-      throw err
-    }
-  }
-  database.run('PRAGMA foreign_keys = ON')
-  return upgrade
-}
-
-function values(database: Database, sql: string): SqlValue[][] {
-  return database.exec(sql)[0]?.values ?? []
-}
-
-type Column = { name: string; type: string; notNull: boolean; fallback: SqlValue }
-
-function columnsOf(database: Database, table: string): Column[] {
-  return values(database, `PRAGMA table_info("${table}")`).map((row) => ({
-    name: String(row[1]),
-    type: String(row[2]),
-    notNull: row[3] === 1,
-    fallback: row[4],
-  }))
-}
-
-/** Name and CREATE statement of each table. */
-function tablesOf(database: Database): Map<string, string> {
-  const rows = values(
-    database,
-    `SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
-  )
-  return new Map(rows.map(([name, sql]) => [String(name), String(sql)]))
-}
-
-/**
- * Give every table the columns and constraints of `schema.ts`. SQLite cannot
- * change a constraint, so a different table is built again and its rows copied.
- */
-function alignTables(sql: SqlJsStatic, database: Database): void {
-  const model = new sql.Database()
-  model.run(SCHEMA_SQL)
-  const definition = (create = '') => create.slice(create.indexOf('('))
-  // The indexes of `schema.ts` are made again below, without the old ones.
-  for (const [index] of values(
-    database,
-    `SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL`,
-  )) {
-    database.run(`DROP INDEX "${index}"`)
-  }
-  const existing = tablesOf(database)
-  for (const [table, create] of tablesOf(model)) {
-    if (!existing.has(table)) continue
-    if (definition(existing.get(table)) === definition(create)) continue
-    rebuildTable(database, table, definition(create), columnsOf(model, table))
-  }
-  model.close()
-  // The missing tables, and the indexes.
-  database.run(SCHEMA_SQL)
-}
-
-function rebuildTable(
-  database: Database,
-  table: string,
-  definition: string,
-  wanted: Column[],
-): void {
-  const saved = columnsOf(database, table)
-  const next = `${table}__new`
-  database.run(`DROP TABLE IF EXISTS "${next}"`)
-  database.run(`CREATE TABLE "${next}" ${definition}`)
-  const copied = saved.map((column) => {
-    const target = wanted.find((w) => w.name === column.name)
-    // A column this version does not know stays, with its data.
-    if (!target) database.run(`ALTER TABLE "${next}" ADD COLUMN "${column.name}" ${column.type}`)
-    const hasFallback = target?.notNull && target.fallback !== null
-    return {
-      name: `"${column.name}"`,
-      value: hasFallback ? `COALESCE("${column.name}", ${target.fallback})` : `"${column.name}"`,
-    }
-  })
-  database.run(
-    `INSERT INTO "${next}" (${copied.map((c) => c.name).join(', ')})
-     SELECT ${copied.map((c) => c.value).join(', ')} FROM "${table}"`,
-  )
-  database.run(`DROP TABLE "${table}"`)
-  database.run(`ALTER TABLE "${next}" RENAME TO "${table}"`)
-}
+const values = (database: Database, sql: string): SqlValue[][] => database.exec(sql)[0]?.values ?? []
 
 /** Arrival times were shifted twice from local time to UTC. */
 function repairOfficeArrivals(database: Database): void {
@@ -157,17 +38,6 @@ function repairOfficeArrivals(database: Database): void {
   }
 }
 
-/** The pages of a book had no order of their own: the oldest comes first. */
-function orderBookPages(database: Database): void {
-  database.run(
-    `UPDATE book_pages SET sort_order = (
-       SELECT COUNT(*) FROM book_pages p
-       WHERE p.book_id = book_pages.book_id
-         AND (p.created_at, p.rowid) < (book_pages.created_at, book_pages.rowid)
-     ) WHERE book_id IS NOT NULL`,
-  )
-}
-
 /* ---------- Version 2: everything saved up to 3.1.1 ---------- */
 
 const CALENDAR_DAY = `[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]`
@@ -176,7 +46,7 @@ const CALENDAR_DAY = `[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]`
  * Up to 3.1.1 each conversion left its own mark in `schema_flags`, instead of a
  * number for the whole vault. A vault can miss any of them.
  */
-const OLD_STEPS: Record<string, (database: Database) => void> = {
+const OLD_STEPS: Record<string, Step> = {
   projects_account_optional_v1: (db) => {
     db.run(`UPDATE projects SET account_id = NULL WHERE account_id = ''`)
   },
@@ -271,24 +141,26 @@ const OLD_STEPS: Record<string, (database: Database) => void> = {
 const PRIORITY_STEP = 'item_priority_123'
 
 function doneSteps(database: Database): SqlValue[] {
-  if (!tablesOf(database).has('schema_flags')) return []
+  const flags = `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_flags'`
+  if (!values(database, flags).length) return []
   return values(database, `SELECT key FROM schema_flags WHERE value = '1'`).flat()
 }
 
 /**
  * Now 1 is the top priority, 2 the default and 3 the lowest. The first versions
  * had a yes or no, then for a short time 0, 1 and 2 from the lowest. The old
- * column tells which, so this comes before `alignTables`.
+ * column tells which, so this comes before the tables change.
  */
 function convertPriorities(database: Database): void {
   if (doneSteps(database).includes(PRIORITY_STEP)) return
-  const columns = columnsOf(database, 'items')
-  const priority = columns.find((c) => c.name === 'priority')
+  // Of each column: its name and its default.
+  const columns = values(database, `SELECT name, dflt_value FROM pragma_table_info('items')`)
+  const priority = columns.find(([name]) => name === 'priority')
   if (priority) {
     const zeros = values(database, 'SELECT 1 FROM items WHERE priority = 0 LIMIT 1')
-    if (priority.fallback !== '0' && !zeros.length) return
+    if (priority[1] !== '0' && !zeros.length) return
     database.run('UPDATE items SET priority = 3 - priority WHERE priority IN (0, 1, 2)')
-  } else if (columns.some((c) => c.name === 'top_priority')) {
+  } else if (columns.some(([name]) => name === 'top_priority')) {
     database.run('ALTER TABLE items RENAME COLUMN top_priority TO priority')
     database.run('UPDATE items SET priority = CASE WHEN priority != 0 THEN 1 ELSE 2 END')
   }
@@ -304,5 +176,18 @@ function convertFirstVersions(database: Database): void {
   database.run(
     `UPDATE projects SET config_json = '{"progress_phases":false}'
      WHERE config_json = '' AND project_type NOT IN ('software_dev', 'crm_delivery')`,
+  )
+}
+
+/* ---------- Version 3 (it also renamed: see `names.ts`) ---------- */
+
+/** The pages of a book had no order of their own: the oldest comes first. */
+function orderBookPages(database: Database): void {
+  database.run(
+    `UPDATE book_pages SET sort_order = (
+       SELECT COUNT(*) FROM book_pages p
+       WHERE p.book_id = book_pages.book_id
+         AND (p.created_at, p.rowid) < (book_pages.created_at, book_pages.rowid)
+     ) WHERE book_id IS NOT NULL`,
   )
 }

@@ -1,4 +1,7 @@
-/** The choices kept on this computer, as older versions wrote them: read first by main.tsx. */
+/**
+ * The choices kept on this computer, as older versions wrote them. You do not need
+ * it to understand the app: `main.tsx` runs it first, and it changes them once.
+ */
 
 /** Names of pages, shortcuts and records up to 3.2.0, as saved in the choices below. */
 const RENAMED: Record<string, string> = {

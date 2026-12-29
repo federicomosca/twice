@@ -16,16 +16,10 @@ import { readTree } from '../db/tree'
 import type { NavSelection } from '../db/types'
 import { useNarrowWindow } from '../hooks/useNarrowWindow'
 import { usePref } from '../hooks/usePref'
-import type { useUpdateAvailable } from '../hooks/useUpdateAvailable'
 import { openOnCreatePref, sidebarCollapsedPref } from '../lib/appPrefs'
-import { resolveRunningAppVersion } from '../lib/changelogNotes'
 import { tr } from '../lib/i18n/tr'
+import { loadNews, markNewsSeen, type News } from '../lib/releases'
 import { rememberPage, startPage as readStartPage } from '../lib/startPage'
-import {
-  buildWhatsNewPayload,
-  saveLastSeenWhatsNewVersion,
-  type WhatsNewPayload,
-} from '../lib/whatsNewPrefs'
 import { AppContext, type AppContextValue, type Deletion, type NewRecord } from './AppContext'
 import { CreateRecordDialog } from './CreateRecordDialog'
 import { Page } from './Page'
@@ -39,27 +33,29 @@ import type { Vault } from './useVault'
 type Props = {
   startPage: NavSelection
   vault: Vault
-  update: ReturnType<typeof useUpdateAvailable>
+  /** A version of the app that can be installed. */
+  newVersion: string | null
+  onUpdateCheck: (newVersion: string | null) => void
   flash: (message: string, path?: string) => void
 }
 
 /** An open vault: the sidebar, the page, and what any page can ask for. */
-export function Shell({ startPage, vault, update, flash }: Props) {
+export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Props) {
   /** What changed in the app since the last time; it takes the place of the page. */
-  const [whatsNew, setWhatsNew] = useState<WhatsNewPayload | null>(null)
-  const closeWhatsNew = useCallback(
+  const [news, setNews] = useState<News | null>(null)
+  const closeNews = useCallback(
     () =>
-      setWhatsNew((shown) => {
-        if (shown) saveLastSeenWhatsNewVersion(shown.currentVersion)
+      setNews((shown) => {
+        if (shown) markNewsSeen()
         return null
       }),
     [],
   )
   useEffect(() => {
-    void resolveRunningAppVersion().then((version) => setWhatsNew(buildWhatsNewPayload(version)))
+    void loadNews().then(setNews)
   }, [])
 
-  const { page, previous, open, replace, back, forward } = useNavigation(startPage, closeWhatsNew)
+  const { page, previous, open, replace, back, forward } = useNavigation(startPage, closeNews)
   useEffect(() => rememberPage(page), [page])
 
   const { tick, refresh, typing, endTyping } = useRefresh()
@@ -160,15 +156,15 @@ export function Shell({ startPage, vault, update, flash }: Props) {
         <Sidebar
           rail={rail}
           onToggleCollapse={toggleSidebar}
-          newVersion={update.available?.version}
+          newVersion={newVersion}
           onNewVersion={() => setUpdateOpen(true)}
         />
 
         <main className="main">
-          {whatsNew ? (
-            <WhatsNewView payload={whatsNew} onDismiss={() => replace(readStartPage())} />
+          {news ? (
+            <WhatsNewView news={news} onDismiss={() => replace(readStartPage())} />
           ) : (
-            <Page onUpdateCheck={update.reportFromSettings} />
+            <Page onUpdateCheck={onUpdateCheck} />
           )}
         </main>
 
@@ -179,7 +175,9 @@ export function Shell({ startPage, vault, update, flash }: Props) {
         <LiveCopyErrorBanner onOpen={() => open({ kind: 'vault-settings' })} />
         <VaultLock onError={flash} />
 
-        {updateOpen ? <UpdatePrompt update={update} onClose={() => setUpdateOpen(false)} /> : null}
+        {updateOpen && newVersion ? (
+          <UpdatePrompt version={newVersion} onClose={() => setUpdateOpen(false)} />
+        ) : null}
         {deleting ? (
           <ConfirmDialog
             title={deleting.title}

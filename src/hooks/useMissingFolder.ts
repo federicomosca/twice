@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createFolder, getFolderState } from '../db/desktopStore'
+import { createFolder, getFolderState } from '../vault/desktopStore'
 import { tr } from '../lib/i18n/tr'
 import { errorDetail } from '../lib/errors'
 

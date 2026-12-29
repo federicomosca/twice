@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { resetDesktop } from '../test/fakeDesktop.ts'
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const knowledge = await import('./knowledge.ts')
 const people = await import('./people.ts')
 const time = await import('./time.ts')
-const { createVault } = await import('../lib/vaults.ts')
+const { createVault } = await import('../vault/registry.ts')
 
 const count = (table: string): number =>
   Number(client.getDatabase().exec(`SELECT COUNT(*) FROM ${table}`)[0].values[0][0])
@@ -102,7 +102,7 @@ function fill() {
 
 beforeEach(async () => {
   resetDesktop()
-  await client.switchDatabaseVault(createVault('Test').id, { welcomeIfEmpty: false })
+  await client.openDatabase(createVault('Test').id)
 })
 
 test('a project goes with all it holds; its notes stay', () => {

@@ -5,9 +5,9 @@ import {
   createCryptoFromPassword,
   encryptPlainDump,
   looksLikeEncryptedVault,
-} from '../lib/vaultCrypto'
-import { getActiveVault, listVaults, vaultStorageKey } from '../lib/vaults'
-import { exportVaultFileContent } from './client'
+} from './crypto'
+import { getActiveVault, listVaults, vaultStorageKey } from './registry'
+import { exportVaultFileContent, vaultFileExtension } from './saveVault'
 import { loadDesktopDbDump } from './desktopStore'
 
 /**
@@ -41,8 +41,7 @@ export async function exportAllVaults(
     if (encryption && !looksLikeEncryptedVault(content)) {
       content = await encryptPlainDump(content, encryption.key, encryption.meta)
     }
-    const extension = looksLikeEncryptedVault(content) ? 'twiceenc.json' : 'b64'
-    await saveFile(`twice-${vault.id}-${today}.${extension}`, content)
+    await saveFile(`twice-${vault.id}-${today}${vaultFileExtension(content)}`, content)
     saved += 1
   }
   return { saved, unreadable }

@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { activeVaultBackups, runBackupNow } from '../../db/autoBackup'
-import {
-  changeVaultPassword,
-  disableVaultEncryption,
-  enableVaultEncryption,
-  isActiveVaultEncrypted,
-} from '../../db/client'
-import { copyNow } from '../../db/liveCopy'
+import { activeVaultBackups, runBackupNow } from '../../vault/autoBackup'
+import { changeVaultPassword, disableVaultEncryption, enableVaultEncryption, isVaultEncrypted } from '../../vault/password'
+import { copyNow } from '../../vault/liveCopy'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
@@ -18,7 +13,7 @@ import { ChoiceBlock, onOff } from './SettingBlock'
 /** Encrypts the open vault with a password, changes it or takes it away. */
 export function VaultEncryptSection() {
   const { vault, refresh } = useApp()
-  const encrypted = isActiveVaultEncrypted()
+  const encrypted = isVaultEncrypted()
   const [working, setWorking] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   /** What the password being asked is for. */

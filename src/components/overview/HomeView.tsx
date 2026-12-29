@@ -1,8 +1,9 @@
 import { useApp } from '../../app/AppContext'
+import { useReleases } from '../../hooks/useReleases'
 import { formatDate } from '../../lib/formatDate'
-import { CHANGELOG } from '../../lib/changelogData'
-import { PAGE_HELP, type PageHelpId } from '../../lib/pageHelp'
 import { tr } from '../../lib/i18n/tr'
+import { PAGE_HELP, type PageHelpId } from '../../lib/pageHelp'
+import { releaseText } from '../../lib/releases'
 
 /**
  * Home — logo destination: feature overview and link to Updates.
@@ -11,7 +12,7 @@ import { tr } from '../../lib/i18n/tr'
  */
 export function HomeView() {
   const { open } = useApp()
-  const latest = CHANGELOG[0]
+  const [latest] = useReleases()
   // The same help as the “?” of each page.
   const pages: [PageHelpId, string][] = [
     ['pickup', tr('Pickup')],
@@ -46,16 +47,12 @@ export function HomeView() {
       <section className="home-updates" aria-labelledby="home-updates-title">
         <h2 id="home-updates-title">{tr('Updates')}</h2>
         {latest ? (
-          <p className="home-updates-teaser muted small">{tr('Latest: v')}{latest.version}
-            {latest.date ? ` · ${formatDate(latest.date)}` : ''}
-            {latest.summary ? ` — ${tr(latest.summary)}` : ''}
+          <p className="home-updates-teaser muted small">
+            {tr('Latest: v')}
+            {latest.version} · {formatDate(latest.date)} — {releaseText(latest)}
           </p>
         ) : null}
-        <button
-          type="button"
-         
-          onClick={() => open({ kind: 'updates' })}
-        >
+        <button type="button" onClick={() => open({ kind: 'updates' })}>
           {tr('Open updates history')}
         </button>
       </section>

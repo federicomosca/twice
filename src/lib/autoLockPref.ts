@@ -1,6 +1,6 @@
 import { IDLE_MINUTES } from './appPrefs'
 import { pref } from './pref'
-import { listVaults } from './vaults'
+import { listVaults } from '../vault/registry'
 
 /** When every encrypted vault locks by itself; 0 minutes = never. */
 type AutoLock = {

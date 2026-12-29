@@ -1,11 +1,11 @@
 import { useState, useSyncExternalStore } from 'react'
-import { getPersistError } from '../../db/client'
+import { getPersistError } from '../../vault/saveVault'
 import {
   copyNow,
   getLiveCopyStatus,
   subscribeLiveCopy,
   type LiveCopyStatus,
-} from '../../db/liveCopy'
+} from '../../vault/liveCopy'
 import { formatDateTime, formatLocalDate, parseStoredDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 

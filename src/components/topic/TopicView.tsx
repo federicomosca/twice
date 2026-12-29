@@ -136,7 +136,6 @@ export function TopicView({ topic }: { topic: Topic }) {
           {vaultConfig.topic_priority && topicHasPriority(items) ? (
             <PriorityRow
               id={topic.id}
-             
               options={config.priorities}
               value={topic.priority}
               onChange={(priority) => onChange({ priority })}

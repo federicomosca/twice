@@ -1,10 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import {
-  flushPersist,
-  getPersistError,
-  persistDatabase,
-  subscribePersistError,
-} from '../../db/client'
+import { flushPersist, getPersistError, persistDatabase, subscribePersistError } from '../../vault/saveVault'
 import { tr } from '../../lib/i18n/tr'
 
 type Props = {

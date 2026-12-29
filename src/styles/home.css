@@ -42,7 +42,7 @@
   color: var(--ink-soft);
 }
 
-/* Home updates teaser + dedicated Updates page list */
+/* What changed in the app: the last version on Home, then Updates and What’s new. */
 .home-updates {
   max-width: 40rem;
   margin: 0 0 1.15rem;
@@ -57,33 +57,21 @@
   line-height: 1.4;
 }
 
-.updates-pane .updates-page-list {
+.release-notes {
+  display: grid;
+  gap: 1rem;
   max-width: 40rem;
   margin-top: 0.35rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
-.updates-version-title {
-  font-size: 0.95rem;
-  letter-spacing: -0.01em;
-}
-
-.home-updates-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.home-updates-entry {
+.release-notes > li + li {
   padding-top: 0.85rem;
   border-top: 1px solid var(--line);
 }
 
-.home-updates-entry:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.home-updates-head {
+.release-notes header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -91,34 +79,34 @@
   margin-bottom: 0.2rem;
 }
 
-.home-updates-summary {
+.release-notes h2 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.release-notes p {
   margin: 0 0 0.45rem;
-  font-size: 0.84rem;
-  line-height: 1.4;
   color: var(--ink-soft);
 }
 
-.home-updates-items {
-  display: flex;
-  flex-direction: column;
+.release-changes {
+  display: grid;
   gap: 0.35rem;
 }
 
-.home-updates-items li {
+.release-changes li {
   display: grid;
   grid-template-columns: 5rem 1fr;
   gap: 0.5rem;
   align-items: start;
-  font-size: 0.84rem;
-  line-height: 1.4;
 }
 
-.home-updates-kind {
+.release-changes li > :first-child {
+  padding-top: 0.12rem;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding-top: 0.12rem;
 }
 
 .kind-feature {
@@ -133,67 +121,8 @@
   color: var(--ink-soft);
 }
 
-/* —— What’s new (post-update, transient) —— */
 .whats-new-pane {
   max-width: 40rem;
-}
-
-.whats-new-sub {
-  margin: 0.15rem 0 0;
-}
-
-.whats-new-body {
-  display: grid;
-  gap: 1.35rem;
-  margin-top: 0.35rem;
-}
-
-.whats-new-version {
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-}
-
-.whats-new-version:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.whats-new-version-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.35rem;
-}
-
-.whats-new-version-head h2 {
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
-}
-
-.whats-new-summary {
-  margin: 0 0 0.65rem;
-  color: var(--ink-soft);
-}
-
-.whats-new-list {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.whats-new-list li {
-  display: grid;
-  grid-template-columns: 5.25rem 1fr;
-  gap: 0.65rem;
-  align-items: start;
-}
-
-.whats-new-kind {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding-top: 0.15rem;
 }
 
 .whats-new-actions {
@@ -212,13 +141,6 @@
 .whats-new-continue:hover {
   background: var(--ink-soft);
   border-color: var(--ink-soft);
-}
-
-@media (max-width: 860px) {
-  .whats-new-list li {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
-  }
 }
 
 /* First launch (WelcomeView) */

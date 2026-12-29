@@ -6,11 +6,11 @@ import {
 } from '../lib/vaultEntityConfig'
 import { formatLocalDay } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
-import { renameConfig } from './oldNames'
+import { renameConfig } from '../oldVersions/names'
 import { getVaultEntityConfig } from './vaultConfig'
 
 const FORMAT = 'twice-vault-settings'
-/** 2: the names changed after 3.2.0 (see `oldNames.ts`). */
+/** 2: the names changed after 3.2.0 (see `oldVersions/names.ts`). */
 const FORMAT_VERSION = 2
 
 export type SettingsBackup = {

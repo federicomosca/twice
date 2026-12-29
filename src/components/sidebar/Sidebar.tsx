@@ -30,7 +30,7 @@ type Props = {
   rail: boolean
   onToggleCollapse: () => void
   /** Shows a badge that offers this version. */
-  newVersion?: string
+  newVersion: string | null
   onNewVersion: () => void
 }
 

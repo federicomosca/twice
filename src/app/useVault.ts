@@ -1,20 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  exportVaultFileContent,
-  isVaultEncrypted,
-  loadDatabaseFromImportText,
-  openDatabase,
-  type OpenDatabaseResult,
-  startFirstVault,
-  switchDatabaseVault,
-  unlockVaultWithPassword,
-  verifyVaultPassword,
-  wipeVault,
-} from '../db/client'
+import { exportVaultFileContent } from '../vault/saveVault'
+import { isVaultEncrypted, verifyVaultPassword } from '../vault/password'
+import { loadDatabaseFromImportText, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, wipeVault } from '../vault/openVault'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
 import { updateVaultEntityConfig } from '../db/vaultConfig'
-import { resolveRunningAppVersion } from '../lib/changelogNotes'
 import { appendCrashLog } from '../lib/crashLog'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
@@ -22,8 +12,8 @@ import { tr } from '../lib/i18n/tr'
 import { pickFiles } from '../lib/pickFiles'
 import { saveFile } from '../lib/saveFile'
 import { startPage } from '../lib/startPage'
-import { looksLikeEncryptedVault } from '../lib/vaultCrypto'
-import { saveLastSeenWhatsNewVersion } from '../lib/whatsNewPrefs'
+import { looksLikeEncryptedVault } from '../vault/crypto'
+import { markNewsSeen } from '../lib/releases'
 import type { VaultEntityConfig } from '../lib/vaultEntityConfig'
 import {
   createVault,
@@ -35,7 +25,7 @@ import {
   saveVaultRegistry,
   setActiveVaultId,
   type VaultMeta,
-} from '../lib/vaults'
+} from '../vault/registry'
 
 type VaultState =
   | { status: 'opening' }
@@ -68,7 +58,7 @@ const readRegistry = () => ({ all: listVaults(), active: getActiveVault() })
 async function switchVault(updateRegistry: () => string): Promise<OpenDatabaseResult> {
   const before = loadVaultRegistry()
   try {
-    return await switchDatabaseVault(updateRegistry(), { welcomeIfEmpty: false })
+    return await openDatabase(updateRegistry())
   } catch (err) {
     saveVaultRegistry(before)
     throw err
@@ -137,7 +127,7 @@ export function useVault(flash: (message: string, path?: string) => void) {
         if (!result.firstLaunch) return showOrAskPassword(result)
         setState({ status: 'welcome' })
         // There is no “What’s new” on a first launch.
-        saveLastSeenWhatsNewVersion(await resolveRunningAppVersion())
+        markNewsSeen()
       } catch (error) {
         if (cancelled) return
         setState({ status: 'failed', error })

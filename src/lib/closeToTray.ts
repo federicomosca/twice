@@ -1,4 +1,4 @@
-import { saveLatestChanges } from '../db/lockVault'
+import { saveLatestChanges } from '../vault/lockVault'
 import { closeBehaviorPref } from './appPrefs'
 import { isDesktopApp, tryDesktop } from './desktop'
 

@@ -1,23 +1,19 @@
-import { exportVaultFileContent, getStorageKey, isVaultEncrypted } from './client'
-import { saveBackupFile, vaultBackups } from './desktopStore'
+import { autoBackupPref, isBackupDue } from '../lib/autoBackupPref'
 import { isDesktopApp } from '../lib/desktop'
-import {
-  isBackupDue,
-  autoBackupPref,
-} from '../lib/autoBackupPref'
-import { getActiveVaultId } from '../lib/vaults'
-import { tr } from '../lib/i18n/tr'
 import { errorDetail } from '../lib/errors'
 import { formatLocalStamp } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
+import { saveBackupFile, vaultBackups } from './desktopStore'
+import { isVaultEncrypted } from './password'
+import { getActiveVaultId, vaultStorageKey } from './registry'
+import { exportVaultFileContent } from './saveVault'
 
 let running = false
 
 /** `…-2026-12-21.b64` → `…-2026-12-21-143207.b64` (sortable, one per second). */
 function stampedName(filename: string): string {
-  const ext = filename.endsWith('.twiceenc.json') ? '.twiceenc.json' : '.b64'
-  const base = filename.slice(0, filename.length - ext.length)
   const time = formatLocalStamp().slice(11).replaceAll(':', '')
-  return `${base}-${time}${ext}`
+  return filename.replace(/(\.twiceenc\.json|\.b64)$/, `-${time}$1`)
 }
 
 /**
@@ -41,7 +37,7 @@ export async function runBackupNow(): Promise<string | null> {
       filename: stampedName(filename),
       content,
       folder: pref.folder,
-      prefix: `${getStorageKey(vaultId)}-`,
+      prefix: `${vaultStorageKey(vaultId)}-`,
       keep: pref.keep,
     })
     autoBackupPref.save(
@@ -67,7 +63,7 @@ export function activeVaultBackups(
   return vaultBackups({
     vaultId,
     folder: autoBackupPref.load(vaultId).folder,
-    prefix: `${getStorageKey(vaultId)}-`,
+    prefix: `${vaultStorageKey(vaultId)}-`,
     encrypted,
     ...options,
   })

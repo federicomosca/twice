@@ -46,18 +46,17 @@ g.localStorage = {
 g.window = { __TAURI_INTERNALS__: { invoke } }
 console.error = () => {}
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const live = await import('./liveCopy.ts')
 const { autoBackupPref } = await import('../lib/autoBackupPref.ts')
-const { liveCopyPref } = await import(
-  '../lib/liveCopyPref.ts'
-)
+const { liveCopyPref } = await import('../lib/liveCopyPref.ts')
 const {
   createVault,
   deleteVault,
   getActiveVaultId,
   setActiveVaultId,
-} = await import('../lib/vaults.ts')
+  vaultStorageKey,
+} = await import('./registry.ts')
 
 /** Let queued promises (saves, copies) run; timers are mocked. */
 async function settle(): Promise<void> {
@@ -108,7 +107,7 @@ beforeEach(async () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   vaultCount += 1
   const { id } = createVault(`Lavoro ${vaultCount}`)
-  await client.switchDatabaseVault(id)
+  await client.openDatabase(id)
   await settle()
   attempts = []
 })
@@ -172,7 +171,7 @@ test('switching vault still copies the changes of the previous one', async () =>
   const path = copyPath()
   await addAccount('a')
   const other = createVault('Altro')
-  await client.switchDatabaseVault(other.id)
+  await client.openDatabase(other.id)
   await wait(30_000)
   assert.equal(drive.get(path), disk.get(first))
   assert.equal(live.getLiveCopyStatus().enabled, false)
@@ -184,7 +183,7 @@ test('a deleted vault keeps its last copy and is not copied again', async () => 
   const path = copyPath()
   await addAccount('a')
   const other = createVault('Altro')
-  await client.switchDatabaseVault(other.id)
+  await client.openDatabase(other.id)
   setActiveVaultId(other.id)
   deleteVault(first)
   await client.wipeVault(first)
@@ -208,7 +207,7 @@ test('importing the live copy brings the data back', async () => {
   await addAccount('to restore')
   await wait(30_000)
   const copy = drive.get(copyPath())!
-  await client.switchDatabaseVault(createVault('Nuovo PC').id)
+  await client.openDatabase(createVault('Nuovo PC').id)
   assert.equal(hasAccount('to restore'), false)
   await client.loadDatabaseFromImportText(copy)
   assert.ok(hasAccount('to restore'))
@@ -221,7 +220,7 @@ test('the copy of an encrypted vault is encrypted and restores with the password
   await wait(30_000)
   const copy = drive.get(copyPath())!
   assert.match(copy, /^\{/)
-  await client.switchDatabaseVault(createVault('Nuovo PC').id)
+  await client.openDatabase(createVault('Nuovo PC').id)
   await assert.rejects(client.loadDatabaseFromImportText(copy), /Password/)
   await client.loadDatabaseFromImportText(copy, 'pw')
   assert.ok(hasAccount('secret account'))
@@ -232,7 +231,7 @@ test('the file name never matches the dated backups or another installation', as
   const { stem } = liveCopyPref.load()
   const id = getActiveVaultId()
   assert.match(stem, /^twice-live-copy-lavoro-\d+-[0-9a-f]{8}$/)
-  assert.equal(stem.startsWith(client.getStorageKey(id)), false)
+  assert.equal(stem.startsWith(vaultStorageKey(id)), false)
   storage.delete(`twice.liveCopy.v1.${id}`) // same vault on a new PC
   assert.notEqual(liveCopyPref.save({ enabled: true }).stem, stem)
 })

@@ -62,7 +62,7 @@ Installers are attached to [GitHub Releases](https://github.com/federicomosca/tw
 - Desktop auto-updater reads public `updater/latest.json` on `main` (see `updater/README.md`) — **no GitHub token**.
 - Update packages are signed with the Tauri updater key (minisign), and Check for updates verifies them. The installers have no Windows code signing certificate, so Windows may show a warning. See the [Code signing policy](#code-signing-policy).
 - After an update (or first launch of a new version), the app shows **What’s new**.
-- Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (keep in sync with `src/lib/changelogData.ts` when cutting a release).
+- Changelog: [`CHANGELOG.md`](./CHANGELOG.md) (made from `src/changelog.json` with `npm run changelog`).
 
 ## Uninstall
 

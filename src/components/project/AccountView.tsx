@@ -4,11 +4,7 @@ import { deleteAccount, updateAccount } from '../../db/accounts'
 import type { Account } from '../../db/types'
 import { trackedMs } from '../../db/time'
 import { DeleteButton } from '../common/DeleteButton'
-import {
-  IconAccount,
-  IconProject,
-  
-} from '../common/KindIcons'
+import { IconAccount, IconProject } from '../common/KindIcons'
 import { NotesEditor } from '../notes/NotesEditor'
 import { tr } from '../../lib/i18n/tr'
 import { formatTrackedDuration } from '../../lib/duration'

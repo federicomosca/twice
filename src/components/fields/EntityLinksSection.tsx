@@ -1,5 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { openExternalUrl, revealInFolder } from '../../db/desktopStore'
+import { openExternalUrl, revealInFolder } from '../../vault/desktopStore'
 import {
   addEntityLink,
   deleteEntityLink,

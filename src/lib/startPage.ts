@@ -5,7 +5,7 @@ import { getProject } from '../db/projects'
 import { getTopic } from '../db/topics'
 import { defaultPagePref } from './appPrefs'
 import { pref } from './pref'
-import { getActiveVaultId } from './vaults'
+import { getActiveVaultId } from '../vault/registry'
 
 /**
  * “Open at start: Last page” — the last page visited, remembered per vault.

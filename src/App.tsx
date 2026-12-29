@@ -7,7 +7,7 @@ import { PasswordDialog } from './components/dialogs/PasswordDialog'
 import { VaultErrorScreen } from './components/shell/VaultErrorScreen'
 import { WelcomeView } from './components/overview/WelcomeView'
 import { usePref } from './hooks/usePref'
-import { useUpdateAvailable } from './hooks/useUpdateAvailable'
+import { useNewVersion } from './hooks/useNewVersion'
 import { languagePref } from './lib/appPrefs'
 import { errorDetail, VaultUnreadableError } from './lib/errors'
 import { tr } from './lib/i18n/tr'
@@ -19,7 +19,7 @@ export default function App() {
   const [toast, flash] = useFlash()
   const vault = useVault(flash)
   const { state } = vault
-  const update = useUpdateAvailable(state.status === 'open')
+  const [newVersion, setNewVersion] = useNewVersion(state.status === 'open')
 
   const screen = () => {
     switch (state.status) {
@@ -64,7 +64,8 @@ export default function App() {
             key={state.session}
             startPage={state.page}
             vault={vault}
-            update={update}
+            newVersion={newVersion}
+            onUpdateCheck={setNewVersion}
             flash={flash}
           />
         )

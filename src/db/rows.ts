@@ -3,7 +3,8 @@
  * value, given apart: `oneRow('SELECT * FROM items WHERE id = :id', { id })`.
  */
 import type { BindParams, SqlValue } from 'sql.js'
-import { getDatabase, persistDatabase } from './client'
+import { getDatabase } from '../vault/current'
+import { persistDatabase } from '../vault/saveVault'
 import type { DocumentPlace, Owner } from './types'
 
 export { nowIso } from '../lib/formatDate'

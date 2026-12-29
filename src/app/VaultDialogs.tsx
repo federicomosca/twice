@@ -6,7 +6,7 @@ import { NameDialog } from '../components/dialogs/NameDialog'
 import { PasswordDialog } from '../components/dialogs/PasswordDialog'
 import { readVaultSettings } from '../db/vaultSettings'
 import { tr } from '../lib/i18n/tr'
-import type { VaultMeta } from '../lib/vaults'
+import type { VaultMeta } from '../vault/registry'
 import type { Vault } from './useVault'
 
 /** The dialog about vaults that is open, if any. */

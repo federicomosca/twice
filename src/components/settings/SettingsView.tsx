@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react'
-import { getAppVersionLabel, type UpdateCheckResult } from '../../lib/appUpdater'
-import { isDesktopApp } from '../../lib/desktop'
+import { useState } from 'react'
 import { tr } from '../../lib/i18n/tr'
 import { pageHelpPref } from '../../lib/pageHelp'
 import { defaultShortcuts } from '../../lib/shortcutPref'
@@ -19,7 +17,7 @@ import { PageHeader } from '../common/PageHeader'
 
 type Props = {
   /** The sidebar shows a badge when there is a new version. */
-  onUpdateCheck: (result: UpdateCheckResult) => void
+  onUpdateCheck: (newVersion: string | null) => void
 }
 
 /** The preferences of the app on this PC. Nothing applies until Save. */
@@ -29,10 +27,6 @@ export function SettingsView({ onUpdateCheck }: Props) {
   const saved = loadPrefs()
   const { draft, dirty, patch, save, cancel } = useDraft(saved)
   const [section, setSection] = useState('')
-  const [version, setVersion] = useState('…')
-  useEffect(() => {
-    if (isDesktopApp()) void getAppVersionLabel().then(setVersion)
-  }, [])
 
   const forSection = { draft, patch }
   return (
@@ -46,7 +40,7 @@ export function SettingsView({ onUpdateCheck }: Props) {
             {
               id: 'general',
               label: tr('General'),
-              content: <GeneralSettings {...forSection} version={version} />,
+              content: <GeneralSettings {...forSection} />,
             },
             {
               id: 'appearance',
@@ -72,9 +66,7 @@ export function SettingsView({ onUpdateCheck }: Props) {
             {
               id: 'updates',
               label: tr('App updates'),
-              content: (
-                <UpdateSettings {...forSection} version={version} onCheck={onUpdateCheck} />
-              ),
+              content: <UpdateSettings {...forSection} onCheck={onUpdateCheck} />,
             },
             {
               id: 'security',

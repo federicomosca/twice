@@ -11,19 +11,19 @@ g.localStorage = {
 }
 g.window = { dispatchEvent: () => true }
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const time = await import('./time.ts')
-const { createVault } = await import('../lib/vaults.ts')
+const { createVault } = await import('../vault/registry.ts')
 const timer = await import('../lib/timer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
 const { autoLockPref } = await import('../lib/autoLockPref.ts')
-const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
+const { forgetSessionKey } = await import('../vault/crypto.ts')
 
 async function newVault(name: string): Promise<string> {
   const meta = createVault(name)
-  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
+  await client.openDatabase(meta.id)
   return meta.id
 }
 
@@ -133,7 +133,7 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   const stored = () => storage.get(`twice.vault.${source}.sqlite.v5`)
   const before = stored()
 
-  clearSessionKey(source)
+  forgetSessionKey(source)
   await assert.rejects(readVaultSettings(source), /Password required/)
   await assert.rejects(readVaultSettings(source, 'wrong'), /Wrong password/)
   const copy = await readVaultSettings(source, 'secret-password')

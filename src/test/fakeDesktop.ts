@@ -2,7 +2,7 @@
  * Stands in for the desktop side in the tests: vault files live in `disk`, the
  * preferences in `storage`. Import it before the app's own modules.
  */
-type Client = typeof import('../db/client.ts')
+type Client = typeof import('./client.ts')
 
 /** Vault files by vault folder. */
 export const disk = new Map<string, string>()
@@ -55,10 +55,10 @@ g.window = { __TAURI_INTERNALS__: { invoke }, dispatchEvent: () => true }
 console.error = () => {}
 
 let launches = 0
-/** A fresh copy of the DB client, like closing the app and starting it again. */
+/** A fresh copy of `src/vault`, like closing the app and starting it again. */
 export async function launch(): Promise<Client> {
   await current?.flushPersist()
   launches += 1
-  current = (await import(`../db/client.ts?launch=${launches}`)) as Client
+  current = (await import(`./client.ts?launch=${launches}`)) as Client
   return current
 }

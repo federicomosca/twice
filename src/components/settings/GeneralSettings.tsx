@@ -6,6 +6,7 @@ import {
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
 import { navTitle } from '../../lib/navLabel'
+import { APP_VERSION } from '../../lib/releases'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, SettingBlock } from './SettingBlock'
 
@@ -17,7 +18,7 @@ function defaultPageLabel(page: DefaultPage): string {
   return navTitle({ kind: page })
 }
 
-export function GeneralSettings({ draft, patch, version }: SectionProps & { version: string }) {
+export function GeneralSettings({ draft, patch }: SectionProps) {
   return (
     <>
       <SettingBlock title={tr('About')}>
@@ -26,7 +27,7 @@ export function GeneralSettings({ draft, patch, version }: SectionProps & { vers
           {isDesktopApp() ? (
             <>
               {' '}
-              <code>v{version}</code>
+              <code>v{APP_VERSION}</code>
             </>
           ) : null}
         </p>
