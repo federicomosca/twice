@@ -2,9 +2,7 @@
 
 .home-lead {
   max-width: 40rem;
-  margin: 0.15rem 0 1rem;
   font-size: 0.92rem;
-  line-height: 1.45;
 }
 
 .home-features {
@@ -12,19 +10,16 @@
   margin: 0 0 1rem;
 }
 
-.home-features h2 {
+.home-features h2,
+.home-updates h2 {
   margin: 0 0 0.45rem;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
-  font-weight: 600;
 }
 
 .home-features-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -39,7 +34,6 @@
 .home-features-list strong {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--ink);
 }
 
 .home-features-list span {
@@ -55,21 +49,12 @@
 }
 
 .home-updates h2 {
-  margin: 0 0 0.55rem;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  font-weight: 600;
+  margin-bottom: 0.55rem;
 }
 
 .home-updates-teaser {
   margin: 0 0 0.55rem;
   line-height: 1.4;
-}
-
-.home-updates-open {
-  margin: 0;
 }
 
 .updates-pane .updates-page-list {
@@ -78,17 +63,11 @@
 }
 
 .updates-version-title {
-  margin: 0;
   font-size: 0.95rem;
-  font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--ink);
 }
 
 .home-updates-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -112,14 +91,6 @@
   margin-bottom: 0.2rem;
 }
 
-.home-updates-head h3 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
 .home-updates-summary {
   margin: 0 0 0.45rem;
   font-size: 0.84rem;
@@ -128,9 +99,6 @@
 }
 
 .home-updates-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -143,7 +111,6 @@
   align-items: start;
   font-size: 0.84rem;
   line-height: 1.4;
-  color: var(--ink);
 }
 
 .home-updates-kind {
@@ -151,19 +118,18 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
   padding-top: 0.12rem;
 }
 
-.home-updates-kind.kind-feature {
+.kind-feature {
   color: var(--accent);
 }
 
-.home-updates-kind.kind-fix {
+.kind-fix {
   color: var(--suspended);
 }
 
-.home-updates-kind.kind-improvement {
+.kind-improvement {
   color: var(--ink-soft);
 }
 
@@ -201,9 +167,7 @@
 }
 
 .whats-new-version-head h2 {
-  margin: 0;
   font-size: 1.05rem;
-  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -213,9 +177,6 @@
 }
 
 .whats-new-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 0.55rem;
 }
@@ -223,7 +184,6 @@
 .whats-new-list li {
   display: grid;
   grid-template-columns: 5.25rem 1fr;
-  gap: 0.65rem;
   align-items: start;
 }
 
@@ -232,25 +192,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
   padding-top: 0.15rem;
-}
-
-.whats-new-kind.kind-feature {
-  color: var(--accent);
-}
-
-.whats-new-kind.kind-fix {
-  color: var(--suspended);
-}
-
-.whats-new-kind.kind-improvement {
-  color: var(--ink-soft);
-}
-
-.whats-new-text {
-  color: var(--ink);
-  line-height: 1.45;
 }
 
 .whats-new-actions {
@@ -264,9 +206,6 @@
   color: var(--paper);
   border: 1px solid var(--ink);
   padding: 0.45rem 0.9rem;
-  border-radius: var(--radius);
-  font: inherit;
-  cursor: pointer;
 }
 
 .whats-new-continue:hover {
@@ -346,11 +285,7 @@
 
 .welcome h2 {
   margin: 0 0 0.6rem;
-  color: var(--ink);
   font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 .welcome-levels {
@@ -396,7 +331,6 @@
   padding: 0.8rem 1rem;
   border-color: var(--line);
   border-radius: 12px;
-  background: var(--panel);
   text-align: left;
 }
 

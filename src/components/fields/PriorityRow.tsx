@@ -23,7 +23,7 @@ export function PriorityRow({ id, className, options, value, onChange }: Props) 
             checked={value === p.value}
             onChange={() => onChange(p.value)}
           />
-          <PriorityMark className="priority-mark inline" size={14} level={p.value} />
+          <PriorityMark size={14} level={p.value} />
           {optionLabel(p, String(p.value))}
         </label>
       ))}

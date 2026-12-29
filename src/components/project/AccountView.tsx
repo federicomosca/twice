@@ -79,7 +79,7 @@ export function AccountView({ account }: { account: Account }) {
         {projects.length === 0 ? (
           <p className="empty-hint">{tr('No projects linked yet.')}</p>
         ) : (
-          <ul className="moc-items flat project-list">
+          <ul className="moc-items flat">
             {projects.map((p) => (
               <li key={p.id}>
                 <button

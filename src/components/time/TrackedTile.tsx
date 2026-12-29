@@ -11,7 +11,7 @@ export function TrackedTile({ ms }: { ms: number }) {
       title={tr('Tracked time')}
       aria-label={tr('Tracked time {0}', time)}
     >
-      <IconTimeline className="kind-icon topic-tracked-clock" />
+      <IconTimeline className="kind-icon" />
       <span className="tracked-total">{time}</span>
     </div>
   )

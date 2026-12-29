@@ -47,7 +47,7 @@ export function BookLinks({ about }: { about: BookPageLink }) {
                 role="menuitem"
                 onClick={() => open({ kind: 'book-page', id: page.id })}
               >
-                <span className="popup-menu-name">{page.title}</span>
+                <span className="popup-menu-name one-line">{page.title}</span>
               </button>
             ))}
           </div>

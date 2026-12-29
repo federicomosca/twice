@@ -23,9 +23,6 @@
 .progress-tile-group-hot {
   margin-bottom: 0.25rem;
   border-radius: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   outline: 0;
 }
 
@@ -46,7 +43,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.55rem 0.7rem;
-  color: #fff;
+  color: var(--on-color);
   position: relative;
 }
 
@@ -66,28 +63,24 @@
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.55);
   background: rgba(0, 0, 0, 0.18);
-  color: #fff;
-  border-radius: var(--radius);
   line-height: 1;
 }
 
 .progress-hot-toggle:hover,
 .progress-online-toggle:hover {
   background: rgba(0, 0, 0, 0.28);
-  color: #fff;
+  color: var(--on-color);
 }
 
 .progress-hot-toggle.on {
   background: color-mix(in srgb, var(--priority) 88%, #000);
   border-color: color-mix(in srgb, var(--priority) 70%, #fff);
-  color: #fff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
-/* Offline = muted gray; Online = green */
 /* Progress: ONLINE / OFFLINE written out; fixed width so it does not jump */
 .progress-online-toggle {
-  color: rgba(220, 220, 220, 0.72);
+  color: var(--offline-text);
   border-color: rgba(255, 255, 255, 0.35);
   width: 4.9rem;
   font-size: 0.68rem;
@@ -96,9 +89,9 @@
 }
 
 .progress-online-toggle.on {
-  color: #dff7e6;
-  background: color-mix(in srgb, #2f9e5f 82%, #000);
-  border-color: color-mix(in srgb, #3dbf72 65%, #fff);
+  color: var(--online-text);
+  background: color-mix(in srgb, var(--online) 82%, #000);
+  border-color: color-mix(in srgb, var(--online-line) 65%, #fff);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
@@ -106,13 +99,11 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: inherit;
   font-weight: 700;
   font-size: 1rem;
   text-align: left;
   padding: 0;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
-  text-decoration: none;
   text-underline-offset: 0.16em;
 }
 
@@ -120,7 +111,7 @@
 .progress-tile-title:hover,
 .progress-tile-title:focus-visible {
   background: transparent;
-  color: #fff;
+  color: var(--on-color);
   filter: brightness(1.12);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -163,17 +154,13 @@
 
 .progress-history-row {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
   align-items: center;
   gap: 0.35rem;
-  width: 100%;
 }
 
 .progress-history-row .progress-history-open {
   flex: 1 1 auto;
   min-width: 0;
-  width: auto;
 }
 
 .progress-history-row .progress-history-delete {
@@ -187,7 +174,6 @@
 }
 
 .progress-hot-toggle {
-  width: auto;
   padding: 0 0.4rem;
   font-size: 0.68rem;
   font-weight: 700;
@@ -195,7 +181,6 @@
 }
 
 .progress-tile.is-hot {
-  position: relative;
   overflow: visible;
 }
 
@@ -203,23 +188,7 @@
   border-radius: 5px 5px 0 0;
 }
 
+/* The glow (page.css) goes over the coloured band. */
 .progress-tile.is-hot::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
   z-index: 2;
-  border: 1px solid var(--priority);
-  border-radius: inherit;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--priority) 45%, transparent);
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse 55% 60% at 100% 0, #000 30%, transparent 100%),
-    radial-gradient(ellipse 55% 60% at 0 100%, #000 30%, transparent 100%);
-  mask-repeat: no-repeat;
-  mask-clip: no-clip;
-  mask-position: -16px -16px;
-  mask-size: calc(100% + 32px) calc(100% + 32px);
-}
-
-[data-theme='dark'] .progress-tile.is-hot::before {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
 }

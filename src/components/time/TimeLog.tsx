@@ -132,7 +132,7 @@ export function TimeLog({ subject, entries, adding, beside, onAdded, onClose }: 
                         <span className="timer-group-caret" aria-hidden>
                           {open ? '▾' : '▸'}
                         </span>
-                        <span className="timer-group-title">
+                        <span className="timer-group-title one-line">
                           {group.id
                             ? (getItem(group.id)?.title ?? tr('Item'))
                             : (getTopic(subject.id)?.title ?? tr('Topic'))}

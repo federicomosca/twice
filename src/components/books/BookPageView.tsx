@@ -142,7 +142,7 @@ export function BookPageView({ page }: { page: BookPage }) {
               <button
                 key={side}
                 type="button"
-                className="ghost"
+                className="ghost one-line"
                 title={side === 0 ? tr('Previous page') : tr('Next page')}
                 onClick={() => open({ kind: 'book-page', id: other.id })}
               >

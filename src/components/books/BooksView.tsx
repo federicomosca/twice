@@ -136,7 +136,7 @@ export function BooksView() {
                 <IconBook className="kind-icon" />
                 <button
                   type="button"
-                  className="book-open"
+                  className="book-open one-line"
                   title={tr('Open this Book')}
                   onClick={(e) => {
                     e.preventDefault()

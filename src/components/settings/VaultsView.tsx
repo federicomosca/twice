@@ -98,7 +98,7 @@ export function VaultsView() {
                     if (!selected) void vault.switchTo(w.id, page)
                   }}
                 >
-                  <span className="vault-switcher-item-name">{w.name}</span>
+                  <span className="one-line">{w.name}</span>
                   {vaultEncrypted ? (
                     <span
                       className="vault-encrypted-badge muted small"

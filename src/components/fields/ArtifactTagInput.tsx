@@ -49,7 +49,7 @@ export function ArtifactTagInput({
       <span className="artifact-chip">
         <button
           type="button"
-          className="artifact-chip-label"
+          className="artifact-chip-label one-line"
           aria-label={tr('Artifact {0}', committed)}
           title={tr('Click to edit')}
           onClick={() => {

@@ -24,9 +24,7 @@
 }
 
 .props-side .props-mini .artifact-tag-input input {
-  box-sizing: border-box;
   width: 100%;
-  min-width: 0;
 }
 
 /* A little more room in the artifact box; the tracker gets what is left. */
@@ -36,37 +34,27 @@
 
 .props-side .timer-row.timer-row {
   gap: 0.4rem;
-  padding: 0.4rem 0.7rem;
 }
 
 .props-side > .timer-section {
   flex: 1;
   min-height: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
 }
 
 /* Status icons in lists — SVG (same as sidebar IconItem) */
-.status-mark-icon {
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  display: block;
-}
-
 .stage-badge {
-  display: inline-block;
   margin-left: 0.3rem;
   padding: 0.02rem 0.35rem;
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: 4px;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--ink);
+  font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.3;
-  color: var(--ink);
   vertical-align: middle;
 }
 
@@ -78,21 +66,12 @@
   line-height: 1;
 }
 
-.status-priority-diamond {
-  flex: 0 0 auto;
-}
-
-.list-priority-mark {
-  flex: 0 0 auto;
-}
-
 .item-pane {
   --pane-rail: var(--accent);
 }
 
 .item-pane .pane-kind {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent);
 }
 
 .item-crm-artifact-row .prop-val input[type='text'] {
@@ -101,7 +80,6 @@
 
 .artifact-tag-input {
   position: relative;
-  max-width: 320px;
 }
 
 .artifact-tag-suggest {
@@ -110,9 +88,7 @@
   left: 0;
   right: 0;
   top: calc(100% + 0.15rem);
-  margin: 0;
   padding: 0.2rem 0;
-  list-style: none;
   max-height: 12rem;
   overflow: auto;
   border: 1px solid var(--line);
@@ -145,7 +121,6 @@
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 5%, transparent);
-  color: var(--ink);
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.5;
@@ -157,16 +132,10 @@
 }
 
 .artifact-chip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   border: none;
   background: transparent;
   padding: 0;
-  font: inherit;
   /* Room for descenders: what leaves the line box is hidden. */
-  line-height: 1.5;
-  color: inherit;
   max-width: 16rem;
 }
 
@@ -190,10 +159,10 @@
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* * Optgroup labels: BACKEND / FRONTEND — stronger ink weight + mono so groups
- * read above the options (native popup styling still varies by OS/browser). */
+/* The groups of the list read above their options. The system draws it: this
+   works where it lets it. */
 .item-crm-artifact-row .prop-val select optgroup {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -223,7 +192,6 @@
 
 .item-pane .props .item-topic-row select,
 .project-pane .props .project-field-row :is(select, input) {
-  box-sizing: border-box;
   height: 1.6rem;
   padding-block: 0;
   border-color: transparent;
@@ -238,11 +206,6 @@
 }
 
 .item-pane .props-mini label.prop-key {
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 600;
   color: var(--ink-soft);
 }
 

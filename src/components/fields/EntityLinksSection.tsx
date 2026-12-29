@@ -70,7 +70,7 @@ function LinkRows({ owner, kind }: Props) {
 
   return (
     <section className="entity-links-block" aria-label={label}>
-      <div className="section-head entity-links-head">
+      <div className="section-head">
         <h2 className="entity-links-title">{label}</h2>
         <AddButton
           onClick={() => {

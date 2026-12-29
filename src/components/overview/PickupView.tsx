@@ -185,7 +185,7 @@ function PickupTopicBlock({
 }) {
   const { open, create } = useApp()
   return (
-    <div className="pickup-topic">
+    <div>
       {topic ? (
         <button
           type="button"

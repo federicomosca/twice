@@ -303,7 +303,7 @@ export function NotesEditor({
     >
       <div
         ref={host}
-        className="notes-editor-host"
+       
         style={{ '--note-height': `${Math.max(rows, 3) * 1.45}rem` } as object}
       />
 

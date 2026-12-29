@@ -64,17 +64,11 @@
   padding: 0.15rem 0;
   border-radius: 0;
   border-bottom: 1px solid transparent;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
   overflow: hidden;
   resize: none;
   field-sizing: content;
-  min-height: 0;
-}
-
-textarea.title-input {
-  /* Override global textarea min-height */
   min-height: 0;
 }
 
@@ -89,7 +83,6 @@ textarea.title-input {
   align-items: flex-start;
   gap: 0.8rem;
   margin-bottom: 0.75rem;
-  width: 100%;
 }
 
 .pane-back {
@@ -98,9 +91,7 @@ textarea.title-input {
   gap: 0.45rem;
   border: 1px solid var(--line);
   background: var(--paper-2);
-  color: var(--ink);
   padding: 0.45rem 0.75rem 0.45rem 0.6rem;
-  border-radius: var(--radius);
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.25;
@@ -141,9 +132,6 @@ textarea.title-input {
 }
 
 .pane-back-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   max-width: min(28rem, 70vw);
 }
 
@@ -175,24 +163,6 @@ textarea.title-input {
   height: 12px;
 }
 
-/* Neon outline: 1px line + faint halo. The margin keeps the halo from being
-   clipped by .main; the pane grows with its content so the outline wraps it. */
-.main > .topic-pane,
-.main > .item-pane {
-  --neon-line: 55%;
-  --neon-halo: 10%;
-  flex: 1 0 auto;
-  margin: 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
-  border-radius: var(--radius-lg);
-}
-
-[data-theme='dark'] .main > .topic-pane,
-[data-theme='dark'] .main > .item-pane {
-  --neon-line: 75%;
-  --neon-halo: 28%;
-}
-
 .pane-crumbs {
   display: inline-flex;
   flex-wrap: wrap;
@@ -216,13 +186,8 @@ textarea.title-input {
 .pane-crumb {
   border: 0;
   background: transparent;
-  color: var(--muted);
   padding: 0;
-  font-size: inherit;
   max-width: 14rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 button.pane-crumb:hover {
@@ -238,52 +203,6 @@ button.pane-crumb:hover {
 .empty-hint {
   color: var(--muted);
   font-size: 0.82rem;
-}
-
-/* ProjectView: same outline and badge as Topic / Item, in white. On the light
-   theme white would not show, so it takes the neutral grey. */
-.main > .project-pane {
-  --neon-line: 55%;
-  --neon-halo: 10%;
-  flex: 1 0 auto;
-  margin: 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
-  border-radius: var(--radius-lg);
-}
-
-[data-theme='dark'] .main > .project-pane {
-  --neon-line: 75%;
-  --neon-halo: 28%;
-}
-
-/* Item, Topic and Project pages: the glow lives in two opposite corners only,
-   top right and bottom left, and fades out before the middle. Kept after the
-   three outlines above, which it overrides. */
-.main > .topic-pane,
-.main > .item-pane,
-.main > .project-pane {
-  position: relative;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.main > .topic-pane::before,
-.main > .item-pane::before,
-.main > .project-pane::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
-  border-radius: inherit;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--pane-rail) var(--neon-halo), transparent);
-  pointer-events: none;
-  /* The mask reaches past the box, or it would cut the halo off. */
-  mask-image: radial-gradient(ellipse 45% 45% at 100% 0, #000 10%, transparent 100%),
-    radial-gradient(ellipse 45% 45% at 0 100%, #000 10%, transparent 100%);
-  mask-repeat: no-repeat;
-  mask-clip: no-clip;
-  mask-position: -16px -16px;
-  mask-size: calc(100% + 32px) calc(100% + 32px);
 }
 
 /* “?” next to a page title (PageHelp) */
@@ -337,7 +256,6 @@ button.pane-crumb:hover {
   position: absolute;
   top: calc(100% + 0.6rem);
   z-index: 40;
-  display: block;
   width: 21.5rem;
   max-width: calc(100vw - 24px);
   padding: 1rem 1.15rem;
@@ -345,18 +263,12 @@ button.pane-crumb:hover {
   border-radius: var(--radius-lg);
   background: var(--panel);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-  color: var(--ink-soft);
   font-size: 0.92rem;
-  font-weight: 400;
-  letter-spacing: normal;
-  line-height: 1.45;
-  text-transform: none;
 }
 
 .page-help-question {
   display: block;
   margin-bottom: 0.35rem;
-  color: var(--ink);
   font-size: 1.05rem;
 }
 
@@ -366,10 +278,6 @@ button.pane-crumb:hover {
 
 .page-help-text + .page-help-text {
   margin-top: 0.7rem;
-}
-
-.page-help-text b {
-  color: var(--ink);
 }
 
 .page-help-keys {
@@ -384,10 +292,8 @@ button.pane-crumb:hover {
 
 .page-help-keys kbd {
   padding: 0.15rem 0.5rem;
-  border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--paper-2);
-  color: var(--ink);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -397,4 +303,55 @@ button.pane-crumb:hover {
    ends where the rows end. */
 .page-title:has(.view-switch) {
   max-width: 48rem;
+}
+
+/* A thin line with a halo, only in two opposite corners: the pages of Items,
+   Topics and projects in their colour, the Hot projects in red. */
+.main > :is(.topic-pane, .item-pane, .project-pane) {
+  --glow-line: color-mix(in srgb, var(--pane-rail) 55%, var(--line));
+  --glow-halo: 0 0 10px color-mix(in srgb, var(--pane-rail) 10%, transparent);
+  --glow-corner: 45% 45%;
+  --glow-full: 10%;
+  position: relative;
+  /* Room for the halo, which .main would cut. */
+  margin: 0.9rem;
+  /* The line goes around all the content. */
+  flex: 1 0 auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+
+[data-theme='dark'] .main > :is(.topic-pane, .item-pane, .project-pane) {
+  --glow-line: color-mix(in srgb, var(--pane-rail) 75%, var(--line));
+  --glow-halo: 0 0 10px color-mix(in srgb, var(--pane-rail) 28%, transparent);
+}
+
+:is(.pickup-project, .progress-tile).is-hot {
+  --glow-line: var(--priority);
+  --glow-halo: 0 0 14px color-mix(in srgb, var(--priority) 45%, transparent);
+  --glow-corner: 55% 60%;
+  --glow-full: 30%;
+  position: relative;
+}
+
+[data-theme='dark'] :is(.pickup-project, .progress-tile).is-hot {
+  --glow-halo: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
+}
+
+.main > :is(.topic-pane, .item-pane, .project-pane)::before,
+:is(.pickup-project, .progress-tile).is-hot::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--glow-line);
+  border-radius: inherit;
+  box-shadow: var(--glow-halo);
+  pointer-events: none;
+  /* The mask reaches past the box, or it would cut the halo off. */
+  mask-image: radial-gradient(ellipse var(--glow-corner) at 100% 0, #000 var(--glow-full), transparent 100%),
+    radial-gradient(ellipse var(--glow-corner) at 0 100%, #000 var(--glow-full), transparent 100%);
+  mask-repeat: no-repeat;
+  mask-clip: no-clip;
+  mask-position: -16px -16px;
+  mask-size: calc(100% + 32px) calc(100% + 32px);
 }

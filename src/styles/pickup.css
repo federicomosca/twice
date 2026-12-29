@@ -8,7 +8,6 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted);
   margin: 0 0 0.55rem;
 }
 
@@ -29,16 +28,10 @@
 
 .pickup-project {
   background: var(--panel);
-  border: 0;
   border-radius: var(--radius-lg);
   padding: 0.85rem 1rem 0.7rem;
   margin-bottom: 0.85rem;
   box-shadow: var(--shadow-card);
-}
-
-.pickup-project.is-hot {
-  border-color: color-mix(in srgb, var(--priority) 35%, var(--line));
-  background: var(--panel);
 }
 
 .pickup-project-head {
@@ -68,7 +61,6 @@
   padding: 0.15rem 0.3rem;
   font-size: 0.85rem;
   line-height: 1;
-  opacity: 1;
 }
 
 .pickup-move:disabled {
@@ -82,7 +74,6 @@
   padding: 0;
   font-size: 1.05rem;
   font-weight: 650;
-  color: var(--ink);
   text-align: left;
 }
 
@@ -103,36 +94,28 @@
   flex-wrap: wrap;
   gap: 0.28rem;
   margin: 0 0 0.2rem;
-  color: var(--ink-soft);
   font-size: 0.82rem;
-  font-weight: 700;
 }
 
 button.pickup-topic-heading.pickup-topic-link {
-  display: flex;
   width: 100%;
   padding: 0;
   border: none;
   background: transparent;
   text-align: left;
-  cursor: pointer;
   font: inherit;
-  color: inherit;
 }
 
-button.pickup-topic-heading.pickup-topic-link:hover {
+[data-theme='light'] button.pickup-topic-link:hover {
   color: var(--accent);
 }
 
 /* Same horizontal indent as Topic titles (not nested under items). */
 .pickup-new-topic {
-  display: flex;
   width: 100%;
   margin-top: 0.55rem;
   padding: 0.2rem 0;
   border: 0;
-  border-radius: var(--radius);
-  background: transparent;
   color: var(--muted);
   font-size: 0.8rem;
   text-align: left;
@@ -142,51 +125,17 @@ button.pickup-topic-heading.pickup-topic-link:hover {
   background: var(--paper-2);
 }
 
-.pickup-items {
-  overflow: visible;
-}
-
-/* Pickup: HOT projects carry the same two-corner glow, in the priority colour.
-   One rule for both themes, replacing the left bar and the full red ring. */
-.pickup-project.is-hot,
-[data-theme='dark'] .pickup-project.is-hot {
-  position: relative;
-  box-shadow: var(--shadow-card);
-}
-
-.pickup-project.is-hot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--priority) 100%, var(--line));
-  border-radius: inherit;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--priority) 45%, transparent);
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse 55% 60% at 100% 0, #000 30%, transparent 100%),
-    radial-gradient(ellipse 55% 60% at 0 100%, #000 30%, transparent 100%);
-  mask-repeat: no-repeat;
-  mask-clip: no-clip;
-  mask-position: -16px -16px;
-  mask-size: calc(100% + 32px) calc(100% + 32px);
-}
-
-[data-theme='dark'] .pickup-project.is-hot::before {
-  box-shadow: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
-}
-
-/* Pickup: darker (lighter, in the dark theme) text than the rest of the app. */
+/* The texts of this page are stronger than elsewhere. */
 .pickup-pane {
-  --muted: #34423b;
-  --ink-soft: #1b2420;
-}
-
-[data-theme='dark'] .pickup-pane {
-  --muted: #bcc6c1;
-  --ink-soft: #e2e7e4;
+  --muted: var(--muted-strong);
+  --ink-soft: var(--ink);
 }
 
 .pickup-items button {
-  overflow: visible;
-  color: var(--ink);
   font-weight: 500;
+}
+
+/* It has no border: the glow (page.css) lies on its edge. */
+.pickup-project.is-hot::before {
+  inset: 0;
 }

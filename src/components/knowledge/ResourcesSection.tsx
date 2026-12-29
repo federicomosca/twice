@@ -109,7 +109,7 @@ export function ResourcesSection({ project }: { project: Project }) {
                     {r.owner === 'project' ? null : (
                       <button
                         type="button"
-                        className="ghost resource-owner"
+                        className="ghost resource-owner one-line"
                         onClick={() => openPage({ kind: r.owner as 'topic' | 'item', id: r.owner_id })}
                       >
                         {r.owner_title}

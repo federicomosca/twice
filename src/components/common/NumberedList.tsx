@@ -15,7 +15,7 @@ export function NumberedList({ rows, first = 1, onOpen }: Props) {
             <span className="notes-list-index" aria-hidden>
               {first + index}.
             </span>
-            <span className="notes-list-title">{row.title}</span>
+            <span className="one-line">{row.title}</span>
           </button>
         </li>
       ))}

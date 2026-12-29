@@ -7,6 +7,7 @@
   --ink: #1b2420;
   --ink-soft: #3d4a43;
   --muted: #4f5d56;
+  --muted-strong: #34423b;
   --paper: #d9e3dd;
   --paper-2: #e5ede8;
   --panel: #f4f8f5;
@@ -15,7 +16,6 @@
   --accent: #24674a;
   --accent-soft: #d0e6da;
   --shadow-card: 0 1px 2px rgba(20, 40, 30, 0.1), 0 8px 24px rgba(20, 40, 30, 0.07);
-  --todo: #2f7d5b;
   --done: #8a8f8c;
   --suspended: #b07a3a;
   --sidebar: #e9f0ec;
@@ -29,7 +29,52 @@
   --in-progress: #3d6ea8;
   --prop-label: #6e6e6e;
   --topic-chrome: #c46a3a;
+
+  /* Icons of Items and Topics, by status */
+  --dot-todo: #c81e12;
+  --dot-in-progress: #1459c7;
+  --dot-suspended: #a85f00;
+  --dot-done: #56625c;
+  --dot-done-title: #3f4a45;
+
+  /* Time: the timer, the slices of the chart */
+  --recording: #c9443a;
+  --paused: #c4892a;
+  --slice-1: #24674a;
+  --slice-2: #1d5fc4;
+  --slice-3: #c2571a;
+  --slice-4: #7b3f98;
+  --slice-5: #b4232f;
+  --slice-6: #0f7f86;
+  --slice-7: #6b746f;
+
+  /* Code in the notes */
+  --code-keyword: #8250c4;
+  --code-string: #2e7d4f;
+  --code-number: #b3621b;
+  --code-name: #2867b8;
+  --code-deleted: #b8433a;
+
+  /* On the colour of an account, or on the accent */
+  --on-color: #fff;
+  --online: #2f9e5f;
+  --online-line: #3dbf72;
+  --online-text: #dff7e6;
+  --offline-text: rgba(220, 220, 220, 0.72);
+
+  --hot-heading: #c45c3e;
+  --copy-ok: #4f8f6e;
+  --copy-waiting: #c9a227;
+  --window-close: #c42b1c;
+  --backdrop: rgba(0, 0, 0, 0.28);
+  --backdrop-light: rgba(0, 0, 0, 0.18);
+
+  --shadow-dialog: 0 2px 6px rgba(20, 40, 30, 0.12), 0 16px 40px rgba(20, 40, 30, 0.18);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.22);
+
   --font-ui: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 8px;
   --radius-lg: 16px;
   color-scheme: light;
@@ -42,6 +87,7 @@
   --ink: #e2e7e4;
   --ink-soft: #bcc5c0;
   --muted: #98a39d;
+  --muted-strong: #bcc6c1;
   --paper: #121614;
   --paper-2: #1d231f;
   --panel: #1a1f1c;
@@ -50,7 +96,6 @@
   --accent: #5fc196;
   --accent-soft: #1f3329;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --todo: #5fc196;
   --done: #8a8a8a;
   --suspended: #c49a5a;
   --sidebar: #181d1a;
@@ -65,6 +110,25 @@
   --prop-label: #9a9a9a;
   --topic-chrome: #d4895c;
   color-scheme: dark;
+
+  --dot-todo: #ff6252;
+  --dot-in-progress: #5aa9ff;
+  --dot-suspended: #ffb53d;
+  --dot-done: #aab4ae;
+  --dot-done-title: #c3ccc7;
+
+  --slice-1: #5fc196;
+  --slice-2: #5aa9ff;
+  --slice-3: #f0975a;
+  --slice-4: #c08be0;
+  --slice-5: #ff6252;
+  --slice-6: #46c6cf;
+  --slice-7: #a3ada8;
+
+  --code-keyword: #c49bf0;
+  --code-string: #8fd0a4;
+  --code-number: #e8a86a;
+  --code-name: #86b8f2;
+
   --neon: #5fc196;
-  --neon-hot: #e26a5c;
 }

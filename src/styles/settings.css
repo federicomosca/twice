@@ -25,13 +25,9 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .vault-switcher-action {
-  min-width: 1.55rem;
-  padding: 0.2rem;
   color: var(--sidebar-muted);
 }
 
@@ -48,36 +44,21 @@
   cursor: default;
 }
 
-.vault-switcher-action .kind-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
 .vault-switcher-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   width: 100%;
-  padding: 0.32rem 0.4rem;
   border: 0;
   border-radius: calc(var(--radius) - 1px);
   background: transparent;
   color: var(--sidebar-text);
-  font-size: 0.78rem;
   text-align: left;
-  cursor: pointer;
 }
 
 .vault-switcher-item:hover {
   color: var(--ink);
-}
-
-.vault-switcher-item-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .vault-switcher-check {
@@ -97,7 +78,6 @@
 
 .vaults-list-section h2 {
   margin: 0 0 0.45rem;
-  font-size: 0.85rem;
   font-weight: 650;
   letter-spacing: 0.02em;
 }
@@ -157,28 +137,19 @@
 
 .entity-config-table td {
   padding: 0.25rem 0.35rem 0.25rem 0;
-  vertical-align: middle;
 }
 
 .entity-config-table input,
 .entity-config-table select {
   width: 100%;
   padding: 0.15rem 0.3rem;
-  font-size: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  min-width: 0;
 }
 
 .artifact-tag-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem 0.65rem;
-  list-style: none;
   margin: 0.35rem 0 0;
-  padding: 0;
 }
 
 .artifact-tag-cell {
@@ -193,10 +164,6 @@
   min-width: 0;
   padding: 0.15rem 0.3rem;
   font-size: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
 }
 
 .artifact-tag-cell .icon-action {
@@ -214,14 +181,7 @@
 }
 
 .settings-one-col {
-  display: block;
   max-width: 40rem;
-}
-
-.settings-one-col > .moc-section {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
 }
 
 .vaults-io-actions {
@@ -235,11 +195,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-}
-
-.vaults-io-actions .kind-icon {
-  width: 0.95rem;
-  height: 0.95rem;
 }
 
 .settings-chips {
@@ -256,55 +211,8 @@
 
 .settings-select-field select {
   width: 100%;
-  font: inherit;
   font-size: 0.82rem;
-  color: var(--ink);
   cursor: pointer;
-}
-
-.settings-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.82rem;
-  padding: 0.28rem 0.7rem;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-/* Only an unpressed chip reacts to the pointer. */
-.settings-chip:hover:not(:disabled):not(.on) {
-  color: var(--ink);
-  border-color: var(--line-strong, var(--line));
-  background: var(--paper-2);
-}
-
-.settings-chip.on {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  font-weight: 600;
-}
-
-.settings-chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.settings-chip-icon {
-  padding: 0.28rem 0.45rem;
-  min-width: 2rem;
-}
-
-.settings-chip-icon .kind-icon {
-  width: 1rem;
-  height: 1rem;
-  display: block;
 }
 
 .settings-data-actions {
@@ -325,7 +233,7 @@
 }
 
 .project-config-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
 }
 
@@ -361,9 +269,7 @@
 
 /* Vault settings: team address book */
 .team-people {
-  list-style: none;
   margin: 0 0 0.6rem;
-  padding: 0;
   display: grid;
   gap: 0.5rem;
 }
@@ -406,16 +312,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  width: 100%;
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 10px;
   background: none;
-  box-shadow: none;
   color: var(--muted);
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 .settings-sections-nav button:hover {
@@ -445,7 +347,6 @@
 .settings-panel-title {
   margin: 0 0 0.25rem;
   font-size: 1.1rem;
-  font-weight: 600;
 }
 
 /* Inside a panel the cards are flat sections */
@@ -497,10 +398,7 @@
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: none;
-  box-shadow: none;
   color: var(--muted);
-  font: inherit;
-  cursor: pointer;
 }
 
 .properties-tabs button.on {
@@ -530,10 +428,7 @@
 
 /* Settings → Shortcuts: a narrow two-column table, key next to its action */
 .shortcut-rows {
-  list-style: none;
   max-width: 26rem;
-  margin: 0;
-  padding: 0;
 }
 
 .shortcut-rows li {
@@ -554,13 +449,11 @@
   width: 100%;
   padding: 0.3rem 0.5rem;
   font-size: 0.8rem;
-  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
   min-height: 2rem;
-  font-family: inherit;
 }
 
 .shortcut-key.recording {
@@ -578,10 +471,8 @@
 .shortcut-key kbd {
   min-width: 1.6rem;
   padding: 0.05rem 0.4rem;
-  border: 1px solid var(--line-strong);
   border-radius: 4px;
   font-family: inherit;
-  font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.3rem;
 }

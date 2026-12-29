@@ -90,7 +90,7 @@ function LegendRow(props: {
       onClick={props.onClick}
     >
       <span className="time-swatch" style={{ background: props.color }} aria-hidden />
-      <span className="time-legend-name">{props.name}</span>
+      <span className="time-legend-name one-line">{props.name}</span>
       <span className="time-legend-time">{formatTrackedDuration(props.ms)}</span>
       <span className="time-legend-percent">{props.percent}%</span>
     </button>

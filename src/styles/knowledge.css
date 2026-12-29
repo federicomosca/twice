@@ -1,10 +1,8 @@
 /* Knowledge of a project and its templates. */
 
-/* Knowledge of a project */
 /* The bar stays in view while the areas scroll under it. */
 .knowledge-areas {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   max-width: 48rem;
@@ -106,7 +104,6 @@
   border-color: transparent;
   background: transparent;
   padding: 0.25rem 0.4rem;
-  line-height: 1.5;
 }
 
 /* As tall as its areas, or the bar would stop following after one screen. */
@@ -121,10 +118,6 @@
 }
 
 /* One line of areas, however many: it scrolls sideways and “+” stays put. */
-.main .knowledge-areas {
-  flex-wrap: nowrap;
-}
-
 .knowledge-strip {
   display: flex;
   gap: 0.4rem;
@@ -194,7 +187,6 @@
 .knowledge-topic button {
   border: 0;
   background: none;
-  box-shadow: none;
   padding: 0.15rem 0.5rem;
   font-size: 0.82rem;
 }
@@ -360,9 +352,6 @@
 
 .resource-owner {
   max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 0.78rem;
   color: var(--muted);
 }
@@ -377,9 +366,7 @@
   border: 0;
   background: transparent;
   padding: 0;
-  font: inherit;
   letter-spacing: inherit;
-  color: inherit;
   text-align: left;
 }
 

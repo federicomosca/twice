@@ -55,7 +55,7 @@ export function ChoiceChips<T extends Choice>({ label, value, options, disabled,
           aria-label={Icon ? name : undefined}
           title={title}
           disabled={disabled}
-          className={`settings-chip${Icon ? ' settings-chip-icon' : ''}${value === option ? ' on' : ''}`}
+          className={`chip${Icon ? ' chip-icon' : ''}${value === option ? ' on' : ''}`}
           onClick={() => onChange(option)}
         >
           {Icon ? <Icon className="kind-icon" /> : name}

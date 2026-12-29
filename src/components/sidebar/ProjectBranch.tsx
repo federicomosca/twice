@@ -73,7 +73,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
           className={`kind-icon item-icon ${itemVisualStatus(item)}`}
           status={itemVisualStatus(item)}
         />
-        <span className="item-title">{item.title}</span>
+        <span className="item-title one-line">{item.title}</span>
       </button>
     ))
 
@@ -90,7 +90,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
           }}
         >
           <IconProject className="kind-icon" />
-          <span className="tree-label">{project.name}</span>
+          <span className="one-line">{project.name}</span>
         </button>
         <AddButton
           label={tr('New topic')}
@@ -114,7 +114,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
                 >
                   <IconTopic className="kind-icon" />
                   <TopicPriorityMark priority={topic.priority} items={topic.items} />
-                  <span className="tree-label">{topic.title}</span>
+                  <span className="one-line">{topic.title}</span>
                 </button>
                 <AddButton
                   label={tr('New Item')}
@@ -140,7 +140,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
                     onClick={() => onToggle(quickId)}
                   >
                     <IconQuickItems className="kind-icon" />
-                    <span className="tree-label">{tr('Quick Items')}</span>
+                    <span className="one-line">{tr('Quick Items')}</span>
                   </button>
                   <AddButton label={tr('New Quick Item')} onClick={addQuickItem} />
                 </>
@@ -149,7 +149,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
                   <span className="tree-row-spacer" aria-hidden />
                   <button type="button" className="tree-btn cluster tree-quick-add" onClick={addQuickItem}>
                     <IconPlus className="kind-icon" />
-                    <span className="tree-label">{tr('Quick Item')}</span>
+                    <span className="one-line">{tr('Quick Item')}</span>
                   </button>
                 </>
               )}

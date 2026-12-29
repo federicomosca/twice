@@ -57,7 +57,7 @@ export function ProjectsListView() {
                         onClick={() => open({ kind: 'project', id: project.id })}
                       >
                         <IconProject className="kind-icon" />
-                        <span className="list-row-name">{project.name}</span>
+                        <span className="list-row-name one-line">{project.name}</span>
                         {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                       </button>
                       <span className="list-row-time muted small">

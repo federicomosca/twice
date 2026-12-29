@@ -77,7 +77,7 @@ export function PickerDialog<Row extends PickerRow>({
               >
                 {row.icon}
                 <span className="item-picker-text">
-                  <span className="item-picker-title">{row.title}</span>
+                  <span className="item-picker-title one-line">{row.title}</span>
                   <span className="muted small">{row.context}</span>
                 </span>
               </button>

@@ -42,7 +42,7 @@ export function DailyNotesView() {
       <PageHeader title={tr('Notes')} help="notes" />
 
       <div className="daily-note-title">{tr('Quick note')}</div>
-      <div className="body-field daily-note-field">
+      <div className="body-field">
         <NotesEditor
           key={today.day}
           value={today.body}

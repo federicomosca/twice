@@ -36,7 +36,7 @@ function VersionBlock({ entry }: { entry: ChangelogEntry }) {
             <span className={`whats-new-kind kind-${item.kind}`}>
               {kindLabel(item.kind)}
             </span>
-            <span className="whats-new-text">{tr(item.text)}</span>
+            <span>{tr(item.text)}</span>
           </li>
         ))}
       </ul>

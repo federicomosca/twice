@@ -40,7 +40,7 @@ export function AccountsListView() {
                 onClick={() => open({ kind: 'account', id: account.id })}
               >
                 <IconAccount className="kind-icon" />
-                <span className="list-row-name">{account.name}</span>
+                <span className="list-row-name one-line">{account.name}</span>
               </button>
               <span
                 className="list-row-count muted small"
