@@ -38,10 +38,6 @@
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.item-crm-artifact-row .prop-val input[type='text'] {
-  max-width: 320px;
-}
-
 .artifact-tag-input {
   position: relative;
 }
@@ -123,28 +119,11 @@
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* The groups of the list read above their options. The system draws it: this
-   works where it lets it. */
-.item-crm-artifact-row .prop-val select optgroup {
-  font-family: var(--font-mono);
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  background: var(--paper-2);
-}
-
-.item-crm-artifact-row .prop-val select optgroup option {
-  font-family: var(--font-ui);
-  font-weight: 400;
-  letter-spacing: normal;
-  color: var(--ink-soft);
-  background: var(--paper);
-}
-
-/* Release, after the artifact field */
+/* Release, after its artifact */
 .item-release {
   display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   flex: 0 0 auto;
 }
 

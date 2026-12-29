@@ -88,11 +88,6 @@
   color: var(--topic-chrome);
 }
 
-.item-crm-artifact-row .prop-val .check {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .topic-knowledge {
   display: flex;
   flex-wrap: wrap;

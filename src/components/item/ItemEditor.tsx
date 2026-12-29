@@ -7,16 +7,10 @@ import { getProject } from '../../db/projects'
 import { trackedMs } from '../../db/time'
 import { getTopic } from '../../db/topics'
 import type { Item, ItemStatus, NavSelection } from '../../db/types'
-import {
-  getProjectConfig,
-  getVaultEntityConfig,
-  listArtifactTags,
-  rememberArtifactTag,
-} from '../../db/vaultConfig'
+import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { tr } from '../../lib/i18n/tr'
 import { isOpenItemStatus, itemVisualStatus } from '../../lib/itemStatus'
 import { optionLabel } from '../../lib/vaultEntityConfig'
-import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelations } from './ItemRelations'
@@ -171,23 +165,6 @@ export function ItemEditor({ item }: { item: Item }) {
           <TypeRow {...type} />
           <TeamRows kind="item" owner={item} />
           <DueRow due={item.due_at} max={topic?.due_at} onChange={(due_at) => onChange({ due_at })} />
-          <div className="prop-row item-crm-artifact-row">
-            <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>
-              {tr('artifact')}
-            </label>
-            <div className="prop-val">
-              <ArtifactTagInput
-                // Remount when the value is set from outside (release prompt),
-                // otherwise the field keeps showing its empty edit state.
-                key={item.crm_artifact}
-                id={`item-crm-artifact-${item.id}`}
-                value={item.crm_artifact}
-                tags={listArtifactTags()}
-                onChange={(crm_artifact) => onChange({ crm_artifact })}
-                onRemember={rememberArtifactTag}
-              />
-            </div>
-          </div>
         </section>
         <TimeTracker subject={{ kind: 'item', id: item.id }} />
       </div>
