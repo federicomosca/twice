@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
-import type { Item, TreeAccount, TreeProject } from '../../db/types'
+import type { Item, Tree } from '../../db/types'
 import { updateItem } from '../../db/items'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
 import { acceptToStage, dragItemToStage, draggedItemId } from '../../lib/dnd'
@@ -43,10 +43,7 @@ function columnOf(item: Item): PipelineColumn {
  * Done + flagged items grouped by Topic. Those in production stay until their
  * Topic is closed; a Quick Item has no Topic and leaves at once.
  */
-function collect(
-  tree: TreeAccount[],
-  unassigned: TreeProject[],
-): Record<PipelineColumn, Group[]> {
+function collect(tree: Tree): Record<PipelineColumn, Group[]> {
   const columns: Record<PipelineColumn, Group[]> = {
     development: [],
     testing: [],
@@ -71,7 +68,7 @@ function collect(
     group.items.push(item)
   }
 
-  for (const { project, account } of treeProjects(tree, unassigned)) {
+  for (const { project, account } of treeProjects(tree)) {
     const context = account ? `${account.name} · ${project.name}` : project.name
     for (const { item, topic } of projectItems(project)) {
       if (item.status !== 'done' || !item.to_release) continue
@@ -86,14 +83,14 @@ function collect(
 }
 
 export function PipelineView() {
-  const { tree, unassignedProjects, open, refresh } = useApp()
+  const { tree, open, refresh } = useApp()
   const { stages, item_custom_stage: customStageAllowed } =
     getVaultEntityConfig()
   const stageLabel = (stage: string) => {
     const opt = stages.find((s) => s.id === stage)
     return opt ? optionLabel(opt, stage) : stage
   }
-  const columns = collect(tree, unassignedProjects)
+  const columns = collect(tree)
   const countIn = (col: PipelineColumn) =>
     columns[col].reduce((n, g) => n + g.items.length, 0)
   const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))

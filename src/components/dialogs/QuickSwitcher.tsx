@@ -54,16 +54,13 @@ function KindIcon({ kind }: { kind: SwitcherHit['kind'] }) {
 }
 
 export function QuickSwitcher({ onClose }: { onClose: () => void }) {
-  const { tree, unassignedProjects, open } = useApp()
+  const { tree, open } = useApp()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
 
-  const catalog = useMemo(
-    () => buildHits(tree, unassignedProjects),
-    [tree, unassignedProjects],
-  )
+  const catalog = useMemo(() => buildHits(tree), [tree])
 
   const results = useMemo(
     () => rankHits(catalog, query, 50),

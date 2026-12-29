@@ -7,11 +7,11 @@ import type {
   Item,
   NavSelection,
   TopicStage,
-  TreeAccount,
+  Tree,
   TreeProject,
 } from '../db/types'
 import { tr } from './i18n/tr'
-import { compareItems } from './itemSort'
+import { compareItems } from './sort'
 import { projectItems } from './tree'
 
 export type SwitcherHit = {
@@ -91,12 +91,9 @@ function pushProjectHits(
   }
 }
 
-export function buildHits(
-  tree: TreeAccount[],
-  unassigned: TreeProject[] = []
-): SwitcherHit[] {
+export function buildHits(tree: Tree): SwitcherHit[] {
   const hits: SwitcherHit[] = []
-  for (const account of tree) {
+  for (const account of tree.accounts) {
     hits.push({
       id: `account:${account.id}`,
       kind: 'account',
@@ -108,7 +105,7 @@ export function buildHits(
       pushProjectHits(hits, project, account.name)
     }
   }
-  for (const project of unassigned) {
+  for (const project of tree.unassigned) {
     pushProjectHits(hits, project, '')
   }
 

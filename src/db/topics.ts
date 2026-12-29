@@ -5,9 +5,9 @@ import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDate
 import { formatLocalStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { intToPriority, priorityToInt } from '../lib/itemPriority'
-import { sortTopics } from '../lib/itemSort'
 import { isTopicComplete } from '../lib/itemStatus'
 import { parseTopicType } from '../lib/itemType'
+import { sortTopics } from '../lib/sort'
 import { deleteBookPageLinks } from './books'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments, stampDocumentFlags } from './documents'
@@ -55,10 +55,7 @@ export function getTopic(id: string): Topic | null {
 
 export function listTopicsForProject(projectId: string): Topic[] {
   return sortTopics(
-    allRows(
-      `SELECT * FROM topics WHERE project_id = :pid ORDER BY created_at DESC`,
-      { ':pid': projectId },
-    ).map(mapTopic),
+    allRows(`SELECT * FROM topics WHERE project_id = :id`, { ':id': projectId }).map(mapTopic),
   )
 }
 
@@ -247,12 +244,4 @@ export function moveTopic(topicId: string, projectId: string): Topic {
   )
   persistDatabase()
   return getTopic(topicId)!
-}
-
-export function getLatestTopicForProject(projectId: string): Topic | null {
-  const rows = allRows(
-    `SELECT * FROM topics WHERE project_id = :project_id ORDER BY created_at DESC LIMIT 1`,
-    { ':project_id': projectId },
-  )
-  return rows[0] ? mapTopic(rows[0]) : null
 }

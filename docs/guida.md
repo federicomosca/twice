@@ -60,7 +60,7 @@ La gerarchia è Account → Project → Topic → Item. L’account può mancare
 Una decina di file bastano a capire il resto. Nell’ordine:
 
 1. `src/db/schema.ts`: le tabelle. Dice di che cosa è fatta l’app.
-2. `src/db/rows.ts` e `src/db/items.ts`: come si legge e si scrive un record. Gli altri file di `src/db` seguono lo stesso schema.
+2. `src/db/rows.ts` e `src/db/items.ts`: come si legge e si scrive un record. Gli altri file di `src/db` seguono lo stesso schema. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
 3. `src/App.tsx`, poi `src/app/Shell.tsx`: dall’avvio al vault aperto.
 4. `src/app/AppContext.ts`: che cosa può chiedere una pagina all’app (`open`, `refresh`, `flash`, `create`…).
 5. `src/app/Page.tsx`: l’elenco di tutte le pagine.
@@ -76,11 +76,13 @@ Che cosa succede quando segni un Item come fatto:
 
 1. `ItemEditor` chiama `change(item, { status: 'done' })` di `useItemActions`.
 2. `updateItem` in `src/db/items.ts` esegue l’`UPDATE` e chiama `persistDatabase()`.
-3. `refresh()` fa rileggere il vault: la pagina e la barra laterale si ridisegnano con i dati nuovi. Non ci sono copie dei dati da tenere allineate.
+3. `refresh()` fa rileggere il vault: `readTree` (`src/db/tree.ts`) legge in una volta progetti, Topic e Item, poi la pagina e la barra laterale si ridisegnano con i dati nuovi. Non ci sono copie dei dati da tenere allineate.
 4. Poco dopo, `client.ts` salva il vault intero, cifrato se ha una password.
 5. Nell’app per Windows il salvataggio arriva a `save_db_dump` in `src-tauri/src/vault.rs`. Il file nuovo è scritto accanto al vecchio e poi lo sostituisce, così un errore non lascia un vault a metà.
 
 Da qui la regola principale: **dopo aver scritto nel vault, chiama `refresh()`**.
+
+Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma la rilettura aspetta una pausa di 300 ms, così la scrittura resta fluida anche con migliaia di Item. Se ne occupa `src/app/useRefresh.ts`: le pagine non devono saperlo.
 
 ## Come si fa a…
 

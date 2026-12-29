@@ -21,12 +21,12 @@ import { PeriodNav } from '../time/PeriodNav'
 
 /** The dated Topics and Items and the office hours of a month. */
 export function CalendarView() {
-  const { tree, unassignedProjects, tick, create } = useApp()
+  const { tree, tick, create } = useApp()
   const today = formatLocalDay()
   const [month, setMonth] = useState(() => today.slice(0, 7))
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
 
-  const dated = useMemo(() => datedEntries(tree, unassignedProjects), [tree, unassignedProjects])
+  const dated = useMemo(() => datedEntries(tree), [tree])
   const entries = useMemo(() => entriesByDay(dated), [dated])
   const days = useMemo(() => monthGrid(month), [month])
   const office = useMemo(() => {

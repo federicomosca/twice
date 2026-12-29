@@ -1,13 +1,10 @@
 import { useMemo } from 'react'
 import { useApp } from '../../app/AppContext'
-import {
-  listPickup,
-  type PickupGroup,
-  type PickupTopicSection,
-} from '../../db/pickup'
+import { listPickup, type PickupGroup, type PickupSection } from '../../lib/pickup'
 import { moveHotProject, setProjectHot } from '../../db/projects'
 import { IconPlus, IconTopic } from '../common/KindIcons'
 import { topicStatusRowClass } from '../../lib/itemStatus'
+import { treeProjects } from '../../lib/tree'
 import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
 import { tr } from '../../lib/i18n/tr'
@@ -15,9 +12,9 @@ import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
 
 export function PickupView() {
-  const { tree, unassignedProjects, open, refresh, tick } = useApp()
-  const { active: groups, inactive: suspended } = useMemo(() => listPickup(), [tick])
-  const empty = unassignedProjects.length === 0 && tree.every((a) => a.projects.length === 0)
+  const { tree, open, refresh } = useApp()
+  const { active: groups, inactive: suspended } = useMemo(() => listPickup(tree), [tree])
+  const empty = treeProjects(tree).length === 0
   const hot = groups.filter((g) => g.project.hot)
   const rest = groups.filter((g) => !g.project.hot)
 
@@ -165,7 +162,7 @@ function PickupProject({
         <div className="pickup-topic-list">
           {group.sections.map((section) => (
             <PickupTopicBlock
-              key={section.topicId ?? 'quick-items'}
+              key={section.topic?.id ?? 'quick-items'}
               projectId={group.project.id}
               section={section}
               createActions={createActions}
@@ -187,34 +184,31 @@ function PickupProject({
 
 function PickupTopicBlock({
   projectId,
-  section,
+  section: { topic, items },
   createActions = true,
 }: {
   projectId: string
-  section: PickupTopicSection
+  section: PickupSection
   createActions?: boolean
 }) {
   const { open, create } = useApp()
-  const isTopic = section.topicId != null
   return (
     <div className="pickup-topic">
-      {isTopic ? (
+      {topic ? (
         <button
           type="button"
-          className={`pickup-topic-heading pickup-topic-link ${topicStatusRowClass(section.itemStatuses)}`.trim()}
-          onClick={() => open({ kind: 'topic', id: section.topicId! })}
+          className={`pickup-topic-heading pickup-topic-link ${topicStatusRowClass(topic.items)}`.trim()}
+          onClick={() => open({ kind: 'topic', id: topic.id })}
         >
           <IconTopic className="kind-icon" />
-          <TopicPriorityMark priority={section.topicPriority} />
-          {section.topicTitle}
+          <TopicPriorityMark priority={topic.priority} />
+          {topic.title}
         </button>
       ) : (
-        <h3 className="pickup-topic-heading">
-          {section.topicTitle}
-        </h3>
+        <h3 className="pickup-topic-heading">{tr('Quick Items')}</h3>
       )}
       <ul className="moc-items flat pickup-items">
-        {section.openItems.map((item) => (
+        {items.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => open({ kind: 'item', id: item.id })}>
               <StatusMark
@@ -226,12 +220,12 @@ function PickupTopicBlock({
             </button>
           </li>
         ))}
-        {isTopic && createActions ? (
+        {topic && createActions ? (
           <li>
             <button
               type="button"
               className="add-inline add-action"
-              onClick={() => create({ type: 'item', projectId, topicId: section.topicId })}
+              onClick={() => create({ type: 'item', projectId, topicId: topic.id })}
             >
               <IconPlus className="kind-icon" />{tr('New Item')}</button>
           </li>

@@ -12,8 +12,8 @@ import { WhatsNewView } from '../components/overview/WhatsNewView'
 import { shouldAskForKnowledge } from '../db/knowledge'
 import { rollDailyNoteIfNeeded } from '../db/notes'
 import { getOrCreateTodayProgress } from '../db/progress'
-import { listTree, listUnassignedTreeProjects } from '../db/projects'
 import { getTopic, topicClosed } from '../db/topics'
+import { readTree } from '../db/tree'
 import type { NavSelection } from '../db/types'
 import { useNarrowWindow } from '../hooks/useNarrowWindow'
 import { usePref } from '../hooks/usePref'
@@ -33,6 +33,7 @@ import { Page } from './Page'
 import { HelpFarewellPrompt, OfficeArrivalPrompt, UpdatePrompt } from './prompts'
 import { useBackgroundWork } from './useBackgroundWork'
 import { useNavigation } from './useNavigation'
+import { useRefresh } from './useRefresh'
 import { useShortcuts } from './useShortcuts'
 import type { Vault } from './useVault'
 
@@ -62,11 +63,9 @@ export function Shell({ startPage, vault, update, flash }: Props) {
   const { page, previous, open, replace, back, forward } = useNavigation(startPage, closeWhatsNew)
   useEffect(() => rememberPage(page), [page])
 
-  const [tick, setTick] = useState(0)
-  const refresh = useCallback(() => setTick((n) => n + 1), [])
+  const { tick, refresh, typing, endTyping } = useRefresh()
   // Read again at each `refresh`.
-  const tree = useMemo(() => listTree(), [tick])
-  const unassignedProjects = useMemo(() => listUnassignedTreeProjects(), [tick])
+  const tree = useMemo(readTree, [tick])
 
   const [creating, setCreating] = useState<NewRecord | null>(null)
   const [deleting, setDeleting] = useState<Deletion | null>(null)
@@ -111,8 +110,8 @@ export function Shell({ startPage, vault, update, flash }: Props) {
       )
     },
     tree,
-    unassignedProjects,
     refresh,
+    typing,
     tick,
     vault,
     flash,
@@ -140,6 +139,7 @@ export function Shell({ startPage, vault, update, flash }: Props) {
     <AppContext.Provider value={app}>
       <div
         className={`app-shell${narrow || collapsed ? ' sidebar-rail' : ''}${flyout ? ' sidebar-flyout' : ''}`}
+        onBlur={endTyping}
       >
         {flyout ? (
           <div

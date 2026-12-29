@@ -385,3 +385,10 @@ export type TreeProject = Project & {
 export type TreeAccount = Account & {
   projects: TreeProject[]
 }
+
+/** The whole vault: the archived projects are left out. */
+export type Tree = {
+  accounts: TreeAccount[]
+  /** The projects without an account. */
+  unassigned: TreeProject[]
+}

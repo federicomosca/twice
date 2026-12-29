@@ -1,22 +1,20 @@
-/** Projects: create, change, archive, order the Hot ones, and the tree of the sidebar. */
+/** Projects: create, change, archive, order the Hot ones. */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { normalizeCalendarDateTime } from '../lib/calendarDates'
 import { tr } from '../lib/i18n/tr'
-import { ITEM_LIST_ORDER_SQL, sortItems, sortTopicsInProject } from '../lib/itemSort'
-import { getAccount, mapAccount } from './accounts'
+import { getAccount } from './accounts'
 import { deleteBookPageLinks } from './books'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments } from './documents'
-import { mapItem } from './items'
 import { deleteAssignments } from './people'
 import { deleteRelationsForItems } from './relations'
 import { allRows, bool, nowIso, oneRow } from './rows'
-import { mapDueDay, mapTopic } from './topics'
-import type { Item, Project, Topic, TreeAccount, TreeProject } from './types'
+import { mapDueDay } from './topics'
+import type { Project } from './types'
 import { getVaultEntityConfig } from './vaultConfig'
 
-function mapProject(r: Record<string, SqlValue>): Project {
+export function mapProject(r: Record<string, SqlValue>): Project {
   const rawAccount = r.account_id
   return {
     id: String(r.id),
@@ -36,91 +34,9 @@ function mapProject(r: Record<string, SqlValue>): Project {
   }
 }
 
-function nestProject(
-  project: Project,
-  topics: Topic[],
-  items: Item[],
-): TreeProject {
-  const projectTopics = topics.filter((t) => t.project_id === project.id)
-  return {
-    ...project,
-    topics: sortTopicsInProject(
-      projectTopics.map((topic) => ({
-        ...topic,
-        items: sortItems(
-          items.filter((i) => i.topic_id === topic.id),
-          () => topic.stage,
-        ),
-      })),
-    ),
-    looseItems: sortItems(
-      items.filter((i) => i.project_id === project.id && i.topic_id == null),
-    ),
-  }
-}
-
-/** Hot projects: manual order, then name. */
-export function compareHotProjects(a: Project, b: Project): number {
-  if (a.hot_sort_order !== b.hot_sort_order) {
-    return a.hot_sort_order - b.hot_sort_order
-  }
-  return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-}
-
-export function listTree(): TreeAccount[] {
-  const accounts = allRows(
-    `SELECT * FROM accounts ORDER BY name COLLATE NOCASE`,
-  ).map(mapAccount)
-
-  const projects = allRows(
-    `SELECT * FROM projects ORDER BY name COLLATE NOCASE`,
-  ).map(mapProject)
-
-  const topics = allRows(`SELECT * FROM topics ORDER BY created_at DESC`).map(mapTopic)
-
-  const items = allRows(
-    `SELECT * FROM items ORDER BY ${ITEM_LIST_ORDER_SQL}`,
-  ).map(mapItem)
-
-  return accounts.map((account) => ({
-    ...account,
-    projects: projects
-      .filter((p) => p.account_id === account.id && !p.archived)
-      .map((project) => nestProject(project, topics, items)),
-  }))
-}
-
-/** Active projects with no Account (optional account). */
-export function listUnassignedTreeProjects(): TreeProject[] {
-  const projects = allRows(
-    `SELECT * FROM projects
-     WHERE (account_id IS NULL OR account_id = '') AND archived = 0
-     ORDER BY name COLLATE NOCASE`,
-  ).map(mapProject)
-  if (projects.length === 0) return []
-  const topics = allRows(`SELECT * FROM topics ORDER BY created_at DESC`).map(mapTopic)
-  const items = allRows(
-    `SELECT * FROM items ORDER BY ${ITEM_LIST_ORDER_SQL}`,
-  ).map(mapItem)
-  return projects.map((project) => nestProject(project, topics, items))
-}
-
 export function getProject(id: string): Project | null {
   const row = oneRow(`SELECT * FROM projects WHERE id = :id`, { ':id': id })
   return row ? mapProject(row) : null
-}
-
-/** A project, archived or not, with its Topics and Items. */
-export function getTreeProject(id: string): TreeProject | null {
-  const project = getProject(id)
-  if (!project) return null
-  const by = { ':id': id }
-  const topics = allRows(`SELECT * FROM topics WHERE project_id = :id ORDER BY created_at DESC`, by)
-  const items = allRows(
-    `SELECT * FROM items WHERE project_id = :id ORDER BY ${ITEM_LIST_ORDER_SQL}`,
-    by,
-  )
-  return nestProject(project, topics.map(mapTopic), items.map(mapItem))
 }
 
 /** Counts used in delete confirmations. */

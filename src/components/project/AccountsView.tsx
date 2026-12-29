@@ -35,11 +35,11 @@ export function AccountsListView() {
           <IconPlus className="kind-icon" />{tr('Account')}</button>
       </div>
 
-      {tree.length === 0 ? (
+      {tree.accounts.length === 0 ? (
         <p className="empty-hint">{tr('No accounts yet. Create one to get started.')}</p>
       ) : (
         <ul className="list-rows">
-          {tree.map((account) => (
+          {tree.accounts.map((account) => (
             <li key={account.id} className="list-row">
               <button
                 type="button"

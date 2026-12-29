@@ -1,4 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useApp } from '../../app/AppContext'
 
 type Props = {
   value: string
@@ -20,7 +21,11 @@ export function TitleInput({
   className,
   selectOnMount = false,
 }: Props) {
+  const { typing } = useApp()
   const ref = useRef<HTMLTextAreaElement>(null)
+  // What is typed shows at once; `value` follows when the typing pauses.
+  const [shown, setShown] = useState({ text: value, value })
+  if (shown.value !== value) setShown({ text: value, value })
 
   const syncHeight = () => {
     const el = ref.current
@@ -31,7 +36,7 @@ export function TitleInput({
 
   useEffect(() => {
     syncHeight()
-  }, [value])
+  }, [shown.text])
 
   const selectOnMountRef = useRef(selectOnMount)
   useEffect(() => {
@@ -50,9 +55,13 @@ export function TitleInput({
       ref={ref}
       className={['title-input', className].filter(Boolean).join(' ')}
       rows={1}
-      value={value}
+      value={shown.text}
       aria-label={ariaLabel}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => {
+        const text = e.target.value
+        setShown({ text, value })
+        typing(() => onChange(text))
+      }}
       onInput={syncHeight}
       onKeyDown={onKeyDown}
     />

@@ -1,15 +1,16 @@
-import type { Item, TreeAccount, TreeProject } from '../db/types'
+import type { Item, Tree, TreeAccount, TreeProject } from '../db/types'
 
 export type TreeTopic = TreeProject['topics'][number]
 
 /** Every project with its account; the projects without one come last. */
 export function treeProjects(
-  tree: TreeAccount[],
-  unassigned: TreeProject[],
+  tree: Tree,
 ): { project: TreeProject; account: TreeAccount | null }[] {
   return [
-    ...tree.flatMap((account) => account.projects.map((project) => ({ project, account }))),
-    ...unassigned.map((project) => ({ project, account: null })),
+    ...tree.accounts.flatMap((account) =>
+      account.projects.map((project) => ({ project, account })),
+    ),
+    ...tree.unassigned.map((project) => ({ project, account: null })),
   ]
 }
 

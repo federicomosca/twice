@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { NavSelection, NoteKind, TreeAccount, TreeProject } from '../db/types'
+import type { NavSelection, NoteKind, Tree } from '../db/types'
 import type { Vault } from './useVault'
 
 /** What the “new …” dialog is asked to create, and where. */
@@ -44,12 +44,12 @@ export type AppContextValue = {
   openNotes: () => void
   openTodayProgress: () => void
 
-  /** Every account with its projects, Topics and Items; archived projects are left out. */
-  tree: TreeAccount[]
-  /** The projects without an account. */
-  unassignedProjects: TreeProject[]
+  /** Everything not archived: the pages that list projects or Items start from here. */
+  tree: Tree
   /** Show the vault as it is now: call it after each change. */
   refresh: () => void
+  /** For the fields one types in: runs a change whose `refresh` waits for a pause. */
+  typing: (change: () => void) => void
   /** Changes at each `refresh`. */
   tick: number
   vault: Vault

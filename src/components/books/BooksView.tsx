@@ -12,6 +12,7 @@ import type { Book, BookPage } from '../../db/types'
 import { usePref } from '../../hooks/usePref'
 import { tr } from '../../lib/i18n/tr'
 import { choicePref } from '../../lib/pref'
+import { compareDates, compareText } from '../../lib/sort'
 import { IconKnowledge, IconBook, IconPlus } from '../common/KindIcons'
 import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
@@ -28,15 +29,14 @@ const bookSortPref = choicePref<BookSort>('twice.books.sort', SORTS.map((s) => s
 
 /** Books in the chosen order; ties fall back to the title. */
 function sortBooks(books: Book[], bookPages: BookPage[], sort: BookSort): Book[] {
-  const byTitle = (a: Book, b: Book) =>
-    a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+  const byTitle = (a: Book, b: Book) => compareText(a.title, b.title)
   const inBook = (b: Book) => bookPages.filter((page) => page.book_id === b.id)
   // A Book counts as changed when it or one of its pages does.
   const changed = (b: Book) =>
     inBook(b).reduce((last, page) => (page.updated_at > last ? page.updated_at : last), b.updated_at)
   return [...books].sort((a, b) => {
     if (sort === 'titleDesc') return byTitle(b, a)
-    if (sort === 'recent') return changed(b).localeCompare(changed(a)) || byTitle(a, b)
+    if (sort === 'recent') return compareDates(changed(b), changed(a)) || byTitle(a, b)
     if (sort === 'pages') return inBook(b).length - inBook(a).length || byTitle(a, b)
     return byTitle(a, b)
   })

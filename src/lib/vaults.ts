@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid'
 import { tr } from './i18n/tr'
+import { byName } from './sort'
 
 /** Registry of local vaults. App-level; not inside any vault DB. */
 const VAULT_REGISTRY_KEY = 'twice.workspaces.v1'
@@ -109,9 +110,7 @@ export function getActiveVault(): VaultMeta {
 }
 
 export function listVaults(): VaultMeta[] {
-  return [...loadVaultRegistry().workspaces].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-  )
+  return [...loadVaultRegistry().workspaces].sort(byName)
 }
 
 /** Set active vault id in the registry (does not open the vault). */
@@ -175,9 +174,7 @@ export function deleteVault(id: string): { nextActiveId: string } {
     throw new Error(tr('Unknown vault: {0}', id))
   }
   const remaining = reg.workspaces.filter((w) => w.id !== id)
-  const sorted = [...remaining].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-  )
+  const sorted = [...remaining].sort(byName)
   const nextActiveId =
     reg.activeId === id ? sorted[0]!.id : reg.activeId
   saveVaultRegistry({

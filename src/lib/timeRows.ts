@@ -1,5 +1,5 @@
 import { listTimeEntriesInRange, timeEntryMs } from '../db/timeAndActivity'
-import type { TreeAccount, TreeProject } from '../db/types'
+import type { Tree } from '../db/types'
 import { formatLocalDay, parseStoredDate, toStoredIso } from './formatDate'
 import { tr } from './i18n/tr'
 import type { Range } from './timePeriod'
@@ -7,14 +7,10 @@ import type { ReportRow } from './timeReport'
 import { projectItems, treeProjects } from './tree'
 
 /** The time tracked in a period, each entry with the names of what it is on. */
-export function trackedRows(
-  tree: TreeAccount[],
-  unassigned: TreeProject[],
-  { start, end }: Range,
-): ReportRow[] {
+export function trackedRows(tree: Tree, { start, end }: Range): ReportRow[] {
   // By id of the Item, or of the Topic for the time tracked on the Topic itself.
   const places = new Map<string, Omit<ReportRow, 'day' | 'ms'>>()
-  for (const { project, account } of treeProjects(tree, unassigned)) {
+  for (const { project, account } of treeProjects(tree)) {
     const around = {
       accountId: account?.id ?? '',
       accountName: account?.name ?? tr('No account'),
