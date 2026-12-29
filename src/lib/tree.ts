@@ -1,6 +1,6 @@
 import type { Item, TreeAccount, TreeProject } from '../db/types'
 
-export type TreeTema = TreeProject['temi'][number]
+export type TreeTopic = TreeProject['topics'][number]
 
 /** Every project with its account; the projects without one come last. */
 export function treeProjects(
@@ -14,9 +14,9 @@ export function treeProjects(
 }
 
 /** Every Item of a project with its Topic; the Quick Items (no Topic) come last. */
-export function projectItems(project: TreeProject): { item: Item; tema: TreeTema | null }[] {
+export function projectItems(project: TreeProject): { item: Item; topic: TreeTopic | null }[] {
   return [
-    ...project.temi.flatMap((tema) => tema.items.map((item) => ({ item, tema }))),
-    ...project.looseItems.map((item) => ({ item, tema: null })),
+    ...project.topics.flatMap((topic) => topic.items.map((item) => ({ item, topic }))),
+    ...project.looseItems.map((item) => ({ item, topic: null })),
   ]
 }

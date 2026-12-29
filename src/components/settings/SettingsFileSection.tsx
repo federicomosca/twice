@@ -6,7 +6,7 @@ import {
   settingsBackupFilename,
   type SettingsBackup,
 } from '../../db/settingsBackup'
-import { updateWorkspaceEntityConfig } from '../../db/vaultConfig'
+import { updateVaultEntityConfig } from '../../db/vaultConfig'
 import { errorDetail } from '../../lib/errors'
 import { formatDateTime } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
@@ -45,7 +45,7 @@ export function SettingsFileSection() {
   const restore = ({ config }: SettingsBackup) => {
     setPending(null)
     void attempt(() => {
-      updateWorkspaceEntityConfig(config)
+      updateVaultEntityConfig(config)
       refresh()
       flash(tr('Settings restored'))
     })
@@ -53,7 +53,7 @@ export function SettingsFileSection() {
 
   return (
     <SettingsSectionCard title={tr('Vault settings backup')}>
-      <div className="workspaces-io-actions">
+      <div className="vaults-io-actions">
         <button
           type="button"
           className="ghost"

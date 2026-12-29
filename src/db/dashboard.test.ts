@@ -15,7 +15,7 @@ const queued = new Map<string, Args>()
 let driveError: string | null = null
 
 async function invoke(cmd: string, args: Args = {}) {
-  const id = args.workspaceId!
+  const id = args.vaultId!
   if (cmd === 'load_db_dump') return disk.get(id) ?? null
   if (cmd === 'save_db_dump') disk.set(id, args.data!)
   if (cmd === 'queue_dashboard') queued.set(id, args)
@@ -88,18 +88,18 @@ beforeEach(async () => {
   storage.clear()
   shared.clear()
   queued.clear()
-  await client.switchDatabaseWorkspace(`v${++vault}`, { welcomeIfEmpty: false })
-  const { createWorkspace } = await import('../lib/workspaces.ts')
-  const meta = createWorkspace(`Vault ${vault}`)
-  await client.switchDatabaseWorkspace(meta.id, { welcomeIfEmpty: false })
+  await client.switchDatabaseVault(`v${++vault}`, { welcomeIfEmpty: false })
+  const { createVault } = await import('../lib/vaults.ts')
+  const meta = createVault(`Vault ${vault}`)
+  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
   people.savePeople([person('Ada', true), person('Bob'), person('Eve')])
   await settle()
 })
 
 test('the page holds every item but hidden ones, without private fields', async () => {
   const p = project()
-  const t = q.createTema(p.id, 'Orders', 'PRIVATE tema notes')
-  const yes = q.createItem({ project_id: p.id, tema_id: t.id, title: '<b>Fix</b> & ship', body: 'PRIVATE body', status: 'in_progress' })
+  const t = q.createTopic(p.id, 'Orders', 'PRIVATE topic notes')
+  const yes = q.createItem({ project_id: p.id, topic_id: t.id, title: '<b>Fix</b> & ship', body: 'PRIVATE body', status: 'in_progress' })
   const no = q.createItem({ project_id: p.id, title: 'HIDDEN title' })
   q.addEntityLink('item', yes.id, 'url', 'https://PRIVATE.example')
   q.updateItem(no.id, { dashboard_hidden: true })
@@ -122,13 +122,13 @@ test('credentials in a title are hidden', async () => {
   assert.ok(!page().includes('hunter2'))
 })
 
-test('people: item, then tema, then the owner', () => {
+test('people: item, then topic, then the owner', () => {
   const p = project()
-  const t = q.createTema(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'I' })
+  const t = q.createTopic(p.id, 'T')
+  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
   const names = () => people.peopleOnItem(i).map((x) => x.name)
   assert.deepEqual(names(), ['Ada'])
-  people.setAssignee('tema', t.id, 'Bob', true)
+  people.setAssignee('topic', t.id, 'Bob', true)
   assert.deepEqual(names(), ['Bob'])
   people.setAssignee('item', i.id, 'Eve', true)
   people.setAssignee('item', i.id, 'Ada', true)
@@ -139,10 +139,10 @@ test('people: item, then tema, then the owner', () => {
 
 test('an Item can drop its Topic’s person and take another', () => {
   const p = project()
-  const t = q.createTema(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'I' })
+  const t = q.createTopic(p.id, 'T')
+  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
   const names = () => people.peopleOnItem(i).map((x) => x.name)
-  people.setAssignee('tema', t.id, 'Bob', true)
+  people.setAssignee('topic', t.id, 'Bob', true)
 
   // What the picker does: the inherited person is copied, then removed.
   people.setAssignee('item', i.id, 'Bob', true)
@@ -157,24 +157,24 @@ test('an Item can drop its Topic’s person and take another', () => {
 
 test('deleting work leaves no assignments behind', () => {
   const p = project()
-  const t = q.createTema(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'I' })
-  people.setAssignee('tema', t.id, 'Bob', true)
+  const t = q.createTopic(p.id, 'T')
+  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
+  people.setAssignee('topic', t.id, 'Bob', true)
   people.setAssignee('item', i.id, 'Eve', true)
   q.deleteProject(p.id)
   assert.equal(client.getDatabase().exec('SELECT * FROM assignments').length, 0)
 })
 
-test('the Tema hide switch covers its items and the new ones', () => {
+test('the Topic hide switch covers its items and the new ones', () => {
   const p = project()
-  const t = q.createTema(p.id, 'T')
-  const old = q.createItem({ project_id: p.id, tema_id: t.id, title: 'old' })
-  q.updateTema(t.id, { dashboard_hidden: true })
+  const t = q.createTopic(p.id, 'T')
+  const old = q.createItem({ project_id: p.id, topic_id: t.id, title: 'old' })
+  q.updateTopic(t.id, { dashboard_hidden: true })
   assert.equal(q.getItem(old.id)!.dashboard_hidden, true)
-  const fresh = q.createItem({ project_id: p.id, tema_id: t.id, title: 'new' })
+  const fresh = q.createItem({ project_id: p.id, topic_id: t.id, title: 'new' })
   assert.equal(fresh.dashboard_hidden, true)
   q.updateItem(fresh.id, { dashboard_hidden: false })
-  q.updateTema(t.id, { title: 'renamed' })
+  q.updateTopic(t.id, { title: 'renamed' })
   assert.equal(q.getItem(fresh.id)!.dashboard_hidden, false)
 })
 
@@ -242,11 +242,11 @@ test('no page without the owner name, or next to a backup', async () => {
 
 test('a vault from before this feature opens with everything shown and nothing lost', async () => {
   const p = project()
-  const t = q.createTema(p.id, 'T', 'notes')
-  const i = q.createItem({ project_id: p.id, tema_id: t.id, title: 'kept', body: 'text' })
+  const t = q.createTopic(p.id, 'T', 'notes')
+  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'kept', body: 'text' })
   const db = client.getDatabase()
   db.run('ALTER TABLE items DROP COLUMN dashboard_hidden')
-  db.run('ALTER TABLE temi DROP COLUMN dashboard_hidden')
+  db.run('ALTER TABLE topics DROP COLUMN dashboard_hidden')
   db.run('DROP TABLE people')
   db.run('DROP TABLE assignments')
   db.run('PRAGMA user_version = 1')
@@ -256,7 +256,7 @@ test('a vault from before this feature opens with everything shown and nothing l
   await client.loadDatabaseFromImportText(content)
   assert.equal(q.getItem(i.id)!.body, 'text')
   assert.equal(q.getItem(i.id)!.dashboard_hidden, false)
-  assert.equal(q.getTema(t.id)!.notes, 'notes')
+  assert.equal(q.getTopic(t.id)!.notes, 'notes')
   assert.deepEqual(people.listPeople(), [])
   // And the new data survives a save and reopen.
   q.updateItem(i.id, { dashboard_hidden: true })
@@ -266,14 +266,14 @@ test('a vault from before this feature opens with everything shown and nothing l
   assert.equal(people.listPeople()[0]!.name, 'Ada')
 })
 
-test('a new item takes the Tema due date unless it is given one', () => {
+test('a new item takes the Topic due date unless it is given one', () => {
   const p = project()
-  const t = q.createTema(p.id, 'T')
-  q.updateTema(t.id, { due_at: '2030-05-20' })
-  const inherited = q.createItem({ project_id: p.id, tema_id: t.id, title: 'a' })
-  assert.equal(inherited.due_at, q.getTema(t.id)!.due_at)
+  const t = q.createTopic(p.id, 'T')
+  q.updateTopic(t.id, { due_at: '2030-05-20' })
+  const inherited = q.createItem({ project_id: p.id, topic_id: t.id, title: 'a' })
+  assert.equal(inherited.due_at, q.getTopic(t.id)!.due_at)
   assert.ok(inherited.due_at)
-  const own = q.createItem({ project_id: p.id, tema_id: t.id, title: 'b', due_at: '2030-05-10' })
+  const own = q.createItem({ project_id: p.id, topic_id: t.id, title: 'b', due_at: '2030-05-10' })
   assert.match(own.due_at!, /^2030-05-10/)
   const loose = q.createItem({ project_id: p.id, title: 'c' })
   assert.equal(loose.due_at, null)

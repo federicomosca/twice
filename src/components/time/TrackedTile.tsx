@@ -7,11 +7,11 @@ export function TrackedTile({ ms }: { ms: number }) {
   const time = formatTrackedDuration(ms)
   return (
     <div
-      className="tema-tracked-tile"
+      className="topic-tracked-tile"
       title={tr('Tracked time')}
       aria-label={tr('Tracked time {0}', time)}
     >
-      <IconTimeline className="kind-icon tema-tracked-clock" />
+      <IconTimeline className="kind-icon topic-tracked-clock" />
       <span className="tracked-total">{time}</span>
     </div>
   )

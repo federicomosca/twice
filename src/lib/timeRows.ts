@@ -21,14 +21,14 @@ export function trackedRows(
       projectId: project.id,
       projectName: project.name,
     }
-    for (const { id, title } of project.temi) {
-      places.set(id, { ...around, temaId: id, temaTitle: title, itemId: '', itemTitle: '' })
+    for (const { id, title } of project.topics) {
+      places.set(id, { ...around, topicId: id, topicTitle: title, itemId: '', itemTitle: '' })
     }
-    for (const { item, tema } of projectItems(project)) {
+    for (const { item, topic } of projectItems(project)) {
       places.set(item.id, {
         ...around,
-        temaId: tema?.id ?? '',
-        temaTitle: tema?.title ?? tr('Quick Items'),
+        topicId: topic?.id ?? '',
+        topicTitle: topic?.title ?? tr('Quick Items'),
         itemId: item.id,
         itemTitle: item.title,
       })
@@ -37,7 +37,7 @@ export function trackedRows(
 
   const now = Date.now()
   return listTimeEntriesInRange(toStoredIso(start), toStoredIso(end)).flatMap((entry) => {
-    const place = places.get(entry.item_id ?? entry.tema_id ?? '')
+    const place = places.get(entry.item_id ?? entry.topic_id ?? '')
     if (!place) return []
     const at = parseStoredDate(entry.started_at)
     const day = at ? formatLocalDay(at) : entry.started_at.slice(0, 10)

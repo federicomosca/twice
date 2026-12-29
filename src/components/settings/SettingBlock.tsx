@@ -13,7 +13,7 @@ export function SettingBlock({
   children?: ReactNode
 }) {
   return (
-    <div className="settings-block workspaces-settings-card">
+    <div className="settings-block vaults-settings-card">
       <h2>{title}</h2>
       {hint ? <p className="muted small">{hint}</p> : null}
       {children}

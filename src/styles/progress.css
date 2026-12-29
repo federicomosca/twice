@@ -1,30 +1,30 @@
-/* Progress (“sal” in the code). */
+/* Progress. */
 
-.sal-day-title {
+.progress-day-title {
   margin: 0.15rem 0 0.25rem;
 }
 
-.sal-tiles {
+.progress-tiles {
   display: flex;
   flex-direction: column;
   gap: 0;
   margin-top: 1rem;
 }
 
-.sal-tile-group {
+.progress-tile-group {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
 }
 
-.sal-tile-group-list {
+.progress-tile-group-list {
   display: grid;
   gap: 0.85rem;
 }
 
-/* SAL: HOT projects look like the ones on Pickup — no red box around the
+/* Progress: HOT projects look like the ones on Pickup — no red box around the
    group, a two-corner glow on each tile. */
-.sal-tile-group-hot {
+.progress-tile-group-hot {
   margin-bottom: 0.25rem;
   border-radius: 8px;
   padding: 0;
@@ -33,18 +33,18 @@
   outline: 0;
 }
 
-.sal-tile-group-other.has-hot-above {
+.progress-tile-group-other.has-hot-above {
   padding-top: 1.25rem;
 }
 
-.sal-tile {
+.progress-tile {
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
   background: var(--panel);
 }
 
-.sal-tile-banner {
+.progress-tile-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,15 +54,15 @@
   position: relative;
 }
 
-.sal-tile-banner-actions {
+.progress-tile-banner-actions {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   flex: 0 0 auto;
 }
 
-.sal-hot-toggle,
-.sal-online-toggle {
+.progress-hot-toggle,
+.progress-online-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -75,13 +75,13 @@
   line-height: 1;
 }
 
-.sal-hot-toggle:hover,
-.sal-online-toggle:hover {
+.progress-hot-toggle:hover,
+.progress-online-toggle:hover {
   background: rgba(0, 0, 0, 0.28);
   color: #fff;
 }
 
-.sal-hot-toggle.on {
+.progress-hot-toggle.on {
   background: color-mix(in srgb, var(--priority) 88%, #000);
   border-color: color-mix(in srgb, var(--priority) 70%, #fff);
   color: #fff;
@@ -89,8 +89,8 @@
 }
 
 /* Offline = muted gray; Online = green */
-/* SAL: ONLINE / OFFLINE written out; fixed width so it does not jump */
-.sal-online-toggle {
+/* Progress: ONLINE / OFFLINE written out; fixed width so it does not jump */
+.progress-online-toggle {
   color: rgba(220, 220, 220, 0.72);
   border-color: rgba(255, 255, 255, 0.35);
   width: 4.9rem;
@@ -99,14 +99,14 @@
   letter-spacing: 0.06em;
 }
 
-.sal-online-toggle.on {
+.progress-online-toggle.on {
   color: #dff7e6;
   background: color-mix(in srgb, #2f9e5f 82%, #000);
   border-color: color-mix(in srgb, #3dbf72 65%, #fff);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
-.sal-tile-title {
+.progress-tile-title {
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -121,8 +121,8 @@
 }
 
 /* Override generic button:hover (dark sidebar-hover pill on Account banner). */
-.sal-tile-title:hover,
-.sal-tile-title:focus-visible {
+.progress-tile-title:hover,
+.progress-tile-title:focus-visible {
   background: transparent;
   color: #fff;
   filter: brightness(1.12);
@@ -132,52 +132,52 @@
   outline: none;
 }
 
-.sal-tile-flags {
+.progress-tile-flags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.85rem;
   padding: 0.55rem 0.75rem 0.2rem;
 }
 
-.sal-flag {
+.progress-flag {
   font-size: 0.82rem;
 }
 
-.sal-tile-notes {
+.progress-tile-notes {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.35rem 0.75rem 0.55rem;
 }
 
-.sal-tile-meta {
+.progress-tile-meta {
   padding: 0 0.75rem 0.65rem;
 }
 
-.sal-editor-top {
+.progress-editor-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.sal-history-btn {
+.progress-history-btn {
   opacity: 0.35;
   padding: 0.2rem;
   color: var(--muted);
 }
 
-.sal-history-btn:hover {
+.progress-history-btn:hover {
   opacity: 0.75;
   color: var(--ink);
 }
 
-.sal-editor-actions {
+.progress-editor-actions {
   display: flex;
   align-items: center;
 }
 
-.sal-history-row {
+.progress-history-row {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
@@ -186,23 +186,23 @@
   width: 100%;
 }
 
-.sal-history-row .sal-history-open {
+.progress-history-row .progress-history-open {
   flex: 1 1 auto;
   min-width: 0;
   width: auto;
 }
 
-.sal-history-row .sal-history-delete {
+.progress-history-row .progress-history-delete {
   flex: 0 0 auto;
   width: auto;
   opacity: 0.55;
 }
 
-.sal-history-row .sal-history-delete:hover {
+.progress-history-row .progress-history-delete:hover {
   opacity: 1;
 }
 
-.sal-hot-toggle {
+.progress-hot-toggle {
   width: auto;
   padding: 0 0.4rem;
   font-size: 0.68rem;
@@ -210,16 +210,16 @@
   letter-spacing: 0.06em;
 }
 
-.sal-tile.is-hot {
+.progress-tile.is-hot {
   position: relative;
   overflow: visible;
 }
 
-.sal-tile.is-hot .sal-tile-banner {
+.progress-tile.is-hot .progress-tile-banner {
   border-radius: 5px 5px 0 0;
 }
 
-.sal-tile.is-hot::before {
+.progress-tile.is-hot::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -236,6 +236,6 @@
   mask-size: calc(100% + 32px) calc(100% + 32px);
 }
 
-[data-theme='dark'] .sal-tile.is-hot::before {
+[data-theme='dark'] .progress-tile.is-hot::before {
   box-shadow: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
 }

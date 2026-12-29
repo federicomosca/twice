@@ -1,44 +1,44 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
-  deleteManualPage,
+  deleteKnowledgePage,
   linkTopic,
   listPageTopics,
   unlinkTopic,
-  updateManualPage,
-} from '../../db/manual'
-import type { ManualPage, Tema } from '../../db/types'
+  updateKnowledgePage,
+} from '../../db/knowledge'
+import type { KnowledgePage, Topic } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { featureOutline } from '../../lib/manualOutline'
+import { featureOutline } from '../../lib/knowledgeOutline'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { DeleteButton } from '../common/DeleteButton'
 import { NotesEditor } from '../notes/NotesEditor'
 import { TitleInput } from '../common/TitleInput'
 
 type Props = {
-  page: ManualPage
-  temi: Tema[]
-  onOpenTema: (id: string) => void
+  page: KnowledgePage
+  topics: Topic[]
+  onOpenTopic: (id: string) => void
 }
 
 /** An area of the Knowledge: its name, the Topics it comes from and its text. */
-export function ManualArea({ page, temi, onOpenTema }: Props) {
+export function KnowledgeArea({ page, topics, onOpenTopic }: Props) {
   const { refresh } = useApp()
   const [deleting, setDeleting] = useState(false)
   /** Changes when the outline is written, to reload the editor. */
   const [outlined, setOutlined] = useState(false)
 
   const linked = listPageTopics(page.id)
-  const free = temi.filter((t) => !linked.some((topic) => topic.id === t.id))
+  const free = topics.filter((t) => !linked.some((topic) => topic.id === t.id))
 
   const update = (patch: { title?: string; body?: string }) => {
-    updateManualPage(page.id, patch)
+    updateKnowledgePage(page.id, patch)
     refresh()
   }
 
   return (
     <>
-      <div className="manual-page-head">
+      <div className="knowledge-page-head">
         <TitleInput
           value={page.title}
           aria-label={tr('Area name')}
@@ -47,11 +47,11 @@ export function ManualArea({ page, temi, onOpenTema }: Props) {
         <DeleteButton onClick={() => setDeleting(true)} />
       </div>
 
-      <div className="manual-topics">
-        <span className="manual-topics-label">{tr('Topic')}</span>
+      <div className="knowledge-topics">
+        <span className="knowledge-topics-label">{tr('Topic')}</span>
         {linked.map((t) => (
-          <span className="manual-topic" key={t.id}>
-            <button type="button" onClick={() => onOpenTema(t.id)}>{t.title}</button>
+          <span className="knowledge-topic" key={t.id}>
+            <button type="button" onClick={() => onOpenTopic(t.id)}>{t.title}</button>
             <button
               type="button"
               title={tr('Unlink')}
@@ -85,7 +85,7 @@ export function ManualArea({ page, temi, onOpenTema }: Props) {
       {page.body.trim() ? null : (
         <button
           type="button"
-          className="ghost manual-outline"
+          className="ghost knowledge-outline"
           onClick={() => {
             update({ body: featureOutline() })
             setOutlined(!outlined)
@@ -107,7 +107,7 @@ export function ManualArea({ page, temi, onOpenTema }: Props) {
           message={tr('Its text is removed. The Topics it links stay where they are.')}
           onCancel={() => setDeleting(false)}
           onConfirm={() => {
-            deleteManualPage(page.id)
+            deleteKnowledgePage(page.id)
             refresh()
           }}
         />

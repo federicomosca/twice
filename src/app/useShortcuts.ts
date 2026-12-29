@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { getItem } from '../db/items'
-import { getTema } from '../db/topics'
+import { getTopic } from '../db/topics'
 import type { NavSelection } from '../db/types'
 import { projectsViewPref } from '../lib/appPrefs'
 import { tr } from '../lib/i18n/tr'
@@ -9,15 +9,15 @@ import { timerTarget } from '../lib/timer'
 import type { AppContextValue } from './AppContext'
 
 /** The project a page belongs to, and its Topic if it has one. */
-function placeOf(page: NavSelection): { projectId?: string; temaId?: string | null } {
+function placeOf(page: NavSelection): { projectId?: string; topicId?: string | null } {
   switch (page.kind) {
     case 'project':
       return { projectId: page.id }
-    case 'tema':
-      return { projectId: getTema(page.id)?.project_id, temaId: page.id }
+    case 'topic':
+      return { projectId: getTopic(page.id)?.project_id, topicId: page.id }
     case 'item': {
       const item = getItem(page.id)
-      return { projectId: item?.project_id, temaId: item?.tema_id }
+      return { projectId: item?.project_id, topicId: item?.topic_id }
     }
     default:
       return {}
@@ -49,18 +49,18 @@ export function useShortcuts(
     home: () => open({ kind: 'home' }),
     documents: () => open({ kind: 'documents' }),
     portfolio: () => open({ kind: projectsViewPref.load() }),
-    pickup: () => open({ kind: 'schematic' }),
+    pickup: () => open({ kind: 'pickup' }),
     pipeline: () => open({ kind: 'pipeline' }),
-    learn: () => open({ kind: 'lessons' }),
+    learn: () => open({ kind: 'books' }),
     calendar: () => open({ kind: 'calendar' }),
     time: () => open({ kind: 'timeline' }),
-    sal: app.openTodaySal,
+    progress: app.openTodayProgress,
     notes: app.openNotes,
     knowledge: () => {
       // Already there: keep the area being read.
-      if (page.kind === 'manual') return
+      if (page.kind === 'knowledge') return
       const { projectId } = placeOf(page)
-      if (projectId) open({ kind: 'manual', id: projectId })
+      if (projectId) open({ kind: 'knowledge', id: projectId })
       else flash(tr('Open a project to see its Knowledge ({0}).', shortcutLabel('knowledge')))
     },
     goToTimer: () => {
@@ -73,11 +73,11 @@ export function useShortcuts(
     newAccount: () => create({ type: 'account' }),
     newTopic: () => {
       const { projectId } = placeOf(page)
-      if (projectId) create({ type: 'tema', projectId })
+      if (projectId) create({ type: 'topic', projectId })
       else flash(tr('Open a project to create a topic ({0}).', shortcutLabel('newTopic')))
     },
     newItem: () => {
-      const { projectId, temaId } = placeOf(page)
+      const { projectId, topicId } = placeOf(page)
       if (!projectId) {
         flash(tr('Open a project or topic to create an Item ({0}).', shortcutLabel('newItem')))
         return
@@ -85,7 +85,7 @@ export function useShortcuts(
       create({
         type: 'item',
         projectId,
-        temaId,
+        topicId,
         // From an Item's page the new one is offered as related to it.
         relateToItemId: page.kind === 'item' ? page.id : undefined,
       })

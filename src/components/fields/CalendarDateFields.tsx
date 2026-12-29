@@ -14,7 +14,7 @@ type Props = {
   startDate: string | null
   endDate: string | null
   dueAt: string | null
-  /** Parent Tema due — item due cannot be later. */
+  /** Parent Topic due — item due cannot be later. */
   dueMax?: string | null
   onDueChange: (due_at: string | null) => void
   /** The Topic page puts the two read-only dates and the due date apart. */
@@ -66,7 +66,7 @@ export function CalendarDateFields({
       </div>
       </>)}
       {show === 'dates' ? null : (
-      <div className="prop-row tema-due-row">
+      <div className="prop-row topic-due-row">
         <div className="prop-key">{tr('due')}</div>
         <div className="prop-val">
           <input

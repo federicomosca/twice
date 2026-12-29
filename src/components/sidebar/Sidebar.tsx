@@ -13,12 +13,12 @@ import {
   IconPipeline,
   IconPortfolio,
   IconPropertiesEditor,
-  IconSal,
+  IconProgress,
   IconSettings,
   IconSidebarToggle,
   IconTimeline,
   IconUpdateAvailable,
-  IconWorkspaceSettings,
+  IconVaultSettings,
 } from '../common/KindIcons'
 import { LiveCopyIndicator } from './LiveCopyIndicator'
 import { ProjectTree } from './ProjectTree'
@@ -35,7 +35,7 @@ type Props = {
 }
 
 export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Props) {
-  const { page, open, openNotes, openTodaySal } = useApp()
+  const { page, open, openNotes, openTodayProgress } = useApp()
 
   /** A button lit while one of `kinds` is on screen. */
   const navButton = (
@@ -99,8 +99,8 @@ export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Pr
           {small(tr('Properties Editor'), <IconPropertiesEditor />, ['properties-editor'], () =>
             open({ kind: 'properties-editor' }),
           )}
-          {small(tr('Vault settings'), <IconWorkspaceSettings />, ['workspace-settings'], () =>
-            open({ kind: 'workspace-settings' }),
+          {small(tr('Vault settings'), <IconVaultSettings />, ['vault-settings'], () =>
+            open({ kind: 'vault-settings' }),
           )}
           {small(tr('Settings'), <IconSettings />, ['settings'], () => open({ kind: 'settings' }))}
         </div>
@@ -116,8 +116,8 @@ export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Pr
         {large(tr('Time'), <IconTimeline />, ['timeline'], () => open({ kind: 'timeline' }))}
         {large(tr('Pipeline'), <IconPipeline />, ['pipeline'], () => open({ kind: 'pipeline' }))}
         {large(tr('Calendar'), <IconCalendar />, ['calendar'], () => open({ kind: 'calendar' }))}
-        {large(tr('Books'), <IconBook />, ['lessons', 'lesson'], () => open({ kind: 'lessons' }))}
-        {large(tr('Progress'), <IconSal />, ['sals', 'sal'], openTodaySal)}
+        {large(tr('Books'), <IconBook />, ['books', 'book-page'], () => open({ kind: 'books' }))}
+        {large(tr('Progress'), <IconProgress />, ['progress', 'progress-report'], openTodayProgress)}
         {large(tr('Notes'), <IconPenLine />, ['notes', 'note'], openNotes)}
         {large(tr('Documents'), <IconDocument />, ['documents'], () =>
           open({ kind: 'documents' }),
@@ -125,11 +125,11 @@ export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Pr
         {large(tr('Portfolio'), <IconPortfolio />, ['projects', 'accounts'], () =>
           open({ kind: projectsViewPref.load() }),
         )}
-        {large(tr('Pickup'), <IconPickup />, ['schematic'], () => open({ kind: 'schematic' }))}
+        {large(tr('Pickup'), <IconPickup />, ['pickup'], () => open({ kind: 'pickup' }))}
       </div>
 
       <ProjectTree />
-      <LiveCopyIndicator onOpen={() => open({ kind: 'workspace-settings' })} />
+      <LiveCopyIndicator onOpen={() => open({ kind: 'vault-settings' })} />
     </aside>
   )
 }

@@ -1,5 +1,5 @@
 import { jsonPref, withDefaults } from './pref'
-import { getActiveWorkspaceId } from './workspaces'
+import { getActiveVaultId } from './vaults'
 
 /**
  * Settings about one vault kept on this computer, because they hold folders and
@@ -15,10 +15,10 @@ export function vaultPref<T extends object>(
 } {
   const of = (vaultId: string) =>
     jsonPref<T>(`twice.${name}.v1.${vaultId}`, (stored) => withDefaults(defaults, stored))
-  const load = (vaultId = getActiveWorkspaceId()) => of(vaultId).load()
+  const load = (vaultId = getActiveVaultId()) => of(vaultId).load()
   return {
     load,
-    save(patch, vaultId = getActiveWorkspaceId()) {
+    save(patch, vaultId = getActiveVaultId()) {
       const next = complete({ ...load(vaultId), ...patch }, vaultId)
       of(vaultId).save(next)
       return next

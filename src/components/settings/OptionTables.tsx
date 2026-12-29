@@ -2,7 +2,7 @@ import {
   optionLabel,
   type LabeledOption,
   type PriorityOption,
-} from '../../lib/workspaceEntityConfig'
+} from '../../lib/vaultEntityConfig'
 import type { ArtifactTagEdit } from '../../db/vaultConfig'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'

@@ -1,22 +1,22 @@
-/** Topics (table `temi`). */
+/** Topics (table `topics`). */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDates'
 import { formatLocalStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { intToPriority, priorityToInt } from '../lib/itemPriority'
-import { sortTemi } from '../lib/itemSort'
-import { isTemaComplete } from '../lib/itemStatus'
-import { parseTemaType } from '../lib/itemType'
+import { sortTopics } from '../lib/itemSort'
+import { isTopicComplete } from '../lib/itemStatus'
+import { parseTopicType } from '../lib/itemType'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments, stampDocumentFlags } from './documents'
 import { deleteAssignments } from './people'
 import { getProject } from './projects'
 import { deleteRelationsForItems } from './relations'
 import { allRows, nowIso, oneRow } from './rows'
-import type { Tema, TemaStage } from './types'
+import type { Topic, TopicStage } from './types'
 
-export function mapStage(v: SqlValue): TemaStage | null {
+export function mapStage(v: SqlValue): TopicStage | null {
   if (v == null || v === '') return null
   const s = String(v).trim()
   return s || null
@@ -27,7 +27,7 @@ export function mapDueDay(v: SqlValue): string | null {
   return normalizeCalendarDateTime(String(v))
 }
 
-export function mapTema(r: Record<string, SqlValue>): Tema {
+export function mapTopic(r: Record<string, SqlValue>): Topic {
   const created_at = String(r.created_at)
   const updated = r.updated_at == null || r.updated_at === '' ? created_at : String(r.updated_at)
   return {
@@ -36,7 +36,7 @@ export function mapTema(r: Record<string, SqlValue>): Tema {
     title: String(r.title),
     notes: String(r.notes ?? ''),
     stage: mapStage(r.stage),
-    tema_type: parseTemaType(r.tema_type),
+    topic_type: parseTopicType(r.topic_type),
     priority: intToPriority(Number(r.priority ?? 2)),
     start_date: mapDueDay(r.start_date),
     end_date: mapDueDay(r.end_date),
@@ -47,47 +47,47 @@ export function mapTema(r: Record<string, SqlValue>): Tema {
   }
 }
 
-export function getTema(id: string): Tema | null {
-  const row = oneRow(`SELECT * FROM temi WHERE id = :id`, { ':id': id })
-  return row ? mapTema(row) : null
+export function getTopic(id: string): Topic | null {
+  const row = oneRow(`SELECT * FROM topics WHERE id = :id`, { ':id': id })
+  return row ? mapTopic(row) : null
 }
 
-export function listTemiForProject(projectId: string): Tema[] {
-  return sortTemi(
+export function listTopicsForProject(projectId: string): Topic[] {
+  return sortTopics(
     allRows(
-      `SELECT * FROM temi WHERE project_id = :pid ORDER BY created_at DESC`,
+      `SELECT * FROM topics WHERE project_id = :pid ORDER BY created_at DESC`,
       { ':pid': projectId },
-    ).map(mapTema),
+    ).map(mapTopic),
   )
 }
 
-export function countTemaChildren(temaId: string): { items: number } {
+export function countTopicChildren(topicId: string): { items: number } {
   const items = Number(
-    allRows(`SELECT COUNT(*) AS n FROM items WHERE tema_id = :id`, {
-      ':id': temaId,
+    allRows(`SELECT COUNT(*) AS n FROM items WHERE topic_id = :id`, {
+      ':id': topicId,
     })[0]?.n ?? 0,
   )
   return { items }
 }
 
-export function createTema(
+export function createTopic(
   project_id: string,
   title: string,
   notes = '',
   due_at: string | null = null,
-): Tema {
+): Topic {
   const db = getDatabase()
   const id = uuid()
   const created_at = nowIso()
   db.run(
-    `INSERT INTO temi (id, project_id, title, notes, stage, priority, due_at, created_at, updated_at)
+    `INSERT INTO topics (id, project_id, title, notes, stage, priority, due_at, created_at, updated_at)
      VALUES (:id, :project_id, :title, :notes, :stage, :priority, :due_at, :created_at, :updated_at)`,
     {
       ':id': id,
       ':project_id': project_id,
       ':title': title.trim(),
       ':notes': notes,
-      ':stage': 'sviluppo',
+      ':stage': 'development',
       ':priority': priorityToInt(2),
       ':due_at': normalizeCalendarDateTime(due_at),
       ':created_at': created_at,
@@ -95,28 +95,28 @@ export function createTema(
     },
   )
   persistDatabase()
-  return getTema(id)!
+  return getTopic(id)!
 }
 
-export function updateTema(
+export function updateTopic(
   id: string,
   patch: Partial<
     Pick<
-      Tema,
+      Topic,
       | 'title'
       | 'notes'
       | 'stage'
-      | 'tema_type'
+      | 'topic_type'
       | 'due_at'
       | 'priority'
       | 'dashboard_hidden'
     >
   >,
-): Tema {
-  const current = getTema(id)
+): Topic {
+  const current = getTopic(id)
   if (!current) throw new Error(tr('Topic not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
-  if (next.tema_type === 'mixed') next.tema_type = null
+  if (next.topic_type === 'mixed') next.topic_type = null
   // Type inherit is create-only (createItem). Do not rewrite child item_type.
   // Start / end are auto (first track / all items Done) — ignore editor patches.
   next.start_date = current.start_date
@@ -124,13 +124,13 @@ export function updateTema(
   next.due_at = normalizeCalendarDateTime(next.due_at)
   const db = getDatabase()
   db.run(
-    `UPDATE temi SET title = :title, notes = :notes, stage = :stage, tema_type = :tema_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, dashboard_hidden = :dashboard_hidden, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE topics SET title = :title, notes = :notes, stage = :stage, topic_type = :topic_type, priority = :priority, start_date = :start_date, end_date = :end_date, due_at = :due_at, dashboard_hidden = :dashboard_hidden, updated_at = :updated_at WHERE id = :id`,
     {
       ':id': id,
       ':title': next.title,
       ':notes': next.notes,
       ':stage': next.stage,
-      ':tema_type': next.tema_type,
+      ':topic_type': next.topic_type,
       ':priority': priorityToInt(next.priority),
       ':start_date': next.start_date,
       ':end_date': next.end_date,
@@ -140,23 +140,23 @@ export function updateTema(
     },
   )
   if (patch.dashboard_hidden !== undefined) {
-    // The Tema switch covers every item in it; single items can still differ.
-    db.run(`UPDATE items SET dashboard_hidden = :dashboard_hidden WHERE tema_id = :id`, {
+    // The Topic switch covers every item in it; single items can still differ.
+    db.run(`UPDATE items SET dashboard_hidden = :dashboard_hidden WHERE topic_id = :id`, {
       ':dashboard_hidden': next.dashboard_hidden ? 1 : 0,
       ':id': id,
     })
   }
-  clampItemsDueToTema(id, next.due_at)
+  clampItemsDueToTopic(id, next.due_at)
   persistDatabase()
-  return getTema(id)!
+  return getTopic(id)!
 }
 
-function clampItemsDueToTema(temaId: string, temaDue: string | null): void {
-  const max = normalizeCalendarDateTime(temaDue)
+function clampItemsDueToTopic(topicId: string, topicDue: string | null): void {
+  const max = normalizeCalendarDateTime(topicDue)
   if (!max) return
   const db = getDatabase()
-  const rows = allRows(`SELECT id, due_at FROM items WHERE tema_id = :id`, {
-    ':id': temaId,
+  const rows = allRows(`SELECT id, due_at FROM items WHERE topic_id = :id`, {
+    ':id': topicId,
   })
   for (const row of rows) {
     const current = mapDueDay(row.due_at)
@@ -172,37 +172,37 @@ function clampItemsDueToTema(temaId: string, temaDue: string | null): void {
 
 /** Set by the app, to react when the last Item of a Topic is marked Done. */
 export const topicClosed = {
-  notify: (_temaId: string): void => {},
+  notify: (_topicId: string): void => {},
 }
 
-export function stampTemaEndIfComplete(temaId: string, stampAt: string): void {
-  const tema = getTema(temaId)
-  if (!tema || tema.end_date) return
-  const items = allRows(`SELECT status FROM items WHERE tema_id = :id`, {
-    ':id': temaId,
+export function stampTopicEndIfComplete(topicId: string, stampAt: string): void {
+  const topic = getTopic(topicId)
+  if (!topic || topic.end_date) return
+  const items = allRows(`SELECT status FROM items WHERE topic_id = :id`, {
+    ':id': topicId,
   }).map((r) => ({ status: String(r.status) }))
-  if (!isTemaComplete(items)) return
+  if (!isTopicComplete(items)) return
   const stamp = normalizeCalendarDateTime(stampAt) ?? formatLocalStamp()
   getDatabase().run(
-    `UPDATE temi SET end_date = :day, updated_at = :updated WHERE id = :id`,
+    `UPDATE topics SET end_date = :day, updated_at = :updated WHERE id = :id`,
     {
       ':day': stamp,
       ':updated': nowIso(),
-      ':id': temaId,
+      ':id': topicId,
     },
   )
-  topicClosed.notify(temaId)
+  topicClosed.notify(topicId)
 }
 
-/** Delete tema and its items (time entries cascade). */
-export function deleteTema(id: string): void {
-  if (!getTema(id)) throw new Error(tr('Topic not found'))
+/** Delete topic and its items (time entries cascade). */
+export function deleteTopic(id: string): void {
+  if (!getTopic(id)) throw new Error(tr('Topic not found'))
   const db = getDatabase()
-  const itemIds = allRows(`SELECT id FROM items WHERE tema_id = :id`, {
+  const itemIds = allRows(`SELECT id FROM items WHERE topic_id = :id`, {
     ':id': id,
   }).map((r) => String(r.id))
   db.run(
-    `DELETE FROM entity_links WHERE owner_kind = 'tema' AND owner_id = :id`,
+    `DELETE FROM entity_links WHERE owner_kind = 'topic' AND owner_id = :id`,
     { ':id': id },
   )
   for (const itemId of itemIds) {
@@ -212,45 +212,45 @@ export function deleteTema(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
-  deleteEntityDocuments('tema', [id])
+  deleteEntityDocuments('topic', [id])
   deleteEntityDocuments('item', itemIds)
-  deleteAssignments('tema', [id])
+  deleteAssignments('topic', [id])
   deleteAssignments('item', itemIds)
-  db.run(`DELETE FROM items WHERE tema_id = :id`, { ':id': id })
-  db.run(`DELETE FROM temi WHERE id = :id`, { ':id': id })
+  db.run(`DELETE FROM items WHERE topic_id = :id`, { ':id': id })
+  db.run(`DELETE FROM topics WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
-/** Move a tema (and its items) to another project. */
-export function moveTema(temaId: string, projectId: string): Tema {
-  const tema = getTema(temaId)
+/** Move a topic (and its items) to another project. */
+export function moveTopic(topicId: string, projectId: string): Topic {
+  const topic = getTopic(topicId)
   const project = getProject(projectId)
-  if (!tema) throw new Error(tr('Topic not found'))
+  if (!topic) throw new Error(tr('Topic not found'))
   if (!project) throw new Error(tr('Project not found'))
-  if (tema.project_id === projectId) return tema
-  stampDocumentFlags({ temaId })
+  if (topic.project_id === projectId) return topic
+  stampDocumentFlags({ topicId })
   const db = getDatabase()
-  db.run(`UPDATE temi SET project_id = :project_id, updated_at = :updated_at WHERE id = :id`, {
+  db.run(`UPDATE topics SET project_id = :project_id, updated_at = :updated_at WHERE id = :id`, {
     ':project_id': projectId,
     ':updated_at': nowIso(),
-    ':id': temaId,
+    ':id': topicId,
   })
   db.run(
-    `UPDATE items SET project_id = :project_id, updated_at = :updated_at WHERE tema_id = :tema_id`,
+    `UPDATE items SET project_id = :project_id, updated_at = :updated_at WHERE topic_id = :topic_id`,
     {
       ':project_id': projectId,
       ':updated_at': nowIso(),
-      ':tema_id': temaId,
+      ':topic_id': topicId,
     },
   )
   persistDatabase()
-  return getTema(temaId)!
+  return getTopic(topicId)!
 }
 
-export function getLatestTemaForProject(projectId: string): Tema | null {
+export function getLatestTopicForProject(projectId: string): Topic | null {
   const rows = allRows(
-    `SELECT * FROM temi WHERE project_id = :project_id ORDER BY created_at DESC LIMIT 1`,
+    `SELECT * FROM topics WHERE project_id = :project_id ORDER BY created_at DESC LIMIT 1`,
     { ':project_id': projectId },
   )
-  return rows[0] ? mapTema(rows[0]) : null
+  return rows[0] ? mapTopic(rows[0]) : null
 }

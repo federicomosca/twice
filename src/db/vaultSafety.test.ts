@@ -173,7 +173,7 @@ test('unsaved changes keep the vault open instead of switching', async () => {
   await client.openDatabase()
   failing.write = 'disk full'
   addAccount(client, 'unsaved')
-  await assert.rejects(client.switchDatabaseWorkspace('other'), /disk full/)
+  await assert.rejects(client.switchDatabaseVault('other'), /disk full/)
   assert.ok(hasAccount(client, 'unsaved'))
 })
 
@@ -182,7 +182,7 @@ test('switching to an unreadable vault keeps the current one open', async () => 
   disk.set('other', 'AAAA')
   const client = await launch()
   await client.openDatabase()
-  await assert.rejects(client.switchDatabaseWorkspace('other'), {
+  await assert.rejects(client.switchDatabaseVault('other'), {
     name: 'VaultUnreadableError',
   })
   addAccount(client, 'after')
@@ -255,25 +255,25 @@ test('turning encryption off leaves a readable vault with its data', async () =>
 
 test('each vault keeps its own data', async () => {
   await savedVault()
-  const { createWorkspace } = await import('../lib/workspaces.ts')
+  const { createVault } = await import('../lib/vaults.ts')
   const client = await launch()
   await client.openDatabase()
-  const other = createWorkspace('Other').id
-  await client.switchDatabaseWorkspace(other, { welcomeIfEmpty: false })
+  const other = createVault('Other').id
+  await client.switchDatabaseVault(other, { welcomeIfEmpty: false })
   assert.ok(!hasAccount(client, 'mine'))
   addAccount(client, 'theirs')
-  await client.switchDatabaseWorkspace('default')
+  await client.switchDatabaseVault('default')
   assert.ok(hasAccount(client, 'mine'))
   assert.ok(!hasAccount(client, 'theirs'))
-  await client.switchDatabaseWorkspace(other)
+  await client.switchDatabaseVault(other)
   assert.ok(hasAccount(client, 'theirs'))
 })
 
 test('a vault id is never the folder above', async () => {
-  const { workspaceFolderName } = await import('../lib/workspaces.ts')
-  assert.equal(workspaceFolderName('..'), '__')
-  assert.equal(workspaceFolderName('../a'), '.._a')
-  assert.equal(workspaceFolderName('3f2a-9c.1'), '3f2a-9c.1')
+  const { vaultFolderName } = await import('../lib/vaults.ts')
+  assert.equal(vaultFolderName('..'), '__')
+  assert.equal(vaultFolderName('../a'), '.._a')
+  assert.equal(vaultFolderName('3f2a-9c.1'), '3f2a-9c.1')
 })
 
 test('the vault is only in its file: older copies go after the save', async () => {
@@ -367,7 +367,7 @@ test('opening a vault changes no account and no project', async () => {
   const db = client.getDatabase()
   db.run(`UPDATE accounts SET color = '#3d6ea8'`)
   db.run(`INSERT INTO accounts (id, name, color, created_at) VALUES ('b', 'Imported', '#3d6ea8', '2026-01-01')`)
-  db.run(`INSERT INTO projects (id, account_id, name, created_at) VALUES ('prj-iso', 'b', 'SAL', '2026-01-01')`)
+  db.run(`INSERT INTO projects (id, account_id, name, created_at) VALUES ('prj-iso', 'b', 'Progress', '2026-01-01')`)
   client.persistDatabase()
   const state = (c: Client) =>
     c.getDatabase().exec('SELECT * FROM accounts; SELECT * FROM projects')

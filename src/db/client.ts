@@ -10,13 +10,13 @@ import initSqlJs, {
 } from 'sql.js'
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import {
-  DEFAULT_WORKSPACE_ID,
+  DEFAULT_VAULT_ID,
   browserVaultKeys,
-  getActiveWorkspaceId,
-  loadWorkspaceRegistry,
+  getActiveVaultId,
+  loadVaultRegistry,
   removeBrowserVault,
   vaultStorageKey,
-} from '../lib/workspaces'
+} from '../lib/vaults'
 import {
   PBKDF2_ITERATIONS,
   clearSessionKey,
@@ -51,11 +51,11 @@ import { tr } from '../lib/i18n/tr'
 import { fromBase64, toBase64 } from '../lib/base64'
 
 /**
- * Active vault localStorage key (workspace-scoped).
- * Legacy single-key `twice.sqlite.v5` is still read once for the default workspace.
+ * Active vault localStorage key (vault-scoped).
+ * Legacy single-key `twice.sqlite.v5` is still read once for the default vault.
  */
-export function getStorageKey(workspaceId = getActiveWorkspaceId()): string {
-  return vaultStorageKey(workspaceId)
+export function getStorageKey(vaultId = getActiveVaultId()): string {
+  return vaultStorageKey(vaultId)
 }
 
 
@@ -65,7 +65,7 @@ let activeVaultId: string | null = null
 /** Serializes the writes (incl. async AES-GCM). */
 let persistChain: Promise<void> = Promise.resolve()
 /** Encrypted dump waiting for password before openDatabase can finish. */
-let pendingLockedDump: { workspaceId: string; ciphertext: string } | null =
+let pendingLockedDump: { vaultId: string; ciphertext: string } | null =
   null
 
 /** Why the last save failed; null when the latest changes are on disk. */
@@ -93,11 +93,11 @@ export function getOpenVaultId(): string | null {
   return db ? activeVaultId : null
 }
 
-const vaultSavedListeners = new Set<(workspaceId: string) => void>()
+const vaultSavedListeners = new Set<(vaultId: string) => void>()
 
 /** Called after each save that reached the disk. */
 export function subscribeVaultSaved(
-  listener: (workspaceId: string) => void,
+  listener: (vaultId: string) => void,
 ): () => void {
   vaultSavedListeners.add(listener)
   return () => vaultSavedListeners.delete(listener)
@@ -108,18 +108,18 @@ export function subscribeVaultSaved(
 export type OpenDatabaseResult = {
   /** First launch: no vault saved yet. Nothing is saved until the user starts. */
   firstLaunch: boolean
-  workspaceId: string
+  vaultId: string
   /** Vault is encrypted and no session key — show unlock UI. */
   locked?: boolean
 }
 
 export type OpenDatabaseOptions = {
-  /** Open this workspace (defaults to registry active id). */
-  workspaceId?: string
+  /** Open this vault (defaults to registry active id). */
+  vaultId?: string
   /**
    * When no dump exists: wait for `startFirstVault` or an import before saving
    * (true), or save an empty vault right away (false).
-   * Default: wait only for the default workspace.
+   * Default: wait only for the default vault.
    */
   welcomeIfEmpty?: boolean
 }
@@ -153,10 +153,10 @@ function openDump(
  * The saved vault, or null. On desktop it is a file; the browser storage is read
  * only when there is no file yet, for vaults of versions that kept them there.
  */
-async function loadVaultDump(workspaceId: string): Promise<string | null> {
-  const file = isDesktopApp() ? await loadDesktopDbDump(workspaceId) : null
+async function loadVaultDump(vaultId: string): Promise<string | null> {
+  const file = isDesktopApp() ? await loadDesktopDbDump(vaultId) : null
   if (file) return file
-  for (const key of browserVaultKeys(workspaceId)) {
+  for (const key of browserVaultKeys(vaultId)) {
     const saved = localStorage.getItem(key)
     if (saved) return saved
   }
@@ -164,14 +164,14 @@ async function loadVaultDump(workspaceId: string): Promise<string | null> {
 }
 
 function ensureCryptoMetaFromDump(
-  workspaceId: string,
+  vaultId: string,
   saved: string,
 ): VaultCryptoMeta | null {
-  const existing = loadVaultCryptoMeta(workspaceId)
+  const existing = loadVaultCryptoMeta(vaultId)
   if (existing) return existing
   try {
     const meta = metaFromEncryptedBlob(parseEncryptedVaultBlob(saved))
-    saveVaultCryptoMeta(workspaceId, meta)
+    saveVaultCryptoMeta(vaultId, meta)
     return meta
   } catch {
     return null
@@ -179,51 +179,51 @@ function ensureCryptoMetaFromDump(
 }
 
 async function resolveDumpToPlaintext(
-  workspaceId: string,
+  vaultId: string,
   saved: string,
 ): Promise<{ plain: string | null; locked: boolean }> {
   if (!looksLikeEncryptedVault(saved)) {
     return { plain: saved, locked: false }
   }
 
-  ensureCryptoMetaFromDump(workspaceId, saved)
+  ensureCryptoMetaFromDump(vaultId, saved)
 
-  const session = getSessionKey(workspaceId)
+  const session = getSessionKey(vaultId)
   if (session) {
     try {
       const plain = await decryptEncryptedDump(saved, session)
       return { plain, locked: false }
     } catch {
-      clearSessionKey(workspaceId)
+      clearSessionKey(vaultId)
     }
   }
 
-  pendingLockedDump = { workspaceId, ciphertext: saved }
+  pendingLockedDump = { vaultId, ciphertext: saved }
   return { plain: null, locked: true }
 }
 
 /** Open a saved vault; one from an older version is first set aside as it was. */
 function openSavedVault(
   sql: SqlJsStatic,
-  workspaceId: string,
+  vaultId: string,
   saved: string,
   plain: string,
 ): Database {
   return openDump(sql, plain, () => {
     if (!isDesktopApp()) return
-    const prefix = `${getStorageKey(workspaceId)}-`
+    const prefix = `${getStorageKey(vaultId)}-`
     const stamp = new Date().toISOString().slice(0, 19).replace('T', '-').replaceAll(':', '')
     const extension = looksLikeEncryptedVault(saved) ? 'twiceenc.json' : 'b64'
     // Before the first save of the new version. A failure is in the log.
     persistChain = persistChain
       .then(() =>
         saveBackupFile({
-          workspaceId,
+          vaultId,
           filename: `${prefix}${stamp}.${extension}`,
           content: saved,
           folder: '',
           prefix,
-          keep: autoBackupPref.load(workspaceId).keep,
+          keep: autoBackupPref.load(vaultId).keep,
         }),
       )
       .then(() => {}, () => {})
@@ -236,10 +236,10 @@ let firstLaunch = false
 export async function openDatabase(
   options: OpenDatabaseOptions = {},
 ): Promise<OpenDatabaseResult> {
-  loadWorkspaceRegistry()
-  const workspaceId = options.workspaceId ?? getActiveWorkspaceId()
-  if (db && activeVaultId === workspaceId) {
-    return { firstLaunch, workspaceId }
+  loadVaultRegistry()
+  const vaultId = options.vaultId ?? getActiveVaultId()
+  if (db && activeVaultId === vaultId) {
+    return { firstLaunch, vaultId }
   }
   if (db) {
     await flushPersist()
@@ -251,30 +251,30 @@ export async function openDatabase(
 
   // Desktop: prefer AppData file (survives updates). Browser: localStorage.
   // These are separate stores — Vite browser data does NOT auto-move into Tauri.
-  const saved = await loadVaultDump(workspaceId)
+  const saved = await loadVaultDump(vaultId)
   const welcomeIfEmpty =
-    options.welcomeIfEmpty ?? workspaceId === DEFAULT_WORKSPACE_ID
+    options.welcomeIfEmpty ?? vaultId === DEFAULT_VAULT_ID
 
   firstLaunch = false
 
   if (saved) {
-    const { plain, locked } = await resolveDumpToPlaintext(workspaceId, saved)
+    const { plain, locked } = await resolveDumpToPlaintext(vaultId, saved)
     if (locked || plain == null) {
-      activeVaultId = workspaceId
-      return { firstLaunch, workspaceId, locked: true }
+      activeVaultId = vaultId
+      return { firstLaunch, vaultId, locked: true }
     }
-    db = openSavedVault(SQL, workspaceId, saved, plain)
-    activeVaultId = workspaceId
+    db = openSavedVault(SQL, vaultId, saved, plain)
+    activeVaultId = vaultId
     persistDatabase()
   } else {
     db = new SQL.Database()
-    activeVaultId = workspaceId
+    activeVaultId = vaultId
     createTables(db)
     if (welcomeIfEmpty) firstLaunch = true
     else persistDatabase()
   }
 
-  return { firstLaunch, workspaceId }
+  return { firstLaunch, vaultId }
 }
 
 /** First launch: save the new vault, empty or with the fictional sample data. */
@@ -298,13 +298,13 @@ function closeDatabaseInMemory(): void {
 }
 
 /**
- * Persist current vault, then open another workspace vault.
- * New workspaces use an empty schema (no demo seed).
+ * Persist current vault, then open another vault.
+ * New vaults use an empty schema (no demo seed).
  * Throws, keeping the current vault open, when the current vault cannot be
  * saved (its changes only exist in memory) or the other one cannot be opened.
  */
-export async function switchDatabaseWorkspace(
-  workspaceId: string,
+export async function switchDatabaseVault(
+  vaultId: string,
   options: { welcomeIfEmpty?: boolean } = {},
 ): Promise<OpenDatabaseResult> {
   if (db) {
@@ -319,7 +319,7 @@ export async function switchDatabaseWorkspace(
   activeVaultId = null
   try {
     const result = await openDatabase({
-      workspaceId,
+      vaultId,
       welcomeIfEmpty: options.welcomeIfEmpty ?? false,
     })
     previous.db?.close()
@@ -332,37 +332,37 @@ export async function switchDatabaseWorkspace(
 }
 
 /**
- * Remove local vault storage for a workspace (browser + desktop).
+ * Remove the local storage of a vault (browser + desktop).
  * Also clears encryption meta + session key (no recovery without password).
  * Caller must not leave this vault open — switch away first if active.
  */
-export async function wipeWorkspaceVault(workspaceId: string): Promise<void> {
-  if (activeVaultId === workspaceId) {
-    throw new Error(tr('Cannot wipe the open workspace vault; switch away first'))
+export async function wipeVault(vaultId: string): Promise<void> {
+  if (activeVaultId === vaultId) {
+    throw new Error(tr('Cannot wipe the open vault; switch away first'))
   }
   await flushPersist()
-  removeBrowserVault(workspaceId)
-  clearSessionKey(workspaceId)
-  clearVaultCryptoMeta(workspaceId)
+  removeBrowserVault(vaultId)
+  clearSessionKey(vaultId)
+  clearVaultCryptoMeta(vaultId)
   if (isDesktopApp()) {
-    await deleteDesktopVault(workspaceId)
+    await deleteDesktopVault(vaultId)
   }
 }
 
-/** True when the workspace vault has at-rest encryption enabled. */
-export function isWorkspaceEncrypted(workspaceId: string): boolean {
-  return isVaultEncryptionEnabled(workspaceId)
+/** True when the vault has at-rest encryption enabled. */
+export function isVaultEncrypted(vaultId: string): boolean {
+  return isVaultEncryptionEnabled(vaultId)
 }
 
 /**
- * Verify encryption password for a workspace (delete gate).
+ * Verify encryption password for a vault (delete gate).
  * Returns false on wrong password; throws if the vault is not encrypted.
  */
-export async function verifyWorkspacePassword(
-  workspaceId: string,
+export async function verifyVaultPassword(
+  vaultId: string,
   password: string,
 ): Promise<boolean> {
-  const meta = loadVaultCryptoMeta(workspaceId)
+  const meta = loadVaultCryptoMeta(vaultId)
   if (!meta) throw new Error(tr('Vault is not encrypted'))
   const key = await unlockWithPassword(password, meta)
   return key != null
@@ -373,15 +373,15 @@ export async function verifyWorkspacePassword(
  * memory. Nothing is migrated or written back.
  */
 export async function readVaultRow(
-  workspaceId: string,
+  vaultId: string,
   sql: string,
   password?: string,
 ): Promise<Record<string, SqlValue> | null> {
-  const saved = await loadVaultDump(workspaceId)
+  const saved = await loadVaultDump(vaultId)
   if (!saved) throw new Error(tr('That vault has not been saved yet'))
   let plain = saved
   if (looksLikeEncryptedVault(saved)) {
-    let key = getSessionKey(workspaceId)
+    let key = getSessionKey(vaultId)
     if (!key) {
       if (!password) throw new Error(tr('Password required'))
       const meta = metaFromEncryptedBlob(parseEncryptedVaultBlob(saved))
@@ -410,29 +410,29 @@ export function getDatabase(): Database {
 /* ---------- Save ---------- */
 
 async function writeVaultDump(
-  workspaceId: string,
+  vaultId: string,
   payload: string,
 ): Promise<void> {
   if (isDesktopApp()) {
-    await saveDesktopDbDump(payload, workspaceId)
+    await saveDesktopDbDump(payload, vaultId)
     // Older versions kept a second copy here, readable even for a vault that
     // was encrypted later.
-    removeBrowserVault(workspaceId)
+    removeBrowserVault(vaultId)
   } else {
-    localStorage.setItem(vaultStorageKey(workspaceId), payload)
+    localStorage.setItem(vaultStorageKey(vaultId), payload)
   }
 }
 
 /** Queue one write and record whether it reached the disk. */
 function queuePersist(
-  workspaceId: string,
+  vaultId: string,
   buildPayload: () => string | Promise<string>,
 ): void {
   persistChain = persistChain
-    .then(async () => writeVaultDump(workspaceId, await buildPayload()))
+    .then(async () => writeVaultDump(vaultId, await buildPayload()))
     .then(() => {
       setPersistError(null)
-      for (const listener of vaultSavedListeners) listener(workspaceId)
+      for (const listener of vaultSavedListeners) listener(vaultId)
     })
     .catch((err) => {
       console.error('TWICE: vault persist failed', err)
@@ -459,7 +459,7 @@ function saveNow(): void {
   clearTimeout(saveTimer)
   saveTimer = undefined
   if (!db) return
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  const vaultId = activeVaultId ?? getActiveVaultId()
   let plain: string
   try {
     plain = exportDatabaseBase64()
@@ -467,10 +467,10 @@ function saveNow(): void {
     setPersistError(errorDetail(err))
     return
   }
-  const key = getSessionKey(workspaceId)
-  const meta = loadVaultCryptoMeta(workspaceId)
+  const key = getSessionKey(vaultId)
+  const meta = loadVaultCryptoMeta(vaultId)
 
-  queuePersist(workspaceId, () =>
+  queuePersist(vaultId, () =>
     key && meta ? encryptPlainDump(plain, key, meta) : plain,
   )
 }
@@ -496,11 +496,11 @@ export async function exportVaultFileContent(): Promise<{
   content: string
 }> {
   if (!db) throw new Error(tr('Database not initialized'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  const vaultId = activeVaultId ?? getActiveVaultId()
   const stamp = new Date().toISOString().slice(0, 10)
   const plain = exportDatabaseBase64()
-  const key = getSessionKey(workspaceId)
-  const meta = loadVaultCryptoMeta(workspaceId)
+  const key = getSessionKey(vaultId)
+  const meta = loadVaultCryptoMeta(vaultId)
   if (key && meta) {
     const content = await encryptPlainDump(plain, key, meta)
     return {
@@ -517,11 +517,11 @@ export async function exportVaultFileContent(): Promise<{
 /* ---------- Encryption ---------- */
 
 export function isActiveVaultEncrypted(): boolean {
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  return isVaultEncryptionEnabled(workspaceId)
+  const vaultId = activeVaultId ?? getActiveVaultId()
+  return isVaultEncryptionEnabled(vaultId)
 }
 
-/** Unlock a locked vault with the password (launch / workspace switch). */
+/** Unlock a locked vault with the password (launch / vault switch). */
 export async function unlockVaultWithPassword(
   password: string,
 ): Promise<OpenDatabaseResult> {
@@ -534,12 +534,12 @@ export async function unlockVaultWithPassword(
   )
   const key = await unlockWithPassword(password, meta)
   if (!key) throw new Error(tr('Wrong password'))
-  saveVaultCryptoMeta(pending.workspaceId, meta)
-  setSessionKey(pending.workspaceId, key)
+  saveVaultCryptoMeta(pending.vaultId, meta)
+  setSessionKey(pending.vaultId, key)
   const plain = await decryptEncryptedDump(pending.ciphertext, key)
 
   if (!SQL) SQL = await initSqlJs({ locateFile: () => wasmUrl })
-  const opened = openSavedVault(SQL, pending.workspaceId, pending.ciphertext, plain)
+  const opened = openSavedVault(SQL, pending.vaultId, pending.ciphertext, plain)
   pendingLockedDump = null
   if (db) {
     try {
@@ -548,7 +548,7 @@ export async function unlockVaultWithPassword(
       /* ignore */
     }
   }
-  activeVaultId = pending.workspaceId
+  activeVaultId = pending.vaultId
   db = opened
   persistDatabase()
   if (meta.iterations < PBKDF2_ITERATIONS) {
@@ -558,20 +558,20 @@ export async function unlockVaultWithPassword(
   }
   return {
     firstLaunch: false,
-    workspaceId: pending.workspaceId,
+    vaultId: pending.vaultId,
     locked: false,
   }
 }
 
 type VaultCrypto = { meta: VaultCryptoMeta; key: CryptoKey }
 
-function setVaultCrypto(workspaceId: string, next: VaultCrypto | null): void {
+function setVaultCrypto(vaultId: string, next: VaultCrypto | null): void {
   if (next) {
-    saveVaultCryptoMeta(workspaceId, next.meta)
-    setSessionKey(workspaceId, next.key)
+    saveVaultCryptoMeta(vaultId, next.meta)
+    setSessionKey(vaultId, next.key)
   } else {
-    clearVaultCryptoMeta(workspaceId)
-    clearSessionKey(workspaceId)
+    clearVaultCryptoMeta(vaultId)
+    clearSessionKey(vaultId)
   }
 }
 
@@ -580,15 +580,15 @@ function setVaultCrypto(workspaceId: string, next: VaultCrypto | null): void {
  * the file and the key stay as they were, and it throws the reason.
  */
 async function saveWithCrypto(next: VaultCrypto | null): Promise<void> {
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  const meta = loadVaultCryptoMeta(workspaceId)
-  const key = getSessionKey(workspaceId)
-  setVaultCrypto(workspaceId, next)
+  const vaultId = activeVaultId ?? getActiveVaultId()
+  const meta = loadVaultCryptoMeta(vaultId)
+  const key = getSessionKey(vaultId)
+  setVaultCrypto(vaultId, next)
   persistDatabase()
   await flushPersist()
   if (!persistError) return
   const reason = persistError
-  setVaultCrypto(workspaceId, meta && key ? { meta, key } : null)
+  setVaultCrypto(vaultId, meta && key ? { meta, key } : null)
   persistDatabase()
   await flushPersist()
   throw new Error(reason)
@@ -597,8 +597,8 @@ async function saveWithCrypto(next: VaultCrypto | null): Promise<void> {
 /** Throws unless `password` opens the open vault. */
 async function checkVaultPassword(password: string): Promise<void> {
   if (!db) throw new Error(tr('Database not initialized'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  if (!(await verifyWorkspacePassword(workspaceId, password))) {
+  const vaultId = activeVaultId ?? getActiveVaultId()
+  if (!(await verifyVaultPassword(vaultId, password))) {
     throw new Error(tr('Wrong password'))
   }
 }
@@ -635,14 +635,14 @@ export async function disableVaultEncryption(password: string): Promise<void> {
 
 /**
  * Replace vault from Import text. Encrypted blobs require a password.
- * After a successful encrypted import, the workspace stays encrypted.
+ * After a successful encrypted import, the vault stays encrypted.
  */
 export async function loadDatabaseFromImportText(
   text: string,
   password?: string,
 ): Promise<{ encrypted: boolean }> {
   if (!SQL) throw new Error(tr('sql.js not loaded'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  const vaultId = activeVaultId ?? getActiveVaultId()
   const trimmed = text.trim()
 
   if (looksLikeEncryptedVault(trimmed)) {
@@ -654,16 +654,16 @@ export async function loadDatabaseFromImportText(
     const opened = openDump(SQL, plaintextB64)
     if (db) db.close()
     db = opened
-    saveVaultCryptoMeta(workspaceId, meta)
-    setSessionKey(workspaceId, key)
+    saveVaultCryptoMeta(vaultId, meta)
+    setSessionKey(vaultId, key)
     persistDatabase()
     await flushPersist()
     return { encrypted: true }
   }
 
   loadDatabaseFromBase64(trimmed)
-  // If this workspace was encrypted, keep encrypting new plaintext import.
-  if (isVaultEncryptionEnabled(workspaceId) && getSessionKey(workspaceId)) {
+  // If this vault was encrypted, keep encrypting new plaintext import.
+  if (isVaultEncryptionEnabled(vaultId) && getSessionKey(vaultId)) {
     persistDatabase()
     await flushPersist()
   }

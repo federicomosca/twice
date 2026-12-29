@@ -62,7 +62,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
   return (
     <>
       {GROUPS.map((group) => (
-        <div key={group.id} className="settings-block workspaces-settings-card">
+        <div key={group.id} className="settings-block vaults-settings-card">
           <h2>{tr(group.title)}</h2>
           <ul className="shortcut-rows">
             {SHORTCUT_ACTIONS.filter((a) => a.group === group.id).map((a) => (

@@ -2,18 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
 import { IconSidebarToggle } from '../components/common/KindIcons'
 import { LiveCopyErrorBanner } from '../components/sidebar/LiveCopyIndicator'
-import { ManualAddDialog } from '../components/knowledge/ManualAddDialog'
+import { KnowledgeAddDialog } from '../components/knowledge/KnowledgeAddDialog'
 import { QuickSwitcher } from '../components/dialogs/QuickSwitcher'
 import { SaveErrorBanner } from '../components/shell/SaveErrorBanner'
 import { ShellTimer } from '../components/sidebar/ShellTimer'
 import { Sidebar } from '../components/sidebar/Sidebar'
 import { VaultLock } from '../components/shell/VaultLock'
 import { WhatsNewView } from '../components/overview/WhatsNewView'
-import { shouldAskForManual } from '../db/manual'
+import { shouldAskForKnowledge } from '../db/knowledge'
 import { rollDailyNoteIfNeeded } from '../db/notes'
-import { getOrCreateTodaySal } from '../db/progress'
+import { getOrCreateTodayProgress } from '../db/progress'
 import { listTree, listUnassignedTreeProjects } from '../db/projects'
-import { getTema, topicClosed } from '../db/topics'
+import { getTopic, topicClosed } from '../db/topics'
 import type { NavSelection } from '../db/types'
 import { useNarrowWindow } from '../hooks/useNarrowWindow'
 import { usePref } from '../hooks/usePref'
@@ -73,13 +73,13 @@ export function Shell({ startPage, vault, update, flash }: Props) {
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [updateOpen, setUpdateOpen] = useState(false)
   /** The Topic whose piece of Knowledge is being asked for. */
-  const [manualAsk, setManualAsk] = useState<{ temaId: string; closing: boolean } | null>(null)
+  const [knowledgeAsk, setKnowledgeAsk] = useState<{ topicId: string; closing: boolean } | null>(null)
   useEffect(() => {
-    topicClosed.notify = (temaId) => {
-      if (shouldAskForManual(temaId)) setManualAsk({ temaId, closing: true })
+    topicClosed.notify = (topicId) => {
+      if (shouldAskForKnowledge(topicId)) setKnowledgeAsk({ topicId, closing: true })
     }
   }, [])
-  const manualTema = manualAsk && getTema(manualAsk.temaId)
+  const knowledgeTopic = knowledgeAsk && getTopic(knowledgeAsk.topicId)
 
   const app: AppContextValue = {
     page,
@@ -96,10 +96,10 @@ export function Shell({ startPage, vault, update, flash }: Props) {
       open({ kind: 'notes' })
       if (rolled) flash(tr('New day — Daily Note rolled over'))
     },
-    openTodaySal: () => {
-      const { sal, created, prefilled } = getOrCreateTodaySal()
+    openTodayProgress: () => {
+      const { report, created, prefilled } = getOrCreateTodayProgress()
       refresh()
-      open({ kind: 'sal', id: sal.id })
+      open({ kind: 'progress-report', id: report.id })
       flash(
         created
           ? prefilled
@@ -118,7 +118,7 @@ export function Shell({ startPage, vault, update, flash }: Props) {
     flash,
     create: setCreating,
     askDelete: setDeleting,
-    askForManual: (temaId) => setManualAsk({ temaId, closing: false }),
+    askForKnowledge: (topicId) => setKnowledgeAsk({ topicId, closing: false }),
   }
 
   useBackgroundWork(tick, refresh)
@@ -184,7 +184,7 @@ export function Shell({ startPage, vault, update, flash }: Props) {
           onSaved={() => flash(tr('Changes saved'))}
           onExport={() => void vault.exportFile()}
         />
-        <LiveCopyErrorBanner onOpen={() => open({ kind: 'workspace-settings' })} />
+        <LiveCopyErrorBanner onOpen={() => open({ kind: 'vault-settings' })} />
         <VaultLock onError={flash} />
 
         {updateOpen ? <UpdatePrompt update={update} onClose={() => setUpdateOpen(false)} /> : null}
@@ -209,12 +209,12 @@ export function Shell({ startPage, vault, update, flash }: Props) {
           <CreateRecordDialog record={creating} onClose={() => setCreating(null)} />
         ) : null}
         {switcherOpen ? <QuickSwitcher onClose={() => setSwitcherOpen(false)} /> : null}
-        {manualTema ? (
-          <ManualAddDialog
-            key={manualTema.id}
-            tema={manualTema}
-            closing={manualAsk.closing}
-            onClose={() => setManualAsk(null)}
+        {knowledgeTopic ? (
+          <KnowledgeAddDialog
+            key={knowledgeTopic.id}
+            topic={knowledgeTopic}
+            closing={knowledgeAsk.closing}
+            onClose={() => setKnowledgeAsk(null)}
             onAdded={refresh}
           />
         ) : null}

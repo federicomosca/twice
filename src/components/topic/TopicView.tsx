@@ -1,53 +1,53 @@
 import { useApp } from '../../app/AppContext'
 import { getAccount } from '../../db/accounts'
-import { manualPagesCiting } from '../../db/manual'
+import { knowledgePagesCiting } from '../../db/knowledge'
 import { getTreeProject } from '../../db/projects'
-import { sumTrackedMsForTema } from '../../db/timeAndActivity'
-import { deleteTema, updateTema } from '../../db/topics'
-import type { Tema } from '../../db/types'
-import { getProjectConfig, getWorkspaceEntityConfig } from '../../db/vaultConfig'
+import { sumTrackedMsForTopic } from '../../db/timeAndActivity'
+import { deleteTopic, updateTopic } from '../../db/topics'
+import type { Topic } from '../../db/types'
+import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
-import { isTemaListPriorityActive, temaStatusIconClass } from '../../lib/itemStatus'
+import { isTopicListPriorityActive, topicStatusIconClass } from '../../lib/itemStatus'
 import { CalendarDateFields } from '../fields/CalendarDateFields'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
-import { TemaTypeIcon } from '../common/ItemTypeTag'
-import { IconManual, IconTema } from '../common/KindIcons'
+import { TopicTypeIcon } from '../common/ItemTypeTag'
+import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { PriorityRow } from '../fields/PriorityRow'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
 import { DashboardToggle, TeamRows } from '../fields/TeamRows'
-import { TemaItems } from './TemaItems'
+import { TopicItems } from './TopicItems'
 import { TimeTracker } from '../time/TimeTracker'
 import { TitleInput } from '../common/TitleInput'
 import { TrackedTile } from '../time/TrackedTile'
 
 /** The page of a Topic. */
-export function TemaView({ tema }: { tema: Tema }) {
-  const { open, askForManual, askDelete, refresh } = useApp()
-  const onChange = (patch: Parameters<typeof updateTema>[1]) => {
-    updateTema(tema.id, patch)
+export function TopicView({ topic }: { topic: Topic }) {
+  const { open, askForKnowledge, askDelete, refresh } = useApp()
+  const onChange = (patch: Parameters<typeof updateTopic>[1]) => {
+    updateTopic(topic.id, patch)
     refresh()
   }
 
-  const project = getTreeProject(tema.project_id)!
+  const project = getTreeProject(topic.project_id)!
   const account = project.account_id ? getAccount(project.account_id) : null
-  const items = project.temi.find((t) => t.id === tema.id)?.items ?? []
+  const items = project.topics.find((t) => t.id === topic.id)?.items ?? []
   const config = getProjectConfig(project)
-  const vaultConfig = getWorkspaceEntityConfig()
-  const citedIn = manualPagesCiting(tema.id)
+  const vaultConfig = getVaultEntityConfig()
+  const citedIn = knowledgePagesCiting(topic.id)
 
   return (
-    <div className="pane tema-pane">
+    <div className="pane topic-pane">
       <header className="pane-header">
         <div>
           <PaneBackNav
             kind={tr('Topic')}
             help="topic"
-            kindIcon={<IconTema className={temaStatusIconClass(items)} />}
+            kindIcon={<IconTopic className={topicStatusIconClass(items)} />}
             fallback={{ kind: 'project', id: project.id }}
             crumbs={[
               ...(account
@@ -57,22 +57,22 @@ export function TemaView({ tema }: { tema: Tema }) {
             ]}
           />
           <TitleInput
-            value={tema.title}
+            value={topic.title}
             aria-label={tr('Topic title')}
             onChange={(title) => onChange({ title })}
           />
         </div>
         <div className="pane-actions">
           <DashboardToggle
-            hidden={Boolean(tema.dashboard_hidden)}
+            hidden={Boolean(topic.dashboard_hidden)}
             onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
           />
           <DeleteButton
             onClick={() =>
               askDelete({
-                title: tr('Delete topic “{0}”?', tema.title),
+                title: tr('Delete topic “{0}”?', topic.title),
                 message: tr('This permanently removes the topic and {0} inside it.', plural(items.length, 'Item', 'Items')),
-                run: () => deleteTema(tema.id),
+                run: () => deleteTopic(topic.id),
                 done: tr('Topic deleted'),
                 after: { kind: 'project', id: project.id },
               })
@@ -82,19 +82,19 @@ export function TemaView({ tema }: { tema: Tema }) {
       </header>
 
       <div className="tracked-row">
-        <TrackedTile ms={sumTrackedMsForTema(tema.id)} />
-        {vaultConfig.tema_due_dates ? (
-          <div className="tema-dates">
+        <TrackedTile ms={sumTrackedMsForTopic(topic.id)} />
+        {vaultConfig.topic_due_dates ? (
+          <div className="topic-dates">
             <CalendarDateFields
               show="dates"
-              startDate={tema.start_date}
-              endDate={tema.end_date}
-              dueAt={tema.due_at}
+              startDate={topic.start_date}
+              endDate={topic.end_date}
+              dueAt={topic.due_at}
               onDueChange={(due_at) => onChange({ due_at })}
             />
           </div>
         ) : null}
-        <div className="tema-manual">
+        <div className="topic-knowledge">
           {citedIn.length > 0 ? (
             <>
               <span>{tr('Described in Knowledge:')}</span>
@@ -102,20 +102,20 @@ export function TemaView({ tema }: { tema: Tema }) {
                 <button
                   key={page.id}
                   type="button"
-                  className="manual-open"
-                  onClick={() => open({ kind: 'manual', id: project.id, pageId: page.id })}
+                  className="knowledge-open"
+                  onClick={() => open({ kind: 'knowledge', id: project.id, pageId: page.id })}
                 >
-                  <IconManual className="kind-icon" />{page.title}
+                  <IconKnowledge className="kind-icon" />{page.title}
                 </button>
               ))}
             </>
           ) : (
             <button
               type="button"
-              className="manual-open add-knowledge"
-              onClick={() => askForManual(tema.id)}
+              className="knowledge-open add-knowledge"
+              onClick={() => askForKnowledge(topic.id)}
             >
-              <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
+              <IconKnowledge className="kind-icon" />{tr('Add to Knowledge')}</button>
           )}
         </div>
       </div>
@@ -125,55 +125,55 @@ export function TemaView({ tema }: { tema: Tema }) {
           <div className="props-head">
             <span>{tr('Properties')}</span>
           </div>
-          <PropRow name={tr('type')} label={tr('Type')} className="tema-type-row">
+          <PropRow name={tr('type')} label={tr('Type')} className="topic-type-row">
             <CustomOptionRadios
-              name={`tema-type-${tema.id}`}
-              value={tema.tema_type === 'mixed' ? null : tema.tema_type}
+              name={`topic-type-${topic.id}`}
+              value={topic.topic_type === 'mixed' ? null : topic.topic_type}
               options={config.item_types.filter((t) => t.id !== 'mixed')}
-              allowCustom={vaultConfig.tema_custom_type}
-              onChange={(tema_type) => onChange({ tema_type })}
-              iconFor={(id) => <TemaTypeIcon type={id} />}
+              allowCustom={vaultConfig.topic_custom_type}
+              onChange={(topic_type) => onChange({ topic_type })}
+              iconFor={(id) => <TopicTypeIcon type={id} />}
             />
           </PropRow>
-          <PropRow name={tr('stage')} label={tr('Stage')} className="tema-stage-row">
+          <PropRow name={tr('stage')} label={tr('Stage')} className="topic-stage-row">
             <CustomOptionRadios
-              name={`tema-stage-${tema.id}`}
-              value={tema.stage}
+              name={`topic-stage-${topic.id}`}
+              value={topic.stage}
               options={config.stages}
-              allowCustom={vaultConfig.tema_custom_stage}
+              allowCustom={vaultConfig.topic_custom_stage}
               onChange={(stage) => onChange({ stage })}
             />
           </PropRow>
-          <TeamRows kind="tema" owner={tema} />
-          {vaultConfig.tema_priority && isTemaListPriorityActive(items) ? (
+          <TeamRows kind="topic" owner={topic} />
+          {vaultConfig.topic_priority && isTopicListPriorityActive(items) ? (
             <PriorityRow
-              id={tema.id}
-              className="tema-priority-row"
+              id={topic.id}
+              className="topic-priority-row"
               options={config.priorities}
-              value={tema.priority}
+              value={topic.priority}
               onChange={(priority) => onChange({ priority })}
             />
           ) : null}
-          {vaultConfig.tema_due_dates ? (
+          {vaultConfig.topic_due_dates ? (
             <CalendarDateFields
               show="due"
-              startDate={tema.start_date}
-              endDate={tema.end_date}
-              dueAt={tema.due_at}
+              startDate={topic.start_date}
+              endDate={topic.end_date}
+              dueAt={topic.due_at}
               onDueChange={(due_at) => onChange({ due_at })}
             />
           ) : null}
         </section>
-        <TimeTracker subject={{ kind: 'tema', id: tema.id }} />
+        <TimeTracker subject={{ kind: 'topic', id: topic.id }} />
       </div>
 
-      <TemaItems tema={tema} items={items} statuses={config.statuses} />
+      <TopicItems topic={topic} items={items} statuses={config.statuses} />
       <NotesField
-        value={tema.notes}
+        value={topic.notes}
         label={tr('Topic notes')}
         onChange={(notes) => onChange({ notes })}
       />
-      <RecordFoot kind="tema" record={tema} />
+      <RecordFoot kind="topic" record={topic} />
     </div>
   )
 }

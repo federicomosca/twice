@@ -2,29 +2,29 @@ import { useState, type CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import type { Item, TreeAccount, TreeProject } from '../../db/types'
 import { updateItem } from '../../db/items'
-import { getWorkspaceEntityConfig } from '../../db/vaultConfig'
+import { getVaultEntityConfig } from '../../db/vaultConfig'
 import { acceptToStage, dragItemToStage, draggedItemId } from '../../lib/dnd'
 import {
   topicItemsToGo,
   visiblePipelineColumns,
   type PipelineColumn,
 } from '../../lib/pipelineColumns'
-import { optionLabel } from '../../lib/workspaceEntityConfig'
-import { IconItem, IconTema } from '../common/KindIcons'
+import { optionLabel } from '../../lib/vaultEntityConfig'
+import { IconItem, IconTopic } from '../common/KindIcons'
 import { projectItems, treeProjects } from '../../lib/tree'
 import { tr } from '../../lib/i18n/tr'
 import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
 
 /** Where a promoted component goes next (custom stages are changed by hand). */
-const NEXT_STAGE: Record<string, 'collaudo' | 'produzione'> = {
-  sviluppo: 'collaudo',
-  collaudo: 'produzione',
+const NEXT_STAGE: Record<string, 'testing' | 'production'> = {
+  development: 'testing',
+  testing: 'production',
 }
 
 type Group = {
   key: string
-  temaId: string | null
+  topicId: string | null
   title: string
   context: string
   /** Items still keeping the Topic open (0 for Quick Items). */
@@ -33,14 +33,14 @@ type Group = {
 }
 
 function columnOf(item: Item): PipelineColumn {
-  if (!item.stage || item.stage === 'sviluppo') return 'sviluppo'
-  if (item.stage === 'collaudo') return 'collaudo'
-  if (item.stage === 'produzione') return 'produzione'
+  if (!item.stage || item.stage === 'development') return 'development'
+  if (item.stage === 'testing') return 'testing'
+  if (item.stage === 'production') return 'production'
   return 'custom'
 }
 
 /**
- * Done + flagged items grouped by Tema. Those in production stay until their
+ * Done + flagged items grouped by Topic. Those in production stay until their
  * Topic is closed; a Quick Item has no Topic and leaves at once.
  */
 function collect(
@@ -48,24 +48,24 @@ function collect(
   unassigned: TreeProject[],
 ): Record<PipelineColumn, Group[]> {
   const columns: Record<PipelineColumn, Group[]> = {
-    sviluppo: [],
-    collaudo: [],
-    produzione: [],
+    development: [],
+    testing: [],
+    production: [],
     custom: [],
   }
 
   const add = (
     col: PipelineColumn,
-    temaId: string | null,
+    topicId: string | null,
     title: string,
     context: string,
     item: Item,
     toGo: number,
   ) => {
-    const key = `${temaId ?? `loose:${item.project_id}`}`
+    const key = `${topicId ?? `loose:${item.project_id}`}`
     let group = columns[col].find((g) => g.key === key)
     if (!group) {
-      group = { key, temaId, title, context, toGo, items: [] }
+      group = { key, topicId, title, context, toGo, items: [] }
       columns[col].push(group)
     }
     group.items.push(item)
@@ -73,13 +73,13 @@ function collect(
 
   for (const { project, account } of treeProjects(tree, unassigned)) {
     const context = account ? `${account.name} · ${project.name}` : project.name
-    for (const { item, tema } of projectItems(project)) {
+    for (const { item, topic } of projectItems(project)) {
       if (item.status !== 'done' || !item.to_release) continue
-      const toGo = tema ? topicItemsToGo(tema.items) : 0
+      const toGo = topic ? topicItemsToGo(topic.items) : 0
       // Closed (or no Topic): nothing left to wait for.
-      if (item.stage === 'produzione' && toGo === 0) continue
-      const title = tema?.title ?? tr('Quick Items')
-      add(columnOf(item), tema?.id ?? null, title, context, item, toGo)
+      if (item.stage === 'production' && toGo === 0) continue
+      const title = topic?.title ?? tr('Quick Items')
+      add(columnOf(item), topic?.id ?? null, title, context, item, toGo)
     }
   }
   return columns
@@ -88,7 +88,7 @@ function collect(
 export function PipelineView() {
   const { tree, unassignedProjects, open, refresh } = useApp()
   const { stages, item_custom_stage: customStageAllowed } =
-    getWorkspaceEntityConfig()
+    getVaultEntityConfig()
   const stageLabel = (stage: string) => {
     const opt = stages.find((s) => s.id === stage)
     return opt ? optionLabel(opt, stage) : stage
@@ -103,14 +103,14 @@ export function PipelineView() {
   const [dropCol, setDropCol] = useState<PipelineColumn | null>(null)
 
   const dropOn = (itemId: string, stage: PipelineColumn) => {
-    if (stage !== 'collaudo' && stage !== 'produzione') return
+    if (stage !== 'testing' && stage !== 'production') return
     // Status stays Done: only the stage moves.
     updateItem(itemId, { stage })
     refresh()
   }
 
   const promote = (item: Item) => {
-    const next = NEXT_STAGE[item.stage ?? 'sviluppo']
+    const next = NEXT_STAGE[item.stage ?? 'development']
     if (!next) return
     // Status stays Done: only the stage moves.
     updateItem(item.id, { stage: next })
@@ -168,29 +168,29 @@ export function PipelineView() {
               ) : null}
               <ul>
                 {groups.map((group) => (
-                  <li key={`${col}:${group.key}`} className="pipeline-tema-group">
-                    <div className="pipeline-tema-title">
-                      <span className="pipeline-tema-name">
-                        {group.temaId ? (
+                  <li key={`${col}:${group.key}`} className="pipeline-topic-group">
+                    <div className="pipeline-topic-title">
+                      <span className="pipeline-topic-name">
+                        {group.topicId ? (
                           <button
                             type="button"
                             className="linkish"
-                            onClick={() => open({ kind: 'tema', id: group.temaId! })}
+                            onClick={() => open({ kind: 'topic', id: group.topicId! })}
                           >
-                            <IconTema className="kind-icon" /> {group.title}
+                            <IconTopic className="kind-icon" /> {group.title}
                           </button>
                         ) : (
                           <span>{group.title}</span>
                         )}
                       </span>
-                      {col === 'produzione' ? (
+                      {col === 'production' ? (
                         <span className="pipeline-to-go">{tr('{0} to go', group.toGo)}</span>
                       ) : null}
                       <span className="muted small"> {group.context}</span>
                     </div>
                     <ul className="pipeline-comp-list">
                       {group.items.map((item) => {
-                        const next = NEXT_STAGE[item.stage ?? 'sviluppo']
+                        const next = NEXT_STAGE[item.stage ?? 'development']
                         return (
                           <li
                             key={item.id}

@@ -4,7 +4,7 @@ import { getOpenVaultId } from '../../db/client'
 import { getItem } from '../../db/items'
 import { getProject } from '../../db/projects'
 import { lastWorkedItemId, type TimeSubject } from '../../db/timeAndActivity'
-import { getTema } from '../../db/topics'
+import { getTopic } from '../../db/topics'
 import type { Item } from '../../db/types'
 import { useTimer } from '../../hooks/useTimer'
 import { formatElapsedLong } from '../../lib/duration'
@@ -25,15 +25,15 @@ import { ShellTimerDialogs, type TimerQuestion } from './ShellTimerDialogs'
 
 /** What the timer is on: its name, and where it is. */
 function describe({ kind, id }: TimeSubject): { title: string; context: string } {
-  if (kind === 'tema') {
-    const tema = getTema(id)
-    const project = tema && getProject(tema.project_id)
-    return { title: tema?.title.trim() || tr('Topic'), context: project?.name ?? '' }
+  if (kind === 'topic') {
+    const topic = getTopic(id)
+    const project = topic && getProject(topic.project_id)
+    return { title: topic?.title.trim() || tr('Topic'), context: project?.name ?? '' }
   }
   const item = getItem(id)
   if (!item) return { title: tr('Item'), context: '' }
-  const tema = item.tema_id ? getTema(item.tema_id) : null
-  const place = [getProject(item.project_id)?.name, tema?.title ?? tr('Quick Items')]
+  const topic = item.topic_id ? getTopic(item.topic_id) : null
+  const place = [getProject(item.project_id)?.name, topic?.title ?? tr('Quick Items')]
   return { title: item.title.trim() || tr('Item'), context: place.filter(Boolean).join(' › ') }
 }
 

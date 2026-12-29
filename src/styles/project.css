@@ -68,17 +68,17 @@
   gap: 1.1rem;
 }
 
-.moc-tema-row {
+.moc-topic-row {
   display: flex;
   align-items: stretch;
   gap: 0.2rem;
   width: 100%;
 }
 
-.moc-tema-row .twisty {
+.moc-topic-row .twisty {
   flex: 0 0 auto;
   align-self: center;
-  /* Match “Temi” heading contrast on dark/light panes */
+  /* Match “Topics” heading contrast on dark/light panes */
   color: var(--ink);
   opacity: 1;
   min-width: 1.85rem;
@@ -90,7 +90,7 @@
   justify-content: center;
 }
 
-.moc-tema-row .twisty .chevron {
+.moc-topic-row .twisty .chevron {
   width: 1.05rem;
   height: 1.05rem;
 }
@@ -106,7 +106,7 @@
   padding: 0.55rem 0.7rem;
 }
 
-.moc-tema-row .moc-cluster {
+.moc-topic-row .moc-cluster {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -192,14 +192,14 @@
   gap: 0.35rem;
 }
 
-.project-pane .moc-tema-row .moc-cluster {
+.project-pane .moc-topic-row .moc-cluster {
   border: 0;
   border-radius: 12px;
   background: transparent;
   padding: 0.55rem 0.7rem;
 }
 
-.project-pane .moc-tema-row .moc-cluster:hover {
+.project-pane .moc-topic-row .moc-cluster:hover {
   background: var(--paper-2);
 }
 
@@ -296,7 +296,7 @@
   min-width: 0;
 }
 
-.row-manual {
+.row-knowledge {
   flex: 0 0 2.2rem;
   display: grid;
   place-items: center;
@@ -304,12 +304,12 @@
   color: var(--muted);
 }
 
-.row-manual:hover {
+.row-knowledge:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.row-manual .kind-icon {
+.row-knowledge .kind-icon {
   width: 1.1rem;
   height: 1.1rem;
 }

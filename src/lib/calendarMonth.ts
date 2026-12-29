@@ -15,7 +15,7 @@ export type CalendarEntry = {
   projectName: string
   accountName: string
   accountColor: string
-} & ({ kind: 'tema'; items: Item[] } | { kind: 'item'; status: Item['status'] })
+} & ({ kind: 'topic'; items: Item[] } | { kind: 'item'; status: Item['status'] })
 
 export type OfficeMarker = {
   kind: 'arrival' | 'leave'
@@ -46,7 +46,7 @@ export function monthGrid(month: string): string[] {
 export function datedEntries(tree: TreeAccount[], unassigned: TreeProject[]): CalendarEntry[] {
   const out: (CalendarEntry & { sortDay: string })[] = []
   for (const { project, account } of treeProjects(tree, unassigned)) {
-    const common = (record: Item | TreeProject['temi'][number]) => ({
+    const common = (record: Item | TreeProject['topics'][number]) => ({
       id: record.id,
       title: record.title,
       days: calendarDaysOf(record.start_date, record.due_at),
@@ -56,7 +56,7 @@ export function datedEntries(tree: TreeAccount[], unassigned: TreeProject[]): Ca
       accountName: account?.name ?? '',
       accountColor: account?.color ?? '#5c6b7a',
     })
-    for (const tema of project.temi) out.push({ kind: 'tema', items: tema.items, ...common(tema) })
+    for (const topic of project.topics) out.push({ kind: 'topic', items: topic.items, ...common(topic) })
     for (const { item } of projectItems(project)) {
       out.push({ kind: 'item', status: item.status, ...common(item) })
     }

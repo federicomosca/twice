@@ -1,27 +1,27 @@
 /* Settings, vaults and Properties Editor. */
 
-.workspace-switcher-row {
+.vault-switcher-row {
   display: flex;
   align-items: center;
   gap: 0.1rem;
   border-radius: calc(var(--radius) - 1px);
 }
 
-.workspace-switcher-row:hover,
-.workspace-switcher-row.active {
+.vault-switcher-row:hover,
+.vault-switcher-row.active {
   background: var(--sidebar-hover);
 }
 
-.workspace-switcher-row.active {
+.vault-switcher-row.active {
   background: color-mix(in srgb, var(--accent) 10%, var(--paper-2));
 }
 
-.workspace-switcher-row .workspace-switcher-item {
+.vault-switcher-row .vault-switcher-item {
   flex: 1;
   min-width: 0;
 }
 
-.workspace-switcher-row-actions {
+.vault-switcher-row-actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -29,31 +29,31 @@
   pointer-events: auto;
 }
 
-.workspace-switcher-action {
+.vault-switcher-action {
   min-width: 1.55rem;
   padding: 0.2rem;
   color: var(--sidebar-muted);
 }
 
-.workspace-switcher-action:hover:not(:disabled) {
+.vault-switcher-action:hover:not(:disabled) {
   color: var(--ink);
 }
 
-.workspace-switcher-action.danger:hover:not(:disabled) {
+.vault-switcher-action.danger:hover:not(:disabled) {
   color: var(--danger);
 }
 
-.workspace-switcher-action:disabled {
+.vault-switcher-action:disabled {
   opacity: 0.35;
   cursor: default;
 }
 
-.workspace-switcher-action .kind-icon {
+.vault-switcher-action .kind-icon {
   width: 0.85rem;
   height: 0.85rem;
 }
 
-.workspace-switcher-item {
+.vault-switcher-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -69,40 +69,40 @@
   cursor: pointer;
 }
 
-.workspace-switcher-item:hover {
+.vault-switcher-item:hover {
   color: var(--ink);
 }
 
-.workspace-switcher-item-name {
+.vault-switcher-item-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.workspace-switcher-check {
+.vault-switcher-check {
   flex: 0 0 auto;
   color: var(--accent);
   font-size: 0.75rem;
 }
 
-.workspaces-lead {
+.vaults-lead {
   margin: 0 0 0.85rem;
   max-width: 40rem;
 }
 
-.workspaces-active {
+.vaults-active {
   margin: 0 0 0.75rem;
 }
 
-.workspaces-list-section h2 {
+.vaults-list-section h2 {
   margin: 0 0 0.45rem;
   font-size: 0.85rem;
   font-weight: 650;
   letter-spacing: 0.02em;
 }
 
-.workspaces-page-list {
+.vaults-page-list {
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
@@ -113,16 +113,16 @@
   max-width: 28rem;
 }
 
-.workspaces-page-list .workspace-switcher-row {
+.vaults-page-list .vault-switcher-row {
   min-height: 2rem;
 }
 
-.workspaces-page-list .workspace-switcher-item {
+.vaults-page-list .vault-switcher-item {
   font-size: 0.88rem;
   padding: 0.4rem 0.5rem;
 }
 
-.workspaces-settings-card {
+.vaults-settings-card {
   margin-top: 1rem;
   padding: 0.85rem 1rem 1rem;
   border: 1px solid var(--line);
@@ -130,15 +130,15 @@
   background: color-mix(in srgb, var(--panel) 88%, var(--ink) 4%);
 }
 
-.workspaces-settings-card .workspaces-settings-sub {
+.vaults-settings-card .vaults-settings-sub {
   margin-top: 0;
 }
 
-.settings-one-col .workspaces-settings-card {
+.settings-one-col .vaults-settings-card {
   margin-top: 1rem;
 }
 
-.settings-one-col .workspaces-settings-card > h2 {
+.settings-one-col .vaults-settings-card > h2 {
   margin-top: 0;
   font-size: 0.95rem;
   font-weight: 600;
@@ -211,13 +211,13 @@
   flex: 0 0 auto;
 }
 
-.workspaces-settings-sub {
+.vaults-settings-sub {
   margin: 1rem 0 0.35rem;
   font-size: 0.95rem;
   font-weight: 600;
 }
 
-.workspace-encrypted-badge {
+.vault-encrypted-badge {
   margin-left: 0.35rem;
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--line);
@@ -246,20 +246,20 @@
   margin-top: 0;
 }
 
-.workspaces-io-actions {
+.vaults-io-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.65rem;
 }
 
-.workspaces-io-actions button {
+.vaults-io-actions button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
 }
 
-.workspaces-io-actions .kind-icon {
+.vaults-io-actions .kind-icon {
   width: 0.95rem;
   height: 0.95rem;
 }
@@ -477,7 +477,7 @@
 }
 
 /* Inside a panel the cards are flat sections */
-.settings-panel .workspaces-settings-card {
+.settings-panel .vaults-settings-card {
   margin-top: 0.75rem;
   padding: 0.25rem 0 0.9rem;
   border: 0;
@@ -486,11 +486,11 @@
   background: none;
 }
 
-.settings-panel .workspaces-settings-card:last-child {
+.settings-panel .vaults-settings-card:last-child {
   border-bottom: 0;
 }
 
-.settings-panel section.workspaces-settings-card:only-of-type > .workspaces-settings-sub {
+.settings-panel section.vaults-settings-card:only-of-type > .vaults-settings-sub {
   display: none;
 }
 
@@ -650,6 +650,6 @@
 }
 
 /* Vaults: air between “+ New vault” and the text under it */
-.workspaces-new {
+.vaults-new {
   margin-bottom: 1.25rem;
 }

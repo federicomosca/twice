@@ -26,7 +26,7 @@ type Source = DocumentPlace['kind']
 
 const TABLE: Record<Source, string> = {
   project: 'project_documents',
-  tema: 'entity_documents',
+  topic: 'entity_documents',
   item: 'entity_documents',
   note: 'note_documents',
   loose: 'loose_documents',
@@ -39,7 +39,7 @@ function placeColumns(place: DocumentPlace): Record<string, string> {
       return { project_id: place.id }
     case 'note':
       return { note_id: place.id }
-    case 'tema':
+    case 'topic':
     case 'item':
       return { owner_kind: place.kind, owner_id: place.id }
     case 'loose':
@@ -119,10 +119,10 @@ export function deleteEntityDocuments(kind: DocumentOwnerKind, ownerIds: string[
  * shows now, so a later change to the Project (or a move) leaves them alone.
  */
 export function stampDocumentFlags(
-  only: { projectId?: string; temaId?: string; itemId?: string } = {},
+  only: { projectId?: string; topicId?: string; itemId?: string } = {},
 ): void {
   const db = getDatabase()
-  const stamp = (table: 'temi' | 'items', where: string, id: string) => {
+  const stamp = (table: 'topics' | 'items', where: string, id: string) => {
     for (const row of allRows(
       `SELECT DISTINCT project_id FROM ${table} WHERE documents_on IS NULL AND ${where}`,
       { ':id': id },
@@ -138,20 +138,20 @@ export function stampDocumentFlags(
     }
   }
   if (only.itemId) stamp('items', 'id = :id', only.itemId)
-  else if (only.temaId) {
-    stamp('temi', 'id = :id', only.temaId)
-    stamp('items', 'tema_id = :id', only.temaId)
+  else if (only.topicId) {
+    stamp('topics', 'id = :id', only.topicId)
+    stamp('items', 'topic_id = :id', only.topicId)
   } else if (only.projectId) {
-    stamp('temi', 'project_id = :id', only.projectId)
+    stamp('topics', 'project_id = :id', only.projectId)
     stamp('items', 'project_id = :id', only.projectId)
   } else {
-    stamp('temi', ':id = :id', '')
+    stamp('topics', ':id = :id', '')
     stamp('items', ':id = :id', '')
   }
 }
 
 export const ownerTable = (kind: DocumentOwnerKind) =>
-  kind === 'tema' ? 'temi' : 'items'
+  kind === 'topic' ? 'topics' : 'items'
 
 /** Whether a Topic or an Item shows its Documents section. */
 export function documentsOn(kind: DocumentOwnerKind, id: string): boolean {
@@ -185,10 +185,10 @@ export function listDocumentArchive(): ArchivedDocument[] {
             d.name, d.size_bytes, d.created_at
        FROM project_documents d JOIN projects p ON p.id = d.project_id
      UNION ALL
-     SELECT d.id, 'tema', t.id, t.title, p.id, p.name, p.archived,
+     SELECT d.id, 'topic', t.id, t.title, p.id, p.name, p.archived,
             d.name, d.size_bytes, d.created_at
        FROM entity_documents d
-       JOIN temi t ON d.owner_kind = 'tema' AND t.id = d.owner_id
+       JOIN topics t ON d.owner_kind = 'topic' AND t.id = d.owner_id
        JOIN projects p ON p.id = t.project_id
      UNION ALL
      SELECT d.id, 'item', i.id, i.title, p.id, p.name, p.archived,
@@ -225,13 +225,13 @@ export function listDocumentTargets(): DocumentTarget[] {
     `SELECT 'project' AS kind, id, name AS title, '' AS context
        FROM projects WHERE archived = 0
      UNION ALL
-     SELECT 'tema', t.id, t.title, p.name
-       FROM temi t JOIN projects p ON p.id = t.project_id AND p.archived = 0
+     SELECT 'topic', t.id, t.title, p.name
+       FROM topics t JOIN projects p ON p.id = t.project_id AND p.archived = 0
      UNION ALL
      SELECT 'item', i.id, i.title,
             p.name || COALESCE(' › ' || t.title, '')
        FROM items i JOIN projects p ON p.id = i.project_id AND p.archived = 0
-       LEFT JOIN temi t ON t.id = i.tema_id
+       LEFT JOIN topics t ON t.id = i.topic_id
      UNION ALL
      SELECT 'note', id, title, '' FROM notes`,
   ).map((r) => ({

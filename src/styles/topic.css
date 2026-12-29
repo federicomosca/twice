@@ -1,14 +1,14 @@
-/* Topic page (“tema” in the code). */
+/* Topic page. */
 
 /* The Items sit above the time tracker: room around them. */
-.tema-items {
+.topic-items {
   margin: 0.75rem 0;
   padding: 0 0.75rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
-.tema-items .item-list-sort-bar {
+.topic-items .item-list-sort-bar {
   margin: 0 -0.75rem;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--line);
@@ -16,12 +16,12 @@
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
-.tema-items .tema-item-add {
+.topic-items .topic-item-add {
   margin-top: 0.4rem;
   padding-left: 0;
 }
 
-.tema-item-groups {
+.topic-item-groups {
   overflow-y: auto;
   /* Room for the outline of a drop target, not cut by the scrolling. */
   padding: 2px;
@@ -31,7 +31,7 @@
   margin-top: 0.85rem;
 }
 
-.tema-item-group-heading {
+.topic-item-group-heading {
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
@@ -43,33 +43,33 @@
   color: var(--muted);
 }
 
-.tema-item-group.status-todo .tema-item-group-heading {
+.topic-item-group.status-todo .topic-item-group-heading {
   /* Match item todo circle red (--priority), not the green --todo token */
   color: var(--priority);
 }
 
-.tema-item-group.status-in_progress .tema-item-group-heading {
+.topic-item-group.status-in_progress .topic-item-group-heading {
   color: var(--in-progress);
 }
 
-.tema-item-group.status-done .tema-item-group-heading {
+.topic-item-group.status-done .topic-item-group-heading {
   color: var(--done);
 }
 
-.tema-item-group.status-suspended .tema-item-group-heading {
+.topic-item-group.status-suspended .topic-item-group-heading {
   color: var(--suspended);
 }
 
-.tema-item-group .moc-items.flat {
+.topic-item-group .moc-items.flat {
   margin-top: 0;
   padding-left: 0;
 }
 
-.tema-pane {
-  --pane-rail: var(--tema-chrome);
+.topic-pane {
+  --pane-rail: var(--topic-chrome);
 }
 
-.tema-pane .pane-kind,
+.topic-pane .pane-kind,
 .item-pane .pane-kind {
   font-size: 0.88rem;
   font-weight: 700;
@@ -79,18 +79,18 @@
   border: 1px solid color-mix(in srgb, currentColor 38%, var(--line));
 }
 
-.tema-pane .pane-kind .kind-icon,
+.topic-pane .pane-kind .kind-icon,
 .item-pane .pane-kind .kind-icon {
   width: 16px;
   height: 16px;
 }
 
-.tema-pane .pane-kind {
-  background: color-mix(in srgb, var(--tema-chrome) 18%, transparent);
-  color: var(--tema-chrome);
+.topic-pane .pane-kind {
+  background: color-mix(in srgb, var(--topic-chrome) 18%, transparent);
+  color: var(--topic-chrome);
 }
 
-.tema-stage-row.prop-row,
+.topic-stage-row.prop-row,
 .item-stage-row.prop-row,
 .item-crm-artifact-row.prop-row {
   margin: 0.15rem 0 0.75rem;
@@ -102,19 +102,19 @@
   min-height: 2.35rem;
 }
 
-.tema-stage-row .prop-key {
+.topic-stage-row .prop-key {
   color: var(--ink-soft);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-.tema-stage-row .prop-val .check,
+.topic-stage-row .prop-val .check,
 .item-crm-artifact-row .prop-val .check {
   color: var(--ink);
   font-weight: 500;
 }
 
-.tema-manual {
+.topic-knowledge {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -122,12 +122,12 @@
 }
 
 /* Topic: Start and Add entry read as buttons, Start first. */
-:is(.tema-pane, .item-pane) .props-split .timer-controls {
+:is(.topic-pane, .item-pane) .props-split .timer-controls {
   flex-wrap: nowrap;
   gap: 0.35rem;
 }
 
-:is(.tema-pane, .item-pane) .props-split .timer-controls button {
+:is(.topic-pane, .item-pane) .props-split .timer-controls button {
   /* All the same size, however long the word. */
   flex: 1 1 0;
   justify-content: center;
@@ -140,34 +140,34 @@
   white-space: nowrap;
 }
 
-:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
+:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-on,
-:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-paused {
+:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-on,
+:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-paused {
   border-color: currentColor;
 }
 
-:is(.tema-pane, .item-pane) .props-split .timer-row {
+:is(.topic-pane, .item-pane) .props-split .timer-row {
   padding: 0.4rem;
   row-gap: 0.35rem;
 }
 
 /* Topic: the due pickers are no taller than the other property rows. */
-:is(.tema-pane, .item-pane) .props .tema-due-row.prop-row {
+:is(.topic-pane, .item-pane) .props .topic-due-row.prop-row {
   padding-block: 0.2rem;
 }
 
-:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
-:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'] {
+:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
+:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'] {
   box-sizing: border-box;
   height: 1.6rem;
   padding: 0 0.45rem;
   font-size: 0.8rem;
 }
 
-:is(.tema-pane, .item-pane) .props .due-time-toggle {
+:is(.topic-pane, .item-pane) .props .due-time-toggle {
   justify-content: center;
   width: 1.6rem;
   height: 1.6rem;
@@ -175,14 +175,14 @@
 }
 
 /* Topic: the due pickers have no frame; focus still shows. */
-:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
-:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'],
-:is(.tema-pane, .item-pane) .props .due-time-toggle {
+:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
+:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'],
+:is(.topic-pane, .item-pane) .props .due-time-toggle {
   border-color: transparent;
 }
 
 /* Topic: Documents has the same frame as URLs and Local paths. */
-:is(.tema-pane, .item-pane) .project-docs-section {
+:is(.topic-pane, .item-pane) .project-docs-section {
   margin: 0 0 1.1rem;
   padding: 0.6rem 0.75rem 0.7rem;
   border: 1px solid var(--line);

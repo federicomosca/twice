@@ -13,24 +13,24 @@ g.window = { dispatchEvent: () => true }
 const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
 const res = await import('./resources.ts')
-const { createWorkspace } = await import('../lib/workspaces.ts')
+const { createVault } = await import('../lib/vaults.ts')
 
 beforeEach(async () => {
   storage.clear()
-  const meta = createWorkspace('Test')
-  await client.switchDatabaseWorkspace(meta.id, { welcomeIfEmpty: false })
+  const meta = createVault('Test')
+  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
 })
 
 test('a project gathers what is on its Topics and Items, and spots copies', () => {
   const project = q.createProject({ account_id: null, name: 'P' })
-  const tema = q.createTema(project.id, 'T')
-  const item = q.createItem({ project_id: project.id, tema_id: tema.id, title: 'I' })
+  const topic = q.createTopic(project.id, 'T')
+  const item = q.createItem({ project_id: project.id, topic_id: topic.id, title: 'I' })
   const first = q.addEntityLink('project', project.id, 'url', 'https://Example.com/app/')
   const copy = q.addEntityLink('item', item.id, 'url', 'example.com/app')
-  q.addEntityLink('tema', tema.id, 'path', 'C:/work')
+  q.addEntityLink('topic', topic.id, 'path', 'C:/work')
   assert.deepEqual(
     res.listProjectResources(project.id).map((r) => [r.kind, r.owner]),
-    [['url', 'project'], ['path', 'tema'], ['url', 'item']],
+    [['url', 'project'], ['path', 'topic'], ['url', 'item']],
   )
   assert.equal(res.duplicateOfLink(first.id), null)
   assert.equal(res.duplicateOfLink(copy.id)?.id, first.id)

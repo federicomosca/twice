@@ -4,7 +4,7 @@
  */
 import { v4 as uuid } from 'uuid'
 import { getDatabase, persistDatabase } from './client'
-import { createManualField, createManualPage } from './manual'
+import { createKnowledgeField, createKnowledgePage } from './knowledge'
 import { allRows } from './rows'
 
 export type TemplateContent = {
@@ -12,7 +12,7 @@ export type TemplateContent = {
   areas: { title: string; body: string }[]
 }
 
-export type ManualTemplate = { id: string; name: string; content: TemplateContent }
+export type KnowledgeTemplate = { id: string; name: string; content: TemplateContent }
 
 function parse(json: string): TemplateContent {
   try {
@@ -23,20 +23,20 @@ function parse(json: string): TemplateContent {
   }
 }
 
-export function listManualTemplates(): ManualTemplate[] {
-  return allRows(`SELECT * FROM manual_templates ORDER BY name COLLATE NOCASE`).map((r) => ({
+export function listKnowledgeTemplates(): KnowledgeTemplate[] {
+  return allRows(`SELECT * FROM knowledge_templates ORDER BY name COLLATE NOCASE`).map((r) => ({
     id: String(r.id),
     name: String(r.name),
     content: parse(String(r.content)),
   }))
 }
 
-export function createManualTemplate(
+export function createKnowledgeTemplate(
   name: string,
   content: TemplateContent = { properties: [], areas: [] },
 ): string {
   const id = uuid()
-  getDatabase().run(`INSERT INTO manual_templates (id, name, content) VALUES (:id, :name, :content)`, {
+  getDatabase().run(`INSERT INTO knowledge_templates (id, name, content) VALUES (:id, :name, :content)`, {
     ':id': id,
     ':name': name,
     ':content': JSON.stringify(content),
@@ -45,12 +45,12 @@ export function createManualTemplate(
   return id
 }
 
-export function updateManualTemplate(
+export function updateKnowledgeTemplate(
   id: string,
   patch: { name?: string; content?: TemplateContent },
 ): void {
   getDatabase().run(
-    `UPDATE manual_templates SET name = COALESCE(:name, name), content = COALESCE(:content, content)
+    `UPDATE knowledge_templates SET name = COALESCE(:name, name), content = COALESCE(:content, content)
      WHERE id = :id`,
     {
       ':id': id,
@@ -61,8 +61,8 @@ export function updateManualTemplate(
   persistDatabase()
 }
 
-export function deleteManualTemplate(id: string): void {
-  getDatabase().run(`DELETE FROM manual_templates WHERE id = :id`, { ':id': id })
+export function deleteKnowledgeTemplate(id: string): void {
+  getDatabase().run(`DELETE FROM knowledge_templates WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
@@ -72,7 +72,7 @@ export function deleteManualTemplate(id: string): void {
  * text the template already gave it.
  */
 export function saveAsTemplate(name: string, chosen: { properties: string[]; areas: string[] }): void {
-  const same = listManualTemplates().find(
+  const same = listKnowledgeTemplates().find(
     (t) => t.name.toLowerCase() === name.trim().toLowerCase(),
   )
   const content: TemplateContent = {
@@ -82,17 +82,17 @@ export function saveAsTemplate(name: string, chosen: { properties: string[]; are
       body: same?.content.areas.find((a) => a.title === title)?.body ?? '',
     })),
   }
-  if (same) updateManualTemplate(same.id, { content })
-  else createManualTemplate(name.trim(), content)
+  if (same) updateKnowledgeTemplate(same.id, { content })
+  else createKnowledgeTemplate(name.trim(), content)
 }
 
 export function applyTemplate(projectId: string, templateId: string): void {
-  const template = listManualTemplates().find((t) => t.id === templateId)
+  const template = listKnowledgeTemplates().find((t) => t.id === templateId)
   if (!template) return
   for (const name of template.content.properties) {
-    if (name.trim()) createManualField(projectId, name.trim())
+    if (name.trim()) createKnowledgeField(projectId, name.trim())
   }
   for (const area of template.content.areas) {
-    createManualPage(projectId, area.title, area.body)
+    createKnowledgePage(projectId, area.title, area.body)
   }
 }

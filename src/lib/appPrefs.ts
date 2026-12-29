@@ -21,30 +21,30 @@ export const spellcheckPref = boolPref('twice.spellcheck.v1', false)
 export const DEFAULT_PAGES = [
   'last',
   'home',
-  'schematic',
+  'pickup',
   'pipeline',
-  'sals',
+  'progress',
   'notes',
   'projects',
   'timeline',
-  'lessons',
+  'books',
   'calendar',
   'accounts',
   'documents',
-  'workspaces',
+  'vaults',
   'settings',
 ] as const satisfies readonly ('last' | NavSelection['kind'])[]
 export type DefaultPage = (typeof DEFAULT_PAGES)[number]
 export const defaultPagePref = choicePref<DefaultPage>(
   'twice.defaultPage.v1',
   DEFAULT_PAGES,
-  'schematic',
+  'pickup',
 )
 
 /** `multi` shows how to create and switch vaults. */
-export type WorkspaceMode = 'single' | 'multi'
-export const workspaceModePref = choicePref<WorkspaceMode>(
-  'twice.workspaceMode.v1',
+export type VaultMode = 'single' | 'multi'
+export const vaultModePref = choicePref<VaultMode>(
+  'twice.vaultMode.v1',
   ['single', 'multi'],
   'single',
 )
@@ -89,20 +89,20 @@ export const officeMinutesPref = pref('twice.officeMinutes.v1', (stored) => {
 })
 
 export type TimePeriod = 'week' | 'month' | 'year'
-export type TimeGroup = 'account' | 'project' | 'tema'
+export type TimeGroup = 'account' | 'project' | 'topic'
 /** What the Time page was last showing. */
 export const timeDashPref = jsonPref<{ period: TimePeriod; group: TimeGroup }>(
   'twice.timeDash.v2',
   ({ period, group }) => ({
     period: period === 'month' || period === 'year' ? period : 'week',
-    group: group === 'account' || group === 'tema' ? group : 'project',
+    group: group === 'account' || group === 'topic' ? group : 'project',
   }),
 )
 
 /* ---------- Open, closed and sorted ---------- */
 
 export const sidebarCollapsedPref = boolPref('twice.sidebarCollapsed.v1', false)
-export const temaNotesOpenPref = boolPref('twice.temaNotesOpen.v1', true)
+export const topicNotesOpenPref = boolPref('twice.topicNotesOpen.v1', true)
 
 /** Projects and Accounts are two views of one section: the last one chosen. */
 export type ProjectsView = 'projects' | 'accounts'

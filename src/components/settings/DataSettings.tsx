@@ -5,7 +5,7 @@ import { getCrashLogPath } from '../../lib/crashLog'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
-import { getActiveWorkspace, workspaceFolderName } from '../../lib/workspaces'
+import { getActiveVault, vaultFolderName } from '../../lib/vaults'
 import { PasswordDialog } from '../dialogs/PasswordDialog'
 import { SettingBlock } from './SettingBlock'
 
@@ -41,14 +41,14 @@ export function DataSettings({ encrypt }: { encrypt: boolean }) {
     }
   }
 
-  const { id, name } = getActiveWorkspace()
+  const { id, name } = getActiveVault()
   return (
     <SettingBlock title={tr('Data')}>
       {dataDir ? (
         <p className="muted small">{tr('Data folder: ')}<code>{dataDir}</code>
           <br />{tr('Active vault: ')}<code>{name}</code>
           <br />{tr('Database file:')}{' '}
-          <code>{tr('workspaces\\')}{workspaceFolderName(id)}{tr('\\twice.sqlite.v5.b64')}</code>
+          <code>{tr('workspaces\\')}{vaultFolderName(id)}{tr('\\twice.sqlite.v5.b64')}</code>
           <br />{tr('Crash log:')}{' '}
           <code>{logPath ?? tr('{0}\\twice.log', dataDir)}</code>
         </p>

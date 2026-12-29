@@ -31,7 +31,7 @@ export const PAGE_HELP = {
     question: 'Where do we stand?',
     about: 'The state of each project, day by day, with your notes for the next meeting.',
     start: 'write under a project what happened and what comes next.',
-    shortcut: 'sal',
+    shortcut: 'progress',
   },
   time: {
     question: 'How long did it take?',
@@ -57,7 +57,7 @@ export const PAGE_HELP = {
     start: 'press **New page**, or the book button on an Item you have solved.',
     shortcut: 'learn',
   },
-  manual: {
+  knowledge: {
     question: 'What does this software do today?',
     about: 'The Knowledge of a project: one page per area, with links to the Topics behind it.',
     start: 'create an area, or write a few lines when a Topic closes. Type [[ to link a Topic.',

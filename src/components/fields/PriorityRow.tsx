@@ -1,6 +1,6 @@
 import type { ItemPriority } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { optionLabel, type PriorityOption } from '../../lib/workspaceEntityConfig'
+import { optionLabel, type PriorityOption } from '../../lib/vaultEntityConfig'
 import { PriorityMark } from '../common/PriorityMark'
 import { PropRow } from './PropRow'
 

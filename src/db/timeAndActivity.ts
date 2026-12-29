@@ -5,7 +5,7 @@ import { getDatabase, persistDatabase } from './client'
 import { allRows, nowIso } from './rows'
 import { storedTimeMs } from '../lib/formatDate'
 
-type TimeSubjectKind = 'item' | 'tema'
+type TimeSubjectKind = 'item' | 'topic'
 
 export type TimeSubject = {
   kind: TimeSubjectKind
@@ -15,7 +15,7 @@ export type TimeSubject = {
 export type TimeEntry = {
   id: string
   item_id: string | null
-  tema_id: string | null
+  topic_id: string | null
   started_at: string
   ended_at: string | null
   note: string
@@ -25,7 +25,7 @@ function mapTime(r: Record<string, SqlValue>): TimeEntry {
   return {
     id: String(r.id),
     item_id: r.item_id == null ? null : String(r.item_id),
-    tema_id: r.tema_id == null ? null : String(r.tema_id),
+    topic_id: r.topic_id == null ? null : String(r.topic_id),
     started_at: String(r.started_at),
     ended_at: r.ended_at == null ? null : String(r.ended_at),
     note: String(r.note ?? ''),
@@ -37,31 +37,31 @@ function subjectActivityItemId(subject: TimeSubject): string | null {
 }
 
 function subjectActivityDetail(subject: TimeSubject, note = ''): string {
-  if (subject.kind === 'tema') {
-    return note ? `tema:${subject.id}|${note}` : `tema:${subject.id}`
+  if (subject.kind === 'topic') {
+    return note ? `topic:${subject.id}|${note}` : `topic:${subject.id}`
   }
   return note
 }
 
-function parentTemaIdForItem(itemId: string): string | null {
-  const row = allRows(`SELECT tema_id FROM items WHERE id = :id`, {
+function parentTopicIdForItem(itemId: string): string | null {
+  const row = allRows(`SELECT topic_id FROM items WHERE id = :id`, {
     ':id': itemId,
   })[0]
-  if (!row || row.tema_id == null || row.tema_id === '') return null
-  return String(row.tema_id)
+  if (!row || row.topic_id == null || row.topic_id === '') return null
+  return String(row.topic_id)
 }
 
 function idsForSubject(subject: TimeSubject): {
   itemId: string | null
-  temaId: string | null
+  topicId: string | null
 } {
-  if (subject.kind === 'tema') {
-    return { itemId: null, temaId: subject.id }
+  if (subject.kind === 'topic') {
+    return { itemId: null, topicId: subject.id }
   }
-  return { itemId: subject.id, temaId: parentTemaIdForItem(subject.id) }
+  return { itemId: subject.id, topicId: parentTopicIdForItem(subject.id) }
 }
 
-/** Running-timer match: Tema Start is only tema-level (no item_id). */
+/** Running-timer match: Topic Start is only topic-level (no item_id). */
 export function logActivity(kind: string, itemId: string | null, detail = ''): void {
   const db = getDatabase()
   db.run(
@@ -98,20 +98,20 @@ export function getAnyRunningTimer(): TimeEntry | null {
 
 export function entrySubject(entry: TimeEntry): TimeSubject | null {
   if (entry.item_id) return { kind: 'item', id: entry.item_id }
-  if (entry.tema_id) return { kind: 'tema', id: entry.tema_id }
+  if (entry.topic_id) return { kind: 'topic', id: entry.topic_id }
   return null
 }
 
 /**
- * Set-once local calendar days: item/Tema start on first track; project start
- * on first track of any Tema or Item in that project. Does not persist.
+ * Set-once local calendar days: item/Topic start on first track; project start
+ * on first track of any Topic or Item in that project. Does not persist.
  */
 function stampFirstTrackDates(subject: TimeSubject, startedAt: string): void {
   const day = localStampOf(startedAt)
   const db = getDatabase()
   if (subject.kind === 'item') {
     const item = allRows(
-      `SELECT project_id, tema_id, start_date FROM items WHERE id = :id`,
+      `SELECT project_id, topic_id, start_date FROM items WHERE id = :id`,
       { ':id': subject.id },
     )[0]
     if (!item) return
@@ -121,11 +121,11 @@ function stampFirstTrackDates(subject: TimeSubject, startedAt: string): void {
         ':id': subject.id,
       })
     }
-    if (item.tema_id != null && item.tema_id !== '') {
+    if (item.topic_id != null && item.topic_id !== '') {
       db.run(
-        `UPDATE temi SET start_date = :day
+        `UPDATE topics SET start_date = :day
          WHERE id = :tid AND (start_date IS NULL OR start_date = '')`,
-        { ':day': day, ':tid': item.tema_id },
+        { ':day': day, ':tid': item.topic_id },
       )
     }
     db.run(
@@ -135,12 +135,12 @@ function stampFirstTrackDates(subject: TimeSubject, startedAt: string): void {
     )
     return
   }
-  const tema = allRows(`SELECT project_id, start_date FROM temi WHERE id = :id`, {
+  const topic = allRows(`SELECT project_id, start_date FROM topics WHERE id = :id`, {
     ':id': subject.id,
   })[0]
-  if (!tema) return
-  if (tema.start_date == null || tema.start_date === '') {
-    db.run(`UPDATE temi SET start_date = :day WHERE id = :id`, {
+  if (!topic) return
+  if (topic.start_date == null || topic.start_date === '') {
+    db.run(`UPDATE topics SET start_date = :day WHERE id = :id`, {
       ':day': day,
       ':id': subject.id,
     })
@@ -148,7 +148,7 @@ function stampFirstTrackDates(subject: TimeSubject, startedAt: string): void {
   db.run(
     `UPDATE projects SET start_date = :day
      WHERE id = :pid AND (start_date IS NULL OR start_date = '')`,
-    { ':day': day, ':pid': tema.project_id },
+    { ':day': day, ':pid': topic.project_id },
   )
 }
 
@@ -157,15 +157,15 @@ export function startTimer(subject: TimeSubject, note = ''): TimeEntry {
   if (running) stopTimer(running.id)
   const id = uuid()
   const started = nowIso()
-  const { itemId, temaId } = idsForSubject(subject)
+  const { itemId, topicId } = idsForSubject(subject)
   const db = getDatabase()
   db.run(
-    `INSERT INTO time_entries (id, item_id, tema_id, started_at, ended_at, note)
-     VALUES (:id, :item_id, :tema_id, :started_at, NULL, :note)`,
+    `INSERT INTO time_entries (id, item_id, topic_id, started_at, ended_at, note)
+     VALUES (:id, :item_id, :topic_id, :started_at, NULL, :note)`,
     {
       ':id': id,
       ':item_id': itemId,
-      ':tema_id': temaId,
+      ':topic_id': topicId,
       ':started_at': started,
       ':note': note,
     },
@@ -180,7 +180,7 @@ export function startTimer(subject: TimeSubject, note = ''): TimeEntry {
   return {
     id,
     item_id: itemId,
-    tema_id: temaId,
+    topic_id: topicId,
     started_at: started,
     ended_at: null,
     note,
@@ -277,15 +277,15 @@ export function createTimeEntry(
   if (endMs < startMs) return null
   const id = uuid()
   const note = fields.note ?? ''
-  const { itemId, temaId } = idsForSubject(subject)
+  const { itemId, topicId } = idsForSubject(subject)
   const db = getDatabase()
   db.run(
-    `INSERT INTO time_entries (id, item_id, tema_id, started_at, ended_at, note)
-     VALUES (:id, :item_id, :tema_id, :started_at, :ended_at, :note)`,
+    `INSERT INTO time_entries (id, item_id, topic_id, started_at, ended_at, note)
+     VALUES (:id, :item_id, :topic_id, :started_at, :ended_at, :note)`,
     {
       ':id': id,
       ':item_id': itemId,
-      ':tema_id': temaId,
+      ':topic_id': topicId,
       ':started_at': started,
       ':ended_at': ended,
       ':note': note,
@@ -301,26 +301,26 @@ export function createTimeEntry(
   return {
     id,
     item_id: itemId,
-    tema_id: temaId,
+    topic_id: topicId,
     started_at: started,
     ended_at: ended,
     note,
   }
 }
 
-function listTimeEntriesForTema(temaId: string): TimeEntry[] {
+function listTimeEntriesForTopic(topicId: string): TimeEntry[] {
   return allRows(
     `SELECT * FROM time_entries
-     WHERE tema_id = :tid
-        OR item_id IN (SELECT id FROM items WHERE tema_id = :tid)
+     WHERE topic_id = :tid
+        OR item_id IN (SELECT id FROM items WHERE topic_id = :tid)
      ORDER BY started_at DESC`,
-    { ':tid': temaId },
+    { ':tid': topicId },
   ).map(mapTime)
 }
 
 export function listTimeEntriesFor(subject: TimeSubject): TimeEntry[] {
-  if (subject.kind === 'tema') {
-    return listTimeEntriesForTema(subject.id)
+  if (subject.kind === 'topic') {
+    return listTimeEntriesForTopic(subject.id)
   }
   return allRows(
     `SELECT * FROM time_entries WHERE item_id = :sid ORDER BY started_at DESC`,
@@ -367,14 +367,14 @@ export function sumTrackedMsForItem(itemId: string): number {
   return sumTracked('item_id = :id', itemId)
 }
 
-export function sumTrackedMsForTema(temaId: string): number {
-  return sumTracked(`tema_id = :id OR item_id IN (SELECT id FROM items WHERE tema_id = :id)`, temaId)
+export function sumTrackedMsForTopic(topicId: string): number {
+  return sumTracked(`topic_id = :id OR item_id IN (SELECT id FROM items WHERE topic_id = :id)`, topicId)
 }
 
 export function sumTrackedMsForProject(projectId: string): number {
   return sumTracked(
     `item_id IN (SELECT id FROM items WHERE project_id = :id)
-     OR tema_id IN (SELECT id FROM temi WHERE project_id = :id)`,
+     OR topic_id IN (SELECT id FROM topics WHERE project_id = :id)`,
     projectId,
   )
 }
@@ -383,7 +383,7 @@ export function sumTrackedMsForAccount(accountId: string): number {
   const projects = `SELECT id FROM projects WHERE account_id = :id`
   return sumTracked(
     `item_id IN (SELECT id FROM items WHERE project_id IN (${projects}))
-     OR tema_id IN (SELECT id FROM temi WHERE project_id IN (${projects}))`,
+     OR topic_id IN (SELECT id FROM topics WHERE project_id IN (${projects}))`,
     accountId,
   )
 }

@@ -241,7 +241,7 @@ function content(root: HTMLElement): string {
   )
 }
 
-export async function manualOdt(root: HTMLElement, title: string): Promise<Blob> {
+export async function knowledgeOdt(root: HTMLElement, title: string): Promise<Blob> {
   // Loaded only when a document is asked for.
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()

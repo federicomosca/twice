@@ -3,7 +3,7 @@ import { tr } from '../../lib/i18n/tr'
 import { Dialog } from './Dialog'
 
 type Props = {
-  workspaceName: string
+  vaultName: string
   encrypted: boolean
   busy?: boolean
   error?: string | null
@@ -12,11 +12,11 @@ type Props = {
 }
 
 /**
- * Destructive delete gate: always type the workspace name;
+ * Destructive delete gate: always type the vault name;
  * encrypted vaults also require the encryption password (no recovery without it).
  */
-export function DeleteWorkspaceDialog({
-  workspaceName,
+export function DeleteVaultDialog({
+  vaultName,
   encrypted,
   busy = false,
   error = null,
@@ -28,7 +28,7 @@ export function DeleteWorkspaceDialog({
 
   // Modal label CSS uppercases the name; accept typed input case-insensitively.
   const nameMatches =
-    typedName.toLowerCase() === workspaceName.toLowerCase()
+    typedName.toLowerCase() === vaultName.toLowerCase()
   const passwordOk = !encrypted || password.length > 0
   const canSubmit = nameMatches && passwordOk && !busy
 
@@ -40,7 +40,7 @@ export function DeleteWorkspaceDialog({
   return (
     <Dialog
       alert
-      title={tr('Delete vault “{0}”?', workspaceName)}
+      title={tr('Delete vault “{0}”?', vaultName)}
       message={
         encrypted
           ? tr('This permanently removes this encrypted local vault and all data in it. Enter the vault name and encryption password to confirm. There is no recovery without the password.')
@@ -64,7 +64,7 @@ export function DeleteWorkspaceDialog({
       }
     >
       <label>
-        <span>{tr('Type “{0}” to confirm', workspaceName)}</span>
+        <span>{tr('Type “{0}” to confirm', vaultName)}</span>
         <input
           autoFocus
           type="text"

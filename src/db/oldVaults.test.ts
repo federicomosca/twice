@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import initSqlJs, { type Database } from 'sql.js'
+import { parseVaultEntityConfig } from '../lib/vaultEntityConfig.ts'
 import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
 
 const SQL = await initSqlJs()
@@ -46,12 +47,36 @@ async function openCurrent(): Promise<Database> {
 
 beforeEach(resetDesktop)
 
-/** Tables holding what the user wrote; the others hold settings and defaults. */
-const USER_TABLES = [
-  'accounts', 'projects', 'temi', 'items', 'time_entries', 'notes', 'lessons',
-  'books', 'sals', 'sal_entries', 'entity_links', 'item_relations', 'people',
-  'assignments', 'project_documents', 'note_documents',
-]
+/**
+ * Tables holding what the user wrote; the others hold settings and defaults.
+ * With the name they had up to 3.2.0, when it was another.
+ */
+const USER_TABLES: Record<string, string> = {
+  accounts: 'accounts', projects: 'projects', topics: 'temi', items: 'items',
+  time_entries: 'time_entries', notes: 'notes', books: 'books', book_pages: 'lessons',
+  progress_reports: 'sals', progress_entries: 'sal_entries', entity_links: 'entity_links',
+  item_relations: 'item_relations', people: 'people', assignments: 'assignments',
+  project_documents: 'project_documents', note_documents: 'note_documents',
+}
+
+const OLD_COLUMNS: Record<string, string> = {
+  topic_id: 'tema_id',
+  topic_type: 'tema_type',
+  progress_report_id: 'sal_id',
+  knowledge_skipped: 'manual_skipped',
+}
+
+/** What changed name inside the values. */
+const NEW_VALUES: Record<string, string> = {
+  tema: 'topic',
+  sviluppo: 'development',
+  collaudo: 'testing',
+  produzione: 'production',
+}
+const newValue = (value: unknown) =>
+  typeof value !== 'string'
+    ? value
+    : (NEW_VALUES[value] ?? value.replace('"sal_phases"', '"progress_phases"'))
 
 /** Later versions write a day as its first moment: the same date. */
 const sameDay = (row: Row): Row =>
@@ -79,10 +104,23 @@ for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2']) {
     const now = await openCurrent()
     // The old tables may not allow the new value.
     old.run(`PRAGMA ignore_check_constraints = 1; ${CONVERTED[version] ?? ''}`)
-    for (const table of USER_TABLES.filter((t) => tables(old).includes(t))) {
-      const kept = columns(old, table).filter((c) => columns(now, table).includes(c))
-      const query = `SELECT ${kept.join(', ')} FROM ${table} ORDER BY 1, 2`
-      assert.deepEqual(rows(now, query).map(sameDay), rows(old, query), table)
+    for (const [table, oldTable] of Object.entries(USER_TABLES)) {
+      const from = [table, oldTable].find((t) => tables(old).includes(t))
+      if (!from) continue
+      const before = columns(old, from)
+      const kept = columns(now, table).flatMap((column) => {
+        const saved = [column, OLD_COLUMNS[column]].find((c) => before.includes(c))
+        return saved ? [{ column, saved }] : []
+      })
+      assert.equal(kept.length, before.filter((c) => c !== 'top_priority').length, table)
+      const found = rows(now, `SELECT ${kept.map((k) => k.column)} FROM ${table} ORDER BY rowid`)
+      const expected = rows(
+        old,
+        `SELECT ${kept.map((k) => `${k.saved} AS ${k.column}`)} FROM ${from} ORDER BY rowid`,
+      ).map((row) =>
+        Object.fromEntries(Object.entries(row).map(([c, value]) => [c, newValue(value)])),
+      )
+      assert.deepEqual(found.map(sameDay), expected, table)
     }
   })
 
@@ -125,7 +163,7 @@ test('an old vault is set aside as it was, once', async () => {
 test('an upgrade that fails leaves the saved vault as it was', async () => {
   const old = openOld('1.0.0')
   // In the way of the table that the upgrade builds.
-  old.run('CREATE VIEW temi__new AS SELECT 1')
+  old.run('CREATE VIEW topics__new AS SELECT 1')
   const saved = toBase64(old)
   disk.set('default', saved)
   await assert.rejects(openCurrent())
@@ -150,4 +188,61 @@ test('the “top priority” of the first versions becomes a level', async () =>
       { id: 'i3', priority: 2 },
     ],
   )
+})
+
+test('the names of 3.2.0 become those of today, also inside texts and choices', async () => {
+  const old = openOld('v2')
+  old.run(`
+    UPDATE items SET stage = 'collaudo', body = 'See [Login](twice://tema/t1) and [x](https://a.b/tema/)' WHERE id = 'i1';
+    UPDATE items SET stage = 'Beta' WHERE id = 'i2';
+    UPDATE notes SET body = '[p](twice://lesson/l1) [s](twice://sal/s1) [i](twice://item/i1)' WHERE id = 'n1';
+    INSERT INTO entity_links (id, owner_kind, owner_id, link_kind, value, created_at)
+      VALUES ('k9', 'tema', 't1', 'url', 'https://a.b', '2026-03-02T09:00:00');
+    INSERT INTO assignments (owner_kind, owner_id, person_id) VALUES ('tema', 't1', 'u1');
+    INSERT INTO entity_documents (id, owner_kind, owner_id, name, content_b64, created_at)
+      VALUES ('d9', 'tema', 't1', 'a.txt', 'aGVsbG8=', '2026-03-02T09:00:00');
+    INSERT INTO manual_pages (id, project_id, title, body, created_at, updated_at)
+      VALUES ('m1', 'p1', 'Area', '[t](twice://tema/t1)', '2026-03-02T09:00:00', '2026-03-02T09:00:00');
+    INSERT INTO manual_page_topics (page_id, tema_id) VALUES ('m1', 't1');
+    UPDATE workspace_settings SET entity_config_json =
+      '{"stages":[{"id":"collaudo","label_en":"Check","label_it":"Verifica"}],"tema_priority":false,"sal_phases":false}';
+    UPDATE projects SET config_json = '{"sal_phases":true,"other":1}' WHERE id = 'p1';
+  `)
+  disk.set('default', toBase64(old))
+  const now = await openCurrent()
+  const value = (sql: string) => now.exec(sql)[0]?.values[0][0]
+  assert.equal(value(`SELECT stage FROM items WHERE id = 'i1'`), 'testing')
+  assert.equal(value(`SELECT stage FROM items WHERE id = 'i2'`), 'Beta')
+  assert.equal(
+    value(`SELECT body FROM items WHERE id = 'i1'`),
+    'See [Login](twice://topic/t1) and [x](https://a.b/tema/)',
+  )
+  assert.equal(
+    value(`SELECT body FROM notes WHERE id = 'n1'`),
+    '[p](twice://book-page/l1) [s](twice://progress-report/s1) [i](twice://item/i1)',
+  )
+  for (const table of ['entity_links', 'assignments', 'entity_documents']) {
+    assert.equal(value(`SELECT owner_kind FROM ${table} WHERE owner_id = 't1'`), 'topic', table)
+  }
+  assert.equal(value(`SELECT topic_id FROM knowledge_page_topics WHERE page_id = 'm1'`), 't1')
+  assert.equal(value(`SELECT body FROM knowledge_pages`), '[t](twice://topic/t1)')
+  assert.equal(value(`SELECT config_json FROM projects WHERE id = 'p1'`), '{"progress_phases":true,"other":1}')
+  const config = parseVaultEntityConfig(
+    String(value('SELECT entity_config_json FROM vault_settings')),
+  )
+  assert.equal(config.stages.find((s) => s.id === 'testing')?.label_en, 'Check')
+  assert.equal(config.topic_priority, false)
+  assert.equal(config.progress_phases, false)
+  // Nothing is left pointing at a table or a row that is not there.
+  assert.deepEqual(now.exec('PRAGMA foreign_key_check'), [])
+  assert.equal(value(`SELECT count(*) FROM sqlite_master WHERE sql LIKE '%temi%' OR sql LIKE '%sal\_%' ESCAPE '\'`), 0)
+})
+
+test('a vault of a newer version is refused, and stays as it was', async () => {
+  const newer = openOld('v2')
+  newer.run('PRAGMA user_version = 999')
+  const saved = toBase64(newer)
+  disk.set('default', saved)
+  await assert.rejects(openCurrent(), /newer version/)
+  assert.equal(disk.get('default'), saved)
 })

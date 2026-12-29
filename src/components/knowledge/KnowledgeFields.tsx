@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { createManualField, deleteManualField, updateManualField } from '../../db/manual'
-import type { ManualField } from '../../db/types'
+import { createKnowledgeField, deleteKnowledgeField, updateKnowledgeField } from '../../db/knowledge'
+import type { KnowledgeField } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { DeleteButton } from '../common/DeleteButton'
@@ -9,22 +9,22 @@ import { IconPlus } from '../common/KindIcons'
 
 type Props = {
   projectId: string
-  fields: ManualField[]
+  fields: KnowledgeField[]
 }
 
 /** The properties of a project in its Knowledge: a name and a value each. */
-export function ManualFields({ projectId, fields }: Props) {
+export function KnowledgeFields({ projectId, fields }: Props) {
   const { refresh } = useApp()
   /** The field just added, to start typing its name. */
   const [added, setAdded] = useState('')
-  const [deleting, setDeleting] = useState<ManualField | null>(null)
+  const [deleting, setDeleting] = useState<KnowledgeField | null>(null)
 
   const update = (id: string, patch: { name?: string; value?: string }) => {
-    updateManualField(id, patch)
+    updateKnowledgeField(id, patch)
     refresh()
   }
   const remove = (id: string) => {
-    deleteManualField(id)
+    deleteKnowledgeField(id)
     setDeleting(null)
     refresh()
   }
@@ -32,9 +32,9 @@ export function ManualFields({ projectId, fields }: Props) {
   return (
     <>
       {fields.length > 0 ? (
-        <div className="manual-sheet">
+        <div className="knowledge-sheet">
           {fields.map((f) => (
-            <div className="manual-field" key={f.id}>
+            <div className="knowledge-field" key={f.id}>
               <input
                 autoFocus={f.id === added}
                 value={f.name}
@@ -62,7 +62,7 @@ export function ManualFields({ projectId, fields }: Props) {
         type="button"
         className="ghost add-action"
         onClick={() => {
-          setAdded(createManualField(projectId))
+          setAdded(createKnowledgeField(projectId))
           refresh()
         }}
       >

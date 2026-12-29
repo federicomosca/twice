@@ -1,5 +1,5 @@
 /** The Knowledge of a project as the markup its document is made from. */
-export type ManualExport = {
+export type KnowledgeExport = {
   project: string
   heading: string
   date: string
@@ -14,8 +14,8 @@ export type ManualExport = {
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-export function buildManualHtml(m: ManualExport): string {
-  const table = (t?: ManualExport['sheet']) =>
+export function buildKnowledgeHtml(m: KnowledgeExport): string {
+  const table = (t?: KnowledgeExport['sheet']) =>
     t?.rows.length
       ? [{
           title: t.title,

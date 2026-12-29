@@ -9,7 +9,7 @@ import { isDesktopApp } from '../lib/desktop'
 import { autoBackupPref } from '../lib/autoBackupPref'
 import { liveCopyPref } from '../lib/liveCopyPref'
 import { errorDetail } from '../lib/errors'
-import { getActiveWorkspaceId, loadWorkspaceRegistry } from '../lib/workspaces'
+import { getActiveVaultId, loadVaultRegistry } from '../lib/vaults'
 
 const MB = 1024 * 1024
 export const RETRY_MS = 60_000
@@ -56,7 +56,7 @@ export function subscribeLiveCopy(listener: () => void): () => void {
 /** Status of the active vault. */
 export function getLiveCopyStatus(): LiveCopyStatus {
   if (!snapshot) {
-    const id = getActiveWorkspaceId()
+    const id = getActiveVaultId()
     const { enabled, lastCopyAt, lastPath, lastError } = liveCopyPref.load(id)
     snapshot = {
       enabled,
@@ -69,90 +69,90 @@ export function getLiveCopyStatus(): LiveCopyStatus {
   return snapshot
 }
 
-function clearTimer(workspaceId: string): void {
-  clearTimeout(timers.get(workspaceId))
-  timers.delete(workspaceId)
+function clearTimer(vaultId: string): void {
+  clearTimeout(timers.get(vaultId))
+  timers.delete(vaultId)
 }
 
-function schedule(workspaceId: string, ms: number): void {
+function schedule(vaultId: string, ms: number): void {
   // The first change starts the wait: steady typing cannot postpone the copy.
-  if (timers.has(workspaceId)) return
+  if (timers.has(vaultId)) return
   timers.set(
-    workspaceId,
-    setTimeout(() => void copyNow(workspaceId), ms),
+    vaultId,
+    setTimeout(() => void copyNow(vaultId), ms),
   )
 }
 
-function target(workspaceId: string) {
+function target(vaultId: string) {
   return {
-    workspaceId,
-    folder: autoBackupPref.load(workspaceId).folder,
-    stem: liveCopyPref.load(workspaceId).stem,
+    vaultId,
+    folder: autoBackupPref.load(vaultId).folder,
+    stem: liveCopyPref.load(vaultId).stem,
   }
 }
 
-async function copy(workspaceId: string): Promise<void> {
-  const exists = loadWorkspaceRegistry().workspaces.some(
-    (w) => w.id === workspaceId,
+async function copy(vaultId: string): Promise<void> {
+  const exists = loadVaultRegistry().workspaces.some(
+    (w) => w.id === vaultId,
   )
-  if (!exists || !liveCopyPref.load(workspaceId).enabled) return
-  copying.add(workspaceId)
+  if (!exists || !liveCopyPref.load(vaultId).enabled) return
+  copying.add(vaultId)
   changed()
   try {
-    const { path, bytes } = await saveLiveCopy(target(workspaceId))
-    fileBytes.set(workspaceId, bytes)
+    const { path, bytes } = await saveLiveCopy(target(vaultId))
+    fileBytes.set(vaultId, bytes)
     liveCopyPref.save(
       {
         lastCopyAt: new Date().toISOString(),
         lastPath: path,
         lastError: null,
       },
-      workspaceId,
+      vaultId,
     )
   } catch (err) {
-    liveCopyPref.save({ lastError: errorDetail(err) }, workspaceId)
-    schedule(workspaceId, RETRY_MS)
+    liveCopyPref.save({ lastError: errorDetail(err) }, vaultId)
+    schedule(vaultId, RETRY_MS)
   } finally {
-    copying.delete(workspaceId)
+    copying.delete(vaultId)
     changed()
   }
 }
 
 /** Copy without waiting. Never throws: the outcome is in the status. */
-export function copyNow(workspaceId = getActiveWorkspaceId()): Promise<void> {
-  clearTimer(workspaceId)
-  chain = chain.then(() => copy(workspaceId))
+export function copyNow(vaultId = getActiveVaultId()): Promise<void> {
+  clearTimer(vaultId)
+  chain = chain.then(() => copy(vaultId))
   return chain
 }
 
 /** Vault opened: catch up with changes a crash or shutdown left uncopied. */
 export async function startLiveCopy(): Promise<void> {
-  const workspaceId = getActiveWorkspaceId()
+  const vaultId = getActiveVaultId()
   changed()
-  if (!isDesktopApp() || !liveCopyPref.load(workspaceId).enabled) return
+  if (!isDesktopApp() || !liveCopyPref.load(vaultId).enabled) return
   await flushPersist()
-  await copyNow(workspaceId)
+  await copyNow(vaultId)
 }
 
 /** Apply the saved settings: copy at once when on, forget the copy when off. */
 export async function applyLiveCopySettings(): Promise<void> {
-  const workspaceId = getActiveWorkspaceId()
+  const vaultId = getActiveVaultId()
   if (!isDesktopApp()) return
-  if (liveCopyPref.load(workspaceId).enabled) return startLiveCopy()
-  clearTimer(workspaceId)
+  if (liveCopyPref.load(vaultId).enabled) return startLiveCopy()
+  clearTimer(vaultId)
   chain = chain.then(async () => {
-    clearTimer(workspaceId)
-    liveCopyPref.save({ lastError: null }, workspaceId)
-    await cancelLiveCopy(workspaceId)
+    clearTimer(vaultId)
+    liveCopyPref.save({ lastError: null }, vaultId)
+    await cancelLiveCopy(vaultId)
     changed()
   })
   return chain
 }
 
-subscribeVaultSaved((workspaceId) => {
-  if (!isDesktopApp() || !liveCopyPref.load(workspaceId).enabled) return
+subscribeVaultSaved((vaultId) => {
+  if (!isDesktopApp() || !liveCopyPref.load(vaultId).enabled) return
   // Lets the desktop side finish the copy if the app quits during the wait.
-  void queueLiveCopy(target(workspaceId))
-  schedule(workspaceId, liveCopyDelay(fileBytes.get(workspaceId) ?? 0))
+  void queueLiveCopy(target(vaultId))
+  schedule(vaultId, liveCopyDelay(fileBytes.get(vaultId) ?? 0))
   changed()
 })

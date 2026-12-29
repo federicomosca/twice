@@ -4,11 +4,11 @@ import { listProjectResources } from '../../db/resources'
 import type { Project } from '../../db/types'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
-import { exportManualDocument } from '../../lib/manualExport'
+import { exportKnowledgeDocument } from '../../lib/knowledgeExport'
 import { PromptDialog } from '../dialogs/PromptDialog'
 
 /** Saves the Knowledge of a project as a document. */
-export function ManualExport({ project }: { project: Project }) {
+export function KnowledgeExport({ project }: { project: Project }) {
   const { flash } = useApp()
   const [asking, setAsking] = useState(false)
   // Left out unless asked: links may be internal or reserved.
@@ -17,7 +17,7 @@ export function ManualExport({ project }: { project: Project }) {
   const save = async () => {
     setAsking(false)
     try {
-      const path = await exportManualDocument(project, withResources)
+      const path = await exportKnowledgeDocument(project, withResources)
       if (path) flash(tr('Saved to {0}', path), path)
     } catch (err) {
       flash(errorDetail(err))
@@ -45,7 +45,7 @@ export function ManualExport({ project }: { project: Project }) {
           onConfirm={() => void save()}
           onCancel={() => setAsking(false)}
         >
-          <label className="manual-with-resources">
+          <label className="knowledge-with-resources">
             <input
               autoFocus
               type="checkbox"

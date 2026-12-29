@@ -19,12 +19,12 @@ const DEFAULT_ID: &str = "default";
 static FILE_IN_USE: Mutex<()> = Mutex::new(());
 
 /// The name of a vault's folder.
-pub fn folder_name(workspace_id: &str) -> String {
-    safe_id(workspace_id, DEFAULT_ID)
+pub fn folder_name(vault_id: &str) -> String {
+    safe_id(vault_id, DEFAULT_ID)
 }
 
-fn vault_folder(app: &AppHandle, workspace_id: &str) -> Result<PathBuf, String> {
-    Ok(app_data_dir(app)?.join(VAULTS_FOLDER).join(folder_name(workspace_id)))
+fn vault_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join(VAULTS_FOLDER).join(folder_name(vault_id)))
 }
 
 /// The file of older versions, when there was a single vault.
@@ -45,28 +45,28 @@ fn read_file(path: &Path) -> Result<Option<String>, String> {
 }
 
 /// A vault as it is on disk, for a copy of it.
-pub fn read_for_copy(app: &AppHandle, workspace_id: &str) -> Result<String, String> {
+pub fn read_for_copy(app: &AppHandle, vault_id: &str) -> Result<String, String> {
     let _held = lock(&FILE_IN_USE);
-    read_file(&vault_folder(app, workspace_id)?.join(VAULT_FILE))?
+    read_file(&vault_folder(app, vault_id)?.join(VAULT_FILE))?
         .ok_or("the vault file does not exist".into())
 }
 
 #[tauri::command]
-pub fn load_db_dump(app: AppHandle, workspace_id: &str) -> Result<Option<String>, String> {
-    let data = read_file(&vault_folder(&app, workspace_id)?.join(VAULT_FILE))?;
-    if data.is_none() && folder_name(workspace_id) == DEFAULT_ID {
+pub fn load_db_dump(app: AppHandle, vault_id: &str) -> Result<Option<String>, String> {
+    let data = read_file(&vault_folder(&app, vault_id)?.join(VAULT_FILE))?;
+    if data.is_none() && folder_name(vault_id) == DEFAULT_ID {
         return read_file(&single_vault_file(&app)?);
     }
     Ok(data)
 }
 
 #[tauri::command]
-pub fn save_db_dump(app: AppHandle, data: &str, workspace_id: &str) -> Result<(), String> {
+pub fn save_db_dump(app: AppHandle, data: &str, vault_id: &str) -> Result<(), String> {
     let _held = lock(&FILE_IN_USE);
-    let dir = vault_folder(&app, workspace_id)?;
+    let dir = vault_folder(&app, vault_id)?;
     fs::create_dir_all(&dir).map_err(|e| format!("create vault folder: {e}"))?;
     replace_file(&dir.join(VAULT_FILE), data.as_bytes()).map_err(|e| format!("write vault: {e}"))?;
-    if folder_name(workspace_id) == DEFAULT_ID {
+    if folder_name(vault_id) == DEFAULT_ID {
         // The vault is saved: this is tried again at the next save.
         if let Err(e) = remove_single_vault_file(&app) {
             log::write(&app, "WARN", &e);
@@ -86,13 +86,13 @@ fn remove_single_vault_file(app: &AppHandle) -> Result<(), String> {
 
 /// Delete a vault with its folder.
 #[tauri::command]
-pub fn delete_db_dump(app: AppHandle, workspace_id: &str) -> Result<(), String> {
+pub fn delete_db_dump(app: AppHandle, vault_id: &str) -> Result<(), String> {
     documents::remove_opened(&app);
-    let dir = vault_folder(&app, workspace_id)?;
+    let dir = vault_folder(&app, vault_id)?;
     if dir.exists() {
         fs::remove_dir_all(&dir).map_err(|e| format!("remove vault folder: {e}"))?;
     }
-    if folder_name(workspace_id) == DEFAULT_ID {
+    if folder_name(vault_id) == DEFAULT_ID {
         remove_single_vault_file(&app)?;
     }
     Ok(())

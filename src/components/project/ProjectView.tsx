@@ -18,7 +18,7 @@ import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
 import { DocumentsSection } from '../fields/DocumentsSection'
 import { EntityLinksSection } from '../fields/EntityLinksSection'
-import { IconArchive, IconClock, IconManual, IconProject } from '../common/KindIcons'
+import { IconArchive, IconClock, IconKnowledge, IconProject } from '../common/KindIcons'
 import { NotesEditor } from '../notes/NotesEditor'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { ProjectFeatures } from './ProjectFeatures'
@@ -45,10 +45,10 @@ export function ProjectView({ project }: { project: Project }) {
     if (archived) replace({ kind: 'archive' })
   }
   const askToDelete = () => {
-    const { temi, items } = countProjectChildren(project.id)
+    const { topics, items } = countProjectChildren(project.id)
     askDelete({
       title: tr('Delete project “{0}”?', project.name),
-      message: tr('This permanently removes the project and {0} and {1}.', plural(temi, 'topic', 'topics'), plural(items, 'Item', 'Items')),
+      message: tr('This permanently removes the project and {0} and {1}.', plural(topics, 'topic', 'topics'), plural(items, 'Item', 'Items')),
       run: () => deleteProject(project.id),
       done: tr('Project deleted'),
       after: parent,
@@ -117,10 +117,10 @@ export function ProjectView({ project }: { project: Project }) {
         </div>
         <button
           type="button"
-          className="manual-open"
-          onClick={() => open({ kind: 'manual', id: project.id })}
+          className="knowledge-open"
+          onClick={() => open({ kind: 'knowledge', id: project.id })}
         >
-          <IconManual className="kind-icon" />{tr('Knowledge')}</button>
+          <IconKnowledge className="kind-icon" />{tr('Knowledge')}</button>
       </div>
 
       <div className="meta-row meta-row-edit">

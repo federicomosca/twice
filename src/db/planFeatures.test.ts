@@ -14,7 +14,7 @@ g.window = { dispatchEvent: () => true }
 const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
 const time = await import('./timeAndActivity.ts')
-const { createWorkspace } = await import('../lib/workspaces.ts')
+const { createVault } = await import('../lib/vaults.ts')
 const timer = await import('../lib/timer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
@@ -22,8 +22,8 @@ const { autoLockPref } = await import('../lib/autoLockPref.ts')
 const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
 
 async function newVault(name: string): Promise<string> {
-  const meta = createWorkspace(name)
-  await client.switchDatabaseWorkspace(meta.id, { welcomeIfEmpty: false })
+  const meta = createVault(name)
+  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
   return meta.id
 }
 
@@ -126,7 +126,7 @@ test('the auto lock is one for the app, the strictest of the old per-vault ones'
 
 test('settings are read from a closed, encrypted vault without changing it', async () => {
   const source = await newVault('Source')
-  q.updateWorkspaceEntityConfig({ tema_due_dates: false, artifact_tags: ['x'] })
+  q.updateVaultEntityConfig({ topic_due_dates: false, artifact_tags: ['x'] })
   await client.enableVaultEncryption('secret-password')
   await client.flushPersist()
   await newVault('Other')
@@ -137,7 +137,7 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   await assert.rejects(readVaultSettings(source), /Password required/)
   await assert.rejects(readVaultSettings(source, 'wrong'), /Wrong password/)
   const copy = await readVaultSettings(source, 'secret-password')
-  assert.equal(copy.tema_due_dates, false)
+  assert.equal(copy.topic_due_dates, false)
   assert.deepEqual(copy.artifact_tags, [])
   assert.equal(stored(), before)
 })

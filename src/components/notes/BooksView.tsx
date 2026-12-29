@@ -2,23 +2,23 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
   createBook,
-  createLesson,
+  createBookPage,
   deleteBook,
-  deleteLesson,
+  deleteBookPage,
   listBooks,
-  listLessons,
+  listBookPages,
   renameBook,
   setBookColor,
-  UNTITLED_LESSON,
-  updateLesson,
+  UNTITLED_PAGE,
+  updateBookPage,
 } from '../../db/books'
 import { getItem } from '../../db/items'
-import { listProjectsWithManual } from '../../db/manual'
-import type { Book, Lesson } from '../../db/types'
+import { listProjectsWithKnowledge } from '../../db/knowledge'
+import type { Book, BookPage } from '../../db/types'
 import { DeleteButton } from '../common/DeleteButton'
 import { ColorPicker } from '../common/ColorPicker'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { IconPlus, IconManual, IconItem } from '../common/KindIcons'
+import { IconPlus, IconKnowledge, IconItem } from '../common/KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { TitleInput } from '../common/TitleInput'
@@ -38,10 +38,10 @@ type BookSort = (typeof SORTS)[number]['id']
 const bookSortPref = choicePref<BookSort>('twice.books.sort', SORTS.map((s) => s.id), 'title')
 
 /** Books in the chosen order; ties fall back to the title. */
-function sortBooks(books: Book[], lessons: Lesson[], sort: BookSort): Book[] {
+function sortBooks(books: Book[], bookPages: BookPage[], sort: BookSort): Book[] {
   const byTitle = (a: Book, b: Book) =>
     a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
-  const inBook = (b: Book) => lessons.filter((l) => l.book_id === b.id)
+  const inBook = (b: Book) => bookPages.filter((l) => l.book_id === b.id)
   // A Book counts as changed when it or one of its pages does.
   const changed = (b: Book) =>
     inBook(b).reduce((last, l) => (l.updated_at > last ? l.updated_at : last), b.updated_at)
@@ -53,26 +53,26 @@ function sortBooks(books: Book[], lessons: Lesson[], sort: BookSort): Book[] {
   })
 }
 
-export function LessonsListView() {
+export function BooksView() {
   const { open, refresh, tick } = useApp()
-  const { lessons, books, manuals } = useMemo(
-    () => ({ lessons: listLessons(), books: listBooks(), manuals: listProjectsWithManual() }),
+  const { bookPages, books, knowledge } = useMemo(
+    () => ({ bookPages: listBookPages(), books: listBooks(), knowledge: listProjectsWithKnowledge() }),
     [tick],
   )
   const createPage = (book_id: string | null) => {
-    const page = createLesson({ title: '', book_id })
+    const page = createBookPage({ title: '', book_id })
     refresh()
-    open({ kind: 'lesson', id: page.id })
+    open({ kind: 'book-page', id: page.id })
   }
   const [newBook, setNewBook] = useState('')
   const [sort, setSort] = usePref(bookSortPref)
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null)
 
-  const lessonRows = (list: Lesson[]) => (
+  const bookPageRows = (list: BookPage[]) => (
     <ol className="notes-numbered-list" start={1}>
       {list.map((l, index) => (
         <li key={l.id}>
-          <button type="button" onClick={() => open({ kind: 'lesson', id: l.id })}>
+          <button type="button" onClick={() => open({ kind: 'book-page', id: l.id })}>
             <span className="notes-list-index" aria-hidden>
               {index + 1}.
             </span>
@@ -84,7 +84,7 @@ export function LessonsListView() {
   )
 
   const bookIds = new Set(books.map((b) => b.id))
-  const ungrouped = lessons.filter((l) => !l.book_id || !bookIds.has(l.book_id))
+  const ungrouped = bookPages.filter((l) => !l.book_id || !bookIds.has(l.book_id))
 
   return (
     <div className="pane">
@@ -139,23 +139,23 @@ export function LessonsListView() {
         </label>
       ) : null}
 
-      {lessons.length === 0 && books.length === 0 && manuals.length === 0 ? (
+      {bookPages.length === 0 && books.length === 0 && knowledge.length === 0 ? (
         <p className="empty-hint">{tr('Nothing in Books yet. Create a page, or mark an Item as one.')}</p>
       ) : null}
 
       <div className="book-grid">
         {/* Made by the app: the Knowledge of each project, not renamed or deleted here. */}
-        {manuals.length > 0 ? (
-          <details className="book-section has-color manuals-book" open>
+        {knowledge.length > 0 ? (
+          <details className="book-section has-color knowledge-book" open>
             <summary>
-              <IconManual className="kind-icon" />
+              <IconKnowledge className="kind-icon" />
               <span className="book-title-static">{tr('Knowledge')}</span>
-              <span className="muted small">{manuals.length}</span>
+              <span className="muted small">{knowledge.length}</span>
             </summary>
             <ol className="notes-numbered-list">
-              {manuals.map((m, index) => (
+              {knowledge.map((m, index) => (
                 <li key={m.projectId}>
-                  <button type="button" onClick={() => open({ kind: 'manual', id: m.projectId })}>
+                  <button type="button" onClick={() => open({ kind: 'knowledge', id: m.projectId })}>
                     <span className="notes-list-index" aria-hidden>
                       {index + 1}.
                     </span>
@@ -166,8 +166,8 @@ export function LessonsListView() {
             </ol>
           </details>
         ) : null}
-        {sortBooks(books, lessons, sort).map((book) => {
-          const inBook = lessons.filter((l) => l.book_id === book.id)
+        {sortBooks(books, bookPages, sort).map((book) => {
+          const inBook = bookPages.filter((l) => l.book_id === book.id)
           return (
             <details key={book.id}
               className="book-section has-color"
@@ -228,7 +228,7 @@ export function LessonsListView() {
                 />
               </summary>
               {inBook.length ? (
-                lessonRows(inBook)
+                bookPageRows(inBook)
               ) : (
                 <p className="empty-hint">{tr('Empty — add a page with +, or open one and pick this Book.')}</p>
               )}
@@ -244,7 +244,7 @@ export function LessonsListView() {
               </span>
               <span className="muted small">{ungrouped.length}</span>
             </summary>
-            {lessonRows(ungrouped)}
+            {bookPageRows(ungrouped)}
           </details>
         ) : null}
       </div>
@@ -266,22 +266,22 @@ export function LessonsListView() {
   )
 }
 
-export function LessonEditorView({ lesson }: { lesson: Lesson }) {
+export function BookPageView({ bookPage }: { bookPage: BookPage }) {
   const { open, refresh, askDelete } = useApp()
-  const sourceItem = lesson.source_item_id ? getItem(lesson.source_item_id) : null
-  const change = (patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>) => {
-    updateLesson(lesson.id, patch)
+  const sourceItem = bookPage.source_item_id ? getItem(bookPage.source_item_id) : null
+  const change = (patch: Partial<Pick<BookPage, 'title' | 'body' | 'book_id'>>) => {
+    updateBookPage(bookPage.id, patch)
     refresh()
   }
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind={tr('Books')} help="books" fallback={{ kind: 'lessons' }} />
+          <PaneBackNav kind={tr('Books')} help="books" fallback={{ kind: 'books' }} />
           <TitleInput
-            value={lesson.title}
+            value={bookPage.title}
             aria-label={tr('Page title')}
-            selectOnMount={lesson.title === UNTITLED_LESSON}
+            selectOnMount={bookPage.title === UNTITLED_PAGE}
             onChange={(title) => change({ title })}
           />
         </div>
@@ -289,11 +289,11 @@ export function LessonEditorView({ lesson }: { lesson: Lesson }) {
           <DeleteButton
             onClick={() =>
               askDelete({
-                title: tr('Delete page “{0}”?', lesson.title),
+                title: tr('Delete page “{0}”?', bookPage.title),
                 message: tr('This permanently removes the page. The source Item is left untouched.'),
-                run: () => deleteLesson(lesson.id),
+                run: () => deleteBookPage(bookPage.id),
                 done: tr('Page deleted'),
-                after: { kind: 'lessons' },
+                after: { kind: 'books' },
               })
             }
           />
@@ -304,7 +304,7 @@ export function LessonEditorView({ lesson }: { lesson: Lesson }) {
         <label className="book-pick">
           <span className="muted small">{tr('Book')}</span>
           <select
-            value={lesson.book_id ?? ''}
+            value={bookPage.book_id ?? ''}
             onChange={(e) => change({ book_id: e.target.value || null })}
             aria-label={tr('Book')}
           >
@@ -316,16 +316,16 @@ export function LessonEditorView({ lesson }: { lesson: Lesson }) {
             ))}
           </select>
         </label>
-        {lesson.source_item_id ? (
-          <p className="lesson-source">
+        {bookPage.source_item_id ? (
+          <p className="book-page-source">
             {sourceItem ? (
               <button
                 type="button"
-                className="manual-open lesson-source-open"
+                className="knowledge-open book-page-source-open"
                 onClick={() => open({ kind: 'item', id: sourceItem.id })}
               >
                 <IconItem className="kind-icon" />
-                <span className="lesson-source-label">{tr('Source item: ')}</span>
+                <span className="book-page-source-label">{tr('Source item: ')}</span>
                 {sourceItem.title}
               </button>
             ) : (
@@ -338,8 +338,8 @@ export function LessonEditorView({ lesson }: { lesson: Lesson }) {
       <label className="body-field">
         <span>{tr('Notes')}</span>
         <NotesEditor
-          key={lesson.id}
-          value={lesson.body}
+          key={bookPage.id}
+          value={bookPage.body}
           rows={16}
           aria-label={tr('Page body')}
           onChange={(body) => change({ body })}

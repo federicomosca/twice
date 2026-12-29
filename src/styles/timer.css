@@ -486,12 +486,12 @@ button.shell-timer-chip {
 }
 
 .tracked-row .project-tracked,
-.tracked-row .tema-tracked-tile {
+.tracked-row .topic-tracked-tile {
   margin: 0;
 }
 
-.tracked-row > .manual-open,
-.tracked-row .tema-manual {
+.tracked-row > .knowledge-open,
+.tracked-row .topic-knowledge {
   margin-left: auto;
 }
 

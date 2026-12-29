@@ -3,7 +3,7 @@ import type { AppLanguage } from './appPrefs'
 import { autoBackupPref } from './autoBackupPref'
 import { liveCopyPref } from './liveCopyPref'
 import { vaultPref } from './vaultPref'
-import { loadWorkspaceRegistry } from './workspaces'
+import { loadVaultRegistry } from './vaults'
 
 /** Team dashboard of one vault: a read-only page in a shared folder. */
 export type Dashboard = {
@@ -58,7 +58,7 @@ export function isInsideFolder(folder: string, parent: string): boolean {
 
 /** True when some vault is backed up inside `sharedFolder`. */
 export function hasBackupInside(sharedFolder: string): boolean {
-  return loadWorkspaceRegistry().workspaces.some(({ id }) => {
+  return loadVaultRegistry().workspaces.some(({ id }) => {
     const backup = autoBackupPref.load(id)
     return (
       (backup.enabled || liveCopyPref.load(id).enabled) &&

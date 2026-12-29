@@ -63,37 +63,37 @@ fn remove(path: &Path) -> Result<(), String> {
 #[tauri::command]
 pub fn queue_dashboard(
     app: AppHandle,
-    workspace_id: String,
+    vault_id: String,
     folder: String,
     filename: String,
     content: String,
 ) {
     let page = Page { folder, filename, content };
-    lock(&app.state::<DashboardState>().pending).insert(workspace_id, page);
+    lock(&app.state::<DashboardState>().pending).insert(vault_id, page);
 }
 
 /// Write the queued page, if any. Off the main thread: the folder can be slow.
 #[tauri::command(async)]
-pub fn write_dashboard(app: AppHandle, workspace_id: String) -> Result<Option<String>, String> {
+pub fn write_dashboard(app: AppHandle, vault_id: String) -> Result<Option<String>, String> {
     let state = app.state::<DashboardState>();
     let _writing = lock(&state.writing);
-    let Some(page) = lock(&state.pending).remove(&workspace_id) else {
+    let Some(page) = lock(&state.pending).remove(&vault_id) else {
         return Ok(None);
     };
     let result = write(&page);
     if result.is_err() {
-        lock(&state.pending).entry(workspace_id).or_insert(page);
+        lock(&state.pending).entry(vault_id).or_insert(page);
     }
     result.map(|path| Some(text(&path)))
 }
 
 #[tauri::command(async)]
-pub fn remove_dashboard(app: AppHandle, workspace_id: &str, path: PathBuf) -> Result<(), String> {
+pub fn remove_dashboard(app: AppHandle, vault_id: &str, path: PathBuf) -> Result<(), String> {
     let state = app.state::<DashboardState>();
     let _writing = lock(&state.writing);
     // Keep a page queued for another folder.
     lock(&state.pending)
-        .retain(|id, page| id != workspace_id || user_path(&page.folder).join(&page.filename) != path);
+        .retain(|id, page| id != vault_id || user_path(&page.folder).join(&page.filename) != path);
     remove(&path)
 }
 

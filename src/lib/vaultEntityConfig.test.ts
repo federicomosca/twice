@@ -2,37 +2,37 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  defaultWorkspaceEntityConfig,
+  defaultVaultEntityConfig,
   parseProjectOverrides,
-  parseWorkspaceEntityConfig,
-} from './workspaceEntityConfig.ts'
+  parseVaultEntityConfig,
+} from './vaultEntityConfig.ts'
 
 test('no config, or a broken one, gives the defaults', () => {
-  const defaults = defaultWorkspaceEntityConfig()
+  const defaults = defaultVaultEntityConfig()
   for (const text of ['', '{', '[]', 'null']) {
-    assert.deepEqual(parseWorkspaceEntityConfig(text), defaults)
+    assert.deepEqual(parseVaultEntityConfig(text), defaults)
   }
 })
 
 test('a saved config comes back as it was', () => {
-  const config = defaultWorkspaceEntityConfig()
+  const config = defaultVaultEntityConfig()
   config.stages[0].label_en = 'Build'
   config.stages[0].label_it = 'Costruzione'
   config.artifact_tags = ['API', 'Report']
-  config.tema_priority = false
+  config.topic_priority = false
   config.item_custom_type = true
-  assert.deepEqual(parseWorkspaceEntityConfig(JSON.stringify(config)), config)
+  assert.deepEqual(parseVaultEntityConfig(JSON.stringify(config)), config)
 })
 
 test('a config of an older version keeps its choices', () => {
-  const config = parseWorkspaceEntityConfig(
+  const config = parseVaultEntityConfig(
     JSON.stringify({
       custom_stage: true,
       artifacts: [{ id: 'API' }, { id: 'api' }, { id: ' ' }],
       priorities: [{ value: 1, label_en: 'Urgent' }],
     }),
   )
-  assert.equal(config.tema_custom_stage, true)
+  assert.equal(config.topic_custom_stage, true)
   assert.equal(config.item_custom_stage, true)
   assert.equal(config.item_custom_type, false)
   assert.deepEqual(config.artifact_tags, ['API'])
@@ -40,8 +40,8 @@ test('a config of an older version keeps its choices', () => {
 })
 
 test('a project decides only what it states', () => {
-  const own = parseProjectOverrides('{"project_urls":false,"sal_phases":"no"}')
+  const own = parseProjectOverrides('{"project_urls":false,"progress_phases":"no"}')
   assert.equal(own.project_urls, false)
-  assert.equal(own.sal_phases, undefined)
+  assert.equal(own.progress_phases, undefined)
   assert.equal(own.project_documents, undefined)
 })

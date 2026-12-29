@@ -63,8 +63,8 @@ export function SettingsSectionCard({
   children?: ReactNode
 }) {
   return (
-    <section className="workspaces-settings-card" aria-label={title}>
-      {hideHeading ? null : <h3 className="workspaces-settings-sub">{title}</h3>}
+    <section className="vaults-settings-card" aria-label={title}>
+      {hideHeading ? null : <h3 className="vaults-settings-sub">{title}</h3>}
       {hint ? <p className="muted small">{hint}</p> : null}
       {children}
     </section>

@@ -1,20 +1,20 @@
 import { useApp } from '../../app/AppContext'
-import { isActiveVaultEncrypted, isWorkspaceEncrypted } from '../../db/client'
+import { isActiveVaultEncrypted, isVaultEncrypted } from '../../db/client'
 import { isDesktopApp } from '../../lib/desktop'
 import { DeleteButton } from '../common/DeleteButton'
 import { IconPlus, IconRename } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { usePref } from '../../hooks/usePref'
-import { workspaceModePref } from '../../lib/appPrefs'
+import { vaultModePref } from '../../lib/appPrefs'
 
 /**
  * Vaults — the first section of Vault settings: pick the active one, create,
  * rename, delete. Encryption and Export / Import have their own sections.
  */
-export function WorkspacesView() {
+export function VaultsView() {
   const { vault, page } = useApp()
   const { vaults, active, busy } = vault
-  const [mode] = usePref(workspaceModePref)
+  const [mode] = usePref(vaultModePref)
   const multi = mode === 'multi'
   const listed = multi ? vaults : [active]
   const canDelete = multi && vaults.length > 1
@@ -24,7 +24,7 @@ export function WorkspacesView() {
   return (
     <>
       {multi ? (
-        <div className="workspaces-io-actions workspaces-new">
+        <div className="vaults-io-actions vaults-new">
           <button
             type="button"
             className="add-action"
@@ -37,7 +37,7 @@ export function WorkspacesView() {
         </div>
       ) : null}
 
-      <p className="muted small workspaces-lead">
+      <p className="muted small vaults-lead">
         {multi ? (
           <>{tr('Each vault is a separate local store')}{desktop ? tr(' under AppData') : tr(' in this browser')}. Switch below, or
             create another for a clean vault. Delete asks you to type the name
@@ -68,58 +68,58 @@ export function WorkspacesView() {
         )}
       </p>
 
-      <p className="workspaces-active muted small">
+      <p className="vaults-active muted small">
         {tr('Active')}:{' '}
         <strong>{active.name}</strong>
       </p>
 
       <section
-        className="workspaces-list-section"
-        aria-labelledby="workspaces-list-title"
+        className="vaults-list-section"
+        aria-labelledby="vaults-list-title"
       >
-        <h2 id="workspaces-list-title">{tr('Vaults')}</h2>
+        <h2 id="vaults-list-title">{tr('Vaults')}</h2>
         <div
-          className="workspaces-page-list"
+          className="vaults-page-list"
           role="listbox"
           aria-label={tr('Vaults')}
         >
           {listed.map((w) => {
             const selected = w.id === active.id
             const vaultEncrypted =
-              selected ? encrypted : isWorkspaceEncrypted(w.id)
+              selected ? encrypted : isVaultEncrypted(w.id)
             return (
               <div
                 key={w.id}
-                className={`workspace-switcher-row ${selected ? 'active' : ''}`}
+                className={`vault-switcher-row ${selected ? 'active' : ''}`}
                 role="option"
                 aria-selected={selected}
               >
                 <button
                   type="button"
-                  className="workspace-switcher-item"
+                  className="vault-switcher-item"
                   disabled={busy || (!multi && selected)}
                   onClick={() => {
                     if (!multi) return
                     if (!selected) void vault.switchTo(w.id, page)
                   }}
                 >
-                  <span className="workspace-switcher-item-name">{w.name}</span>
+                  <span className="vault-switcher-item-name">{w.name}</span>
                   {vaultEncrypted ? (
                     <span
-                      className="workspace-encrypted-badge muted small"
+                      className="vault-encrypted-badge muted small"
                       title={tr('Encrypted at rest')}
                     >{tr('Encrypted')}</span>
                   ) : null}
                   {selected ? (
-                    <span className="workspace-switcher-check" aria-hidden>
+                    <span className="vault-switcher-check" aria-hidden>
                       ✓
                     </span>
                   ) : null}
                 </button>
-                <div className="workspace-switcher-row-actions">
+                <div className="vault-switcher-row-actions">
                   <button
                     type="button"
-                    className="ghost icon-action workspace-switcher-action"
+                    className="ghost icon-action vault-switcher-action"
                     title={tr('Rename “{0}”', w.name)}
                     aria-label={tr('Rename vault {0}', w.name)}
                     disabled={busy}
@@ -129,7 +129,7 @@ export function WorkspacesView() {
                   </button>
                   {multi ? (
                     <DeleteButton
-                      className="workspace-switcher-action"
+                      className="vault-switcher-action"
                       title={
                         canDelete
                           ? tr('Delete “{0}”', w.name)

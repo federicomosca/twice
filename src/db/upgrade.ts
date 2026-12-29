@@ -7,13 +7,18 @@
  */
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
 import { formatLocalStamp, parseStoredDate } from '../lib/formatDate'
-import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
+import { tr } from '../lib/i18n/tr'
+import { parseVaultEntityConfig } from '../lib/vaultEntityConfig'
+import { renameOldNames } from './oldNames'
 import { SCHEMA_SQL } from './schema'
 
 /** Saved in each vault as `PRAGMA user_version`. */
-const VAULT_VERSION = 2
+const VAULT_VERSION = 3
 
-/** Changes to the data, by the version that needs them. */
+/**
+ * Changes to the data, by the version that needs them. They run on the tables of
+ * `schema.ts`, so they use its names. Version 3 only renamed (see `oldNames.ts`).
+ */
 const STEPS: Record<number, (database: Database) => void> = {
   1: repairOfficeArrivals,
   2: convertFirstVersions,
@@ -22,7 +27,6 @@ const STEPS: Record<number, (database: Database) => void> = {
 /** Create the tables, in a new vault. */
 export function createTables(database: Database): void {
   database.run(SCHEMA_SQL)
-  closeOldSteps(database)
   database.run(`PRAGMA user_version = ${VAULT_VERSION}`)
   database.run('PRAGMA foreign_keys = ON')
 }
@@ -33,12 +37,17 @@ export function createTables(database: Database): void {
  */
 export function upgradeVault(sql: SqlJsStatic, database: Database): boolean {
   const saved = Number(values(database, 'PRAGMA user_version')[0][0])
+  if (saved > VAULT_VERSION) {
+    throw new Error(tr('it was saved by a newer version of TWICE. Update the app to open it'))
+  }
   const upgrade = saved < VAULT_VERSION
   if (upgrade) {
     // On, DROP TABLE would delete the rows that refer to the table.
     database.run('PRAGMA foreign_keys = OFF')
     database.run('BEGIN')
     try {
+      // Before `alignTables`, which would add the new tables, empty.
+      if (saved < 3) renameOldNames(database)
       convertPriorities(database)
       alignTables(sql, database)
       for (let version = saved + 1; version <= VAULT_VERSION; version++) {
@@ -87,6 +96,13 @@ function alignTables(sql: SqlJsStatic, database: Database): void {
   const model = new sql.Database()
   model.run(SCHEMA_SQL)
   const definition = (create = '') => create.slice(create.indexOf('('))
+  // The indexes of `schema.ts` are made again below, without the old ones.
+  for (const [index] of values(
+    database,
+    `SELECT name FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL`,
+  )) {
+    database.run(`DROP INDEX "${index}"`)
+  }
   const existing = tablesOf(database)
   for (const [table, create] of tablesOf(model)) {
     if (!existing.has(table)) continue
@@ -94,7 +110,7 @@ function alignTables(sql: SqlJsStatic, database: Database): void {
     rebuildTable(database, table, definition(create), columnsOf(model, table))
   }
   model.close()
-  // The missing tables, and the indexes lost with the old ones.
+  // The missing tables, and the indexes.
   database.run(SCHEMA_SQL)
 }
 
@@ -167,7 +183,7 @@ const OLD_STEPS: Record<string, (database: Database) => void> = {
   calendar_datetime_v1: (db) => {
     for (const [table, columns] of [
       ['projects', ['start_date', 'end_date']],
-      ['temi', ['start_date', 'end_date', 'due_at']],
+      ['topics', ['start_date', 'end_date', 'due_at']],
       ['items', ['start_date', 'end_date', 'due_at']],
     ] as const) {
       for (const column of columns) {
@@ -197,11 +213,11 @@ const OLD_STEPS: Record<string, (database: Database) => void> = {
   },
   // Topics had no stage: take the most advanced of their Items.
   template_dims_free_text_v1: (db) => {
-    const rank = `CASE stage WHEN 'produzione' THEN 4 WHEN 'collaudo' THEN 3
-      WHEN 'sviluppo' THEN 2 WHEN 'think' THEN 1 END`
+    const rank = `CASE stage WHEN 'production' THEN 4 WHEN 'testing' THEN 3
+      WHEN 'development' THEN 2 WHEN 'think' THEN 1 END`
     db.run(
-      `UPDATE temi SET stage = (
-         SELECT stage FROM items WHERE tema_id = temi.id AND ${rank} IS NOT NULL
+      `UPDATE topics SET stage = (
+         SELECT stage FROM items WHERE topic_id = topics.id AND ${rank} IS NOT NULL
          ORDER BY ${rank} DESC LIMIT 1
        ) WHERE COALESCE(stage, '') = ''`,
     )
@@ -210,21 +226,21 @@ const OLD_STEPS: Record<string, (database: Database) => void> = {
   time_entries_item_tema_stamp_v1: (db) => {
     db.run(
       `UPDATE time_entries
-       SET tema_id = (SELECT NULLIF(tema_id, '') FROM items WHERE id = time_entries.item_id)
-       WHERE item_id IS NOT NULL AND COALESCE(tema_id, '') = ''`,
+       SET topic_id = (SELECT NULLIF(topic_id, '') FROM items WHERE id = time_entries.item_id)
+       WHERE item_id IS NOT NULL AND COALESCE(topic_id, '') = ''`,
     )
   },
   // The names of stages, types and statuses came from a template.
   workspace_entity_config_v1: (db) => {
     const [template] = values(
       db,
-      `SELECT t.config_json FROM workspace_settings s
+      `SELECT t.config_json FROM vault_settings s
        JOIN project_templates t ON t.id = s.default_project_template_id
        WHERE s.entity_config_json = ''`,
     )
     if (!template) return
-    const config = parseWorkspaceEntityConfig(String(template[0]))
-    db.run('UPDATE workspace_settings SET entity_config_json = ?', [JSON.stringify(config)])
+    const config = parseVaultEntityConfig(String(template[0]))
+    db.run('UPDATE vault_settings SET entity_config_json = ?', [JSON.stringify(config)])
   },
   // 1.2.1 wrote the end of an Item as its due date.
   item_end_date_split_v1: (db) => {
@@ -233,33 +249,14 @@ const OLD_STEPS: Record<string, (database: Database) => void> = {
        WHERE status = 'done' AND COALESCE(end_date, '') = '' AND COALESCE(due_at, '') != ''`,
     )
     db.run(
-      `UPDATE temi SET end_date = (SELECT MAX(end_date) FROM items WHERE tema_id = temi.id)
+      `UPDATE topics SET end_date = (SELECT MAX(end_date) FROM items WHERE topic_id = topics.id)
        WHERE COALESCE(end_date, '') = ''
-         AND NOT EXISTS (SELECT 1 FROM items WHERE tema_id = temi.id AND status != 'done')`,
+         AND NOT EXISTS (SELECT 1 FROM items WHERE topic_id = topics.id AND status != 'done')`,
     )
   },
 }
 
 const PRIORITY_STEP = 'item_priority_123'
-
-/** Marks of steps that only built tables again: `alignTables` does it now. */
-const OLD_TABLE_STEPS = [
-  'notes_kind_question_v1',
-  'tema_stage_think_v1',
-  'item_type_analysis_v1',
-  'time_entries_tema_v1',
-  'item_status_in_progress_v1',
-  'project_types_templates_v1',
-  'workspace_settings_v1',
-  'entity_canonical_lists_v1',
-]
-
-/** Without the marks, a version up to 3.1.1 would convert the vault again. */
-function closeOldSteps(database: Database): void {
-  for (const key of [PRIORITY_STEP, ...Object.keys(OLD_STEPS), ...OLD_TABLE_STEPS]) {
-    database.run(`INSERT OR REPLACE INTO schema_flags (key, value) VALUES (?, '1')`, [key])
-  }
-}
 
 function doneSteps(database: Database): SqlValue[] {
   if (!tablesOf(database).has('schema_flags')) return []
@@ -290,11 +287,10 @@ function convertFirstVersions(database: Database): void {
   for (const [key, step] of Object.entries(OLD_STEPS)) {
     if (!done.includes(key)) step(database)
   }
-  closeOldSteps(database)
-  database.run(`UPDATE temi SET updated_at = created_at WHERE updated_at = ''`)
+  database.run(`UPDATE topics SET updated_at = created_at WHERE updated_at = ''`)
   // Without a config, these types had no phases on the Progress tile.
   database.run(
-    `UPDATE projects SET config_json = '{"sal_phases":false}'
+    `UPDATE projects SET config_json = '{"progress_phases":false}'
      WHERE config_json = '' AND project_type NOT IN ('software_dev', 'crm_delivery')`,
   )
 }

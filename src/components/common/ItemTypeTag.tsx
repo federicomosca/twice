@@ -1,4 +1,4 @@
-import type { ItemType, TemaType } from '../../db/types'
+import type { ItemType, TopicType } from '../../db/types'
 import { IconBugFix, IconCr, IconEvo } from './KindIcons'
 
 function ItemTypeIcon({
@@ -15,15 +15,15 @@ function ItemTypeIcon({
   return null
 }
 
-function TemaTypeIcon({
+function TopicTypeIcon({
   type,
   className,
 }: {
-  type: TemaType
+  type: TopicType
   className?: string
 }) {
   if (type === 'mixed') return null
   return <ItemTypeIcon type={type} className={className} />
 }
 
-export { ItemTypeIcon, TemaTypeIcon }
+export { ItemTypeIcon, TopicTypeIcon }

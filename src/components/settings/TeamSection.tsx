@@ -178,7 +178,7 @@ export function PeopleSection({
           )
         })}
       </ul>
-      <div className="workspaces-io-actions">
+      <div className="vaults-io-actions">
         <button
           type="button"
           className="add-action"
@@ -261,7 +261,7 @@ export function DashboardSection({
         </div>
         {pref.enabled ? (
           <>
-            <div className="workspaces-io-actions">
+            <div className="vaults-io-actions">
               <button
                 type="button"
                 className="ghost"

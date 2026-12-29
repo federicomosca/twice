@@ -12,7 +12,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'knowledge', label: 'Knowledge', keys: 'Alt+K', group: 'app' },
   { id: 'pickup', label: 'Pickup', keys: 'Alt+U', group: 'app' },
   { id: 'pipeline', label: 'Pipeline', keys: 'Alt+P', group: 'app' },
-  { id: 'sal', label: 'Today’s Progress', keys: 'Alt+S', group: 'app' },
+  { id: 'progress', label: 'Today’s Progress', keys: 'Alt+S', group: 'app' },
   { id: 'learn', label: 'Books', keys: 'Alt+L', group: 'app' },
   { id: 'notes', label: 'Notes', keys: 'Alt+N', group: 'app' },
   { id: 'calendar', label: 'Calendar', keys: 'Alt+D', group: 'app' },

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import type { WorkspaceEntityConfig } from '../../lib/workspaceEntityConfig'
-import { isWorkspaceEncrypted } from '../../db/client'
+import type { VaultEntityConfig } from '../../lib/vaultEntityConfig'
+import { isVaultEncrypted } from '../../db/client'
 import { getSessionKey } from '../../lib/vaultCrypto'
-import type { WorkspaceMeta } from '../../lib/workspaces'
+import type { VaultMeta } from '../../lib/vaults'
 import { IconImport } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { errorDetail } from '../../lib/errors'
@@ -10,15 +10,15 @@ import { Dialog } from './Dialog'
 
 type Props = {
   busy?: boolean
-  vaults: WorkspaceMeta[]
-  loadSettings: (id: string, password?: string) => Promise<WorkspaceEntityConfig>
+  vaults: VaultMeta[]
+  loadSettings: (id: string, password?: string) => Promise<VaultEntityConfig>
   onCancel: () => void
-  onCreate: (name: string, copy: WorkspaceEntityConfig | null) => void
-  onImport: (name: string, copy: WorkspaceEntityConfig | null) => void
+  onCreate: (name: string, copy: VaultEntityConfig | null) => void
+  onImport: (name: string, copy: VaultEntityConfig | null) => void
 }
 
-/** New workspace — name, settings to copy, create or import. */
-export function CreateWorkspaceDialog({
+/** New vault — name, settings to copy, create or import. */
+export function CreateVaultDialog({
   busy = false,
   vaults,
   loadSettings,
@@ -28,7 +28,7 @@ export function CreateWorkspaceDialog({
 }: Props) {
   const [value, setValue] = useState('')
   const [sourceId, setSourceId] = useState('')
-  const [copy, setCopy] = useState<WorkspaceEntityConfig | null>(null)
+  const [copy, setCopy] = useState<VaultEntityConfig | null>(null)
   const [password, setPassword] = useState('')
   const [copyError, setCopyError] = useState('')
   /** The latest choice: an older, slower read must not replace it. */
@@ -50,7 +50,7 @@ export function CreateWorkspaceDialog({
   const needsPassword =
     Boolean(sourceId) &&
     !copy &&
-    isWorkspaceEncrypted(sourceId) &&
+    isVaultEncrypted(sourceId) &&
     !getSessionKey(sourceId)
 
   const chooseSource = (id: string) => {
@@ -59,7 +59,7 @@ export function CreateWorkspaceDialog({
     setCopy(null)
     setPassword('')
     setCopyError('')
-    if (id && (!isWorkspaceEncrypted(id) || getSessionKey(id))) void read(id)
+    if (id && (!isVaultEncrypted(id) || getSessionKey(id))) void read(id)
   }
 
   const nameOk = Boolean(value.trim())
@@ -69,7 +69,7 @@ export function CreateWorkspaceDialog({
   return (
     <Dialog
       title={tr('Create new vault')}
-      className="create-workspace-dialog"
+      className="create-vault-dialog"
       onClose={onCancel}
       onSubmit={() => {
         if (canSubmit) onCreate(value.trim(), copy)
@@ -125,7 +125,7 @@ export function CreateWorkspaceDialog({
         </select>
       </label>
       {needsPassword ? (
-        <div className="create-workspace-unlock">
+        <div className="create-vault-unlock">
           <input
             type="password"
             value={password}

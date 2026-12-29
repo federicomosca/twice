@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { addTopicToManual, createManualPage, listManualPages, skipManualFor } from '../../db/manual'
-import type { Tema } from '../../db/types'
+import { addTopicToKnowledge, createKnowledgePage, listKnowledgePages, skipKnowledgeFor } from '../../db/knowledge'
+import type { Topic } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { Dialog } from '../dialogs/Dialog'
 
 type Props = {
-  tema: Tema
+  topic: Topic
   /** True when the Topic has just closed: “Not needed” is offered. */
   closing: boolean
   onClose: () => void
@@ -13,16 +13,16 @@ type Props = {
 }
 
 /** “Add to Knowledge?” — a few lines about a Topic, into one area. */
-export function ManualAddDialog({ tema, closing, onClose, onAdded }: Props) {
-  const [pages] = useState(() => listManualPages(tema.project_id))
+export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) {
+  const [pages] = useState(() => listKnowledgePages(topic.project_id))
   const [areaId, setAreaId] = useState(pages[0]?.id ?? '')
   const [areaName, setAreaName] = useState('')
   const [text, setText] = useState('')
   const canAdd = !!text.trim() && !!(areaId || areaName.trim())
 
   const add = () => {
-    const target = areaId || createManualPage(tema.project_id, areaName).id
-    addTopicToManual(target, tema.id, text)
+    const target = areaId || createKnowledgePage(topic.project_id, areaName).id
+    addTopicToKnowledge(target, topic.id, text)
     onAdded()
     onClose()
   }
@@ -31,9 +31,9 @@ export function ManualAddDialog({ tema, closing, onClose, onAdded }: Props) {
     <Dialog
       title={tr('Add to Knowledge?')}
       message={
-        closing ? tr('You closed “{0}”. What does the software do now?', tema.title) : tema.title
+        closing ? tr('You closed “{0}”. What does the software do now?', topic.title) : topic.title
       }
-      className="manual-dialog"
+      className="knowledge-dialog"
       onClose={onClose}
       closeOnClickOutside={false}
       onSubmit={add}
@@ -42,9 +42,9 @@ export function ManualAddDialog({ tema, closing, onClose, onAdded }: Props) {
           {closing ? (
             <button
               type="button"
-              className="ghost manual-skip"
+              className="ghost knowledge-skip"
               onClick={() => {
-                skipManualFor(tema.id)
+                skipKnowledgeFor(topic.id)
                 onClose()
               }}
             >{tr('Not needed')}</button>

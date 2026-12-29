@@ -1,28 +1,28 @@
 import { useMemo } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
-  listSchematicPickup,
-  type SchematicGroup,
-  type SchematicTemaSection,
+  listPickup,
+  type PickupGroup,
+  type PickupTopicSection,
 } from '../../db/pickup'
 import { moveHotProject, setProjectHot } from '../../db/projects'
-import { IconPlus, IconTema } from '../common/KindIcons'
-import { temaStatusRowClass } from '../../lib/itemStatus'
-import { TemaPriorityMark } from '../common/PriorityMark'
+import { IconPlus, IconTopic } from '../common/KindIcons'
+import { topicStatusRowClass } from '../../lib/itemStatus'
+import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
 import { tr } from '../../lib/i18n/tr'
 import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
 
-export function SchematicView() {
+export function PickupView() {
   const { tree, unassignedProjects, open, refresh, tick } = useApp()
-  const { active: groups, inactive: suspended } = useMemo(() => listSchematicPickup(), [tick])
+  const { active: groups, inactive: suspended } = useMemo(() => listPickup(), [tick])
   const empty = unassignedProjects.length === 0 && tree.every((a) => a.projects.length === 0)
   const hot = groups.filter((g) => g.project.hot)
   const rest = groups.filter((g) => !g.project.hot)
 
   return (
-    <div className="pane schematic-pane">
+    <div className="pane pickup-pane">
       <header className="pane-header">
         <div>
           <PaneBackNav />
@@ -46,10 +46,10 @@ export function SchematicView() {
       ) : (
         <>
           {hot.length > 0 && (
-            <section className="schematic-block">
-              <h2 className="schematic-heading hot">{tr('HOT')}</h2>
+            <section className="pickup-block">
+              <h2 className="pickup-heading hot">{tr('HOT')}</h2>
               {hot.map((g, index) => (
-                <SchematicProject
+                <PickupProject
                   key={g.project.id}
                   group={g}
                   reorder={{
@@ -64,9 +64,9 @@ export function SchematicView() {
             </section>
           )}
           {groups.length > 0 ? (
-            <section className="schematic-block">
+            <section className="pickup-block">
               {rest.map((g) => (
-                <SchematicProject
+                <PickupProject
                   key={g.project.id}
                   group={g}
                 />
@@ -77,9 +77,9 @@ export function SchematicView() {
             </section>
           ) : null}
           {suspended.length > 0 ? (
-            <section className="schematic-block schematic-block-suspended">
+            <section className="pickup-block pickup-block-suspended">
               {suspended.map((g) => (
-                <SchematicProject
+                <PickupProject
                   key={`suspended:${g.project.id}`}
                   group={g}
                   createActions={false}
@@ -93,12 +93,12 @@ export function SchematicView() {
   )
 }
 
-function SchematicProject({
+function PickupProject({
   group,
   reorder,
   createActions = true,
 }: {
-  group: SchematicGroup
+  group: PickupGroup
   reorder?: {
     canUp: boolean
     canDown: boolean
@@ -108,26 +108,26 @@ function SchematicProject({
 }) {
   const { open, create, refresh } = useApp()
   return (
-    <article className={`schematic-project ${group.project.hot ? 'is-hot' : ''}`}>
-      <header className="schematic-project-head">
+    <article className={`pickup-project ${group.project.hot ? 'is-hot' : ''}`}>
+      <header className="pickup-project-head">
         <div>
           {group.accountName ? (
             <p className="eyebrow">{group.accountName}</p>
           ) : null}
           <button
             type="button"
-            className="schematic-project-name"
+            className="pickup-project-name"
             onClick={() => open({ kind: 'project', id: group.project.id })}
           >
             {group.project.name}
           </button>
         </div>
-        <div className="schematic-project-actions">
+        <div className="pickup-project-actions">
           {reorder ? (
-            <div className="schematic-reorder" role="group" aria-label={tr('Reorder Hot project')}>
+            <div className="pickup-reorder" role="group" aria-label={tr('Reorder Hot project')}>
               <button
                 type="button"
-                className="ghost schematic-move"
+                className="ghost pickup-move"
                 onClick={() => reorder.onMove('up')}
                 disabled={!reorder.canUp}
                 title={tr('Move up')}
@@ -137,7 +137,7 @@ function SchematicProject({
               </button>
               <button
                 type="button"
-                className="ghost schematic-move"
+                className="ghost pickup-move"
                 onClick={() => reorder.onMove('down')}
                 disabled={!reorder.canDown}
                 title={tr('Move down')}
@@ -162,10 +162,10 @@ function SchematicProject({
       {group.sections.length === 0 ? (
         <p className="muted small">{tr('No open Items')}</p>
       ) : (
-        <div className="schematic-tema-list">
+        <div className="pickup-topic-list">
           {group.sections.map((section) => (
-            <SchematicTemaBlock
-              key={section.temaId ?? 'quick-items'}
+            <PickupTopicBlock
+              key={section.topicId ?? 'quick-items'}
               projectId={group.project.id}
               section={section}
               createActions={createActions}
@@ -176,8 +176,8 @@ function SchematicProject({
       {createActions ? (
         <button
           type="button"
-          className="add-inline add-action schematic-new-tema"
-          onClick={() => create({ type: 'tema', projectId: group.project.id })}
+          className="add-inline add-action pickup-new-topic"
+          onClick={() => create({ type: 'topic', projectId: group.project.id })}
         >
           <IconPlus className="kind-icon" />{tr('New Topic')}</button>
       ) : null}
@@ -185,35 +185,35 @@ function SchematicProject({
   )
 }
 
-function SchematicTemaBlock({
+function PickupTopicBlock({
   projectId,
   section,
   createActions = true,
 }: {
   projectId: string
-  section: SchematicTemaSection
+  section: PickupTopicSection
   createActions?: boolean
 }) {
   const { open, create } = useApp()
-  const isTema = section.temaId != null
+  const isTopic = section.topicId != null
   return (
-    <div className="schematic-tema">
-      {isTema ? (
+    <div className="pickup-topic">
+      {isTopic ? (
         <button
           type="button"
-          className={`schematic-tema-heading schematic-tema-link ${temaStatusRowClass(section.itemStatuses)}`.trim()}
-          onClick={() => open({ kind: 'tema', id: section.temaId! })}
+          className={`pickup-topic-heading pickup-topic-link ${topicStatusRowClass(section.itemStatuses)}`.trim()}
+          onClick={() => open({ kind: 'topic', id: section.topicId! })}
         >
-          <IconTema className="kind-icon" />
-          <TemaPriorityMark priority={section.temaPriority} />
-          {section.temaTitle}
+          <IconTopic className="kind-icon" />
+          <TopicPriorityMark priority={section.topicPriority} />
+          {section.topicTitle}
         </button>
       ) : (
-        <h3 className="schematic-tema-heading">
-          {section.temaTitle}
+        <h3 className="pickup-topic-heading">
+          {section.topicTitle}
         </h3>
       )}
-      <ul className="moc-items flat schematic-items">
+      <ul className="moc-items flat pickup-items">
         {section.openItems.map((item) => (
           <li key={item.id}>
             <button type="button" onClick={() => open({ kind: 'item', id: item.id })}>
@@ -226,12 +226,12 @@ function SchematicTemaBlock({
             </button>
           </li>
         ))}
-        {isTema && createActions ? (
+        {isTopic && createActions ? (
           <li>
             <button
               type="button"
               className="add-inline add-action"
-              onClick={() => create({ type: 'item', projectId, temaId: section.temaId })}
+              onClick={() => create({ type: 'item', projectId, topicId: section.topicId })}
             >
               <IconPlus className="kind-icon" />{tr('New Item')}</button>
           </li>

@@ -10,7 +10,7 @@ export type ResourceKind = 'url' | 'path' | 'doc'
 export type ProjectResource = {
   id: string
   kind: ResourceKind
-  owner: 'project' | 'tema' | 'item'
+  owner: 'project' | 'topic' | 'item'
   owner_id: string
   /** Title of the Topic or Item it is on; empty on the project. */
   owner_title: string
@@ -25,7 +25,7 @@ export type ProjectResource = {
 const OWNERS = `
   WITH owners(kind, id, title, level) AS (
     SELECT 'project', id, '', 0 FROM projects WHERE id = :pid
-    UNION ALL SELECT 'tema', id, title, 1 FROM temi WHERE project_id = :pid
+    UNION ALL SELECT 'topic', id, title, 1 FROM topics WHERE project_id = :pid
     UNION ALL SELECT 'item', id, title, 2 FROM items WHERE project_id = :pid
   )`
 
@@ -71,7 +71,7 @@ export const resourceOwnerLabel = (r: Pick<ProjectResource, 'owner' | 'owner_tit
 
 function projectOf(kind: string, ownerId: string): string | null {
   if (kind === 'project') return ownerId
-  const table = kind === 'tema' ? 'temi' : 'items'
+  const table = kind === 'topic' ? 'topics' : 'items'
   const row = allRows(`SELECT project_id FROM ${table} WHERE id = :id`, { ':id': ownerId })[0]
   return row ? String(row.project_id) : null
 }
@@ -94,7 +94,7 @@ export function duplicateOfLink(linkId: string): ProjectResource | null {
 
 /** Where in this project a document with exactly these bytes already is. */
 export function findSameDocument(
-  owner: 'project' | 'tema' | 'item',
+  owner: 'project' | 'topic' | 'item',
   ownerId: string,
   contentB64: string,
 ): ProjectResource | null {

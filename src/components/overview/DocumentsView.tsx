@@ -20,7 +20,7 @@ import {
   IconPenLine,
   IconPlus,
   IconProject,
-  IconTema,
+  IconTopic,
   
 } from '../common/KindIcons'
 import { PageHelp } from '../common/PageHelp'
@@ -29,7 +29,7 @@ import { PaneBackNav } from '../common/PaneBackNav'
 const ICONS = {
   loose: IconDocument,
   project: IconProject,
-  tema: IconTema,
+  topic: IconTopic,
   item: IconItem,
   note: IconPenLine,
 }
@@ -113,7 +113,7 @@ export function DocumentsView() {
                 className="ghost doc-origin"
                 title={tr('Go to {0}', doc.owner_title)}
                 onClick={() =>
-                  open({ kind: doc.source as 'project' | 'tema' | 'item' | 'note', id: doc.owner_id })
+                  open({ kind: doc.source as 'project' | 'topic' | 'item' | 'note', id: doc.owner_id })
                 }
               >
                 <Icon className="kind-icon" />
@@ -152,7 +152,7 @@ export function DocumentsView() {
           <PaneBackNav
             kind={tr('Documents')}
             kindIcon={<IconDocument className="kind-icon" />}
-            fallback={{ kind: 'schematic' }}
+            fallback={{ kind: 'pickup' }}
           />
           <div className="page-title">
             <h1>{tr('Documents')}</h1>

@@ -34,10 +34,10 @@ export function ColorPicker({
   }, [open])
 
   return (
-    <div className="sal-color-picker account-color-picker" ref={rootRef}>
+    <div className="progress-color-picker account-color-picker" ref={rootRef}>
       <button
         type="button"
-        className="sal-color-swatch-btn"
+        className="progress-color-swatch-btn"
         title={title}
         aria-label={label}
         aria-haspopup="listbox"
@@ -52,7 +52,7 @@ export function ColorPicker({
       {open ? (
         <div
           id={menuId}
-          className="sal-color-menu"
+          className="progress-color-menu"
           role="listbox"
           aria-label={label}
         >
@@ -60,7 +60,7 @@ export function ColorPicker({
             <button
               key={c}
               type="button"
-              className={`sal-color-option ${c === value ? 'on' : ''}`}
+              className={`progress-color-option ${c === value ? 'on' : ''}`}
               style={{ background: c }}
               aria-label={c}
               aria-selected={c === value}

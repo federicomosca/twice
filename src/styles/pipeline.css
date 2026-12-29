@@ -55,13 +55,13 @@
 }
 
 /* Pipeline: components waiting to be promoted */
-.pipeline-col > ul > li.pipeline-tema-group {
+.pipeline-col > ul > li.pipeline-topic-group {
   background: var(--paper-2);
   border-radius: 12px;
   padding: 0.55rem 0.6rem 0.4rem;
 }
 
-.pipeline-tema-title {
+.pipeline-topic-title {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -70,7 +70,7 @@
   font-weight: 600;
 }
 
-.pipeline-tema-title .linkish {
+.pipeline-topic-title .linkish {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -78,7 +78,7 @@
   border: 0;
   background: transparent;
   font-weight: 600;
-  color: var(--tema-chrome);
+  color: var(--topic-chrome);
   text-align: left;
 }
 

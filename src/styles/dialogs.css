@@ -1,13 +1,13 @@
 /* Dialogs and the quick switcher. */
 
-.create-workspace-dialog {
+.create-vault-dialog {
   width: min(420px, 100%);
   /* Taller than the window: it scrolls, the buttons stay in view. */
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
 }
 
-.create-workspace-dialog .modal-actions {
+.create-vault-dialog .modal-actions {
   flex-wrap: wrap;
   position: sticky;
   bottom: -0.75rem;
@@ -17,7 +17,7 @@
   border-top: 1px solid var(--line);
 }
 
-.create-workspace-dialog .modal-actions .ghost {
+.create-vault-dialog .modal-actions .ghost {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -323,13 +323,13 @@
 }
 
 /* New vault: password of the vault to copy settings from */
-.create-workspace-unlock {
+.create-vault-unlock {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.25rem;
 }
 
-.create-workspace-unlock input {
+.create-vault-unlock input {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -366,7 +366,7 @@
   padding: 0.15rem 0;
 }
 
-.modal label.manual-with-resources {
+.modal label.knowledge-with-resources {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;

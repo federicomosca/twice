@@ -1,33 +1,33 @@
 /** How an internal link looks, and where its name comes from. */
 import type { NodeViewRenderer } from '@tiptap/core'
 import { getAccount } from '../../db/accounts'
-import { getLesson } from '../../db/books'
+import { getBookPage } from '../../db/books'
 import { getItem } from '../../db/items'
 import { getNote } from '../../db/notes'
-import { getSal } from '../../db/progress'
+import { getProgressReport } from '../../db/progress'
 import { getProject } from '../../db/projects'
-import { getTema } from '../../db/topics'
+import { getTopic } from '../../db/topics'
 import { tr } from '../i18n/tr'
 import { entityLabel, entityNames, type EntityKind } from './entityLink'
 
 const NAMES: Record<EntityKind, (id: string) => string | undefined> = {
   account: (id) => getAccount(id)?.name,
   project: (id) => getProject(id)?.name,
-  tema: (id) => getTema(id)?.title,
+  topic: (id) => getTopic(id)?.title,
   item: (id) => getItem(id)?.title,
   note: (id) => getNote(id)?.title,
-  lesson: (id) => getLesson(id)?.title,
-  sal: (id) => getSal(id)?.day,
+  'book-page': (id) => getBookPage(id)?.title,
+  'progress-report': (id) => getProgressReport(id)?.day,
 }
 
 const KIND_LABEL: Record<EntityKind, string> = {
   account: 'Account',
   project: 'Project',
-  tema: 'Topic',
+  topic: 'Topic',
   item: 'Item',
   note: 'Notes',
-  lesson: 'Books',
-  sal: 'Progress',
+  'book-page': 'Books',
+  'progress-report': 'Progress',
 }
 
 entityNames.lookup = (kind, id) => {

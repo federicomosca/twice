@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildManualHtml } from './manualHtml.ts'
+import { buildKnowledgeHtml } from './knowledgeHtml.ts'
 
 test('the exported Knowledge has an index and escapes names and fields', () => {
-  const html = buildManualHtml({
+  const html = buildKnowledgeHtml({
     project: '<P> & co',
     heading: 'Manuale',
     date: 'today',

@@ -1,13 +1,13 @@
 import { Editor } from '@tiptap/core'
-import { listManualFields, listManualPages, listPageTopics } from '../db/manual'
+import { listKnowledgeFields, listKnowledgePages, listPageTopics } from '../db/knowledge'
 import type { Project } from '../db/types'
 import { entityLabel } from './editor/entityLink'
 import { markdownExtensions } from './editor/markdownExtensions'
 import { formatDate, formatLocalDay } from './formatDate'
 import { tr } from './i18n/tr'
 import { listProjectResources } from '../db/resources'
-import { manualOdt } from './manualOdt'
-import { buildManualHtml } from './manualHtml'
+import { knowledgeOdt } from './knowledgeOdt'
+import { buildKnowledgeHtml } from './knowledgeHtml'
 import { saveFile } from './saveFile'
 
 /** The HTML of a text as the editor reads it; links into the app become names. */
@@ -56,15 +56,15 @@ function resourceRows(projectId: string): { label: string; value: string }[] {
 }
 
 /** The pages of the Knowledge, as markup to turn into a document. */
-function manualPages(project: Project, withResources: boolean): HTMLElement {
+function knowledgePages(project: Project, withResources: boolean): HTMLElement {
   const root = document.createElement('div')
-  root.innerHTML = buildManualHtml({
+  root.innerHTML = buildKnowledgeHtml({
     project: project.name,
     heading: tr('Knowledge'),
     date: formatDate(formatLocalDay()),
     sheet: {
       title: tr('Properties'),
-      rows: listManualFields(project.id)
+      rows: listKnowledgeFields(project.id)
         .filter((f) => f.value.trim())
         .map((f) => ({ label: f.name, value: f.value })),
     },
@@ -72,7 +72,7 @@ function manualPages(project: Project, withResources: boolean): HTMLElement {
       title: tr('Resources'),
       rows: withResources ? resourceRows(project.id) : [],
     },
-    areas: listManualPages(project.id).map((p) => ({
+    areas: listKnowledgePages(project.id).map((p) => ({
       title: p.title,
       html: topicsLine(p.id) + toHtml(p.body),
     })),
@@ -86,8 +86,8 @@ function fileName(project: Project, extension: string): string {
 }
 
 /** Save the Knowledge as an OpenDocument text; returns where, or the file name. */
-export async function exportManualDocument(project: Project, withResources = false): Promise<string> {
+export async function exportKnowledgeDocument(project: Project, withResources = false): Promise<string> {
   const name = fileName(project, 'odt')
-  const file = await manualOdt(manualPages(project, withResources), `${project.name} – ${tr('Knowledge')}`)
+  const file = await knowledgeOdt(knowledgePages(project, withResources), `${project.name} – ${tr('Knowledge')}`)
   return (await saveFile(name, file)) ?? name
 }

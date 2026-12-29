@@ -1,12 +1,12 @@
-/** Books and their pages (table `lessons`). */
+/** Books and their pages (table `book_pages`). */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { tr } from '../lib/i18n/tr'
 import { getDatabase, persistDatabase } from './client'
 import { allRows, nowIso } from './rows'
-import { ACCOUNT_COLORS, type Book, type Item, type Lesson, type Note } from './types'
+import { ACCOUNT_COLORS, type Book, type Item, type BookPage, type Note } from './types'
 
-function mapLesson(r: Record<string, SqlValue>): Lesson {
+function mapBookPage(r: Record<string, SqlValue>): BookPage {
   return {
     id: String(r.id),
     title: String(r.title),
@@ -18,31 +18,31 @@ function mapLesson(r: Record<string, SqlValue>): Lesson {
   }
 }
 
-export function listLessons(): Lesson[] {
-  return allRows(`SELECT * FROM lessons ORDER BY updated_at DESC`).map(mapLesson)
+export function listBookPages(): BookPage[] {
+  return allRows(`SELECT * FROM book_pages ORDER BY updated_at DESC`).map(mapBookPage)
 }
 
-export function getLesson(id: string): Lesson | null {
-  const rows = allRows(`SELECT * FROM lessons WHERE id = :id`, { ':id': id })
-  return rows[0] ? mapLesson(rows[0]) : null
+export function getBookPage(id: string): BookPage | null {
+  const rows = allRows(`SELECT * FROM book_pages WHERE id = :id`, { ':id': id })
+  return rows[0] ? mapBookPage(rows[0]) : null
 }
 
-export const UNTITLED_LESSON = 'Untitled page'
+export const UNTITLED_PAGE = 'Untitled page'
 
-export function createLesson(input: {
+export function createBookPage(input: {
   title: string
   body?: string
   source_item_id?: string | null
   book_id?: string | null
-}): Lesson {
+}): BookPage {
   const id = uuid()
   const created_at = nowIso()
   getDatabase().run(
-    `INSERT INTO lessons (id, title, body, source_item_id, book_id, created_at, updated_at)
+    `INSERT INTO book_pages (id, title, body, source_item_id, book_id, created_at, updated_at)
      VALUES (:id, :title, :body, :source_item_id, :book_id, :created_at, :updated_at)`,
     {
       ':id': id,
-      ':title': input.title.trim() || UNTITLED_LESSON,
+      ':title': input.title.trim() || UNTITLED_PAGE,
       ':body': input.body ?? '',
       ':source_item_id': input.source_item_id ?? null,
       ':book_id': input.book_id ?? null,
@@ -51,18 +51,18 @@ export function createLesson(input: {
     },
   )
   persistDatabase()
-  return getLesson(id)!
+  return getBookPage(id)!
 }
 
-export function updateLesson(
+export function updateBookPage(
   id: string,
-  patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>,
-): Lesson {
-  const current = getLesson(id)
+  patch: Partial<Pick<BookPage, 'title' | 'body' | 'book_id'>>,
+): BookPage {
+  const current = getBookPage(id)
   if (!current) throw new Error(tr('Page not found'))
   const next = { ...current, ...patch, updated_at: nowIso() }
   getDatabase().run(
-    `UPDATE lessons SET title = :title, body = :body, book_id = :book_id, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE book_pages SET title = :title, body = :body, book_id = :book_id, updated_at = :updated_at WHERE id = :id`,
     {
       ':id': id,
       ':title': next.title,
@@ -72,7 +72,7 @@ export function updateLesson(
     },
   )
   persistDatabase()
-  return getLesson(id)!
+  return getBookPage(id)!
 }
 
 function mapBook(r: Record<string, SqlValue>): Book {
@@ -119,24 +119,24 @@ export function setBookColor(id: string, color: string): void {
   persistDatabase()
 }
 
-/** Delete a Book; its lessons are kept and become ungrouped. */
+/** Delete a Book; its pages are kept and become ungrouped. */
 export function deleteBook(id: string): void {
   const db = getDatabase()
-  db.run(`UPDATE lessons SET book_id = NULL WHERE book_id = :id`, { ':id': id })
+  db.run(`UPDATE book_pages SET book_id = NULL WHERE book_id = :id`, { ':id': id })
   db.run(`DELETE FROM books WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
-/** Delete a lesson copy (source item is left untouched). */
-export function deleteLesson(id: string): void {
-  if (!getLesson(id)) throw new Error(tr('Page not found'))
-  getDatabase().run(`DELETE FROM lessons WHERE id = :id`, { ':id': id })
+/** Delete a page (its source Item is left untouched). */
+export function deleteBookPage(id: string): void {
+  if (!getBookPage(id)) throw new Error(tr('Page not found'))
+  getDatabase().run(`DELETE FROM book_pages WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
 /** Editable copy of an item under Learn (Edu). */
-export function markItemAsLesson(item: Item): Lesson {
-  return createLesson({
+export function copyItemToBooks(item: Item): BookPage {
+  return createBookPage({
     title: item.title,
     body: item.body,
     source_item_id: item.id,
@@ -144,8 +144,8 @@ export function markItemAsLesson(item: Item): Lesson {
 }
 
 /** Copy a note into Books as an editable page. The note stays where it is. */
-export function copyNoteToLesson(note: Note): Lesson {
-  return createLesson({
+export function copyNoteToBooks(note: Note): BookPage {
+  return createBookPage({
     title: note.title,
     body: note.body,
   })

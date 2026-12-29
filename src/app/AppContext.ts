@@ -7,11 +7,11 @@ export type NewRecord =
   | { type: 'account' }
   | { type: 'note'; noteKind: NoteKind }
   /** Without a `projectId` the dialog asks for it. */
-  | { type: 'tema'; projectId?: string; dueAt?: string }
+  | { type: 'topic'; projectId?: string; dueAt?: string }
   | {
       type: 'item'
       projectId?: string
-      temaId?: string | null
+      topicId?: string | null
       dueAt?: string
       /** Offers to relate the new Item to this one. */
       relateToItemId?: string
@@ -42,7 +42,7 @@ export type AppContextValue = {
   /** Open a record just created, if the user wants so (Settings, “Open on create”). */
   openCreated: (page: NavSelection) => void
   openNotes: () => void
-  openTodaySal: () => void
+  openTodayProgress: () => void
 
   /** Every account with its projects, Topics and Items; archived projects are left out. */
   tree: TreeAccount[]
@@ -60,7 +60,7 @@ export type AppContextValue = {
   /** Ask, then delete. */
   askDelete: (deletion: Deletion) => void
   /** Propose to write about this Topic in the Knowledge of its project. */
-  askForManual: (temaId: string) => void
+  askForKnowledge: (topicId: string) => void
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

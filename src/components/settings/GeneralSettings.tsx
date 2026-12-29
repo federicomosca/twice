@@ -1,7 +1,7 @@
 import {
   DEFAULT_PAGES,
   type DefaultPage,
-  type WorkspaceMode,
+  type VaultMode,
 } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
@@ -46,11 +46,11 @@ export function GeneralSettings({ draft, patch, version }: SectionProps & { vers
           </select>
         </div>
       </SettingBlock>
-      <ChoiceBlock<WorkspaceMode>
+      <ChoiceBlock<VaultMode>
         title={tr('Vault mode')}
         hint={tr('Single: one vault. Multi: create and switch between vaults.')}
-        value={draft.workspaceMode}
-        onChange={(workspaceMode) => patch({ workspaceMode })}
+        value={draft.vaultMode}
+        onChange={(vaultMode) => patch({ vaultMode })}
         options={[
           { value: 'single', label: tr('Single') },
           { value: 'multi', label: tr('Multi') },

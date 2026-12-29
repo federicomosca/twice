@@ -66,7 +66,7 @@ export function ResourcesSection({ project }: { project: Project }) {
   }
 
   return (
-    <div className="manual-resources">
+    <div className="knowledge-resources">
       {KINDS.map(({ kind, label, add: addLabel }) => {
         const rows = all.filter((r) => r.kind === kind)
         return (
@@ -113,7 +113,7 @@ export function ResourcesSection({ project }: { project: Project }) {
                       <button
                         type="button"
                         className="ghost resource-owner"
-                        onClick={() => openPage({ kind: r.owner as 'tema' | 'item', id: r.owner_id })}
+                        onClick={() => openPage({ kind: r.owner as 'topic' | 'item', id: r.owner_id })}
                       >
                         {r.owner_title}
                       </button>

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import {
-  createManualTemplate,
-  deleteManualTemplate,
-  listManualTemplates,
-  updateManualTemplate,
-  type ManualTemplate,
+  createKnowledgeTemplate,
+  deleteKnowledgeTemplate,
+  listKnowledgeTemplates,
+  updateKnowledgeTemplate,
+  type KnowledgeTemplate,
   type TemplateContent,
-} from '../../db/manualTemplates'
+} from '../../db/knowledgeTemplates'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
@@ -14,20 +14,20 @@ import { IconPlus } from '../common/KindIcons'
 import { NotesEditor } from '../notes/NotesEditor'
 
 /** The templates of Knowledge of this vault: saved as they are typed. */
-export function ManualTemplatesSection() {
+export function KnowledgeTemplatesSection() {
   const [, setVersion] = useState(0)
   const [open, setOpen] = useState('')
-  const [deleting, setDeleting] = useState<ManualTemplate | null>(null)
-  const templates = listManualTemplates()
+  const [deleting, setDeleting] = useState<KnowledgeTemplate | null>(null)
+  const templates = listKnowledgeTemplates()
   const changed = () => setVersion((v) => v + 1)
 
-  const change = (template: ManualTemplate, content: Partial<TemplateContent>) => {
-    updateManualTemplate(template.id, { content: { ...template.content, ...content } })
+  const change = (template: KnowledgeTemplate, content: Partial<TemplateContent>) => {
+    updateKnowledgeTemplate(template.id, { content: { ...template.content, ...content } })
     changed()
   }
 
   return (
-    <section className="workspaces-settings-card manual-templates">
+    <section className="vaults-settings-card knowledge-templates">
       <p className="muted small">
         {tr('A template gives a new Knowledge its property names and areas. Save one from the Knowledge of a project, or make it here.')}
       </p>
@@ -36,8 +36,8 @@ export function ManualTemplatesSection() {
         const setArea = (at: number, patch: Partial<TemplateContent['areas'][number]>) =>
           change(template, { areas: areas.map((a, i) => (i === at ? { ...a, ...patch } : a)) })
         return (
-          <div className="manual-template" key={template.id}>
-            <div className="manual-template-head">
+          <div className="knowledge-template" key={template.id}>
+            <div className="knowledge-template-head">
               <button
                 type="button"
                 className="ghost"
@@ -52,7 +52,7 @@ export function ManualTemplatesSection() {
                 aria-label={tr('Template name')}
                 placeholder={tr('Template name')}
                 onChange={(e) => {
-                  updateManualTemplate(template.id, { name: e.target.value })
+                  updateKnowledgeTemplate(template.id, { name: e.target.value })
                   changed()
                 }}
               />
@@ -62,7 +62,7 @@ export function ManualTemplatesSection() {
               />
             </div>
             {open === template.id ? (
-              <div className="manual-template-body">
+              <div className="knowledge-template-body">
                 <label>
                   <span>{tr('Properties, one per line')}</span>
                   <textarea
@@ -77,8 +77,8 @@ export function ManualTemplatesSection() {
                 </label>
                 {areas.map((area, at) => (
                   // Areas have no id; the count in the key reloads editors after a removal.
-                  <div className="manual-template-area" key={`${areas.length}:${at}`}>
-                    <div className="manual-template-head">
+                  <div className="knowledge-template-area" key={`${areas.length}:${at}`}>
+                    <div className="knowledge-template-head">
                       <input
                         value={area.title}
                         aria-label={tr('Area name')}
@@ -113,7 +113,7 @@ export function ManualTemplatesSection() {
         type="button"
         className="ghost add-action"
         onClick={() => {
-          setOpen(createManualTemplate(tr('New template')))
+          setOpen(createKnowledgeTemplate(tr('New template')))
           changed()
         }}
       >
@@ -125,7 +125,7 @@ export function ManualTemplatesSection() {
           confirmLabel={tr('Delete')}
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
-            deleteManualTemplate(deleting.id)
+            deleteKnowledgeTemplate(deleting.id)
             setDeleting(null)
             changed()
           }}

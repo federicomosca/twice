@@ -1,7 +1,7 @@
 /**
  * The choices of a vault about its Projects, Topics and Items: the names of
  * stages, types, statuses and priorities, and which sections are shown. Kept as
- * JSON in `workspace_settings.entity_config_json`; a project can override some
+ * JSON in `vault_settings.entity_config_json`; a project can override some
  * of them in `projects.config_json`.
  */
 import { tr } from './i18n/tr'
@@ -19,7 +19,7 @@ export type PriorityOption = {
   label_it: string
 }
 
-export type WorkspaceEntityConfig = {
+export type VaultEntityConfig = {
   /** Stages of Topics and Items. */
   stages: LabeledOption[]
   /** Types of Topics and Items. */
@@ -30,12 +30,12 @@ export type WorkspaceEntityConfig = {
   /** Artifact names offered while typing. */
   artifact_tags: string[]
   /** Show Topic start + due dates, also on the Calendar. */
-  tema_due_dates: boolean
+  topic_due_dates: boolean
   /** Show Topic priority; new Items inherit it. */
-  tema_priority: boolean
+  topic_priority: boolean
   /** Offer the free-text “Custom” stage / type. */
-  tema_custom_stage: boolean
-  tema_custom_type: boolean
+  topic_custom_stage: boolean
+  topic_custom_type: boolean
   item_custom_stage: boolean
   item_custom_type: boolean
   /** Sections of the project page. */
@@ -43,22 +43,22 @@ export type WorkspaceEntityConfig = {
   project_local_paths: boolean
   project_documents: boolean
   /** Choose the phase on the project's Progress tile. */
-  sal_phases: boolean
+  progress_phases: boolean
 }
 
 /** What a project can decide for itself; undefined = as the vault. */
 export type ProjectOverrides = Partial<
   Pick<
-    WorkspaceEntityConfig,
-    'project_urls' | 'project_local_paths' | 'project_documents' | 'sal_phases'
+    VaultEntityConfig,
+    'project_urls' | 'project_local_paths' | 'project_documents' | 'progress_phases'
   >
 >
 
-const DEFAULTS: WorkspaceEntityConfig = {
+const DEFAULTS: VaultEntityConfig = {
   stages: [
-    { id: 'sviluppo', label_en: 'Development', label_it: 'Sviluppo' },
-    { id: 'collaudo', label_en: 'UAT', label_it: 'Collaudo' },
-    { id: 'produzione', label_en: 'Production', label_it: 'Produzione' },
+    { id: 'development', label_en: 'Development', label_it: 'Sviluppo' },
+    { id: 'testing', label_en: 'UAT', label_it: 'Collaudo' },
+    { id: 'production', label_en: 'Production', label_it: 'Produzione' },
   ],
   item_types: [
     { id: 'bug_fix', label_en: 'Bug fix', label_it: 'Bug fix' },
@@ -77,19 +77,19 @@ const DEFAULTS: WorkspaceEntityConfig = {
     { value: 1, label_en: 'High', label_it: 'High' },
   ],
   artifact_tags: [],
-  tema_due_dates: true,
-  tema_priority: true,
-  tema_custom_stage: false,
-  tema_custom_type: false,
+  topic_due_dates: true,
+  topic_priority: true,
+  topic_custom_stage: false,
+  topic_custom_type: false,
   item_custom_stage: false,
   item_custom_type: false,
   project_urls: true,
   project_local_paths: true,
   project_documents: true,
-  sal_phases: true,
+  progress_phases: true,
 }
 
-export function defaultWorkspaceEntityConfig(): WorkspaceEntityConfig {
+export function defaultVaultEntityConfig(): VaultEntityConfig {
   return structuredClone(DEFAULTS)
 }
 
@@ -158,9 +158,9 @@ function uniqueTags(tags: unknown[]): string[] {
 }
 
 /** Read the stored JSON; what is missing or wrong takes the default. */
-export function parseWorkspaceEntityConfig(text: string): WorkspaceEntityConfig {
+export function parseVaultEntityConfig(text: string): VaultEntityConfig {
   const saved = parseJsonObject(text)
-  const flag = (key: keyof WorkspaceEntityConfig, older?: string): boolean =>
+  const flag = (key: keyof VaultEntityConfig, older?: string): boolean =>
     asBool(saved[key]) ?? asBool(older && saved[older]) ?? (DEFAULTS[key] as boolean)
   const list = (value: unknown) => (Array.isArray(value) ? value : [])
   const tags = uniqueTags(list(saved.artifact_tags))
@@ -173,17 +173,17 @@ export function parseWorkspaceEntityConfig(text: string): WorkspaceEntityConfig 
     artifact_tags: tags.length
       ? tags
       : uniqueTags(list(saved.artifacts).filter(isObject).map((a) => a.id)),
-    tema_due_dates: flag('tema_due_dates'),
-    tema_priority: flag('tema_priority'),
+    topic_due_dates: flag('topic_due_dates'),
+    topic_priority: flag('topic_priority'),
     // `custom_stage` / `custom_type` were one switch for Topics and Items.
-    tema_custom_stage: flag('tema_custom_stage', 'custom_stage'),
-    tema_custom_type: flag('tema_custom_type', 'custom_type'),
+    topic_custom_stage: flag('topic_custom_stage', 'custom_stage'),
+    topic_custom_type: flag('topic_custom_type', 'custom_type'),
     item_custom_stage: flag('item_custom_stage', 'custom_stage'),
     item_custom_type: flag('item_custom_type', 'custom_type'),
     project_urls: flag('project_urls'),
     project_local_paths: flag('project_local_paths'),
     project_documents: flag('project_documents'),
-    sal_phases: flag('sal_phases'),
+    progress_phases: flag('progress_phases'),
   }
 }
 
@@ -194,6 +194,6 @@ export function parseProjectOverrides(text: string): ProjectOverrides {
     project_urls: asBool(saved.project_urls),
     project_local_paths: asBool(saved.project_local_paths),
     project_documents: asBool(saved.project_documents),
-    sal_phases: asBool(saved.sal_phases),
+    progress_phases: asBool(saved.progress_phases),
   }
 }

@@ -7,13 +7,13 @@ import {
 } from '../../db/vaultConfig'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
-import type { WorkspaceEntityConfig } from '../../lib/workspaceEntityConfig'
+import type { VaultEntityConfig } from '../../lib/vaultEntityConfig'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { MultiPicklist } from '../fields/MultiPicklist'
 
 type Props = {
   projectId: string
-  config: WorkspaceEntityConfig
+  config: VaultEntityConfig
 }
 
 /** Which sections the page of a project shows. */

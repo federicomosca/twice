@@ -3,7 +3,7 @@ import { compareHotProjects } from '../../db/projects'
 import { sumTrackedMsForProject } from '../../db/timeAndActivity'
 import type { TreeProject } from '../../db/types'
 import {
-  IconManual,
+  IconKnowledge,
   IconPlus,
   IconProject,
   IconPortfolio,
@@ -40,7 +40,7 @@ export function ProjectsListView() {
           <PaneBackNav
             kind={tr('Portfolio')}
             kindIcon={<IconPortfolio className="kind-icon" />}
-            fallback={{ kind: 'schematic' }}
+            fallback={{ kind: 'pickup' }}
           />
           <div className="page-title">
             <h1>{tr('Portfolio')}</h1>
@@ -84,12 +84,12 @@ export function ProjectsListView() {
                     </div>
                     <button
                       type="button"
-                      className="ghost row-manual"
+                      className="ghost row-knowledge"
                       title={tr('Knowledge')}
                       aria-label={`${tr('Knowledge')} · ${project.name}`}
-                      onClick={() => open({ kind: 'manual', id: project.id })}
+                      onClick={() => open({ kind: 'knowledge', id: project.id })}
                     >
-                      <IconManual className="kind-icon" />
+                      <IconKnowledge className="kind-icon" />
                     </button>
                   </li>
                 ))}

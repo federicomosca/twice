@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { getDesktopVaultDir, revealInFolder } from '../../db/desktopStore'
 import { quitDesktopApp } from '../../lib/closeToTray'
 import {
-  getActiveWorkspace,
-  listWorkspaces,
-  setActiveWorkspaceId,
-} from '../../lib/workspaces'
+  getActiveVault,
+  listVaults,
+  setActiveVaultId,
+} from '../../lib/vaults'
 import { tr } from '../../lib/i18n/tr'
 
 /** Start-up stop: the vault is there but unreadable, and was not touched. */
 export function VaultErrorScreen({ detail }: { detail: string }) {
-  const active = getActiveWorkspace()
-  const others = listWorkspaces().filter((w) => w.id !== active.id)
+  const active = getActiveVault()
+  const others = listVaults().filter((w) => w.id !== active.id)
   const [folder, setFolder] = useState<string | null>(null)
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function VaultErrorScreen({ detail }: { detail: string }) {
               type="button"
               className="ghost"
               onClick={() => {
-                setActiveWorkspaceId(w.id)
+                setActiveVaultId(w.id)
                 window.location.reload()
               }}
             >{tr('Open “')}{w.name}”

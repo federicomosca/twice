@@ -1,6 +1,6 @@
 /** Sums, slices and exports behind the Time page. No database, no screen. */
 
-export type ReportLevel = 'account' | 'project' | 'tema' | 'item'
+export type ReportLevel = 'account' | 'project' | 'topic' | 'item'
 
 /** One tracked entry, with the names of everything that contains it. */
 export type ReportRow = {
@@ -11,8 +11,8 @@ export type ReportRow = {
   projectId: string
   projectName: string
   /** Empty for Items outside any Topic. */
-  temaId: string
-  temaTitle: string
+  topicId: string
+  topicTitle: string
   /** Empty when the timer ran on the Topic itself. */
   itemId: string
   itemTitle: string
@@ -39,8 +39,8 @@ export const MAX_SLICES = 7
 
 const NEXT: Record<ReportLevel, ReportLevel | null> = {
   account: 'project',
-  project: 'tema',
-  tema: 'item',
+  project: 'topic',
+  topic: 'item',
   item: null,
 }
 
@@ -53,16 +53,16 @@ function keyAt(row: ReportRow, level: ReportLevel): string {
   if (level === 'account') return row.accountId
   if (level === 'project') return row.projectId
   // Loose Items of different projects are different groups.
-  const tema = row.temaId || `loose:${row.projectId}`
-  if (level === 'tema') return tema
-  return row.itemId || `topic:${tema}`
+  const topic = row.topicId || `loose:${row.projectId}`
+  if (level === 'topic') return topic
+  return row.itemId || `topic:${topic}`
 }
 
 function nameAt(row: ReportRow, level: ReportLevel): string {
   if (level === 'account') return row.accountName
   if (level === 'project') return row.projectName
-  if (level === 'tema') return row.temaTitle
-  return row.itemTitle || row.temaTitle
+  if (level === 'topic') return row.topicTitle
+  return row.itemTitle || row.topicTitle
 }
 
 export type Step = { level: ReportLevel; id: string; name: string }
@@ -168,7 +168,7 @@ export function toCsv(rows: ReportRow[], headers: string[], separator: ';' | ','
       r.day,
       r.accountName,
       r.projectName,
-      r.temaTitle,
+      r.topicTitle,
       r.itemTitle,
       clockDuration(r.ms),
     ])

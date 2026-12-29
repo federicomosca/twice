@@ -1,4 +1,3 @@
-import { migrateLegacyStorage } from './migrateLegacyStorage.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -13,12 +12,12 @@ import {
   storedDueHasTime,
 } from './calendarDates.ts'
 import { formatLocalDay } from './formatDate.ts'
-import { defaultItemTypeForTema, defaultStageForTema } from './itemType.ts'
+import { defaultItemTypeForTopic, defaultStageForTopic } from './itemType.ts'
 import {
-  isTemaComplete,
-  temaListStatus,
-  temaStatusIconClass,
-  temaStatusRowClass,
+  isTopicComplete,
+  topicListStatus,
+  topicStatusIconClass,
+  topicStatusRowClass,
 } from './itemStatus.ts'
 
 test('normalizeCalendarDay keeps YYYY-MM-DD and strips time', () => {
@@ -50,7 +49,7 @@ test('prefillDueFromDay sets only due from the selected day', () => {
   })
 })
 
-test('clampDueToParent caps item due at Tema due', () => {
+test('clampDueToParent caps item due at Topic due', () => {
   assert.equal(
     clampDueToParent('2026-12-20', '2026-12-15'),
     '2026-12-15T23:59:59',
@@ -86,39 +85,39 @@ test('normalizeCalendarDateTime appends midnight for date-only values', () => {
   assert.equal(combineDue('2026-12-15', '14:30', false), '2026-12-15T00:00:00')
 })
 
-test('temaListStatus prefers todo, then in progress, then suspended, then done', () => {
-  assert.equal(temaListStatus([]), null)
-  assert.equal(temaListStatus([{ status: 'in_progress' }]), 'in_progress')
+test('topicListStatus prefers todo, then in progress, then suspended, then done', () => {
+  assert.equal(topicListStatus([]), null)
+  assert.equal(topicListStatus([{ status: 'in_progress' }]), 'in_progress')
   assert.equal(
-    temaListStatus([{ status: 'todo' }, { status: 'in_progress' }]),
+    topicListStatus([{ status: 'todo' }, { status: 'in_progress' }]),
     'todo',
   )
   assert.equal(
-    temaListStatus([{ status: 'suspended' }, { status: 'done' }]),
+    topicListStatus([{ status: 'suspended' }, { status: 'done' }]),
     'suspended',
   )
-  assert.equal(temaListStatus([{ status: 'done' }]), 'done')
+  assert.equal(topicListStatus([{ status: 'done' }]), 'done')
 })
 
-test('a Tema with no items is grey like a finished one', () => {
-  assert.equal(temaStatusRowClass([]), 'tema-status-empty')
-  assert.equal(temaStatusIconClass([]), 'kind-icon item-icon done')
-  assert.equal(temaStatusRowClass([{ status: 'todo' }]), 'tema-status-todo')
+test('a Topic with no items is grey like a finished one', () => {
+  assert.equal(topicStatusRowClass([]), 'topic-status-empty')
+  assert.equal(topicStatusIconClass([]), 'kind-icon item-icon done')
+  assert.equal(topicStatusRowClass([{ status: 'todo' }]), 'topic-status-todo')
   assert.equal(
-    temaStatusIconClass([{ status: 'suspended' }]),
+    topicStatusIconClass([{ status: 'suspended' }]),
     'kind-icon item-icon suspended',
   )
 })
 
-test('isTemaComplete is all items Done (and not empty)', () => {
-  assert.equal(isTemaComplete([]), false)
-  assert.equal(isTemaComplete([{ status: 'done' }]), true)
+test('isTopicComplete is all items Done (and not empty)', () => {
+  assert.equal(isTopicComplete([]), false)
+  assert.equal(isTopicComplete([{ status: 'done' }]), true)
   assert.equal(
-    isTemaComplete([{ status: 'done' }, { status: 'todo' }]),
+    isTopicComplete([{ status: 'done' }, { status: 'todo' }]),
     false,
   )
   assert.equal(
-    isTemaComplete([{ status: 'done' }, { status: 'suspended' }]),
+    isTopicComplete([{ status: 'done' }, { status: 'suspended' }]),
     false,
   )
 })
@@ -132,45 +131,17 @@ test('localCalendarDayOf keeps date-only values and uses local day of instants',
   assert.equal(localCalendarDayOf(null, new Date(2026, 4, 5, 23, 0, 0)), '2026-05-05')
 })
 
-test('type inherit copies Tema type for new items only (helper)', () => {
-  assert.equal(defaultItemTypeForTema('bug_fix'), 'bug_fix')
-  assert.equal(defaultItemTypeForTema('evo'), 'evo')
-  assert.equal(defaultItemTypeForTema('My type'), 'My type')
-  assert.equal(defaultItemTypeForTema(null), null)
-  assert.equal(defaultItemTypeForTema('mixed'), null)
+test('type inherit copies Topic type for new items only (helper)', () => {
+  assert.equal(defaultItemTypeForTopic('bug_fix'), 'bug_fix')
+  assert.equal(defaultItemTypeForTopic('evo'), 'evo')
+  assert.equal(defaultItemTypeForTopic('My type'), 'My type')
+  assert.equal(defaultItemTypeForTopic(null), null)
+  assert.equal(defaultItemTypeForTopic('mixed'), null)
 })
 
-test('stage inherit copies Tema stage for new items only (helper)', () => {
-  assert.equal(defaultStageForTema('sviluppo'), 'sviluppo')
-  assert.equal(defaultStageForTema('Beta'), 'Beta')
-  assert.equal(defaultStageForTema(null), null)
-  assert.equal(defaultStageForTema(''), null)
-})
-
-test('legacy mtco.* localStorage keys are copied to twice.* once', () => {
-  const store = new Map<string, string>([
-    ['mtco.theme', 'dark'],
-    ['mtco.workspaces.v1', '[{"id":"default"}]'],
-    ['mtco.vault.a.sqlite.v5', 'DUMP'],
-    ['twice.language.v1', 'it'],
-    ['mtco.language.v1', 'en'],
-  ])
-  const fake = {
-    get length() {
-      return store.size
-    },
-    key: (i: number) => [...store.keys()][i] ?? null,
-    getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => void store.set(k, v),
-    removeItem: (k: string) => void store.delete(k),
-  }
-  ;(globalThis as { localStorage?: unknown }).localStorage = fake
-  migrateLegacyStorage()
-  assert.equal(store.get('twice.theme'), 'dark')
-  assert.equal(store.get('twice.workspaces.v1'), '[{"id":"default"}]')
-  assert.equal(store.get('mtco.theme'), 'dark', 'old key kept as safety copy')
-  assert.equal(store.get('twice.vault.a.sqlite.v5'), 'DUMP')
-  assert.equal(store.has('mtco.vault.a.sqlite.v5'), false, 'big dump is moved')
-  assert.equal(store.get('twice.language.v1'), 'it', 'existing new key wins')
-  delete (globalThis as { localStorage?: unknown }).localStorage
+test('stage inherit copies Topic stage for new items only (helper)', () => {
+  assert.equal(defaultStageForTopic('development'), 'development')
+  assert.equal(defaultStageForTopic('Beta'), 'Beta')
+  assert.equal(defaultStageForTopic(null), null)
+  assert.equal(defaultStageForTopic(''), null)
 })

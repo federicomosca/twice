@@ -1,18 +1,20 @@
 /** The choices of a vault in a file, to bring them to another one. */
 import {
   parseJsonObject,
-  parseWorkspaceEntityConfig,
-  type WorkspaceEntityConfig,
-} from '../lib/workspaceEntityConfig'
+  parseVaultEntityConfig,
+  type VaultEntityConfig,
+} from '../lib/vaultEntityConfig'
 import { tr } from '../lib/i18n/tr'
-import { getWorkspaceEntityConfig } from './vaultConfig'
+import { renameConfig } from './oldNames'
+import { getVaultEntityConfig } from './vaultConfig'
 
 const FORMAT = 'twice-vault-settings'
-const FORMAT_VERSION = 1
+/** 2: the names changed after 3.2.0 (see `oldNames.ts`). */
+const FORMAT_VERSION = 2
 
 export type SettingsBackup = {
   exportedAt: string
-  config: WorkspaceEntityConfig
+  config: VaultEntityConfig
 }
 
 export function settingsBackupFilename(): string {
@@ -24,7 +26,7 @@ export function buildSettingsBackup(): string {
     format: FORMAT,
     format_version: FORMAT_VERSION,
     exported_at: new Date().toISOString(),
-    settings: { entity_config_json: JSON.stringify(getWorkspaceEntityConfig()) },
+    settings: { entity_config_json: JSON.stringify(getVaultEntityConfig()) },
   }
   return JSON.stringify(backup, null, 2)
 }
@@ -42,6 +44,6 @@ export function parseSettingsBackup(text: string): SettingsBackup {
   }
   return {
     exportedAt: String(raw.exported_at ?? ''),
-    config: parseWorkspaceEntityConfig(config),
+    config: parseVaultEntityConfig(raw.format_version < 2 ? renameConfig(config) : config),
   }
 }

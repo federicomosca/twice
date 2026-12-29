@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
   countVaultSwitchData,
-  getWorkspaceEntityConfig,
-  updateWorkspaceEntityConfig,
+  getVaultEntityConfig,
+  updateVaultEntityConfig,
   type HidingSwitch,
 } from '../../db/vaultConfig'
 import {
   IconExport,
   IconImport,
-  IconWorkspaceSettings,
+  IconVaultSettings,
 } from '../common/KindIcons'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { ManualTemplatesSection } from '../knowledge/ManualTemplatesSection'
+import { KnowledgeTemplatesSection } from '../knowledge/KnowledgeTemplatesSection'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { SettingsPageActions, SettingsSectionCard, SettingsSections, useSectionDraft } from './settingsSection'
 import { AutoBackupSection, useAutoBackupDraft } from './AutoBackupSection'
@@ -21,14 +21,14 @@ import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
 import { ToggleRow } from '../common/ToggleRow'
 import { VaultEncryptSection } from './VaultEncryptSection'
 import { VaultSecurityStatus } from './VaultSecurityStatus'
-import { WorkspacesView } from './WorkspacesView'
+import { VaultsView } from './VaultsView'
 import { tr } from '../../lib/i18n/tr'
 import { PageHelp } from '../common/PageHelp'
 
 type VaultSwitch =
   | HidingSwitch
-  | 'tema_custom_stage'
-  | 'tema_custom_type'
+  | 'topic_custom_stage'
+  | 'topic_custom_type'
   | 'item_custom_stage'
   | 'item_custom_type'
 type SwitchRow<Key = VaultSwitch> = { key: Key; label: string; hint: string }
@@ -40,13 +40,13 @@ const PROJECT_SWITCHES: SwitchRow<HidingSwitch>[] = [
 ]
 
 const TOPIC_SWITCHES: SwitchRow<HidingSwitch>[] = [
-  { key: 'tema_due_dates', label: 'Due dates', hint: 'Start and due dates, shown in Calendar.' },
-  { key: 'tema_priority', label: 'Priority', hint: 'Priority on Topics, inherited by new Items.' },
+  { key: 'topic_due_dates', label: 'Due dates', hint: 'Start and due dates, shown in Calendar.' },
+  { key: 'topic_priority', label: 'Priority', hint: 'Priority on Topics, inherited by new Items.' },
 ]
 
 const CUSTOM_SWITCHES: SwitchRow[] = [
-  { key: 'tema_custom_stage', label: 'Topic · custom stage', hint: 'Free-text stage on Topics.' },
-  { key: 'tema_custom_type', label: 'Topic · custom type', hint: 'Free-text type on Topics.' },
+  { key: 'topic_custom_stage', label: 'Topic · custom stage', hint: 'Free-text stage on Topics.' },
+  { key: 'topic_custom_type', label: 'Topic · custom type', hint: 'Free-text type on Topics.' },
   {
     key: 'item_custom_stage',
     label: 'Item · custom stage',
@@ -58,10 +58,10 @@ const CUSTOM_SWITCHES: SwitchRow[] = [
 const SWITCHES = [...PROJECT_SWITCHES, ...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]
 
 /** Settings of the open vault. What its properties are called is in the Properties Editor. */
-export function WorkspaceSettingsView() {
+export function VaultSettingsView() {
   const { vault, refresh } = useApp()
   const { busy } = vault
-  const entity = getWorkspaceEntityConfig()
+  const entity = getVaultEntityConfig()
 
   const auto = useAutoBackupDraft()
   const team = useTeamDraft()
@@ -72,7 +72,7 @@ export function WorkspaceSettingsView() {
 
   const commitPage = () => {
     if (switches.dirty) {
-      switches.save(updateWorkspaceEntityConfig)
+      switches.save(updateVaultEntityConfig)
       refresh()
     }
     if (auto.dirty) auto.save()
@@ -113,12 +113,12 @@ export function WorkspaceSettingsView() {
     ))
 
   return (
-    <div className="pane workspaces-pane workspace-settings-pane">
+    <div className="pane vaults-pane vault-settings-pane">
       <header className="pane-header">
         <div>
           <PaneBackNav
             kind={tr('Vault settings')}
-            kindIcon={<IconWorkspaceSettings className="kind-icon" />}
+            kindIcon={<IconVaultSettings className="kind-icon" />}
           />
           <div className="page-title">
             <h1>{tr('Vault settings')}</h1>
@@ -133,7 +133,7 @@ export function WorkspaceSettingsView() {
             id: 'vaults',
             label: tr('Vaults'),
             instant: true,
-            content: <WorkspacesView />,
+            content: <VaultsView />,
           },
           {
             id: 'project',
@@ -146,7 +146,7 @@ export function WorkspaceSettingsView() {
             ),
           },
           {
-            id: 'tema',
+            id: 'topic',
             label: tr('Topic & Item'),
             dirty: changed([...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]),
             content: (
@@ -164,7 +164,7 @@ export function WorkspaceSettingsView() {
             id: 'knowledge',
             label: tr('Knowledge'),
             instant: true,
-            content: <ManualTemplatesSection />,
+            content: <KnowledgeTemplatesSection />,
           },
           {
             id: 'team',
@@ -186,7 +186,7 @@ export function WorkspaceSettingsView() {
                 <VaultSecurityStatus />
                 <SettingsSectionCard title={tr('Encrypt data')} hideHeading>
                   <VaultEncryptSection
-                    workspaceName={vault.active.name}
+                    vaultName={vault.active.name}
                     busy={busy}
                     onEncryptionChange={refresh}
                   />
@@ -203,7 +203,7 @@ export function WorkspaceSettingsView() {
                 <SettingsFileSection />
                 <AutoBackupSection controller={auto} />
               <SettingsSectionCard title={tr('Import / Export')}>
-                <div className="workspaces-io-actions">
+                <div className="vaults-io-actions">
                   <button
                     type="button"
                     className="ghost"

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { listDocumentTargets } from '../../db/documents'
 import type { DocumentTarget } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { IconItem, IconPenLine, IconProject, IconTema } from '../common/KindIcons'
+import { IconItem, IconPenLine, IconProject, IconTopic } from '../common/KindIcons'
 import { PickerDialog } from './PickerDialog'
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
 
 const ICONS = {
   project: IconProject,
-  tema: IconTema,
+  topic: IconTopic,
   item: IconItem,
   note: IconPenLine,
 }

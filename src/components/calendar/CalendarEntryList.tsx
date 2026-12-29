@@ -2,15 +2,15 @@ import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import type { CalendarEntry } from '../../lib/calendarMonth'
 import { formatDate } from '../../lib/formatDate'
-import { IconItem, IconTema } from '../common/KindIcons'
-import { TemaPriorityMark } from '../common/PriorityMark'
+import { IconItem, IconTopic } from '../common/KindIcons'
+import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
 
 /** The Topics and Items below the grid, to open. */
 export function CalendarEntryList({ entries }: { entries: CalendarEntry[] }) {
   const { open } = useApp()
   return (
-    <ul className="moc-items flat cal-tema-list">
+    <ul className="moc-items flat cal-topic-list">
       {entries.map((entry) => (
         <li key={entry.id}>
           <button
@@ -23,10 +23,10 @@ export function CalendarEntryList({ entries }: { entries: CalendarEntry[] }) {
               style={{ background: entry.accountColor }}
               aria-hidden
             />
-            {entry.kind === 'tema' ? (
+            {entry.kind === 'topic' ? (
               <>
-                <IconTema className="kind-icon" />
-                <TemaPriorityMark priority={entry.priority} items={entry.items} />
+                <IconTopic className="kind-icon" />
+                <TopicPriorityMark priority={entry.priority} items={entry.items} />
               </>
             ) : (
               <>

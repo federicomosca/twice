@@ -4,7 +4,7 @@ import { createAccount } from '../db/accounts'
 import { createItem, getItem } from '../db/items'
 import { createNote } from '../db/notes'
 import { addItemRelation } from '../db/relations'
-import { createTema } from '../db/topics'
+import { createTopic } from '../db/topics'
 import type { NavSelection } from '../db/types'
 import { errorDetail } from '../lib/errors'
 import { formatLocalDateTime } from '../lib/formatDate'
@@ -14,7 +14,7 @@ import { type NewRecord, useApp } from './AppContext'
 
 const TEXT = {
   account: { title: 'New account', label: 'Account name' },
-  tema: { title: 'New topic', label: 'Topic title' },
+  topic: { title: 'New topic', label: 'Topic title' },
   item: { title: 'New Item', label: 'Item title' },
   note: { title: 'New note', label: 'Note title' },
 }
@@ -31,10 +31,10 @@ export function CreateRecordDialog({
   // A note is named after the moment it is written, unless told otherwise.
   const [suggested] = useState(() => (record.type === 'note' ? formatLocalDateTime() : ''))
   const [typed, setTyped] = useState(suggested)
-  const inProject = record.type === 'tema' || record.type === 'item' ? record : null
+  const inProject = record.type === 'topic' || record.type === 'item' ? record : null
   const askWhere = inProject !== null && !inProject.projectId
   const [projectId, setProjectId] = useState(inProject?.projectId ?? '')
-  const [temaId, setTemaId] = useState(record.type === 'item' ? (record.temaId ?? '') : '')
+  const [topicId, setTopicId] = useState(record.type === 'item' ? (record.topicId ?? '') : '')
   const relateTo = record.type === 'item' && record.relateToItemId ? getItem(record.relateToItemId) : null
   const [related, setRelated] = useState(relateTo !== null)
 
@@ -42,7 +42,7 @@ export function CreateRecordDialog({
   const projects = askWhere
     ? treeProjects(tree, unassignedProjects).map(({ project }) => project)
     : []
-  const temi = projects.find((p) => p.id === projectId)?.temi ?? []
+  const topics = projects.find((p) => p.id === projectId)?.topics ?? []
 
   const save = (): NavSelection => {
     switch (record.type) {
@@ -50,12 +50,12 @@ export function CreateRecordDialog({
         return { kind: 'account', id: createAccount(name).id }
       case 'note':
         return { kind: 'note', id: createNote(name, '', null, record.noteKind).id }
-      case 'tema':
-        return { kind: 'tema', id: createTema(projectId, name, '', record.dueAt).id }
+      case 'topic':
+        return { kind: 'topic', id: createTopic(projectId, name, '', record.dueAt).id }
       case 'item': {
         const item = createItem({
           project_id: projectId,
-          tema_id: temaId || null,
+          topic_id: topicId || null,
           title: name,
           due_at: record.dueAt,
         })
@@ -100,7 +100,7 @@ export function CreateRecordDialog({
                 aria-label={tr('Project')}
                 onChange={(e) => {
                   setProjectId(e.target.value)
-                  setTemaId('')
+                  setTopicId('')
                 }}
               >
                 <option value="">{tr('— Select project —')}</option>
@@ -115,13 +115,13 @@ export function CreateRecordDialog({
               <label>
                 <span>{tr('Topic')}</span>
                 <select
-                  value={temaId}
+                  value={topicId}
                   aria-label={tr('Topic')}
                   disabled={!projectId}
-                  onChange={(e) => setTemaId(e.target.value)}
+                  onChange={(e) => setTopicId(e.target.value)}
                 >
                   <option value="">{tr('— Quick Item —')}</option>
-                  {temi.map((t) => (
+                  {topics.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title}
                     </option>

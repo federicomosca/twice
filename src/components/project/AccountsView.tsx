@@ -20,7 +20,7 @@ export function AccountsListView() {
           <PaneBackNav
             kind={tr('Portfolio')}
             kindIcon={<IconPortfolio className="kind-icon" />}
-            fallback={{ kind: 'schematic' }}
+            fallback={{ kind: 'pickup' }}
           />
           <div className="page-title">
             <h1>{tr('Portfolio')}</h1>

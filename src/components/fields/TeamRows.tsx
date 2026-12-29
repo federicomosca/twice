@@ -5,12 +5,12 @@ import {
   listPeople,
   setAssignee,
 } from '../../db/people'
-import type { Item, Tema } from '../../db/types'
+import type { Item, Topic } from '../../db/types'
 import { IconDashboard } from '../common/KindIcons'
 import { useDashboardPref } from '../settings/TeamSection'
 import { tr } from '../../lib/i18n/tr'
 
-type Props = { kind: 'item'; owner: Item } | { kind: 'tema'; owner: Tema }
+type Props = { kind: 'item'; owner: Item } | { kind: 'topic'; owner: Topic }
 
 /** On / off the dashboard, among the page actions. Shows with its Team setting. */
 export function DashboardToggle({
@@ -47,9 +47,9 @@ export function TeamRows(props: Props) {
 
   // An untouched Item shows its Topic's people, already chosen.
   const inherits =
-    props.kind === 'item' && inheritsPeople(owner.id) && !!props.owner.tema_id
+    props.kind === 'item' && inheritsPeople(owner.id) && !!props.owner.topic_id
   const shown = inherits
-    ? listAssigneeIds('tema', (props.owner as Item).tema_id!)
+    ? listAssigneeIds('topic', (props.owner as Item).topic_id!)
     : assigned
 
   const assign = (personId: string, on: boolean) => {

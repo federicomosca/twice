@@ -1,11 +1,11 @@
-import { getWorkspaceEntityConfig } from '../../db/vaultConfig'
-import { optionLabel } from '../../lib/workspaceEntityConfig'
+import { getVaultEntityConfig } from '../../db/vaultConfig'
+import { optionLabel } from '../../lib/vaultEntityConfig'
 
 /** Short label for a stage: DEV / UAT for the canonical ones, else its configured label. */
 export function stageBadgeLabel(stage: string): string {
-  if (stage === 'sviluppo') return 'DEV'
-  if (stage === 'collaudo') return 'UAT'
-  const opt = getWorkspaceEntityConfig().stages.find((s) => s.id === stage)
+  if (stage === 'development') return 'DEV'
+  if (stage === 'testing') return 'UAT'
+  const opt = getVaultEntityConfig().stages.find((s) => s.id === stage)
   return optionLabel(opt, stage)
 }
 

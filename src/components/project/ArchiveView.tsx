@@ -31,7 +31,7 @@ export function ArchiveView() {
           <PaneBackNav
             kind={tr('Archive')}
             kindIcon={<IconProject className="kind-icon" />}
-            fallback={{ kind: 'schematic' }}
+            fallback={{ kind: 'pickup' }}
           />
           <div className="page-title">
             <h1>{tr('Archive')}</h1>

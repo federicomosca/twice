@@ -6,9 +6,9 @@ import { languagePref } from './appPrefs'
  * as `… SAL` in Italian): it becomes `SAL del 23 Dicembre 2026`, or
  * `23 December 2026 Progress`. Any other name is kept.
  */
-export function salTitle(sal: { title: string }): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2}) (?:Progress|SAL)$/.exec(sal.title)
-  if (!match) return sal.title
+export function progressTitle(report: { title: string }): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (?:Progress|SAL)$/.exec(report.title)
+  if (!match) return report.title
   const [, year, month, day] = match.map(Number)
   const italian = languagePref.load() === 'it'
   const name = new Intl.DateTimeFormat(italian ? 'it-IT' : 'en-GB', {

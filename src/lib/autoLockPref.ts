@@ -1,6 +1,6 @@
 import { IDLE_MINUTES } from './appPrefs'
 import { pref } from './pref'
-import { listWorkspaces } from './workspaces'
+import { listVaults } from './vaults'
 
 /** When every encrypted vault locks by itself; 0 minutes = never. */
 export type AutoLock = {
@@ -28,7 +28,7 @@ function parse(stored: string | null): AutoLock | null {
  * less protected, and keep it at once, as a vault can be deleted later.
  */
 function fromVaults(): AutoLock {
-  const all = listWorkspaces()
+  const all = listVaults()
     .map((w) => parse(localStorage.getItem(`twice.autoLock.v1.${w.id}`)))
     .filter((saved) => saved !== null)
   const minutes = all.map((saved) => saved.idleMinutes).filter((m) => m > 0)

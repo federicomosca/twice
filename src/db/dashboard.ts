@@ -8,7 +8,7 @@ import { queueDashboard, removeDashboard, writeDashboard } from './desktopStore'
 import { isDesktopApp } from '../lib/desktop'
 import { listPeople, peopleOnItem } from './people'
 import { listDashboardItems } from './items'
-import { getWorkspaceEntityConfig } from './vaultConfig'
+import { getVaultEntityConfig } from './vaultConfig'
 import {
   renderDashboard,
   type DashboardData,
@@ -21,10 +21,10 @@ import {
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
-import type { LabeledOption } from '../lib/workspaceEntityConfig'
+import type { LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/errors'
-import { getActiveWorkspaceId } from '../lib/workspaces'
+import { getActiveVaultId } from '../lib/vaults'
 import { tr } from '../lib/i18n/tr'
 import type { AppLanguage } from '../lib/appPrefs'
 
@@ -53,7 +53,7 @@ export function collectDashboard(
   const people = listPeople()
   const owner = people.find((p) => p.is_me)
   if (!owner) throw new Error(tr('Add your own name under People first'))
-  const config = getWorkspaceEntityConfig()
+  const config = getVaultEntityConfig()
   const oldest = new Date(now)
   oldest.setDate(oldest.getDate() - DONE_DAYS)
   const firstDay = formatLocalDay(oldest)
@@ -64,20 +64,20 @@ export function collectDashboard(
   })
 
   const items: DashboardItem[] = []
-  for (const { item, tema, project } of listDashboardItems()) {
+  for (const { item, topic, project } of listDashboardItems()) {
     const doneOn = item.end_date?.slice(0, 10) ?? null
     if (item.status === 'done' && (!doneOn || doneOn < firstDay)) continue
     items.push({
       title: scrubSecrets(item.title),
       project: scrubSecrets(project.name),
-      tema: tema ? scrubSecrets(tema.title) : null,
+      topic: topic ? scrubSecrets(topic.title) : null,
       status: item.status,
       highPriority: isActivePriorityStatus(item.status) && item.priority === 1,
       type: label(config.item_types, item.item_type, language),
       stage: label(config.stages, item.stage, language),
       awaitingRelease: itemVisualStatus(item) === 'done_pending',
       toRelease: item.to_release,
-      due: item.due_at ?? tema?.due_at ?? null,
+      due: item.due_at ?? topic?.due_at ?? null,
       doneOn,
       updated: parseStoredDate(item.updated_at),
       people: peopleOnItem(item, people).map(publicPerson),
@@ -121,26 +121,26 @@ export function getDashboardVersion(): number {
 }
 
 function report(
-  workspaceId: string,
+  vaultId: string,
   patch: Parameters<typeof dashboardPref.save>[0],
 ): void {
-  dashboardPref.save(patch, workspaceId)
+  dashboardPref.save(patch, vaultId)
   changed()
 }
 
-function clearTimer(workspaceId: string): void {
-  clearTimeout(timers.get(workspaceId))
-  timers.delete(workspaceId)
+function clearTimer(vaultId: string): void {
+  clearTimeout(timers.get(vaultId))
+  timers.delete(vaultId)
 }
 
-function schedule(workspaceId: string, ms: number): void {
+function schedule(vaultId: string, ms: number): void {
   // The first change starts the wait: steady typing cannot postpone the page.
-  if (timers.has(workspaceId)) return
+  if (timers.has(vaultId)) return
   timers.set(
-    workspaceId,
+    vaultId,
     setTimeout(() => {
-      timers.delete(workspaceId)
-      void enqueue(() => write(workspaceId))
+      timers.delete(vaultId)
+      void enqueue(() => write(vaultId))
     }, ms),
   )
 }
@@ -151,10 +151,10 @@ function enqueue(task: () => Promise<void>): Promise<void> {
 }
 
 /** Hand the current page to the desktop side, which also writes it on quit. */
-async function queue(workspaceId: string): Promise<boolean> {
+async function queue(vaultId: string): Promise<boolean> {
   // Only the open vault can be read; the others keep the page queued earlier.
-  if (getOpenVaultId() !== workspaceId) return false
-  const { folder, filename, language } = dashboardPref.load(workspaceId)
+  if (getOpenVaultId() !== vaultId) return false
+  const { folder, filename, language } = dashboardPref.load(vaultId)
   try {
     if (!folder.trim()) throw new Error(tr('Choose the shared folder'))
     if (hasBackupInside(folder)) {
@@ -168,22 +168,22 @@ async function queue(workspaceId: string): Promise<boolean> {
       language,
       now,
     )
-    await queueDashboard({ workspaceId, folder, filename, content })
+    await queueDashboard({ vaultId, folder, filename, content })
     return true
   } catch (err) {
-    report(workspaceId, { lastError: errorDetail(err) })
+    report(vaultId, { lastError: errorDetail(err) })
     return false
   }
 }
 
-async function write(workspaceId: string): Promise<void> {
-  const before = dashboardPref.load(workspaceId)
+async function write(vaultId: string): Promise<void> {
+  const before = dashboardPref.load(vaultId)
   if (!before.enabled) return
   try {
-    const path = await writeDashboard(workspaceId)
+    const path = await writeDashboard(vaultId)
     if (!path) return
     const moved = before.lastPath && before.lastPath !== path
-    report(workspaceId, {
+    report(vaultId, {
       lastWriteAt: new Date().toISOString(),
       lastPath: path,
       lastError: null,
@@ -192,67 +192,67 @@ async function write(workspaceId: string): Promise<void> {
         ...(moved ? [before.lastPath!] : []),
       ].filter((p) => p !== path),
     })
-    await removeStale(workspaceId)
+    await removeStale(vaultId)
   } catch (err) {
-    report(workspaceId, { lastError: errorDetail(err) })
-    schedule(workspaceId, RETRY_MS)
+    report(vaultId, { lastError: errorDetail(err) })
+    schedule(vaultId, RETRY_MS)
   }
 }
 
 /** Remove pages from folders no longer used; what fails is tried again later. */
-async function removeStale(workspaceId: string): Promise<void> {
+async function removeStale(vaultId: string): Promise<void> {
   const left: string[] = []
   let lastError: string | null = null
-  const { stalePaths } = dashboardPref.load(workspaceId)
+  const { stalePaths } = dashboardPref.load(vaultId)
   if (stalePaths.length === 0) return
   for (const path of stalePaths) {
     try {
-      await removeDashboard(workspaceId, path)
+      await removeDashboard(vaultId, path)
     } catch (err) {
       left.push(path)
       lastError = `The old page is still in ${path}: ${errorDetail(err)}`
     }
   }
-  report(workspaceId, { stalePaths: left, lastError })
+  report(vaultId, { stalePaths: left, lastError })
 }
 
 /** Write the page now. Never throws: the outcome is in the settings. */
 export async function refreshDashboard(): Promise<void> {
-  const workspaceId = getActiveWorkspaceId()
+  const vaultId = getActiveVaultId()
   if (!isDesktopApp()) return
-  if (!dashboardPref.load(workspaceId).enabled) {
-    return enqueue(() => removeStale(workspaceId))
+  if (!dashboardPref.load(vaultId).enabled) {
+    return enqueue(() => removeStale(vaultId))
   }
   await flushPersist()
-  if (!(await queue(workspaceId))) return
-  clearTimer(workspaceId)
-  return enqueue(() => write(workspaceId))
+  if (!(await queue(vaultId))) return
+  clearTimer(vaultId)
+  return enqueue(() => write(vaultId))
 }
 
 /** Stop sharing: remove the page. Returns false when it could not be removed. */
 export async function stopDashboard(
-  workspaceId = getActiveWorkspaceId(),
+  vaultId = getActiveVaultId(),
 ): Promise<boolean> {
   if (!isDesktopApp()) return true
-  clearTimer(workspaceId)
+  clearTimer(vaultId)
   await enqueue(async () => {
-    clearTimer(workspaceId)
-    const { lastPath, stalePaths } = dashboardPref.load(workspaceId)
-    report(workspaceId, {
+    clearTimer(vaultId)
+    const { lastPath, stalePaths } = dashboardPref.load(vaultId)
+    report(vaultId, {
       enabled: false,
       lastPath: null,
       lastWriteAt: null,
       lastError: null,
       stalePaths: lastPath ? [...stalePaths, lastPath] : stalePaths,
     })
-    await removeStale(workspaceId)
+    await removeStale(vaultId)
   })
-  return dashboardPref.load(workspaceId).stalePaths.length === 0
+  return dashboardPref.load(vaultId).stalePaths.length === 0
 }
 
-subscribeVaultSaved((workspaceId) => {
-  if (!isDesktopApp() || !dashboardPref.load(workspaceId).enabled) return
-  void queue(workspaceId).then((queued) => {
-    if (queued) schedule(workspaceId, WRITE_DELAY_MS)
+subscribeVaultSaved((vaultId) => {
+  if (!isDesktopApp() || !dashboardPref.load(vaultId).enabled) return
+  void queue(vaultId).then((queued) => {
+    if (queued) schedule(vaultId, WRITE_DELAY_MS)
   })
 })

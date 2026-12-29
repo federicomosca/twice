@@ -4,7 +4,7 @@
  */
 type Client = typeof import('../db/client.ts')
 
-/** Vault files by workspace folder. */
+/** Vault files by vault folder. */
 export const disk = new Map<string, string>()
 /** Backups by file name. */
 export const backups = new Map<string, string>()
@@ -30,12 +30,12 @@ export async function resetDesktop(): Promise<void> {
 async function invoke(cmd: string, args: Record<string, string> = {}) {
   if (cmd === 'load_db_dump') {
     if (failing.read) throw failing.read
-    return disk.get(args.workspaceId) ?? null
+    return disk.get(args.vaultId) ?? null
   }
   if (cmd === 'save_backup_file') backups.set(args.filename, args.content)
   if (cmd === 'save_db_dump') {
     if (failing.write) throw failing.write
-    disk.set(args.workspaceId, args.data)
+    disk.set(args.vaultId, args.data)
   }
   return null
 }

@@ -8,8 +8,8 @@ import { tr } from '../lib/i18n/tr'
 import { intToPriority, priorityToInt } from '../lib/itemPriority'
 import { ITEM_LIST_ORDER_SQL, sortItems } from '../lib/itemSort'
 import {
-  defaultItemTypeForTema,
-  defaultStageForTema,
+  defaultItemTypeForTopic,
+  defaultStageForTopic,
   parseItemType,
 } from '../lib/itemType'
 import { getDatabase, persistDatabase } from './client'
@@ -18,7 +18,7 @@ import { deleteAssignments } from './people'
 import { getProject } from './projects'
 import { deleteRelationsForItems } from './relations'
 import { allRows, nowIso, oneRow } from './rows'
-import { getTema, mapDueDay, mapStage, stampTemaEndIfComplete } from './topics'
+import { getTopic, mapDueDay, mapStage, stampTopicEndIfComplete } from './topics'
 import type {
   CrmArtifact,
   Item,
@@ -26,16 +26,16 @@ import type {
   ItemStatus,
   ItemType,
   Project,
-  Tema,
-  TemaStage,
+  Topic,
+  TopicStage,
 } from './types'
-import { getWorkspaceEntityConfig } from './vaultConfig'
+import { getVaultEntityConfig } from './vaultConfig'
 
 export function mapItem(r: Record<string, SqlValue>): Item {
   return {
     id: String(r.id),
     project_id: String(r.project_id),
-    tema_id: r.tema_id == null ? null : String(r.tema_id),
+    topic_id: r.topic_id == null ? null : String(r.topic_id),
     title: String(r.title),
     body: String(r.body ?? ''),
     status: String(r.status) as ItemStatus,
@@ -67,18 +67,18 @@ export function listItemsForProject(projectId: string): Item[] {
     `SELECT * FROM items WHERE project_id = :pid ORDER BY ${ITEM_LIST_ORDER_SQL}`,
     { ':pid': projectId },
   ).map(mapItem)
-  // Stage comes from Tema when callers group; flat list sorts without stage.
+  // Stage comes from Topic when callers group; flat list sorts without stage.
   return sortItems(items)
 }
 
 export function createItem(input: {
   project_id: string
-  tema_id?: string | null
+  topic_id?: string | null
   title: string
   body?: string
   status?: ItemStatus
   item_type?: ItemType | null
-  stage?: TemaStage | null
+  stage?: TopicStage | null
   crm_artifact?: CrmArtifact | null
   to_release?: boolean
   priority?: ItemPriority
@@ -88,43 +88,43 @@ export function createItem(input: {
   const db = getDatabase()
   const id = uuid()
   const created_at = nowIso()
-  const temaId = input.tema_id ?? null
-  const tema = temaId ? getTema(temaId) : null
-  const entity = getWorkspaceEntityConfig()
+  const topicId = input.topic_id ?? null
+  const topic = topicId ? getTopic(topicId) : null
+  const entity = getVaultEntityConfig()
   let itemType: ItemType | null
   if (input.item_type !== undefined) {
     itemType = input.item_type
-  } else if (tema) {
-    itemType = defaultItemTypeForTema(tema.tema_type)
+  } else if (topic) {
+    itemType = defaultItemTypeForTopic(topic.topic_type)
   } else {
     itemType = null
   }
-  let stage: TemaStage | null
+  let stage: TopicStage | null
   if (input.stage !== undefined) {
     stage = input.stage
-  } else if (tema) {
-    stage = defaultStageForTema(tema.stage)
+  } else if (topic) {
+    stage = defaultStageForTopic(topic.stage)
   } else {
     stage = null
   }
   let priority: ItemPriority = 2
   if (input.priority !== undefined) {
     priority = input.priority
-  } else if (tema && entity.tema_priority) {
-    priority = tema.priority
+  } else if (topic && entity.topic_priority) {
+    priority = topic.priority
   }
   db.run(
     `INSERT INTO items (
-      id, project_id, tema_id, title, body, status,
+      id, project_id, topic_id, title, body, status,
       item_type, stage, crm_artifact, to_release, priority, source_item_id, start_at, end_at, start_date, end_date, due_at, dashboard_hidden, created_at, updated_at
     ) VALUES (
-      :id, :project_id, :tema_id, :title, :body, :status,
+      :id, :project_id, :topic_id, :title, :body, :status,
       :item_type, :stage, :crm_artifact, :to_release, :priority, :source_item_id, :start_at, NULL, NULL, NULL, :due_at, :dashboard_hidden, :created_at, :updated_at
     )`,
     {
       ':id': id,
       ':project_id': input.project_id,
-      ':tema_id': temaId,
+      ':topic_id': topicId,
       ':title': input.title.trim(),
       ':body': input.body ?? '',
       ':status': input.status ?? 'todo',
@@ -135,12 +135,12 @@ export function createItem(input: {
       ':priority': priorityToInt(priority),
       ':source_item_id': input.source_item_id ?? null,
       ':start_at': created_at,
-      // Unless one is given, a new item takes the Tema's due date.
+      // Unless one is given, a new item takes the Topic's due date.
       ':due_at': clampDueToParent(
-        input.due_at === undefined ? (tema?.due_at ?? null) : input.due_at,
-        tema?.due_at ?? null,
+        input.due_at === undefined ? (topic?.due_at ?? null) : input.due_at,
+        topic?.due_at ?? null,
       ),
-      ':dashboard_hidden': tema?.dashboard_hidden ? 1 : 0,
+      ':dashboard_hidden': topic?.dashboard_hidden ? 1 : 0,
       ':created_at': created_at,
       ':updated_at': created_at,
     },
@@ -152,7 +152,7 @@ export function createItem(input: {
 /** Items not hidden from the team dashboard, with where they belong. */
 export function listDashboardItems(): Array<{
   item: Item
-  tema: Tema | null
+  topic: Topic | null
   project: Project
 }> {
   const items = allRows(
@@ -162,7 +162,7 @@ export function listDashboardItems(): Array<{
   ).map(mapItem)
   return sortItems(items).map((item) => ({
     item,
-    tema: item.tema_id ? getTema(item.tema_id) : null,
+    topic: item.topic_id ? getTopic(item.topic_id) : null,
     project: getProject(item.project_id)!,
   }))
 }
@@ -192,7 +192,7 @@ export function updateItem(
       | 'crm_artifact'
       | 'to_release'
       | 'priority'
-      | 'tema_id'
+      | 'topic_id'
       | 'end_at'
       | 'due_at'
       | 'dashboard_hidden'
@@ -211,10 +211,10 @@ export function updateItem(
     end_date: current.end_date,
   }
 
-  const parentTema = next.tema_id ? getTema(next.tema_id) : null
+  const parentTopic = next.topic_id ? getTopic(next.topic_id) : null
   next.due_at = clampDueToParent(
     patch.due_at !== undefined ? patch.due_at : current.due_at,
-    parentTema?.due_at ?? null,
+    parentTopic?.due_at ?? null,
   )
 
   if (patch.status === 'done' && !next.end_at) {
@@ -242,7 +242,7 @@ export function updateItem(
       crm_artifact = :crm_artifact,
       to_release = :to_release,
       priority = :priority,
-      tema_id = :tema_id,
+      topic_id = :topic_id,
       end_at = :end_at,
       start_date = :start_date,
       end_date = :end_date,
@@ -260,7 +260,7 @@ export function updateItem(
       ':crm_artifact': next.crm_artifact,
       ':to_release': next.to_release ? 1 : 0,
       ':priority': priorityToInt(next.priority),
-      ':tema_id': next.tema_id,
+      ':topic_id': next.topic_id,
       ':end_at': next.end_at,
       ':start_date': next.start_date,
       ':end_date': next.end_date,
@@ -269,8 +269,8 @@ export function updateItem(
       ':updated_at': next.updated_at,
     },
   )
-  if (patch.status === 'done' && next.tema_id) {
-    stampTemaEndIfComplete(next.tema_id, next.end_date ?? formatLocalStamp())
+  if (patch.status === 'done' && next.topic_id) {
+    stampTopicEndIfComplete(next.topic_id, next.end_date ?? formatLocalStamp())
   }
   persistDatabase()
   return getItem(id)!
@@ -291,31 +291,31 @@ export function deleteItem(id: string): void {
   persistDatabase()
 }
 
-/** Move an item to a project + optional tema (null = Quick Item). */
+/** Move an item to a project + optional topic (null = Quick Item). */
 export function moveItem(
   itemId: string,
   projectId: string,
-  temaId: string | null,
+  topicId: string | null,
 ): Item {
   const item = getItem(itemId)
   const project = getProject(projectId)
   if (!item) throw new Error(tr('Item not found'))
   if (!project) throw new Error(tr('Project not found'))
-  if (temaId) {
-    const tema = getTema(temaId)
-    if (!tema) throw new Error(tr('Topic not found'))
-    if (tema.project_id !== projectId) {
+  if (topicId) {
+    const topic = getTopic(topicId)
+    if (!topic) throw new Error(tr('Topic not found'))
+    if (topic.project_id !== projectId) {
       throw new Error(tr('Topic does not belong to target project'))
     }
   }
-  if (item.project_id === projectId && item.tema_id === temaId) return item
+  if (item.project_id === projectId && item.topic_id === topicId) return item
   stampDocumentFlags({ itemId })
   const db = getDatabase()
   db.run(
-    `UPDATE items SET project_id = :project_id, tema_id = :tema_id, updated_at = :updated_at WHERE id = :id`,
+    `UPDATE items SET project_id = :project_id, topic_id = :topic_id, updated_at = :updated_at WHERE id = :id`,
     {
       ':project_id': projectId,
-      ':tema_id': temaId,
+      ':topic_id': topicId,
       ':updated_at': nowIso(),
       ':id': itemId,
     },

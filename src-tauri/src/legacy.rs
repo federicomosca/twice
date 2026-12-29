@@ -38,7 +38,7 @@ fn copy_dir_all(src: &Path, dst: &Path, strict: bool) -> io::Result<()> {
 
 /// The app identifier changed from `com.federicomosca.mtco` to `it.dogs.twice`,
 /// which moves the data folders. Copy (never move) the old ones once, before the
-/// window opens: vault files in %APPDATA% and the webview profile (workspace
+/// window opens: vault files in %APPDATA% and the webview profile (vault
 /// registry, preferences) in %LOCALAPPDATA%. The old folders stay as a backup.
 fn copy_old_folders() {
     for (var, strict) in [("APPDATA", true), ("LOCALAPPDATA", false)] {

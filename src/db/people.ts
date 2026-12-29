@@ -1,6 +1,6 @@
 /**
- * Team address book and who works on what. A Tema or Item without people of
- * its own inherits: item → its Tema → the owner of the vault. An Item whose
+ * Team address book and who works on what. A Topic or Item without people of
+ * its own inherits: item → its Topic → the owner of the vault. An Item whose
  * inherited people were all removed stops inheriting.
  */
 import { v4 as uuid } from 'uuid'
@@ -61,7 +61,7 @@ export function savePeople(next: Person[]): void {
   persistDatabase()
 }
 
-/** `person_id` of the row saying “do not inherit the Tema’s people”. */
+/** `person_id` of the row saying “do not inherit the Topic’s people”. */
 const NOBODY = ''
 
 function assignmentRows(kind: AssignmentOwnerKind, ownerId: string): string[] {
@@ -72,7 +72,7 @@ function assignmentRows(kind: AssignmentOwnerKind, ownerId: string): string[] {
   ).map((r) => String(r.person_id))
 }
 
-/** People set on this Tema / Item itself, without what it inherits. */
+/** People set on this Topic / Item itself, without what it inherits. */
 export function listAssigneeIds(
   kind: AssignmentOwnerKind,
   ownerId: string,
@@ -80,7 +80,7 @@ export function listAssigneeIds(
   return assignmentRows(kind, ownerId).filter((id) => id !== NOBODY)
 }
 
-/** Whether an Item still takes its Tema’s people. */
+/** Whether an Item still takes its Topic’s people. */
 export function inheritsPeople(itemId: string): boolean {
   return assignmentRows('item', itemId).length === 0
 }
@@ -96,7 +96,7 @@ export function setAssignee(
     kind === 'item' &&
     allRows(
       `SELECT 1 FROM items i JOIN assignments a
-         ON a.owner_kind = 'tema' AND a.owner_id = i.tema_id
+         ON a.owner_kind = 'topic' AND a.owner_id = i.topic_id
        WHERE i.id = :id LIMIT 1`,
       { ':id': ownerId },
     ).length > 0
@@ -126,12 +126,12 @@ export function setAssignee(
 
 /** Who works on an item, after inheritance. Empty only without an owner name. */
 export function peopleOnItem(
-  item: Pick<Item, 'id' | 'tema_id'>,
+  item: Pick<Item, 'id' | 'topic_id'>,
   people = listPeople(),
 ): Person[] {
   let ids = listAssigneeIds('item', item.id)
-  if (inheritsPeople(item.id) && item.tema_id) {
-    ids = listAssigneeIds('tema', item.tema_id)
+  if (inheritsPeople(item.id) && item.topic_id) {
+    ids = listAssigneeIds('topic', item.topic_id)
   }
   return ids.length > 0
     ? people.filter((p) => ids.includes(p.id))

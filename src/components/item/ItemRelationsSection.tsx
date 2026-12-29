@@ -26,7 +26,7 @@ type Props = {
   onChanged?: () => void
   onFlash?: (message: string) => void
   onOpenItem: (id: string) => void
-  /** Create a new item in the same project/Tema, already related to this one. */
+  /** Create a new item in the same project/Topic, already related to this one. */
   onCreateRelated: () => void
 }
 

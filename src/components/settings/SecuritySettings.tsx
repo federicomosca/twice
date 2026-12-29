@@ -1,8 +1,8 @@
-import { isWorkspaceEncrypted } from '../../db/client'
+import { isVaultEncrypted } from '../../db/client'
 import { IDLE_MINUTES } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { listWorkspaces } from '../../lib/workspaces'
+import { listVaults } from '../../lib/vaults'
 import { SettingsChipGroup } from './SettingsChips'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
@@ -13,9 +13,9 @@ export function SecuritySettings({ draft, patch }: SectionProps) {
     <>
       <SettingBlock title={tr('Status')}>
         <ul className="muted small">
-          {listWorkspaces().map((w) => (
+          {listVaults().map((w) => (
             <li key={w.id}>
-              {w.name}: {isWorkspaceEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
+              {w.name}: {isVaultEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
             </li>
           ))}
         </ul>

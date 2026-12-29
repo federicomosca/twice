@@ -236,10 +236,10 @@ button.brand-home:active {
 
 .tree-row.drop-target,
 .tree-cluster.drop-target,
-.moc-tema.drop-target,
+.moc-topic.drop-target,
 .moc-section.drop-target,
 .pipeline-col.drop-target,
-.tema-item-group.drop-target {
+.topic-item-group.drop-target {
   outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 1px;
   border-radius: var(--radius);
@@ -453,7 +453,7 @@ button.brand-home:active {
   min-width: 1rem;
 }
 
-/* Match Tema (cluster) weight/color; keep as non-button label in the tree row */
+/* Match Topic (cluster) weight/color; keep as non-button label in the tree row */
 .tree-loose-label.tree-btn.cluster {
   pointer-events: none;
   cursor: default;

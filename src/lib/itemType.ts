@@ -1,4 +1,4 @@
-import type { ItemType, TemaType } from '../db/types'
+import type { ItemType, TopicType } from '../db/types'
 
 export function parseItemType(raw: unknown): ItemType | null {
   const v = String(raw ?? '').trim()
@@ -6,25 +6,25 @@ export function parseItemType(raw: unknown): ItemType | null {
   return v
 }
 
-export function parseTemaType(raw: unknown): TemaType | null {
+export function parseTopicType(raw: unknown): TopicType | null {
   return parseItemType(raw)
 }
 
 /**
- * Default item type when **creating** under a Tema:
- * typed Tema → that type (builtin or custom); Mixed or unset → null.
- * Never used to rewrite existing items when the Tema type changes.
+ * Default item type when **creating** under a Topic:
+ * typed Topic → that type (builtin or custom); Mixed or unset → null.
+ * Never used to rewrite existing items when the Topic type changes.
  */
-export function defaultItemTypeForTema(
-  temaType: TemaType | null | undefined,
+export function defaultItemTypeForTopic(
+  topicType: TopicType | null | undefined,
 ): ItemType | null {
-  if (!temaType || temaType === 'mixed') return null
-  return temaType
+  if (!topicType || topicType === 'mixed') return null
+  return topicType
 }
 
-export function defaultStageForTema(
-  temaStage: string | null | undefined,
+export function defaultStageForTopic(
+  topicStage: string | null | undefined,
 ): string | null {
-  const v = String(temaStage ?? '').trim()
+  const v = String(topicStage ?? '').trim()
   return v || null
 }
