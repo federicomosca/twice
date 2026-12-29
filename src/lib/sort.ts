@@ -1,7 +1,7 @@
 /** The order of everything shown in a list. */
 import type { Item, ItemStatus, Project, Topic } from '../db/types'
 import type { ItemListSortPref } from './appPrefs'
-import { STATUS_ORDER } from './itemStatus'
+import { STATUS_ORDER, topicStatus } from './itemStatus'
 
 /**
  * Two texts as in a dictionary: case and accents do not count. `localeCompare`
@@ -48,10 +48,15 @@ export function sortTopics<T extends Topic>(topics: T[]): T[] {
   return [...topics].sort(compareTopics)
 }
 
-/** Inside a project the Topics with something to do come first. */
+/** What a Topic looks like, in the order of a project: what is closed or empty at the end. */
+const TOPIC_ORDER = ['todo', 'in_progress', 'done_pending', 'suspended', 'done', undefined]
+
+/** Inside a project the Topics are by status. */
 export function sortTopicsInProject<T extends Topic & { items: Item[] }>(topics: T[]): T[] {
-  const toDo = (topic: T) => Number(topic.items.some((item) => item.status === 'todo'))
-  return [...topics].sort((a, b) => toDo(b) - toDo(a) || compareTopics(a, b))
+  const rank = new Map(
+    topics.map((topic) => [topic, TOPIC_ORDER.indexOf(topicStatus(topic.items))]),
+  )
+  return [...topics].sort((a, b) => rank.get(a)! - rank.get(b)! || compareTopics(a, b))
 }
 
 /* ---------- Items ---------- */
