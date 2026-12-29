@@ -53,8 +53,8 @@ jobs:
         shell: bash
         run: |
           # Keep the "open at login" entry of the real app out of reach.
-          sed -i 's/OPEN_AT_LOGIN_VALUE: &str = "TWICE"/OPEN_AT_LOGIN_VALUE: \&str = "TWICE Test"/' src-tauri/src/lib.rs
-          grep -q '"TWICE Test"' src-tauri/src/lib.rs
+          sed -i 's/OPEN_AT_LOGIN_VALUE: &str = "TWICE"/OPEN_AT_LOGIN_VALUE: \&str = "TWICE Test"/' src-tauri/src/login.rs
+          grep -q '"TWICE Test"' src-tauri/src/login.rs
           cat > test.conf.json <<'JSON'
           {
             "productName": "TWICE Test",
