@@ -6,6 +6,8 @@ import { expectedLeaveAt } from './officeArrival'
 import { compareDates, compareText } from './sort'
 import { projectItems, treeProjects } from './tree'
 
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
 /** A Topic or an Item with a start or an end. */
 export type CalendarEntry = {
   id: string

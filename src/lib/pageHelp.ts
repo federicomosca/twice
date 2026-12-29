@@ -14,6 +14,12 @@ export type PageHelpText = {
 }
 
 export const PAGE_HELP = {
+  home: {
+    question: 'What do I do now?',
+    about: 'The Item you worked on last, your hours of today, what is due in the next seven days and the HOT projects.',
+    start: 'press **Resume** to go on from where you stopped.',
+    shortcut: 'home',
+  },
   pickup: {
     question: 'Where was I?',
     about: 'Everything still open, project by project. HOT projects come first.',
