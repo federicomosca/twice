@@ -23,6 +23,29 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.1.1',
+    date: '2026-12-29',
+    summary: 'Safer links and documents.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Links and documents open more safely. A document that can run programs is shown in its folder instead of being opened.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Images linked from a website no longer load in notes, so opening a note does not contact any site.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item page: the related Items follow the grid of the Properties, with their menu and bin on the row you point at.',
+      },
+      {
+        kind: 'fix',
+        text: 'A vault made before 2.0 has its Books and people from the first time it is opened, without a restart.',
+      },
+    ],
+  },
+  {
     version: '3.1.0',
     date: '2026-12-29',
     summary: 'Related Items you can drag from one kind to another, and tidier Topic and Item pages.',

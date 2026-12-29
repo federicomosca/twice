@@ -1,5 +1,15 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Safer links and documents.':
+    'Link e documenti più sicuri.',
+  'Links and documents open more safely. A document that can run programs is shown in its folder instead of being opened.':
+    'I link e i documenti si aprono in modo più sicuro. Un documento che può avviare programmi viene mostrato nella sua cartella invece di essere aperto.',
+  'Images linked from a website no longer load in notes, so opening a note does not contact any site.':
+    'Le immagini collegate da un sito non si caricano più nelle note: aprire una nota non contatta nessun sito.',
+  'Item page: the related Items follow the grid of the Properties, with their menu and bin on the row you point at.':
+    'Pagina Item: gli Item collegati seguono la griglia delle Proprietà, con menu e cestino sulla riga indicata.',
+  'A vault made before 2.0 has its Books and people from the first time it is opened, without a restart.':
+    'Un vault creato prima della 2.0 ha Libri e persone dalla prima apertura, senza riavviare.',
   'Related Items you can drag from one kind to another, and tidier Topic and Item pages.':
     'Gli Item collegati si trascinano da un tipo all’altro, e le pagine Topic e Item sono più ordinate.',
   'Item page: drag a related Item onto another group to change the relation.':
