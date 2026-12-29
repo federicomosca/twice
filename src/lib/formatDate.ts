@@ -75,6 +75,13 @@ export function formatDateTime(value: string | null | undefined): string {
   return /[T ]\d{2}:\d{2}/.test(value.trim()) ? formatLocalDateTime(date) : formatLocalDate(date)
 }
 
+/** The same, without the date when it is today: `14:32`. */
+export function formatRecent(value: string): string {
+  const date = parseStoredDate(value)
+  const today = date && formatLocalDate(date) === formatLocalDate(new Date())
+  return today ? formatLocalTime(date) : formatDateTime(value)
+}
+
 /** The day of a stored value as shown: `2026 may 05`. */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return ''

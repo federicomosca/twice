@@ -10,17 +10,10 @@ import type { EntityLinkKind, Owner } from '../../db/types'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
+import { linkHref } from '../../lib/linkHref'
 import { DeleteButton } from '../common/DeleteButton'
 import { DuplicateLink } from '../common/DuplicateLink'
 import { AddButton } from '../common/AddButton'
-
-/** Make typed URLs safe for target=_blank navigation. */
-export function linkHref(raw: string): string {
-  const trimmed = raw.trim()
-  if (!trimmed) return ''
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed
-  return `https://${trimmed}`
-}
 
 type Props = {
   owner: Owner

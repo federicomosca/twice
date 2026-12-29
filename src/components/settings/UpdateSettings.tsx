@@ -5,7 +5,7 @@ import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import { APP_VERSION } from '../../lib/releases'
 import type { SectionProps } from './prefsDraft'
-import { ChoiceChips, onOff, SettingBlock } from './SettingBlock'
+import { ChoiceChips, SettingBlock } from './SettingBlock'
 
 type Props = SectionProps & {
   onCheck: (newVersion: string | null) => void
@@ -71,7 +71,6 @@ export function UpdateSettings({ draft, patch, onCheck }: Props) {
         label={tr('Check on startup')}
         value={draft.checkOnStartup}
         onChange={(checkOnStartup) => patch({ checkOnStartup })}
-        options={onOff()}
       />
     </SettingBlock>
   )

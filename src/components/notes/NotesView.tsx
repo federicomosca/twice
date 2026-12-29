@@ -23,10 +23,10 @@ import { AddButton } from '../common/AddButton'
 /** Notes page: today’s note to write in at once, and one list of the others. */
 export function DailyNotesView() {
   const { open, create, refresh, tick } = useApp()
-  const { today, others } = useMemo(
-    () => ({ today: openTodayNote(), others: listOtherNotes() }),
-    [tick],
-  )
+  const { today, others } = useMemo(() => {
+    void tick
+    return { today: openTodayNote(), others: listOtherNotes() }
+  }, [tick])
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
   const listed = needle

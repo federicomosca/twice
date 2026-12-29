@@ -1,4 +1,5 @@
 /** Accounts: the clients that projects belong to. */
+import { tr } from '../lib/i18n/tr'
 import { allRows, countRows, deleteRow, insertRow, nowIso, oneRow, updateRow } from './rows'
 import { ACCOUNT_COLORS, type Account } from './types'
 
@@ -11,6 +12,17 @@ export function listAccounts(): Account[] {
 export function getAccount(id: string): Account | null {
   const row = oneRow<Account>(`SELECT * FROM accounts WHERE id = :id`, { id })
   return row && mapAccount(row)
+}
+
+/**
+ * Why an account cannot have this name, or null: two cannot share one.
+ * `except` is the account being renamed.
+ */
+export function accountNameError(name: string, except = ''): string | null {
+  const values = { name: name.trim(), except }
+  return countRows('accounts WHERE name = :name AND id <> :except', values) > 0
+    ? tr('There is already an account called “{0}”.', values.name)
+    : null
 }
 
 export function createAccount(name: string, notes = ''): Account {

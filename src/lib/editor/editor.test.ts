@@ -271,3 +271,16 @@ test('list items and blocks move up and down', () => {
   blocks.view.dispatch(moveBlock(blocks.state, 'down')!)
   assert.equal(read(blocks), 'second\n\nfirst')
 })
+
+test('an image alone in its line is part of the text', () => {
+  const image = '![a](https://example.com/a.png)'
+  for (const markdown of [image, `text\n\n${image}`, `- ${image}`, `> ${image}`, `# ${image}`, `- [ ] ${image}`]) {
+    const editor = open(markdown)
+    // Throws when a node is where it cannot be.
+    editor.state.doc.check()
+    assert.equal(read(editor), markdown)
+    editor.commands.focus('end')
+    type(editor, 'b')
+    assert.equal(read(editor), `${markdown}b`)
+  }
+})

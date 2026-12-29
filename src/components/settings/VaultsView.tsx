@@ -34,33 +34,26 @@ export function VaultsView() {
 
       <p className="muted small vaults-lead">
         {multi ? (
-          <>{tr('Each vault is a separate local store')}{desktop ? tr(' under AppData') : tr(' in this browser')}. Switch below, or
-            create another for a clean vault. Delete asks you to type the name
-            {encrypted ? tr(' and the encryption password') : ''}. Export / Import
-            moves the active vault as a <code>.b64</code>{tr(' dump')}{' '}(
-                <button
-                  type="button"
-                  className="linkish"
-                  onClick={() => vault.showDialog({ type: 'importExport' })}
-                >
-                  {tr('Import / Export')}
-                </button>
-                ).
+          <>
+            {desktop
+              ? tr('Each vault is a separate local store under AppData.')
+              : tr('Each vault is a separate local store in this browser.')}{' '}
+            {tr('Switch below, or create another for a clean vault.')}{' '}
+            {encrypted
+              ? tr('Delete asks you to type the name and the encryption password.')
+              : tr('Delete asks you to type the name.')}
           </>
         ) : (
-          <>
-            {tr('Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.')}{tr(' Export / Import moves this vault as a')}{' '}
-            <code>.b64</code>{tr(' dump')}{' '}(
-                <button
-                  type="button"
-                  className="linkish"
-                  onClick={() => vault.showDialog({ type: 'importExport' })}
-                >
-                  {tr('Import / Export')}
-                </button>
-                ).
-          </>
-        )}
+          tr('Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.')
+        )}{' '}
+        {tr('The active vault moves to another PC as a file:')}{' '}
+        <button
+          type="button"
+          className="linkish"
+          onClick={() => vault.showDialog({ type: 'importExport' })}
+        >
+          {tr('Import / Export')}
+        </button>
       </p>
 
       <p className="vaults-active muted small">

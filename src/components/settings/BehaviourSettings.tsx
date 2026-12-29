@@ -3,7 +3,7 @@ import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
 import { DurationFields } from '../time/DurationFields'
 import type { SectionProps } from './prefsDraft'
-import { ChoiceBlock, onOff } from './SettingBlock'
+import { ChoiceBlock } from './SettingBlock'
 
 export function BehaviourSettings({ draft, patch }: SectionProps) {
   return (
@@ -13,7 +13,6 @@ export function BehaviourSettings({ draft, patch }: SectionProps) {
         hint={tr('Flash the taskbar when no timer has been running for a while.')}
         value={draft.idleTaskbarFlash}
         onChange={(idleTaskbarFlash) => patch({ idleTaskbarFlash })}
-        options={onOff()}
       >
         {draft.idleTaskbarFlash ? (
           <div className="settings-select-field">
@@ -38,7 +37,6 @@ export function BehaviourSettings({ draft, patch }: SectionProps) {
         hint={tr('Ask for the arrival time on the first open of a weekday.')}
         value={draft.officeArrival}
         onChange={(officeArrival) => patch({ officeArrival })}
-        options={onOff()}
       >
         {draft.officeArrival ? (
           <DurationFields
@@ -52,13 +50,11 @@ export function BehaviourSettings({ draft, patch }: SectionProps) {
         hint={tr('The “?” next to each page title.')}
         value={draft.pageHelp}
         onChange={(pageHelp) => patch({ pageHelp })}
-        options={onOff()}
       />
       <ChoiceBlock
         title={tr('Open at Windows login')}
         value={draft.openAtLogin}
         onChange={(openAtLogin) => patch({ openAtLogin })}
-        options={onOff()}
       />
       {isDesktopApp() ? (
         <ChoiceBlock<CloseBehavior | ''>

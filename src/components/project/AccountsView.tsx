@@ -3,13 +3,14 @@ import { updateAccount } from '../../db/accounts'
 import { ColorPicker } from '../common/ColorPicker'
 import { trackedMs } from '../../db/time'
 import { IconAccount, IconPortfolio, IconClock, IconProject } from '../common/KindIcons'
+import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { ViewSwitch } from '../common/ViewSwitch'
 import { formatTrackedDuration } from '../../lib/duration'
 import { PageHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
-const projectCount = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
+const projectCount = (n: number) => plural(n, 'project', 'projects')
 
 export function AccountsListView() {
   const { tree, open, create, refresh } = useApp()

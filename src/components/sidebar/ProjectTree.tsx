@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useApp } from '../../app/AppContext'
-import type { TreeProject } from '../../db/types'
+import type { NavSelection, TreeProject } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { byName, compareProjects } from '../../lib/sort'
 import { projectItems, treeProjects, quickItemsId } from '../../lib/tree'
@@ -22,6 +22,18 @@ function compareHot(a: TreeProject, b: TreeProject): number {
   return compareProjects(a, b)
 }
 
+/** What must be open in the tree to see the Topic or Item of this page. */
+function branchesAround(page: NavSelection, projects: TreeProject[]): string[] {
+  if (page.kind !== 'topic' && page.kind !== 'item') return []
+  const isHere = ({ id }: { id: string }) => id === page.id
+  for (const project of projects) {
+    if (project.looseItems.some(isHere)) return [project.id, quickItemsId(project.id)]
+    const topic = project.topics.find((topic) => isHere(topic) || topic.items.some(isHere))
+    if (topic) return page.kind === 'item' ? [project.id, topic.id] : [project.id]
+  }
+  return []
+}
+
 /** The Hot projects, then the others by account, with their Topics and Items. */
 export function ProjectTree() {
   const { page, open, tree } = useApp()
@@ -40,22 +52,12 @@ export function ProjectTree() {
   const unassigned = tree.unassigned.filter((project) => !project.hot).sort(byName)
 
   // Open whatever contains the Topic or Item on screen.
-  useEffect(() => {
-    if (page.kind !== 'topic' && page.kind !== 'item') return
-    for (const project of projects) {
-      const topic = project.topics.find(
-        ({ id, items }) => id === page.id || items.some((item) => item.id === page.id),
-      )
-      const quick = project.looseItems.some((item) => item.id === page.id)
-      if (!topic && !quick) continue
-      setOpenIds((ids) => {
-        const next = new Set(ids).add(project.id)
-        if (quick) return next.add(quickItemsId(project.id))
-        return topic && page.kind === 'item' ? next.add(topic.id) : next
-      })
-      return
-    }
-  }, [page, projects])
+  const around = useMemo(() => branchesAround(page, projects), [page, projects])
+  const [opened, setOpened] = useState<string[]>([])
+  if (opened !== around) {
+    setOpened(around)
+    setOpenIds((ids) => new Set([...ids, ...around]))
+  }
 
   const toggle = (id: string) =>
     setOpenIds((ids) => {

@@ -9,7 +9,7 @@ import {
   listBookSections,
   listChapters,
   placeBookPage,
-  UNTITLED_PAGE,
+  isUntitledPage,
   unlinkBookPage,
   updateBookPage,
 } from '../../db/books'
@@ -50,7 +50,7 @@ export function BookPageView({ page }: { page: BookPage }) {
       <RecordHeader
         title={page.title}
         titleLabel={tr('Page title')}
-        selectTitle={page.title === UNTITLED_PAGE}
+        selectTitle={isUntitledPage(page.title)}
         onRename={(title) => change({ title })}
         kind={tr('Books')}
         help="books"

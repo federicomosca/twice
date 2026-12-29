@@ -26,7 +26,7 @@ function liveCopyDelay(bytes: number): number {
   return 5 * 60_000
 }
 
-export type LiveCopyStatus = {
+type LiveCopyStatus = {
   enabled: boolean
   lastCopyAt: string | null
   lastPath: string | null

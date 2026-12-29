@@ -11,7 +11,7 @@ export function getNote(id: string): Note | null {
 export function createNote(title: string, body = ''): Note {
   const now = nowIso()
   const id = insertRow('notes', {
-    title: title.trim() || 'Untitled',
+    title: title.trim(),
     // Up to 3.3.0 the note of today was found by this.
     kind: DAILY_TITLE.test(title) ? 'daily' : 'quick',
     body,

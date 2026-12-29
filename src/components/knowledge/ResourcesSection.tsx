@@ -15,7 +15,7 @@ import { tr } from '../../lib/i18n/tr'
 import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
 import { DuplicateLink } from '../common/DuplicateLink'
-import { linkHref } from '../fields/EntityLinksSection'
+import { linkHref } from '../../lib/linkHref'
 import { errorDetail } from '../../lib/errors'
 import { AddButton } from '../common/AddButton'
 

@@ -9,10 +9,11 @@ import {
 import type { Item, ItemRelation, ItemRelationMode } from '../../db/types'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
+import { RELATION_MODES, relationLabel } from '../../lib/relationModes'
 import { AddButton } from '../common/AddButton'
 import { DeleteButton } from '../common/DeleteButton'
 import { StatusMark } from '../common/StatusMark'
-import { modeLabel, MODES, RelationModeMenu } from './RelationMode'
+import { RelationModeMenu } from './RelationMode'
 import { RelationPicker } from './RelationPicker'
 
 /** Carried by a dragged row, so that no other drop target takes it. */
@@ -47,7 +48,7 @@ export function ItemRelations({ item }: { item: Item }) {
 
   // The empty groups show up only while dragging, after the others: a row
   // never moves from under the cursor.
-  const groups = MODES.map((mode) => ({ mode, rows: relations.filter((r) => r.mode === mode) }))
+  const groups = RELATION_MODES.map((mode) => ({ mode, rows: relations.filter((r) => r.mode === mode) }))
   const filled = groups.filter((group) => group.rows.length > 0)
   const empty = groups.filter((group) => group.rows.length === 0)
   const shown = dragged ? [...filled, ...empty] : filled
@@ -110,7 +111,7 @@ export function ItemRelations({ item }: { item: Item }) {
             changeMode(dragged, mode)
           }}
         >
-          <h3 className="item-relation-group-title">{modeLabel(mode)}</h3>
+          <h3 className="item-relation-group-title">{relationLabel(mode)}</h3>
           <ul className="entity-links-list">
             {rows.map((relation) => (
               <li

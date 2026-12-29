@@ -50,7 +50,7 @@ export type AppContextValue = {
   refresh: () => void
   /** For the fields one types in: runs a change whose `refresh` waits for a pause. */
   typing: (change: () => void) => void
-  /** Changes at each `refresh`. */
+  /** Changes at each `refresh`: a `useMemo` that reads the vault names it, to read again. */
   tick: number
   vault: Vault
 

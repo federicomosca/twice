@@ -106,7 +106,7 @@ button.pickup-topic-heading.pickup-topic-link {
   font: inherit;
 }
 
-[data-theme='light'] button.pickup-topic-link:hover {
+button.pickup-topic-link:hover {
   color: var(--accent);
 }
 

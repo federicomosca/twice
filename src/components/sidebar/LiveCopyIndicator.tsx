@@ -1,25 +1,9 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { getPersistError } from '../../vault/saveVault'
-import {
-  copyNow,
-  getLiveCopyStatus,
-  subscribeLiveCopy,
-  type LiveCopyStatus,
-} from '../../vault/liveCopy'
-import { formatDateTime, formatLocalDate, parseStoredDate } from '../../lib/formatDate'
+import { copyNow } from '../../vault/liveCopy'
+import { formatRecent } from '../../lib/formatDate'
+import { useLiveCopyStatus } from '../../hooks/useLiveCopyStatus'
 import { tr } from '../../lib/i18n/tr'
-
-export function useLiveCopyStatus(): LiveCopyStatus {
-  return useSyncExternalStore(subscribeLiveCopy, getLiveCopyStatus)
-}
-
-/** `14:32` today, with the date otherwise. */
-export function liveCopyTime(iso: string): string {
-  const full = formatDateTime(iso)
-  const date = parseStoredDate(iso)
-  const today = date && formatLocalDate(date) === formatLocalDate(new Date())
-  return today ? full.slice(-5) : full
-}
 
 /** Sidebar line with the time of the last live backup; hidden when it is off. */
 export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
@@ -42,7 +26,7 @@ export function LiveCopyIndicator({ onOpen }: { onOpen: () => void }) {
       <span>
         {state === 'failed' ? tr('Copy failed · ') : null}
         {status.lastCopyAt
-          ? tr('Last copy: {0}', liveCopyTime(status.lastCopyAt))
+          ? tr('Last copy: {0}', formatRecent(status.lastCopyAt))
           : tr('No copy yet')}
         {state === 'waiting' ? tr(' · updating soon') : null}
       </span>
@@ -69,7 +53,7 @@ export function LiveCopyErrorBanner({ onOpen }: { onOpen: () => void }) {
     <div className="save-error" role="alert">
       <div className="save-error-text">
         <strong>{tr('The live backup is not up to date.')}</strong>{tr(' Your changes are saved on this PC.')}{' '}
-        {lastCopyAt ? tr('Last copy: {0}. ', liveCopyTime(lastCopyAt)) : null}{tr('TWICE keeps trying every minute.')}<span className="save-error-detail">{lastError}</span>
+        {lastCopyAt ? tr('Last copy: {0}. ', formatRecent(lastCopyAt)) : null}{tr('TWICE keeps trying every minute.')}<span className="save-error-detail">{lastError}</span>
       </div>
       <button type="button" disabled={busy} onClick={() => void retry()}>
         {busy ? tr('Copying…') : tr('Try again')}

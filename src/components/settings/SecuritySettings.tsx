@@ -4,7 +4,7 @@ import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
 import { listVaults } from '../../vault/registry'
 import type { SectionProps } from './prefsDraft'
-import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
+import { ChoiceBlock, SettingBlock } from './SettingBlock'
 
 export function SecuritySettings({ draft, patch }: SectionProps) {
   const { autoLock } = draft
@@ -58,7 +58,6 @@ export function SecuritySettings({ draft, patch }: SectionProps) {
         title={tr('Encrypt the all-vaults export')}
         value={draft.exportAllEncrypt}
         onChange={(exportAllEncrypt) => patch({ exportAllEncrypt })}
-        options={onOff()}
       />
     </>
   )

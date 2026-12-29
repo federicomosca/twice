@@ -17,6 +17,7 @@ import { Markdown, MarkdownManager } from '@tiptap/markdown'
 import { StarterKit } from '@tiptap/starter-kit'
 import powershell from 'highlight.js/lib/languages/powershell'
 import { common, createLowlight } from 'lowlight'
+import { tr } from '../i18n/tr'
 import { entityLink } from './entityLink'
 
 const highlighter = createLowlight({ ...common, powershell })
@@ -100,9 +101,18 @@ const EscapedChar = Node.create({
 const stockParagraph = Paragraph.config.renderMarkdown as (
   ...args: unknown[]
 ) => string
+const stockParse = Paragraph.config.parseMarkdown!
 
 /** A paragraph that only looks like a list, title or quote keeps a `\`. */
 const PlainParagraph = Paragraph.extend({
+  // The library takes an image out of a paragraph with nothing else in it. Here
+  // images are part of the text: a note with one outside would not be valid.
+  parseMarkdown(token, helpers) {
+    const tokens = token.tokens ?? []
+    return tokens.length === 1 && tokens[0].type === 'image'
+      ? helpers.createNode('paragraph', undefined, helpers.parseInline(tokens))
+      : stockParse.call(this, token, helpers)
+  },
   renderMarkdown: (node, helpers, context) =>
     String(stockParagraph(node, helpers, context))
       .replace(/^(?=#{1,6}(\s|$)|[-+*](\s|$)|>|```|~~~|---\s*$)/gm, '\\')
@@ -145,7 +155,10 @@ export function markdownExtensions(views: {
       tabSize: 2,
     }),
     TaskList,
-    TaskItem.configure({ nested: true }),
+    TaskItem.configure({
+      nested: true,
+      a11y: { checkboxLabel: (node) => `${tr('Checkbox')}: ${node.textContent}` },
+    }),
     // Not offered in the menus yet, but notes imported from Obsidian have them.
     TableKit,
     Image.configure({ inline: true }),

@@ -6,8 +6,8 @@ const MIME = 'application/vnd.oasis.opendocument.text'
 
 const escape = (s: string) =>
   s
-    // Control characters are not allowed in XML.
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    // Of the control characters, XML allows only tabs and line ends.
+    .replace(/(?![\t\n\r])\p{Cc}/gu, '')
     .replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Text of a paragraph: spaces, tabs and line ends survive. */

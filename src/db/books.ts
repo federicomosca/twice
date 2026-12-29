@@ -1,4 +1,5 @@
 /** Books: their chapters, their pages in order, and what each page is about. */
+import { tr } from '../lib/i18n/tr'
 import { moveByOne } from '../lib/sort'
 import {
   allRows,
@@ -36,7 +37,7 @@ export function getBook(id: string): Book | null {
 export function createBook(title: string): Book {
   const now = nowIso()
   const id = insertRow('books', {
-    title: title.trim() || 'Untitled book',
+    title: title.trim(),
     created_at: now,
     updated_at: now,
   })
@@ -89,7 +90,9 @@ export function deleteChapter({ id, book_id }: BookChapter): void {
 
 /* ---------- Pages ---------- */
 
-export const UNTITLED_PAGE = 'Untitled page'
+/** The title of a page until the user gives it one; up to 3.3.0 always in English. */
+const untitledPage = () => tr('Untitled page')
+export const isUntitledPage = (title: string) => ['Untitled page', untitledPage()].includes(title)
 
 /** Where a page is: loose, in a book, or in one of its chapters. */
 type PagePlace = Pick<BookPage, 'book_id' | 'chapter_id'>
@@ -140,7 +143,7 @@ export function createBookPage({
 }: Pick<BookPage, 'title'> & Partial<BookPage>): BookPage {
   const now = nowIso()
   const id = insertRow('book_pages', {
-    title: title.trim() || UNTITLED_PAGE,
+    title: title.trim() || untitledPage(),
     body,
     source_item_id,
     book_id,

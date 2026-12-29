@@ -1,8 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Editor } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { openExternalUrl } from '../../vault/desktopStore'
@@ -33,7 +29,7 @@ import {
 } from '../../lib/editor/menu'
 import { tr } from '../../lib/i18n/tr'
 import { FormatBubble, LinkForm, TypingMenu } from './NotesEditorPopups'
-import { linkHref } from '../fields/EntityLinksSection'
+import { linkHref } from '../../lib/linkHref'
 import { spellcheckPref } from '../../lib/appPrefs'
 import { usePref } from '../../hooks/usePref'
 
@@ -66,8 +62,6 @@ export function NotesEditor({
   const host = useRef<HTMLDivElement>(null)
   const editorRef = useRef<Editor | null>(null)
   const lastEmitted = useRef(value)
-  const onChangeRef = useRef(onChange)
-  onChangeRef.current = onChange
 
   const [bubble, setBubble] = useState<Point | null>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
@@ -75,8 +69,6 @@ export function NotesEditor({
   const [link, setLink] = useState<LinkTarget | null>(null)
 
   const app = useApp()
-  const appRef = useRef(app)
-  appRef.current = app
 
   const choices = !menu
     ? []
@@ -84,17 +76,12 @@ export function NotesEditor({
       ? blockRows(menu.query)
       : entityRows(menu.query, app.tree)
 
-  // Read by the key handler, which is created once with the editor.
-  const menuRef = useRef({ menu, choices, index: menuIndex })
-  menuRef.current = { menu, choices, index: menuIndex }
-
   const runRow = (row: MenuRow) => {
     const editor = editorRef.current
-    const open = menuRef.current.menu
-    if (!editor || !open) return
+    if (!editor || !menu) return
     editor
       .chain()
-      .deleteRange({ from: open.from, to: editor.state.selection.from })
+      .deleteRange({ from: menu.from, to: editor.state.selection.from })
       .run()
     row.run(editor)
     setMenu(null)
@@ -114,7 +101,8 @@ export function NotesEditor({
     })
   }
 
-  const onKeyDown = (e: KeyboardEvent): boolean => {
+  // The editor is created once: these run with what the page shows now.
+  const onKeyDown = useEffectEvent((e: KeyboardEvent): boolean => {
     const editor = editorRef.current
     if (!editor) return false
     const handled = () => {
@@ -123,9 +111,8 @@ export function NotesEditor({
       return true
     }
 
-    const open = menuRef.current
-    if (open.menu) {
-      const count = open.choices.length
+    if (menu) {
+      const count = choices.length
       if (e.key === 'Escape') {
         setMenu(null)
         return handled()
@@ -136,7 +123,7 @@ export function NotesEditor({
         return handled()
       }
       if (count && (e.key === 'Enter' || e.key === 'Tab')) {
-        runRow(open.choices[open.index] ?? open.choices[0])
+        runRow(choices[menuIndex] ?? choices[0])
         return handled()
       }
     }
@@ -153,24 +140,25 @@ export function NotesEditor({
       return handled()
     }
     return handleNoteKey(editor, e) && handled()
-  }
+  })
+  const showMenus = useEffectEvent((editor: Editor) => {
+    const open = menuAt(editor)
+    if (open?.query !== menu?.query) setMenuIndex(0)
+    setMenu(open)
+    const { selection } = editor.state
+    setBubble(
+      editor.isFocused &&
+        selection instanceof TextSelection &&
+        !selection.empty &&
+        !editor.isActive('codeBlock')
+        ? pointAt(editor.view, selection.from)
+        : null,
+    )
+  })
+  const save = useEffectEvent((markdown: string) => app.typing(() => onChange(markdown)))
+  const openEntity = useEffectEvent(app.open)
 
   useEffect(() => {
-    const refresh = (editor: Editor) => {
-      const open = menuAt(editor)
-      if (open?.query !== menuRef.current.menu?.query) setMenuIndex(0)
-      setMenu(open)
-      const { selection } = editor.state
-      setBubble(
-        editor.isFocused &&
-          selection instanceof TextSelection &&
-          !selection.empty &&
-          !editor.isActive('codeBlock')
-          ? pointAt(editor.view, selection.from)
-          : null,
-      )
-    }
-
     const editor = new Editor({
       element: host.current!,
       extensions: [
@@ -211,7 +199,7 @@ export function NotesEditor({
           if (!direct || node.type.name !== 'entityLink') return false
           const { kind, id } = node.attrs
           if (entityNames.lookup(kind, id) == null) return false
-          appRef.current.open({ kind, id })
+          openEntity({ kind, id })
           return true
         },
         handleClick: (_view, _pos, e) => {
@@ -227,10 +215,10 @@ export function NotesEditor({
       onUpdate: ({ editor }) => {
         const markdown = noteMarkdown(editor)
         lastEmitted.current = markdown
-        appRef.current.typing(() => onChangeRef.current(markdown))
+        save(markdown)
       },
-      onTransaction: ({ editor }) => refresh(editor),
-      onFocus: ({ editor }) => refresh(editor),
+      onTransaction: ({ editor }) => showMenus(editor),
+      onFocus: ({ editor }) => showMenus(editor),
       onBlur: () => {
         setBubble(null)
         setMenu(null)

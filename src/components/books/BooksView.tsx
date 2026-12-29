@@ -46,10 +46,14 @@ function sortBooks(books: Book[], bookPages: BookPage[], sort: BookSort): Book[]
 /** Every book with its pages, the loose pages and the Knowledge of each project. */
 export function BooksView() {
   const { open, openCreated, refresh, tick } = useApp()
-  const { bookPages, books, knowledge } = useMemo(
-    () => ({ bookPages: listBookPages(), books: listBooks(), knowledge: listProjectsWithKnowledge() }),
-    [tick],
-  )
+  const { bookPages, books, knowledge } = useMemo(() => {
+    void tick
+    return {
+      bookPages: listBookPages(),
+      books: listBooks(),
+      knowledge: listProjectsWithKnowledge(),
+    }
+  }, [tick])
   const createPage = (book_id: string | null) => {
     const page = createBookPage({ title: '', book_id })
     refresh()

@@ -49,9 +49,7 @@ const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const people = await import('./people.ts')
 const dashboard = await import('./dashboard.ts')
-const { dashboardPref, saveDashboardPref, isInsideFolder } = await import(
-  '../lib/dashboardPref.ts'
-)
+const { dashboardPref, isInsideFolder } = await import('../lib/dashboardPref.ts')
 const { autoBackupPref } = await import('../lib/autoBackupPref.ts')
 
 const person = (id: string, is_me = false): Person => ({

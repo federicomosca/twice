@@ -192,7 +192,7 @@ async function removeStale(vaultId: string): Promise<void> {
       await removeDashboard(vaultId, path)
     } catch (err) {
       left.push(path)
-      lastError = `The old page is still in ${path}: ${errorDetail(err)}`
+      lastError = tr('The old page is still in {0}: {1}', path, errorDetail(err))
     }
   }
   report(vaultId, { stalePaths: left, lastError })

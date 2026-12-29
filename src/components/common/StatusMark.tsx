@@ -1,39 +1,45 @@
+import { getVaultEntityConfig } from '../../db/vaultConfig'
+import type { ItemStatus } from '../../db/types'
+import { tr } from '../../lib/i18n/tr'
 import { itemVisualStatus } from '../../lib/itemStatus'
+import { optionLabel } from '../../lib/vaultEntityConfig'
 import { IconItem } from './KindIcons'
-import { StageBadge, stageBadgeLabel } from './StageBadge'
 
-const LABELS: Record<string, string> = {
-  todo: 'to do',
-  in_progress: 'in progress',
-  done: 'done',
-  suspended: 'suspended',
+const LABELS = {
+  todo: 'To do',
+  in_progress: 'In progress',
+  done: 'Done',
+  suspended: 'Suspended',
 }
 
-/** The status of an Item in a list: its icon and, while it waits for a release, DEV or UAT. */
-export function StatusMark({
-  status,
-  toRelease = false,
-  stage = null,
-}: {
-  status: string
-  /** Item flagged To release (white icon until it reaches production). */
+/** DEV and UAT for the stages everyone has, else the name the vault gives it. */
+function stageLabel(stage: string): string {
+  if (stage === 'development') return 'DEV'
+  if (stage === 'testing') return 'UAT'
+  return optionLabel(
+    getVaultEntityConfig().stages.find((s) => s.id === stage),
+    stage,
+  )
+}
+
+type Props = {
+  status: ItemStatus
+  /** To be released: once done it is white, with its stage, until it reaches production. */
   toRelease?: boolean
   stage?: string | null
-}) {
-  const key = status in LABELS ? status : 'todo'
-  const visual = itemVisualStatus({
-    status: key as 'todo' | 'in_progress' | 'done' | 'suspended',
-    to_release: toRelease,
-    stage,
-  })
-  const waitingAt = visual === 'done_pending' ? (stage ?? 'development') : null
+}
+
+/** The status of an Item in a list. */
+export function StatusMark({ status, toRelease = false, stage = null }: Props) {
+  const visual = itemVisualStatus({ status, to_release: toRelease, stage })
+  const waitingAt = visual === 'done_pending' ? stageLabel(stage ?? 'development') : null
   return (
     <span
       className="status-priority-marks"
-      title={waitingAt ? `done, awaiting release (${stageBadgeLabel(waitingAt)})` : LABELS[key]}
+      title={waitingAt ? tr('Done, awaiting release ({0})', waitingAt) : tr(LABELS[status])}
     >
       <IconItem status={visual} className={`kind-icon item-icon ${visual}`} />
-      {waitingAt ? <StageBadge stage={waitingAt} /> : null}
+      {waitingAt ? <span className="stage-badge">{waitingAt}</span> : null}
     </span>
   )
 }
