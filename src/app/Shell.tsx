@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
 import { IconSidebarToggle } from '../components/common/KindIcons'
 import { LiveCopyErrorBanner } from '../components/sidebar/LiveCopyIndicator'
@@ -18,6 +18,7 @@ import { useNarrowWindow } from '../hooks/useNarrowWindow'
 import { usePref } from '../hooks/usePref'
 import { openOnCreatePref, sidebarCollapsedPref } from '../lib/appPrefs'
 import { tr } from '../lib/i18n/tr'
+import { navKey } from '../lib/navLabel'
 import { loadNews, markNewsSeen, type News } from '../lib/releases'
 import { rememberPage, startPage as readStartPage } from '../lib/startPage'
 import { AppContext, type AppContextValue, type Deletion, type NewRecord } from './AppContext'
@@ -57,6 +58,14 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
 
   const { page, previous, open, openAlone, replace, back, stepBack, stepForward } = useNavigation(startPage, closeNews)
   useEffect(() => rememberPage(page), [page])
+
+  // Every page opens from its top: the element that scrolls stays the same. The
+  // areas of a Knowledge are one page, which scrolls to each by itself.
+  const main = useRef<HTMLElement>(null)
+  const onScreen = news ? 'news' : navKey(page)
+  useLayoutEffect(() => {
+    main.current?.scrollTo({ top: 0, behavior: 'instant' })
+  }, [onScreen])
 
   const { tick, refresh, typing, endTyping } = useRefresh()
   const tree = useMemo(() => {
@@ -168,7 +177,7 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
           {switcherOpen ? <QuickSwitcher onClose={() => setSwitcherOpen(false)} /> : null}
         </AppContext.Provider>
 
-        <main className="main">
+        <main className="main" ref={main}>
           {news ? (
             <WhatsNewView news={news} onDismiss={() => replace(readStartPage())} />
           ) : (
