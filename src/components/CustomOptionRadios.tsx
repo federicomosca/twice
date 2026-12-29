@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import type { LabeledOption } from '../lib/projectConfig'
-import { optionLabel } from '../lib/projectConfig'
+import type { LabeledOption } from '../lib/workspaceEntityConfig'
+import { optionLabel } from '../lib/workspaceEntityConfig'
 import { tr } from '../lib/i18n/tr'
 
 type Props = {

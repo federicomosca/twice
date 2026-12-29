@@ -11,9 +11,6 @@ type Props = {
   backLabel?: string
   onOpen: (projectId: string) => void
   onRestore: (projectId: string) => void
-  /** When Accounts are enabled, group projects under their account. */
-  showAccounts?: boolean
-  showTimeTrackingUi?: boolean
 }
 
 export function ArchiveView({
@@ -22,13 +19,11 @@ export function ArchiveView({
   backLabel = 'Home',
   onOpen,
   onRestore,
-  showAccounts = true,
-  showTimeTrackingUi = true,
 }: Props) {
   // Same layout as the Projects page: grouped by account, in incoming order.
   const groups = new Map<string, ArchivedProjectRow[]>()
   for (const project of projects) {
-    const key = showAccounts ? (project.account_name ?? '') : ''
+    const key = project.account_name ?? ''
     groups.set(key, [...(groups.get(key) ?? []), project])
   }
 
@@ -55,12 +50,10 @@ export function ArchiveView({
         <div className="list-groups">
           {[...groups].map(([account, rows]) => (
             <section key={account}>
-              {showAccounts ? (
-                <h2 className="list-group-title">
-                  {account || tr('No account')}
-                </h2>
-              ) : null}
-              <ul className={`list-rows ${showAccounts ? 'indented' : ''}`}>
+              <h2 className="list-group-title">
+                {account || tr('No account')}
+              </h2>
+              <ul className="list-rows indented">
                 {rows.map((project) => (
                   <li key={project.id} className="list-row">
                     <button
@@ -72,12 +65,10 @@ export function ArchiveView({
                       <span className="list-row-name">{project.name}</span>
                       {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                     </button>
-                    {showTimeTrackingUi ? (
-                      <span className="list-row-time muted small">
-                        {formatTrackedDuration(sumTrackedMsForProject(project.id))}
-                        <IconClock className="kind-icon" />
-                      </span>
-                    ) : null}
+                    <span className="list-row-time muted small">
+                      {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                      <IconClock className="kind-icon" />
+                    </span>
                     <button
                       type="button"
                       className="ghost archive-restore-btn"

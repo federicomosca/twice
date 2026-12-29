@@ -13,7 +13,7 @@ import { PageHelp } from './PageHelp'
 import { ViewSwitch } from './ViewSwitch'
 import type { ProjectsView } from '../lib/projectsViewPref'
 
-export type ProjectListRow = {
+type ProjectListRow = {
   id: string
   name: string
   hot: boolean
@@ -29,9 +29,6 @@ type ListProps = {
   onOpenManual: (projectId: string) => void
   /** Switch to the Accounts view; absent when the vault has no Accounts. */
   onSwitchView?: (view: ProjectsView) => void
-  /** When Accounts are enabled, group projects under their account. */
-  showAccounts?: boolean
-  showTimeTrackingUi?: boolean
 }
 
 /**
@@ -46,8 +43,6 @@ export function ProjectsListView({
   onCreate,
   onOpenManual,
   onSwitchView,
-  showAccounts = true,
-  showTimeTrackingUi = true,
 }: ListProps) {
   const { t } = useI18n()
 
@@ -58,12 +53,12 @@ export function ProjectsListView({
     rows: ProjectListRow[]
   }> = []
   for (const project of projects) {
-    const key = showAccounts ? (project.accountName ?? '') : 'all'
+    const key = project.accountName ?? ''
     let group = groups.find((g) => g.key === key)
     if (!group) {
       group = {
         key,
-        name: showAccounts ? project.accountName : null,
+        name: project.accountName,
         rows: [],
       }
       groups.push(group)
@@ -102,12 +97,10 @@ export function ProjectsListView({
         <div className="list-groups">
           {groups.map((group) => (
             <section key={group.key}>
-              {showAccounts ? (
-                <h2 className="list-group-title">
-                  {group.name ?? t('projects.noAccount')}
-                </h2>
-              ) : null}
-              <ul className={`list-rows with-side ${showAccounts ? 'indented' : ''}`}>
+              <h2 className="list-group-title">
+                {group.name ?? t('projects.noAccount')}
+              </h2>
+              <ul className="list-rows with-side indented">
                 {group.rows.map((project) => (
                   <li key={project.id} className="project-line">
                     <div className="list-row">
@@ -120,12 +113,10 @@ export function ProjectsListView({
                         <span className="list-row-name">{project.name}</span>
                         {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                       </button>
-                      {showTimeTrackingUi ? (
-                        <span className="list-row-time muted small">
-                          {formatTrackedDuration(sumTrackedMsForProject(project.id))}
-                          <IconClock className="kind-icon" />
-                        </span>
-                      ) : null}
+                      <span className="list-row-time muted small">
+                        {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                        <IconClock className="kind-icon" />
+                      </span>
                     </div>
                     <button
                       type="button"

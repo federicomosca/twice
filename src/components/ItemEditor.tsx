@@ -14,8 +14,7 @@ import {
   listArtifactTags,
   rememberArtifactTag,
 } from '../db/queries'
-import { optionLabel } from '../lib/projectConfig'
-import { projectConfigFromEntity } from '../lib/workspaceEntityConfig'
+import { optionLabel } from '../lib/workspaceEntityConfig'
 import { linkSections } from '../db/linkSections'
 import { EntityDocuments } from './EntityDocuments'
 import { EntityFeatures } from './EntityFeatures'
@@ -60,8 +59,6 @@ type Props = {
   onCreateRelatedItem?: () => void
   /** Called after timer start/stop/edit/delete so rollups refresh. */
   onTimeChanged?: () => void
-  /** When false, hide the Time tracker section. */
-  showTimeTrackingUi?: boolean
   linksTick?: number
   onLinksChanged?: () => void
   onFlash?: (message: string) => void
@@ -95,18 +92,14 @@ export function ItemEditor({
   onOpenItem,
   onCreateRelatedItem,
   onTimeChanged,
-  showTimeTrackingUi = true,
   linksTick,
   onLinksChanged,
   onFlash,
 }: Props) {
   const config = project
     ? getProjectConfig(project)
-    : projectConfigFromEntity(getWorkspaceEntityConfig())
-  const showPriorityDim = config.dimensions.priority
-  const showPriority = isActivePriorityStatus(item.status) && showPriorityDim
-  const showStatus = config.dimensions.status
-  const showType = config.dimensions.type
+    : getWorkspaceEntityConfig()
+  const showPriority = isActivePriorityStatus(item.status)
   /** Same choice as on a Topic. */
   const [notesOpen, setNotesOpen] = useState(loadTemaNotesOpenPref)
   const [releasePromptOpen, setReleasePromptOpen] = useState(false)
@@ -250,16 +243,14 @@ export function ItemEditor({
       ) : null}
 
       <div className="tracked-row">
-        {showTimeTrackingUi ? (
-          <div
-            className="tema-tracked-tile"
-            title={tr('Tracked time')}
-            aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
-          >
-            <IconTimeline className="kind-icon tema-tracked-clock" />
-            <span className="tracked-total">{formatTrackedDuration(trackedMs)}</span>
-          </div>
-        ) : null}
+        <div
+          className="tema-tracked-tile"
+          title={tr('Tracked time')}
+          aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
+        >
+          <IconTimeline className="kind-icon tema-tracked-clock" />
+          <span className="tracked-total">{formatTrackedDuration(trackedMs)}</span>
+        </div>
         <div className="tema-dates">
           <CalendarDateFields
             show="dates"
@@ -317,39 +308,35 @@ export function ItemEditor({
           <div className="prop-row item-status-row" role="radiogroup" aria-label={tr('Status')}>
             <div className="prop-key">{tr('status')}</div>
             <div className="prop-val">
-              {showStatus
-                ? [...statusOptions]
-                    .sort((x, y) => STATUS_RADIO_ORDER.indexOf(x.value) - STATUS_RADIO_ORDER.indexOf(y.value))
-                    .map((s) => (
-                    <label key={s.value} className="check item-type-option">
-                      <input
-                        type="radio"
-                        name={`item-status-${item.id}`}
-                        checked={item.status === s.value}
-                        onChange={() => onChange({ status: s.value })}
-                      />
-                      {s.label}
-                    </label>
-                  ))
-                : null}
+              {[...statusOptions]
+                  .sort((x, y) => STATUS_RADIO_ORDER.indexOf(x.value) - STATUS_RADIO_ORDER.indexOf(y.value))
+                  .map((s) => (
+                  <label key={s.value} className="check item-type-option">
+                    <input
+                      type="radio"
+                      name={`item-status-${item.id}`}
+                      checked={item.status === s.value}
+                      onChange={() => onChange({ status: s.value })}
+                    />
+                    {s.label}
+                  </label>
+                ))}
             </div>
           </div>
 
-          {showType ? (
-            <div className="prop-row" role="radiogroup" aria-label={tr('Type')}>
-              <div className="prop-key">{tr('type')}</div>
-              <div className="prop-val">
-                <CustomOptionRadios
-                  name={`item-type-${item.id}`}
-                  value={item.item_type}
-                  options={typeOptions}
-                  allowCustom={customTypeAllowed}
-                  onChange={(item_type) => onChange({ item_type })}
-                  iconFor={(id) => <ItemTypeIcon type={id} />}
-                />
-              </div>
+          <div className="prop-row" role="radiogroup" aria-label={tr('Type')}>
+            <div className="prop-key">{tr('type')}</div>
+            <div className="prop-val">
+              <CustomOptionRadios
+                name={`item-type-${item.id}`}
+                value={item.item_type}
+                options={typeOptions}
+                allowCustom={customTypeAllowed}
+                onChange={(item_type) => onChange({ item_type })}
+                iconFor={(id) => <ItemTypeIcon type={id} />}
+              />
             </div>
-          ) : null}
+          </div>
 
           <div
             className="prop-row item-stage-row"
@@ -438,13 +425,11 @@ export function ItemEditor({
                 </div>
               </div>
           </section>
-          {showTimeTrackingUi ? (
-            <TimeTracker
-              subject={{ kind: 'item', id: item.id }}
-              logPopup
-              onTimeChanged={onTimeChanged}
-            />
-          ) : null}
+          <TimeTracker
+            subject={{ kind: 'item', id: item.id }}
+            logPopup
+            onTimeChanged={onTimeChanged}
+          />
         </div>
 
 

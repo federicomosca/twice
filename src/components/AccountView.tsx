@@ -26,7 +26,6 @@ type Props = {
   onDelete?: () => void
   onOpenProject: (id: string) => void
   onCreateProject: () => void
-  showTimeTrackingUi?: boolean
 }
 
 export function AccountView({
@@ -39,7 +38,6 @@ export function AccountView({
   onDelete,
   onOpenProject,
   onCreateProject,
-  showTimeTrackingUi = true,
 }: Props) {
   return (
     <div
@@ -91,10 +89,8 @@ export function AccountView({
         />
       </label>
 
-      {showTimeTrackingUi ? (
-        <p className="tracked-total muted">{tr('tracked ')}{formatTrackedDuration(sumTrackedMsForAccount(account.id))}
-        </p>
-      ) : null}
+      <p className="tracked-total muted">{tr('tracked ')}{formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+      </p>
 
       <section className="moc-section">
         <div className="section-head">
@@ -120,11 +116,9 @@ export function AccountView({
                   <IconProject className="kind-icon" />
                   {p.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                   <span>{p.name}</span>
-                  {showTimeTrackingUi ? (
-                    <span className="muted small">
-                      {formatTrackedDuration(sumTrackedMsForProject(p.id))}
-                    </span>
-                  ) : null}
+                  <span className="muted small">
+                    {formatTrackedDuration(sumTrackedMsForProject(p.id))}
+                  </span>
                 </button>
               </li>
             ))}

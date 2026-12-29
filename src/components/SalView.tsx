@@ -12,7 +12,7 @@ import {
 import type { Sal, SalEntry, TreeAccount } from '../db/types'
 import { salTitle } from '../lib/salTitle'
 import { getWorkspaceEntityConfig } from '../db/queries'
-import { projectConfigFromProject } from '../lib/projectConfig'
+import { getProjectConfig } from '../db/queries'
 import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
@@ -196,7 +196,7 @@ export function SalEditorView({
         </header>
 
         {project &&
-        projectConfigFromProject(project).sal_phases ? (
+        getProjectConfig(project).sal_phases ? (
           <div className="sal-tile-flags" role="group" aria-label={tr('Phase')}>
             {PHASE_FLAGS.filter((f) =>
               salPhaseAvailable(f.key, stageLabels, entry[f.key]),

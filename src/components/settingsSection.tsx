@@ -9,7 +9,7 @@ import {
 import { useI18n } from '../hooks/useI18n'
 import { tr } from '../lib/i18n/tr'
 
-export function cloneJson<T>(value: T): T {
+function cloneJson<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 

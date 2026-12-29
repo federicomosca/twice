@@ -2,13 +2,13 @@ import { v4 as uuid } from 'uuid'
 import { tr } from './i18n/tr'
 
 /** Registry of local workspaces (vaults). App-level; not inside any vault DB. */
-export const WORKSPACE_REGISTRY_KEY = 'twice.workspaces.v1'
+const WORKSPACE_REGISTRY_KEY = 'twice.workspaces.v1'
 
 /** Legacy single-vault localStorage key (pre-multi-workspace). */
-export const LEGACY_STORAGE_KEY = 'twice.sqlite.v5'
+const LEGACY_STORAGE_KEY = 'twice.sqlite.v5'
 
 export const DEFAULT_WORKSPACE_ID = 'default'
-export const DEFAULT_WORKSPACE_NAME = 'Vault'
+const DEFAULT_WORKSPACE_NAME = 'Vault'
 
 export type WorkspaceMeta = {
   id: string

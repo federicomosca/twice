@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react'
+import { updateWorkspaceEntityConfig } from '../db/queries'
 import {
-  applySettingsBackup,
   buildSettingsBackup,
   parseSettingsBackup,
-  serializeSettingsBackup,
   settingsBackupFilename,
-  summarizeSettingsBackup,
   type SettingsBackup,
 } from '../db/settingsBackup'
 import { runBackupNow } from '../db/autoBackup'
@@ -40,7 +38,7 @@ type SettingsBackupProps = {
   onFlash: (message: string, openPath?: string) => void
 }
 
-/** Export / restore of the vault settings (navigation, entity config, templates). */
+/** Export / restore of the vault settings (names and sections). */
 export function VaultSettingsBackupSection({
   busy,
   onSettingsRestored,
@@ -55,7 +53,7 @@ export function VaultSettingsBackupSection({
     setError(null)
     try {
       const filename = settingsBackupFilename()
-      const content = serializeSettingsBackup(buildSettingsBackup())
+      const content = buildSettingsBackup()
       if (desktop) {
         const path = await saveExportFile(filename, content)
         onFlash(tr('Exported {0}', filename), path)
@@ -81,7 +79,7 @@ export function VaultSettingsBackupSection({
   const confirmImport = () => {
     if (!pending) return
     try {
-      applySettingsBackup(pending)
+      updateWorkspaceEntityConfig(pending.config)
       onSettingsRestored()
       onFlash(tr('Settings restored'))
     } catch (err) {
@@ -89,8 +87,6 @@ export function VaultSettingsBackupSection({
     }
     setPending(null)
   }
-
-  const summary = pending ? summarizeSettingsBackup(pending) : null
 
   return (
     <SettingsSectionCard
@@ -129,12 +125,15 @@ export function VaultSettingsBackupSection({
           {error}
         </p>
       ) : null}
-      {pending && summary ? (
+      {pending ? (
         <ConfirmDialog
           title={tr('Restore settings?')}
-          message={tr('This replaces the vault settings (navigation, stages, types, statuses, artifacts, priorities) with the file from {0}, and merges {1} project type(s) and {2} template(s). Built-in ones are kept.', pending.exported_at
-              ? formatDateTime(pending.exported_at)
-              : tr('an unknown date'), summary.typeDefs, summary.templates)}
+          message={tr(
+            'This replaces the vault settings (stages, types, statuses, artifacts, priorities) with those in the file from {0}.',
+            pending.exportedAt
+              ? formatDateTime(pending.exportedAt)
+              : tr('an unknown date'),
+          )}
           confirmLabel={tr('Restore')}
           danger={false}
           onCancel={() => setPending(null)}

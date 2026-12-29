@@ -24,7 +24,7 @@ const PLAIN = new Set<NavSelection['kind']>([
 ])
 
 /** What to remember for a selection, or null when it must not be saved. */
-export function lastPageOf(sel: NavSelection): NavSelection | null {
+function lastPageOf(sel: NavSelection): NavSelection | null {
   if (PLAIN.has(sel.kind)) return { kind: sel.kind } as NavSelection
   switch (sel.kind) {
     case 'manual':

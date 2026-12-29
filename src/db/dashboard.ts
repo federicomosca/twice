@@ -26,7 +26,7 @@ import {
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
-import type { LabeledOption } from '../lib/projectConfig'
+import type { LabeledOption } from '../lib/workspaceEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/vaultErrors'
 import { getActiveWorkspaceId } from '../lib/workspaces'

@@ -24,8 +24,6 @@ type Props = {
   tree: TreeAccount[]
   unassignedProjects?: TreeProject[]
   tick: number
-  /** When false, omit Account hits (solo workspace). */
-  accountsEnabled?: boolean
   onOpen: (selection: NavSelection) => void
   onClose: () => void
 }
@@ -67,7 +65,6 @@ export function QuickSwitcher({
   tree,
   unassignedProjects = [],
   tick,
-  accountsEnabled = true,
   onOpen,
   onClose,
 }: Props) {
@@ -77,8 +74,8 @@ export function QuickSwitcher({
   const listRef = useRef<HTMLUListElement>(null)
 
   const catalog = useMemo(
-    () => buildHits(tree, unassignedProjects, accountsEnabled),
-    [tree, unassignedProjects, accountsEnabled, tick],
+    () => buildHits(tree, unassignedProjects),
+    [tree, unassignedProjects, tick],
   )
 
   const results = useMemo(

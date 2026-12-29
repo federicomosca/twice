@@ -25,24 +25,11 @@ import {
 import { formatLocalStamp } from '../lib/formatDate'
 import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDates'
 import {
-  canonicalItemStatuses,
-  canonicalItemTypes,
-  canonicalStages,
-  defaultConfigForType,
-  parseProjectConfig,
-  pinLabeledOptions,
-  pinPriorities,
-  serializeProjectConfig,
-  type ProjectConfig,
-} from '../lib/projectConfig'
-import {
-  defaultWorkspaceEntityConfig,
+  parseJsonObject,
+  parseProjectOverrides,
   parseWorkspaceEntityConfig,
-  projectConfigFromEntity,
-  serializeWorkspaceEntityConfig,
   type WorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
-import { parseProjectTypeId } from '../lib/projectTypes'
 import {
   dayOfLocalDateTime,
   normalizeOfficeArrivalInput,
@@ -75,21 +62,17 @@ import type {
   OfficeDay,
   Project,
   ProjectDocument,
-  ProjectTemplate,
   Sal,
   SalEntry,
   Tema,
   TreeAccount,
   TreeProject,
-  WorkspaceSettings,
 } from './types'
-import { ACCOUNT_COLORS, SAL_TILE_COLORS } from './types'
+import { ACCOUNT_COLORS } from './types'
 import { tr } from '../lib/i18n/tr'
 
 /** Soft cap so imported docs stay light in the local vault. */
 export const MAX_PROJECT_DOCUMENT_BYTES = 5 * 1024 * 1024
-/** Same soft cap for files imported into notes. */
-export const MAX_NOTE_DOCUMENT_BYTES = MAX_PROJECT_DOCUMENT_BYTES
 
 function bool(n: number | null | undefined): boolean {
   return Boolean(n)
@@ -115,15 +98,6 @@ function nextAccountColor(): string {
 
 function mapProject(r: Record<string, SqlValue>): Project {
   const rawAccount = r.account_id
-  const legacyCrm = r.crm == null ? true : bool(Number(r.crm))
-  const project_type = parseProjectTypeId(
-    r.project_type,
-    legacyCrm ? 'software_dev' : 'compliance',
-  )
-  let config_json = String(r.config_json ?? '').trim()
-  if (!config_json) {
-    config_json = serializeProjectConfig(defaultConfigForType(project_type))
-  }
   return {
     id: String(r.id),
     account_id:
@@ -137,26 +111,21 @@ function mapProject(r: Record<string, SqlValue>): Project {
     hot_sort_order: Number(r.hot_sort_order ?? 0),
     online: bool(Number(r.online ?? 0)),
     archived: bool(Number(r.archived ?? 0)),
-    project_type: String(project_type),
-    config_json,
+    config_json: String(r.config_json ?? ''),
     created_at: String(r.created_at),
   }
 }
 
-/**
- * Resolved config for a project — workspace entity config wins
- * (Templates model removed). Falls back to the project snapshot.
- */
-export function getProjectConfig(project: Project): ProjectConfig {
-  const entity = getWorkspaceEntityConfig()
-  const fromEntity = projectConfigFromEntity(entity)
-  const snap = parseProjectConfig(project.config_json, project.project_type)
+/** The choices that apply to a project: its own, then those of the vault. */
+export function getProjectConfig(project: Project): WorkspaceEntityConfig {
+  const vault = getWorkspaceEntityConfig()
+  const own = parseProjectOverrides(project.config_json)
   return {
-    ...fromEntity,
-    project_urls: snap.project_urls ?? entity.project_urls,
-    project_local_paths:
-      snap.project_local_paths ?? entity.project_local_paths,
-    project_documents: snap.project_documents ?? entity.project_documents,
+    ...vault,
+    project_urls: own.project_urls ?? vault.project_urls,
+    project_local_paths: own.project_local_paths ?? vault.project_local_paths,
+    project_documents: own.project_documents ?? vault.project_documents,
+    sal_phases: own.sal_phases ?? vault.sal_phases,
   }
 }
 
@@ -205,83 +174,51 @@ export function countVaultSwitchData(
       oneRow(`SELECT COUNT(*) AS n FROM temi WHERE ${where}`, {})?.n ?? 0,
     )
   }
-  return allRows(`SELECT id, project_type, config_json FROM projects`)
-    .filter(
-      (r) =>
-        parseProjectConfig(
-          String(r.config_json ?? ''),
-          String(r.project_type) as Project['project_type'],
-        )[key] === undefined,
-    )
+  return allRows(`SELECT id, config_json FROM projects`)
+    .filter((r) => parseProjectOverrides(String(r.config_json))[key] === undefined)
     .reduce((n, r) => n + countProjectSectionData(String(r.id), key), 0)
 }
 
 /** Per-project URLs / Local paths / Documents overlays (vault defaults otherwise). */
 export function updateProjectSectionFlags(
   projectId: string,
-  patch: Partial<{
-    project_urls: boolean
-    project_local_paths: boolean
-    project_documents: boolean
-  }>,
+  patch: Partial<Record<ProjectSectionKey, boolean>>,
 ): Project {
   const project = getProject(projectId)
   if (!project) throw new Error(tr('Project not found'))
-  const entity = getWorkspaceEntityConfig()
-  const snap = parseProjectConfig(project.config_json, project.project_type)
-  const next = {
-    ...snap,
-    project_urls: patch.project_urls ?? snap.project_urls ?? entity.project_urls,
-    project_local_paths:
-      patch.project_local_paths ??
-      snap.project_local_paths ??
-      entity.project_local_paths,
-    project_documents:
-      patch.project_documents ??
-      snap.project_documents ??
-      entity.project_documents,
-  }
+  const { project_urls, project_local_paths, project_documents } =
+    getProjectConfig(project)
   stampDocumentFlags({ projectId })
   return updateProject(projectId, {
-    config_json: serializeProjectConfig(next),
+    config_json: JSON.stringify({
+      ...parseJsonObject(project.config_json),
+      project_urls,
+      project_local_paths,
+      project_documents,
+      ...patch,
+    }),
   })
 }
 
-/** Workspace-scoped Project / Tema / Item entity config. */
+/** The choices of the open vault. */
 export function getWorkspaceEntityConfig(): WorkspaceEntityConfig {
-  const settings = getWorkspaceSettings()
-  return parseWorkspaceEntityConfig(settings.entity_config_json)
+  const row = oneRow(
+    `SELECT entity_config_json FROM workspace_settings WHERE id = 1`,
+    {},
+  )
+  return parseWorkspaceEntityConfig(String(row?.entity_config_json ?? ''))
 }
 
-/** Patch workspace entity config and persist. */
 export function updateWorkspaceEntityConfig(
   patch: Partial<WorkspaceEntityConfig>,
-): WorkspaceEntityConfig {
-  const current = getWorkspaceEntityConfig()
-  const next: WorkspaceEntityConfig = {
-    ...current,
-    ...patch,
-    dimensions: {
-      ...current.dimensions,
-      ...(patch.dimensions ?? {}),
-      type: true,
-      status: true,
-    },
-    stages: pinLabeledOptions(patch.stages ?? current.stages, canonicalStages()),
-    item_types: pinLabeledOptions(
-      (patch.item_types ?? current.item_types).filter((t) => t.id !== 'mixed'),
-      canonicalItemTypes(),
-    ),
-    statuses: pinLabeledOptions(
-      patch.statuses ?? current.statuses,
-      canonicalItemStatuses(),
-    ),
-    priorities: pinPriorities(patch.priorities ?? current.priorities),
-  }
-  updateWorkspaceSettings({
-    entity_config_json: serializeWorkspaceEntityConfig(next),
-  })
-  return next
+): void {
+  stampDocumentFlags()
+  getDatabase().run(
+    `INSERT INTO workspace_settings (id, entity_config_json) VALUES (1, :config)
+     ON CONFLICT(id) DO UPDATE SET entity_config_json = excluded.entity_config_json`,
+    { ':config': JSON.stringify({ ...getWorkspaceEntityConfig(), ...patch }) },
+  )
+  persistDatabase()
 }
 
 export function listArtifactTags(): string[] {
@@ -662,8 +599,6 @@ export function createProject(input: {
   summary?: string
   gitlab_url?: string | null
   start_date?: string | null
-  project_type?: string
-  config_json?: string
 }): Project {
   const db = getDatabase()
   const id = uuid()
@@ -672,23 +607,16 @@ export function createProject(input: {
   if (accountId && !getAccount(accountId)) {
     throw new Error(tr('Account not found'))
   }
-  const project_type = parseProjectTypeId(
-    input.project_type,
-    'software_dev',
-  )
-  // Snapshot workspace entity config onto the project row for dump compat.
-  const config_json =
-    input.config_json?.trim() ||
-    serializeProjectConfig(
-      projectConfigFromEntity(getWorkspaceEntityConfig()),
-    )
+  // A new project starts from the choices of the vault, then keeps its own.
+  const { project_urls, project_local_paths, project_documents, sal_phases } =
+    getWorkspaceEntityConfig()
   db.run(
     `INSERT INTO projects (
       id, account_id, name, summary, start_date, end_date, gitlab_url,
-      hot, hot_sort_order, online, archived, crm, project_type, config_json, created_at
+      hot, hot_sort_order, online, archived, crm, config_json, created_at
     ) VALUES (
       :id, :account_id, :name, :summary, :start_date, NULL, :gitlab_url,
-      0, 0, 0, 0, 1, :project_type, :config_json, :created_at
+      0, 0, 0, 0, 1, :config_json, :created_at
     )`,
     {
       ':id': id,
@@ -697,8 +625,12 @@ export function createProject(input: {
       ':summary': input.summary?.trim() ?? '',
       ':start_date': normalizeCalendarDateTime(input.start_date ?? null),
       ':gitlab_url': input.gitlab_url ?? null,
-      ':project_type': String(project_type),
-      ':config_json': config_json,
+      ':config_json': JSON.stringify({
+        project_urls,
+        project_local_paths,
+        project_documents,
+        sal_phases,
+      }),
       ':created_at': created_at,
     },
   )
@@ -1097,7 +1029,6 @@ export function updateProject(
       | 'hot_sort_order'
       | 'online'
       | 'archived'
-      | 'project_type'
       | 'config_json'
     >
   >,
@@ -1111,16 +1042,6 @@ export function updateProject(
   if (patch.end_date !== undefined) {
     next.end_date = normalizeCalendarDateTime(patch.end_date)
   }
-  // Changing type without an explicit config → apply that type's standard template.
-  if (
-    patch.project_type != null &&
-    patch.project_type !== current.project_type &&
-    patch.config_json === undefined
-  ) {
-    next.config_json = serializeProjectConfig(
-      defaultConfigForType(patch.project_type),
-    )
-  }
   const db = getDatabase()
   db.run(
     `UPDATE projects SET
@@ -1133,7 +1054,6 @@ export function updateProject(
       hot_sort_order = :hot_sort_order,
       online = :online,
       archived = :archived,
-      project_type = :project_type,
       config_json = :config_json
      WHERE id = :id`,
     {
@@ -1147,168 +1067,11 @@ export function updateProject(
       ':hot_sort_order': next.hot_sort_order,
       ':online': next.online ? 1 : 0,
       ':archived': next.archived ? 1 : 0,
-      ':project_type': next.project_type,
       ':config_json': next.config_json,
     },
   )
   persistDatabase()
   return getProject(id)!
-}
-
-function mapProjectTemplate(r: Record<string, SqlValue>): ProjectTemplate {
-  return {
-    id: String(r.id),
-    name: String(r.name ?? ''),
-    project_type: String(r.project_type ?? 'software_dev'),
-    builtin: bool(Number(r.builtin ?? 0)),
-    config_json: String(r.config_json ?? ''),
-    created_at: String(r.created_at),
-    updated_at: String(r.updated_at),
-  }
-}
-
-export function getProjectTemplate(id: string): ProjectTemplate | null {
-  const row = oneRow(
-    `SELECT id, name, project_type, builtin, config_json, created_at, updated_at
-     FROM project_templates WHERE id = :id`,
-    { ':id': id },
-  )
-  return row ? mapProjectTemplate(row) : null
-}
-
-export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
-  show_time_tracking: true,
-  accounts_enabled: true,
-  default_project_template_id: null,
-  nav_pipeline: true,
-  nav_time: true,
-  nav_learn: true,
-  nav_accounts: true,
-  nav_calendar: true,
-  entity_config_json: serializeWorkspaceEntityConfig(
-    defaultWorkspaceEntityConfig(),
-  ),
-}
-
-export function mapWorkspaceSettings(
-  r: Record<string, SqlValue> | null | undefined,
-): WorkspaceSettings {
-  if (!r) return { ...DEFAULT_WORKSPACE_SETTINGS }
-  const tplRaw = r.default_project_template_id
-  const entityRaw = String(r.entity_config_json ?? '').trim()
-  return {
-    // Every page is always on. The columns stay, for older copies of the app.
-    show_time_tracking: true,
-    accounts_enabled: true,
-    default_project_template_id:
-      tplRaw == null || String(tplRaw).trim() === ''
-        ? null
-        : String(tplRaw),
-    nav_pipeline: true,
-    nav_time: true,
-    nav_learn: true,
-    nav_accounts: true,
-    nav_calendar: true,
-    entity_config_json:
-      entityRaw || DEFAULT_WORKSPACE_SETTINGS.entity_config_json,
-  }
-}
-
-/** Load the single-row workspace settings (creates defaults if missing). */
-export function getWorkspaceSettings(): WorkspaceSettings {
-  try {
-    const row = oneRow(
-      `SELECT show_time_tracking, accounts_enabled, default_project_template_id,
-              nav_pipeline, nav_time, nav_learn, nav_accounts, nav_calendar,
-              entity_config_json
-       FROM workspace_settings WHERE id = 1`,
-      {},
-    )
-    if (row) return mapWorkspaceSettings(row)
-  } catch {
-    /* table missing or column missing — try without entity_config_json */
-    try {
-      const row = oneRow(
-        `SELECT show_time_tracking, accounts_enabled, default_project_template_id,
-                nav_pipeline, nav_time, nav_learn, nav_accounts, nav_calendar
-         FROM workspace_settings WHERE id = 1`,
-        {},
-      )
-      if (row) return mapWorkspaceSettings(row)
-    } catch {
-      /* fall through */
-    }
-  }
-  return { ...DEFAULT_WORKSPACE_SETTINGS }
-}
-
-/** Patch workspace settings and persist. Returns the full row. */
-export function updateWorkspaceSettings(
-  patch: Partial<WorkspaceSettings>,
-): WorkspaceSettings {
-  if (patch.entity_config_json !== undefined) stampDocumentFlags()
-  const current = getWorkspaceSettings()
-  const next: WorkspaceSettings = {
-    ...current,
-    ...patch,
-  }
-  if (patch.default_project_template_id !== undefined) {
-    const id = patch.default_project_template_id?.trim() || null
-    if (id && !getProjectTemplate(id)) {
-      throw new Error(tr('Template not found'))
-    }
-    next.default_project_template_id = id
-  }
-  if (patch.entity_config_json !== undefined) {
-    next.entity_config_json =
-      patch.entity_config_json.trim() ||
-      DEFAULT_WORKSPACE_SETTINGS.entity_config_json
-  }
-  const db = getDatabase()
-  db.run(
-    `INSERT INTO workspace_settings (
-      id, show_time_tracking, accounts_enabled, default_project_template_id,
-      nav_pipeline, nav_time, nav_learn, nav_accounts, nav_calendar,
-      entity_config_json
-    ) VALUES (
-      1, :show_time_tracking, :accounts_enabled, :default_project_template_id,
-      :nav_pipeline, :nav_time, :nav_learn, :nav_accounts, :nav_calendar,
-      :entity_config_json
-    )
-    ON CONFLICT(id) DO UPDATE SET
-      show_time_tracking = excluded.show_time_tracking,
-      accounts_enabled = excluded.accounts_enabled,
-      default_project_template_id = excluded.default_project_template_id,
-      nav_pipeline = excluded.nav_pipeline,
-      nav_time = excluded.nav_time,
-      nav_learn = excluded.nav_learn,
-      nav_accounts = excluded.nav_accounts,
-      nav_calendar = excluded.nav_calendar,
-      entity_config_json = excluded.entity_config_json`,
-    {
-      ':show_time_tracking': next.show_time_tracking ? 1 : 0,
-      ':accounts_enabled': next.accounts_enabled ? 1 : 0,
-      ':default_project_template_id': next.default_project_template_id,
-      ':nav_pipeline': next.nav_pipeline ? 1 : 0,
-      ':nav_time': next.nav_time ? 1 : 0,
-      ':nav_learn': next.nav_learn ? 1 : 0,
-      ':nav_accounts': next.nav_accounts ? 1 : 0,
-      ':nav_calendar': next.nav_calendar ? 1 : 0,
-      ':entity_config_json': next.entity_config_json,
-    },
-  )
-  persistDatabase()
-  return next
-}
-
-/** Time feature + nav are one toggle (kept in sync). */
-export function workspaceShowsTimeNav(s: WorkspaceSettings): boolean {
-  return s.show_time_tracking
-}
-
-/** Accounts feature + nav are one toggle (kept in sync). */
-export function workspaceShowsAccountsNav(s: WorkspaceSettings): boolean {
-  return s.accounts_enabled
 }
 
 function nextHotSortOrder(): number {
@@ -1709,7 +1472,7 @@ export function getSal(id: string): Sal | null {
   return rows[0] ? mapSal(rows[0]) : null
 }
 
-export function getSalForDay(day: string): Sal | null {
+function getSalForDay(day: string): Sal | null {
   const rows = allRows(`SELECT * FROM sals WHERE day = :day`, { ':day': day })
   return rows[0] ? mapSal(rows[0]) : null
 }
@@ -1742,7 +1505,7 @@ function salHasContent(salId: string, body = ''): boolean {
  * Prefer the latest prior SAL that actually has notes/flags/body.
  * Skips empty auto-created shells (e.g. Dec 3 empty) so Dec 2 content carries to today.
  */
-export function getLatestSalBeforeWithContent(day: string): Sal | null {
+function getLatestSalBeforeWithContent(day: string): Sal | null {
   const rows = allRows(
     `SELECT * FROM sals
      WHERE substr(day, 1, 10) < :day
@@ -1759,7 +1522,7 @@ export function getLatestSalBeforeWithContent(day: string): Sal | null {
  * Copy tiles from a previous SAL onto a new one (statuses, notes, colors, order).
  * Skips projects that no longer exist; syncSalEntries fills any new projects after.
  */
-export function cloneSalEntriesFrom(
+function cloneSalEntriesFrom(
   sourceSalId: string,
   targetSalId: string,
 ): number {
@@ -1811,7 +1574,7 @@ export function cloneSalEntriesFrom(
  * Field-wise: only copies notes/flags that are empty/false on the target.
  * Returns how many tiles were inserted or updated (+1 if body filled).
  */
-export function carryForwardSalContent(
+function carryForwardSalContent(
   sourceSalId: string,
   targetSalId: string,
 ): number {
@@ -1971,7 +1734,7 @@ function mapSalEntry(r: Record<string, SqlValue>): SalEntry {
     uat: phase.uat,
     in_production: phase.in_production,
     notes: String(r.notes ?? ''),
-    color: String(r.color || SAL_TILE_COLORS[0]),
+    color: String(r.color || ACCOUNT_COLORS[0]),
     sort_order: Number(r.sort_order ?? 0),
   }
 }
@@ -1998,7 +1761,7 @@ export function syncSalEntries(salId: string): SalEntry[] {
   const ensure = (project: TreeProject, colorHint?: string) => {
     if (byProject.has(project.id)) return
     const color =
-      colorHint || SAL_TILE_COLORS[i % SAL_TILE_COLORS.length]
+      colorHint || ACCOUNT_COLORS[i % ACCOUNT_COLORS.length]
     i += 1
     db.run(
       `INSERT INTO sal_entries (
@@ -2132,7 +1895,7 @@ function mapLesson(r: Record<string, SqlValue>): Lesson {
 }
 
 /** All notes (daily + knowledge). */
-export function listNotes(): Note[] {
+function listNotes(): Note[] {
   return allRows(`SELECT * FROM notes ORDER BY updated_at DESC`).map(mapNote)
 }
 
@@ -2256,7 +2019,7 @@ function findDailyNoteForDay(day: string): Note | null {
  * Delete empty calendar Daily Note shells so they never linger in the list.
  * Ordinary “+ New note” rows (non-calendar titles) are left alone.
  */
-export function pruneEmptyCalendarDailyNotes(): number {
+function pruneEmptyCalendarDailyNotes(): number {
   const rows = allRows(`SELECT * FROM notes`)
   let removed = 0
   for (const row of rows) {
@@ -2274,7 +2037,7 @@ export function pruneEmptyCalendarDailyNotes(): number {
  * Today’s / that day’s Daily Note for the editor.
  * Empty days are not written to the DB — returns an ephemeral shell.
  */
-export function getOrCreateDailyNoteForDay(day: string): {
+function getOrCreateDailyNoteForDay(day: string): {
   note: Note
   created: boolean
 } {
@@ -2290,19 +2053,12 @@ export function getOrCreateDailyNoteForDay(day: string): {
   return { note: makeEphemeralDailyNote(day), created: false }
 }
 
-/**
- * Today’s Daily Note: one per local day.
- * Also available as getOrCreateTodayQuickNote for older call sites.
- */
-export function getOrCreateTodayQuickNote(): { note: Note; created: boolean } {
-  return getOrCreateDailyNoteForDay(todayLocalDay())
-}
 
 /**
  * Autosave for the calendar Daily Note textarea.
  * Creates the row on first non-empty body; deletes when cleared to empty.
  */
-export function saveCalendarDailyNoteBody(
+function saveCalendarDailyNoteBody(
   day: string,
   body: string,
 ): { note: Note; deleted: boolean } {
@@ -2996,9 +2752,9 @@ export function importNoteDocument(input: {
   size_bytes: number
 }): NoteDocument {
   if (!getNote(input.note_id)) throw new Error(tr('Note not found'))
-  if (input.size_bytes > MAX_NOTE_DOCUMENT_BYTES) {
+  if (input.size_bytes > MAX_PROJECT_DOCUMENT_BYTES) {
     throw new Error(
-      tr('File too large (max {0} MB)', Math.round(MAX_NOTE_DOCUMENT_BYTES / (1024 * 1024))),
+      tr('File too large (max {0} MB)', Math.round(MAX_PROJECT_DOCUMENT_BYTES / (1024 * 1024))),
     )
   }
   const db = getDatabase()

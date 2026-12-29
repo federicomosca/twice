@@ -249,7 +249,7 @@ export async function cancelLiveCopy(workspaceId: string): Promise<void> {
 }
 
 /** Normalize a pasted local path before shell/Explorer open. */
-export function normalizeLocalPath(raw: string): string {
+function normalizeLocalPath(raw: string): string {
   let s = raw.trim()
   if (
     (s.startsWith('"') && s.endsWith('"')) ||

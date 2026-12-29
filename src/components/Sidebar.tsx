@@ -11,10 +11,8 @@ import type {
   NavSelection,
   TreeAccount,
   TreeProject,
-  WorkspaceSettings,
 } from '../db/types'
 import {
-  DEFAULT_WORKSPACE_SETTINGS,
 } from '../db/queries'
 import {
   IconAccount,
@@ -88,7 +86,6 @@ type Props = {
   updateAvailableVersion?: string | null
   onUpdateAvailableClick?: () => void
   /** Active vault settings — gates additional nav + accounts tree. */
-  workspaceSettings?: WorkspaceSettings
   /** Vault picker; `vaults` is set only when there can be more than one. */
   vaults?: { id: string; name: string }[]
   activeVaultId?: string
@@ -393,7 +390,6 @@ export function Sidebar({
   onOpenTodaySal,
   updateAvailableVersion,
   onUpdateAvailableClick,
-  workspaceSettings = DEFAULT_WORKSPACE_SETTINGS,
   vaults,
   activeVaultId,
   vaultBusy = false,
@@ -408,7 +404,6 @@ export function Sidebar({
   /** Only explicitly true ids are open — default / missing = collapsed (startup safe). */
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const accountsEnabled = workspaceSettings.accounts_enabled
   const allProjects = useMemo(
     () => [...tree.flatMap((account) => account.projects), ...unassignedProjects],
     [tree, unassignedProjects],
@@ -422,24 +417,20 @@ export function Sidebar({
   )
   /** Hot projects live only under Hot (one row each), not again under Account. */
   const accountGroups = useMemo(() => {
-    if (!accountsEnabled) return []
     return groupProjectsByAccount(tree)
       .map((group) => ({
         ...group,
         projects: group.projects.filter((project) => !project.hot),
       }))
       .filter((group) => group.projects.length > 0)
-  }, [tree, accountsEnabled])
+  }, [tree])
   const unassignedNonHot = useMemo(() => {
-    const base = accountsEnabled
-      ? unassignedProjects
-      : allProjects
-    return [...base]
+    return unassignedProjects
       .filter((project) => !project.hot)
       .sort((a, b) =>
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
       )
-  }, [unassignedProjects, allProjects, accountsEnabled])
+  }, [unassignedProjects])
   const projects = useMemo(
     () => [
       ...hotProjects,
@@ -657,18 +648,16 @@ export function Sidebar({
         </label>
       ) : null}
 
-      {workspaceSettings.show_time_tracking ? (
-        <div className="sidebar-timer">
-          <ShellTimer
-            variant="row"
-            handlesConflicts
-            onChanged={onTimerChanged}
-            onFlash={onFlash}
-            onOpenItem={(id) => onSelect({ kind: 'item', id })}
-            onOpenTema={(id) => onSelect({ kind: 'tema', id })}
-          />
-        </div>
-      ) : null}
+      <div className="sidebar-timer">
+        <ShellTimer
+          variant="row"
+          handlesConflicts
+          onChanged={onTimerChanged}
+          onFlash={onFlash}
+          onOpenItem={(id) => onSelect({ kind: 'item', id })}
+          onOpenTema={(id) => onSelect({ kind: 'tema', id })}
+        />
+      </div>
 
       <div
         className="sidebar-nav-grid"
@@ -788,9 +777,7 @@ export function Sidebar({
           <nav className="tree">
             {projects.length === 0 && (
               <p className="empty-hint">
-                {accountsEnabled
-                  ? t('project.emptyHint')
-                  : t('project.emptyHintNoAccount')}
+                {t('project.emptyHint')}
               </p>
             )}
             {hotProjects.length > 0 && (
@@ -858,12 +845,10 @@ export function Sidebar({
             ))}
             {unassignedNonHot.length > 0 && (
               <div className="tree-account-group">
-                {accountsEnabled ? (
-                  <div className="tree-account-heading">
-                    <IconProject className="kind-icon tree-account-heading-icon" />
-                    <span className="tree-account-heading-label">{tr('No account')}</span>
-                  </div>
-                ) : null}
+                <div className="tree-account-heading">
+                  <IconProject className="kind-icon tree-account-heading-icon" />
+                  <span className="tree-account-heading-label">{tr('No account')}</span>
+                </div>
                 {unassignedNonHot.map((project) => (
                   <ProjectBranch
                     key={project.id}

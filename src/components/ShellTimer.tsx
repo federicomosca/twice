@@ -24,7 +24,6 @@ import {
   resumeDraft,
   setDraftItem,
   startDraft,
-  type DraftTimer,
 } from '../lib/draftTimer'
 import { signalTimerActivity } from '../lib/idleTrackingNudge'
 import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
@@ -601,4 +600,4 @@ export function ShellTimer({
   )
 }
 
-export type { DraftTimer }
+

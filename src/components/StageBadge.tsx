@@ -1,5 +1,5 @@
 import { getWorkspaceEntityConfig } from '../db/queries'
-import { optionLabel } from '../lib/projectConfig'
+import { optionLabel } from '../lib/workspaceEntityConfig'
 
 /** Short label for a stage: DEV / UAT for the canonical ones, else its configured label. */
 export function stageBadgeLabel(stage: string): string {

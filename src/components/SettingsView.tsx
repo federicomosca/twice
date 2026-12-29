@@ -66,10 +66,7 @@ import {
 } from '../lib/i18n'
 import type { DefaultPageKind } from '../lib/defaultPagePref'
 import type { WorkspaceMode } from '../lib/workspaceModePref'
-import type { WorkspaceSettings } from '../db/types'
 import {
-  workspaceShowsAccountsNav,
-  workspaceShowsTimeNav,
 } from '../db/queries'
 import { IconMoon, IconSun } from './KindIcons'
 import {
@@ -99,7 +96,6 @@ type Props = {
   /** Notify the shell badge when a manual check finds (or clears) an update. */
   onUpdateCheckResult?: (result: UpdateCheckResult) => void
   /** Active vault settings — filters default-page options. */
-  workspaceSettings?: WorkspaceSettings
 }
 
 export function SettingsView({
@@ -108,7 +104,6 @@ export function SettingsView({
   theme: savedTheme,
   onThemeChange: applyTheme,
   onUpdateCheckResult,
-  workspaceSettings,
 }: Props) {
   const { lang, setLang, t } = useI18n()
   const { spellcheck: savedSpellcheck, setSpellcheck: applySpellcheck } =
@@ -347,16 +342,6 @@ export function SettingsView({
     }
   }
 
-  const pageOptions = DEFAULT_PAGE_OPTIONS.filter((p) => {
-    if (!workspaceSettings) return true
-    if (p === 'timeline') return workspaceShowsTimeNav(workspaceSettings)
-    if (p === 'pipeline') return workspaceSettings.nav_pipeline
-    if (p === 'lessons') return workspaceSettings.nav_learn
-    if (p === 'accounts') return workspaceShowsAccountsNav(workspaceSettings)
-    if (p === 'calendar') return workspaceSettings.nav_calendar
-    return true
-  })
-
   return (
     <div className="pane settings-pane">
       {exportPasswordOpen ? (
@@ -413,13 +398,13 @@ export function SettingsView({
                     <select
                       aria-label={t('settings.defaultPage')}
                       value={
-                        pageOptions.includes(defaultPage) ? defaultPage : 'schematic'
+                        defaultPage
                       }
                       onChange={(e) =>
                         setDefaultPage(e.target.value as DefaultPageKind)
                       }
                     >
-                      {pageOptions.map((page) => (
+                      {DEFAULT_PAGE_OPTIONS.map((page) => (
                         <option key={page} value={page}>
                           {defaultPageLabel(lang, page)}
                         </option>

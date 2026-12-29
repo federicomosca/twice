@@ -1,4 +1,3 @@
-import type { WorkspaceSettings } from '../db/types'
 import { boolPref } from './boolPref'
 import type { ShortcutId } from './shortcutPref'
 
@@ -163,27 +162,14 @@ export function markPageHelpSeen(page: PageHelpId): void {
   }
 }
 
-/** The pages a vault shows: hidden features cannot be asked to be opened. */
-export function reachableHelpPages(s: WorkspaceSettings): PageHelpId[] {
-  const hidden: Partial<Record<PageHelpId, boolean>> = {
-    pipeline: !s.nav_pipeline,
-    time: !s.show_time_tracking,
-    calendar: !s.nav_calendar,
-    books: !s.nav_learn,
-    accounts: !s.accounts_enabled,
-    account: !s.accounts_enabled,
-  }
-  return (Object.keys(PAGE_HELP) as PageHelpId[]).filter((id) => !hidden[id])
-}
-
 /** True when the user has to be told, once, that the “?” are going away. */
-export function isHelpFarewellDue(s: WorkspaceSettings): boolean {
+export function isHelpFarewellDue(): boolean {
   try {
     if (localStorage.getItem(FAREWELL_KEY)) return false
   } catch {
     return false
   }
-  return pageHelpPref.load() && reachableHelpPages(s).every(isPageHelpSeen)
+  return pageHelpPref.load() && (Object.keys(PAGE_HELP) as PageHelpId[]).every(isPageHelpSeen)
 }
 
 export function markHelpFarewellShown(): void {

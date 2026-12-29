@@ -19,13 +19,6 @@ export type TimeEntry = {
   note: string
 }
 
-export type ActivityEvent = {
-  id: string
-  at: string
-  kind: string
-  item_id: string | null
-  detail: string
-}
 
 function allRows(sql: string, params: BindParams = {}): Record<string, SqlValue>[] {
   const db = getDatabase()
@@ -354,7 +347,7 @@ export function createTimeEntry(
   }
 }
 
-export function listTimeEntriesForTema(temaId: string): TimeEntry[] {
+function listTimeEntriesForTema(temaId: string): TimeEntry[] {
   return allRows(
     `SELECT * FROM time_entries
      WHERE tema_id = :tid

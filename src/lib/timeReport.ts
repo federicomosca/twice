@@ -49,7 +49,7 @@ export function nextLevel(level: ReportLevel): ReportLevel | null {
 }
 
 /** Identity of a row at a level. */
-export function keyAt(row: ReportRow, level: ReportLevel): string {
+function keyAt(row: ReportRow, level: ReportLevel): string {
   if (level === 'account') return row.accountId
   if (level === 'project') return row.projectId
   // Loose Items of different projects are different groups.

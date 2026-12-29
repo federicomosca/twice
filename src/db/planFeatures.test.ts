@@ -104,7 +104,6 @@ test('the auto lock is one for the app, the strictest of the old per-vault ones'
 
 test('settings are read from a closed, encrypted vault without changing it', async () => {
   const source = await newVault('Source')
-  q.updateWorkspaceSettings({ nav_learn: false })
   q.updateWorkspaceEntityConfig({ tema_due_dates: false, artifact_tags: ['x'] })
   await client.enableVaultEncryption('secret-password')
   await client.flushPersist()
@@ -116,11 +115,8 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   await assert.rejects(readVaultSettings(source), /Password required/)
   await assert.rejects(readVaultSettings(source, 'wrong'), /Wrong password/)
   const copy = await readVaultSettings(source, 'secret-password')
-  // Every page is always on, whatever an older vault stored.
-  assert.equal(copy.settings.nav_learn, true)
-  const config = JSON.parse(copy.settings.entity_config_json)
-  assert.equal(config.tema_due_dates, false)
-  assert.deepEqual(config.artifact_tags, [])
+  assert.equal(copy.tema_due_dates, false)
+  assert.deepEqual(copy.artifact_tags, [])
   assert.equal(stored(), before)
 })
 

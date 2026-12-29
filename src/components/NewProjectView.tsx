@@ -8,8 +8,6 @@ type Props = {
   accounts: Account[]
   /** Prefill when opened from an Account page. */
   initialAccountId?: string
-  /** When false, hide Account picker (workspace accounts off). */
-  accountsEnabled?: boolean
   onBack: () => void
   backLabel?: string
   onCreate: (input: {
@@ -25,7 +23,6 @@ type Props = {
 export function NewProjectView({
   accounts,
   initialAccountId = '',
-  accountsEnabled = true,
   onBack,
   backLabel = 'Home',
   onCreate,
@@ -33,7 +30,7 @@ export function NewProjectView({
   const { t } = useI18n()
   const [name, setName] = useState('')
   const [accountId, setAccountId] = useState(
-    accountsEnabled ? initialAccountId : '',
+    initialAccountId,
   )
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -48,7 +45,7 @@ export function NewProjectView({
     onCreate({
       name: name.trim(),
       accountId:
-        accountsEnabled && accountId.trim() ? accountId.trim() : null,
+        accountId.trim() || null,
     })
   }
 
@@ -67,7 +64,7 @@ export function NewProjectView({
       </header>
 
       <p className="muted small new-project-lead">
-        {accountsEnabled ? t('project.newLead') : t('project.newLeadNoAccount')}
+        {t('project.newLead')}
       </p>
 
       <form
@@ -77,23 +74,21 @@ export function NewProjectView({
           submit()
         }}
       >
-        {accountsEnabled ? (
-          <label className="summary-field">
-            <span>{t('project.accountOptional')}</span>
-            <select
-              value={accountId}
-              aria-label={t('project.accountOptional')}
-              onChange={(e) => setAccountId(e.target.value)}
-            >
-              <option value="">{t('project.accountNone')}</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        <label className="summary-field">
+          <span>{t('project.accountOptional')}</span>
+          <select
+            value={accountId}
+            aria-label={t('project.accountOptional')}
+            onChange={(e) => setAccountId(e.target.value)}
+          >
+            <option value="">{t('project.accountNone')}</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="summary-field">
           <span>{t('project.name')}</span>

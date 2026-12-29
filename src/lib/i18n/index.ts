@@ -9,7 +9,7 @@ export type { MessageKey }
 export {
   defaultPageLabel,
   DEFAULT_PAGE_OPTIONS,
-  translate,
+  
 } from './messages'
 
 export const LANGUAGE_CHANGE_EVENT = 'twice-language-change'

@@ -25,7 +25,7 @@ async function win<T = void>(cmd: string): Promise<T | undefined> {
  * desktop). Close goes through the normal close request, so the tray /
  * quit preference keeps working.
  */
-export function TitleBar() {
+function TitleBar() {
   const [maximized, setMaximized] = useState(false)
 
   useEffect(() => {

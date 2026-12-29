@@ -32,7 +32,7 @@ export const ITEM_LIST_SORT_FIELDS: {
 ]
 
 /** Match Pickup: status (in progress → todo → suspended → done) first. */
-export function defaultItemListSortPref(): ItemListSortPref {
+function defaultItemListSortPref(): ItemListSortPref {
   return { field: 'status', dir: 'asc' }
 }
 

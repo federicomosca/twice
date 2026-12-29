@@ -70,7 +70,7 @@ export function listProjectResources(projectId: string): ProjectResource[] {
 }
 
 /** Two spellings of the same address or folder compare equal. */
-export function sameAddress(kind: 'url' | 'path', value: string): string {
+function sameAddress(kind: 'url' | 'path', value: string): string {
   const v = value.trim()
   if (kind === 'path') return v.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase()
   const full = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`

@@ -6,7 +6,6 @@ import initSqlJs, {
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import {
   DEFAULT_WORKSPACE_ID,
-  LEGACY_STORAGE_KEY,
   browserVaultKeys,
   getActiveWorkspaceId,
   loadWorkspaceRegistry,
@@ -32,12 +31,7 @@ import {
   unlockWithPassword,
   type VaultCryptoMeta,
 } from '../lib/vaultCrypto'
-import {
-  defaultWorkspaceEntityConfig,
-  entityConfigFromLegacyProjectConfig,
-  parseWorkspaceEntityConfig,
-  serializeWorkspaceEntityConfig,
-} from '../lib/workspaceEntityConfig'
+import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import {
   deleteDesktopVault,
   isDesktopApp,
@@ -48,13 +42,7 @@ import {
 import { loadAutoBackupPref } from '../lib/autoBackupPref'
 import { appendCrashLog } from '../lib/crashLog'
 import { repairDoubleUtcShiftedOfficeArrival } from '../lib/officeArrival'
-import {
-  defaultConfigForType,
-  serializeProjectConfig,
-} from '../lib/projectConfig'
-import { DEFAULT_PROJECT_TYPES } from '../lib/projectTypes'
 import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
-import { loadTimeTrackingUiPref } from '../lib/timeTrackingUiPref'
 import { SCHEMA_SQL } from './schema'
 import { seedDatabase } from './seed'
 import { tr } from '../lib/i18n/tr'
@@ -70,8 +58,6 @@ export function getStorageKey(workspaceId = getActiveWorkspaceId()): string {
   return vaultStorageKey(workspaceId)
 }
 
-/** @deprecated Prefer getStorageKey() — kept for export filenames. */
-export const STORAGE_KEY = LEGACY_STORAGE_KEY
 
 let SQL: SqlJsStatic | null = null
 let db: Database | null = null
@@ -289,7 +275,7 @@ function migrateSchema(database: Database): void {
   ensureTimeEntriesTemaSupport(database)
   backfillTimeEntryTemaIds(database)
   migrateOfficeArrivalToWallClock(database)
-  migrateProjectTypesAndTemplates(database)
+  addProjectConfig(database)
   relaxTemplateDimensionChecks(database)
   try {
     database.run('ALTER TABLE items ADD COLUMN stage TEXT')
@@ -299,7 +285,6 @@ function migrateSchema(database: Database): void {
   ensureWorkspaceSettings(database)
   ensureWorkspaceEntityConfig(database)
   expandItemStatusInProgress(database)
-  normalizeWorkspaceEntityLists(database)
   ensureSalThinkColumn(database)
   ensureOfficeLeaveColumn(database)
   ensureCalendarStartDateColumns(database)
@@ -379,36 +364,6 @@ function expandItemStatusInProgress(database: Database): void {
   })
 }
 
-/** Persist pinned type/status/priority lists onto workspace entity_config_json. */
-function normalizeWorkspaceEntityLists(database: Database): void {
-  const FLAG = 'entity_canonical_lists_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'workspace_settings', 'entity_config_json')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-    const row = database.exec(
-      `SELECT entity_config_json FROM workspace_settings WHERE id = 1 LIMIT 1`,
-    )
-    const raw =
-      row.length && row[0]!.values.length
-        ? String(row[0]!.values[0]![0] ?? '')
-        : ''
-    const next = serializeWorkspaceEntityConfig(
-      parseWorkspaceEntityConfig(raw),
-    )
-    database.run(
-      `UPDATE workspace_settings SET entity_config_json = :cfg WHERE id = 1`,
-      { ':cfg': next },
-    )
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    /* ignore */
-  }
-}
-
 /** Team dashboard opt-out flag. Older vaults get 0: everything is shown. */
 function ensureDashboardHiddenColumns(database: Database): void {
   // Everything is on the dashboard unless hidden, so older vaults show all.
@@ -468,57 +423,14 @@ function ensureOfficeLeaveColumn(database: Database): void {
   }
 }
 
-/**
- * Single-row workspace_settings. Seeds from the legacy app time-track pref once
- * per vault, then workspace settings own show/hide for Time UI.
- */
+/** The one row of `workspace_settings`. */
 function ensureWorkspaceSettings(database: Database): void {
-  const FLAG = 'workspace_settings_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    database.run(`
-      CREATE TABLE IF NOT EXISTS workspace_settings (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        show_time_tracking INTEGER NOT NULL DEFAULT 1,
-        accounts_enabled INTEGER NOT NULL DEFAULT 1,
-        default_project_template_id TEXT REFERENCES project_templates(id) ON DELETE SET NULL,
-        nav_pipeline INTEGER NOT NULL DEFAULT 1,
-        nav_time INTEGER NOT NULL DEFAULT 1,
-        nav_learn INTEGER NOT NULL DEFAULT 1,
-        nav_accounts INTEGER NOT NULL DEFAULT 1,
-        nav_calendar INTEGER NOT NULL DEFAULT 1,
-        entity_config_json TEXT NOT NULL DEFAULT ''
-      )
-    `)
-
-    const existing = database.exec(
-      `SELECT id FROM workspace_settings WHERE id = 1 LIMIT 1`,
+  if (!tableHasColumn(database, 'workspace_settings', 'entity_config_json')) {
+    database.run(
+      `ALTER TABLE workspace_settings ADD COLUMN entity_config_json TEXT NOT NULL DEFAULT ''`,
     )
-    const hasRow =
-      existing.length > 0 && existing[0]!.values.length > 0
-
-    if (!hasRow) {
-      const showTime =
-        schemaFlagGet(database, FLAG) === '1'
-          ? 1
-          : loadTimeTrackingUiPref()
-            ? 1
-            : 0
-      database.run(
-        `INSERT INTO workspace_settings (
-          id, show_time_tracking, accounts_enabled, default_project_template_id,
-          nav_pipeline, nav_time, nav_learn, nav_accounts, nav_calendar
-        ) VALUES (
-          1, :show_time, 1, NULL, 1, :show_time, 1, 1, 1
-        )`,
-        { ':show_time': showTime },
-      )
-    }
-
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    /* ignore — schema already migrated */
   }
+  database.run('INSERT OR IGNORE INTO workspace_settings (id) VALUES (1)')
 }
 
 /**
@@ -775,62 +687,22 @@ function ensureTemaPriorityColumn(database: Database): void {
   }
 }
 
-/**
- * Workspace entity_config_json — stages/types/statuses live here (no Templates).
- * Seeds from software_dev defaults or the workspace default template if present.
- */
+/** Before 2.0 the names of stages, types and statuses came from a template. */
 function ensureWorkspaceEntityConfig(database: Database): void {
   const FLAG = 'workspace_entity_config_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (!tableHasColumn(database, 'workspace_settings', 'entity_config_json')) {
-      database.run(
-        `ALTER TABLE workspace_settings ADD COLUMN entity_config_json TEXT NOT NULL DEFAULT ''`,
-      )
-    }
-    if (schemaFlagGet(database, FLAG) === '1') return
-
-    let seed = serializeWorkspaceEntityConfig(defaultWorkspaceEntityConfig())
-    try {
-      const row = database.exec(
-        `SELECT default_project_template_id, entity_config_json
-         FROM workspace_settings WHERE id = 1 LIMIT 1`,
-      )
-      if (row.length && row[0]!.values.length) {
-        const vals = row[0]!.values[0]!
-        const existing = String(vals[1] ?? '').trim()
-        if (existing) {
-          schemaFlagSet(database, FLAG, '1')
-          return
-        }
-        const tplId = vals[0] == null ? '' : String(vals[0]).trim()
-        if (tplId) {
-          const safeId = tplId.replace(/'/g, "''")
-          const tpl = database.exec(
-            `SELECT config_json, project_type FROM project_templates
-             WHERE id = '${safeId}' LIMIT 1`,
-          )
-          if (tpl.length && tpl[0]!.values.length) {
-            const cfg = String(tpl[0]!.values[0]![0] ?? '')
-            const typeId = String(tpl[0]!.values[0]![1] ?? 'software_dev')
-            seed = serializeWorkspaceEntityConfig(
-              entityConfigFromLegacyProjectConfig(cfg, typeId),
-            )
-          }
-        }
-      }
-    } catch {
-      /* use defaults */
-    }
-
-    database.run(
-      `UPDATE workspace_settings SET entity_config_json = :cfg WHERE id = 1`,
-      { ':cfg': seed },
-    )
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    /* ignore */
+  if (schemaFlagGet(database, FLAG) === '1') return
+  const [template] = database.exec(
+    `SELECT t.config_json FROM workspace_settings s
+     JOIN project_templates t ON t.id = s.default_project_template_id
+     WHERE s.entity_config_json = ''`,
+  )
+  if (template) {
+    const config = parseWorkspaceEntityConfig(String(template.values[0][0]))
+    database.run(`UPDATE workspace_settings SET entity_config_json = :cfg`, {
+      ':cfg': JSON.stringify(config),
+    })
   }
+  schemaFlagSet(database, FLAG, '1')
 }
 
 /**
@@ -1368,126 +1240,23 @@ function rebuildOnce(database: Database, flag: string, steps: () => void): void 
   }
 }
 
-/**
- * Replace projects.crm with project_type + config_json; seed type defs +
- * builtin templates. Idempotent via schema_flags + CREATE IF NOT EXISTS.
- */
-function migrateProjectTypesAndTemplates(database: Database): void {
-  const FLAG = 'project_types_templates_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-
-    database.run(`
-      CREATE TABLE IF NOT EXISTS project_type_defs (
-        id TEXT PRIMARY KEY,
-        label_en TEXT NOT NULL,
-        label_it TEXT NOT NULL,
-        sort_order INTEGER NOT NULL DEFAULT 0,
-        builtin INTEGER NOT NULL DEFAULT 0
-      )
-    `)
-    database.run(`
-      CREATE TABLE IF NOT EXISTS project_templates (
-        id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        project_type TEXT NOT NULL,
-        builtin INTEGER NOT NULL DEFAULT 0,
-        config_json TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    `)
-
-    if (!tableHasColumn(database, 'projects', 'project_type')) {
-      database.run(
-        `ALTER TABLE projects ADD COLUMN project_type TEXT NOT NULL DEFAULT 'software_dev'`,
-      )
-    }
-    if (!tableHasColumn(database, 'projects', 'config_json')) {
-      database.run(
-        `ALTER TABLE projects ADD COLUMN config_json TEXT NOT NULL DEFAULT ''`,
-      )
-    }
-
-    const now = new Date().toISOString().slice(0, 19)
-    for (const t of DEFAULT_PROJECT_TYPES) {
-      database.run(
-        `INSERT OR IGNORE INTO project_type_defs
-          (id, label_en, label_it, sort_order, builtin)
-         VALUES (:id, :label_en, :label_it, :sort_order, 1)`,
-        {
-          ':id': t.id,
-          ':label_en': t.label_en,
-          ':label_it': t.label_it,
-          ':sort_order': t.sort_order,
-        },
-      )
-      const cfg = serializeProjectConfig(defaultConfigForType(t.id))
-      database.run(
-        `INSERT OR IGNORE INTO project_templates
-          (id, name, project_type, builtin, config_json, created_at, updated_at)
-         VALUES (:id, :name, :project_type, 1, :config_json, :created_at, :updated_at)`,
-        {
-          ':id': `tpl-builtin-${t.id}`,
-          ':name': t.label_en,
-          ':project_type': t.id,
-          ':config_json': cfg,
-          ':created_at': now,
-          ':updated_at': now,
-        },
-      )
-    }
-
-    if (schemaFlagGet(database, FLAG) === '1') return
-
-    const hasCrm = tableHasColumn(database, 'projects', 'crm')
-    const rows = database.exec(
-      `SELECT id, name${hasCrm ? ', crm' : ''} , project_type, config_json FROM projects`,
+/** What a project decides for itself, instead of the vault. */
+function addProjectConfig(database: Database): void {
+  if (!tableHasColumn(database, 'projects', 'project_type')) {
+    database.run(
+      `ALTER TABLE projects ADD COLUMN project_type TEXT NOT NULL DEFAULT 'software_dev'`,
     )
-    if (rows.length > 0) {
-      for (const value of rows[0].values) {
-        const id = String(value[0] ?? '')
-        if (!id) continue
-        const name = String(value[1] ?? '')
-        let crm = 1
-        let typeIdx = 2
-        let cfgIdx = 3
-        if (hasCrm) {
-          crm = Number(value[2] ?? 1)
-          typeIdx = 3
-          cfgIdx = 4
-        }
-        const existingType = String(value[typeIdx] ?? '').trim()
-        const existingCfg = String(value[cfgIdx] ?? '').trim()
-        if (existingType && existingCfg) continue
-
-        let projectType = existingType || 'software_dev'
-        if (!existingType) {
-          if (crm === 0) {
-            projectType = 'compliance'
-          } else if (
-            id === 'prj-crm' ||
-            /crm|dynamics/i.test(name)
-          ) {
-            projectType = 'crm_delivery'
-          } else {
-            projectType = 'software_dev'
-          }
-        }
-        const configJson =
-          existingCfg ||
-          serializeProjectConfig(defaultConfigForType(projectType))
-        database.run(
-          `UPDATE projects SET project_type = :t, config_json = :c WHERE id = :id`,
-          { ':t': projectType, ':c': configJson, ':id': id },
-        )
-      }
-    }
-
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    /* ignore — leave existing schema */
   }
+  if (!tableHasColumn(database, 'projects', 'config_json')) {
+    database.run(
+      `ALTER TABLE projects ADD COLUMN config_json TEXT NOT NULL DEFAULT ''`,
+    )
+  }
+  // Without a config, these types had no phases on the Progress tile.
+  database.run(
+    `UPDATE projects SET config_json = '{"sal_phases":false}'
+     WHERE config_json = '' AND project_type NOT IN ('software_dev', 'crm_delivery')`,
+  )
 }
 
 /**
@@ -2067,16 +1836,12 @@ export async function readVaultRow(
   }
 }
 
-/** SCHEMA_SQL is additive; never let a mid-script failure skip column migrations. */
+/** Indexes name columns that an old vault only gets from `migrateSchema`. */
+const TABLES_SQL = SCHEMA_SQL.replace(/CREATE (UNIQUE )?INDEX[^;]*;/g, '')
+
 function applySchemaAndMigrate(database: Database): void {
-  try {
-    database.run(SCHEMA_SQL)
-  } catch {
-    // Older dumps can trip on indexes/constraints that reference columns
-    // added only in migrateSchema — continue and repair below.
-  }
+  database.run(TABLES_SQL)
   migrateSchema(database)
-  // Every column is there now: add the tables an interrupted run left out.
   database.run(SCHEMA_SQL)
 }
 
@@ -2342,12 +2107,8 @@ export async function loadDatabaseFromImportText(
   return { encrypted: false }
 }
 
-/**
- * Replace the in-browser DB from a local-only base64 dump
- * (e.g. `/tmp/twice-local-seed.b64` from `scripts/seed-local-from-zip.mjs`).
- * Never commit those dumps.
- */
-export function loadDatabaseFromBase64(b64: string): Database {
+/** Replace the open vault with an imported plaintext copy. */
+function loadDatabaseFromBase64(b64: string): Database {
   if (!SQL) throw new Error(tr('sql.js not loaded'))
   const opened = openDump(SQL, b64)
   if (db) db.close()
