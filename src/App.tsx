@@ -124,7 +124,6 @@ import {
   syncTimerTaskbarOverlay,
 } from './lib/timerOverlay'
 import {
-  countAccountChildren,
   countProjectChildren,
   countTemaChildren,
   createAccount,
@@ -146,7 +145,6 @@ import {
   deleteProject,
   deleteSal,
   deleteTema,
-  migrateLeftoverSalProjects,
   getAccount,
   getItem,
   getLesson,
@@ -176,7 +174,6 @@ import {
   listArchivedProjects,
   listItemsForProject,
   moveProject,
-  repairImportedAccounts,
   setProjectArchived,
   setProjectHot,
   updateAccount,
@@ -499,8 +496,6 @@ export default function App() {
       navHistoryRef.current = []
       navForwardRef.current = []
       setNavHistoryLen(0)
-      repairImportedAccounts()
-      migrateLeftoverSalProjects()
       setTree(listTree())
       setUnassignedProjects(listUnassignedTreeProjects())
       let settings = DEFAULT_WORKSPACE_SETTINGS
@@ -858,8 +853,6 @@ const handleRenameWorkspace = useCallback(
           setWelcome(true)
           return
         }
-        repairImportedAccounts()
-        migrateLeftoverSalProjects()
         setTree(listTree())
         setUnassignedProjects(listUnassignedTreeProjects())
         const settings = getWorkspaceSettings()
@@ -1097,8 +1090,6 @@ const handleRenameWorkspace = useCallback(
       setUnlockError(null)
       try {
         const result = await unlockVaultWithPassword(password)
-        repairImportedAccounts()
-        migrateLeftoverSalProjects()
         reloadWorkspaceUi(result.workspaceId)
         setLocked(false)
         setReady(true)
@@ -1144,8 +1135,6 @@ const handleRenameWorkspace = useCallback(
 
   const applyImportedVault = useCallback(
     (fileName: string, encrypted: boolean) => {
-      const fix = repairImportedAccounts()
-      const sal = migrateLeftoverSalProjects()
       const pending = pendingCreateRef.current
       if (pending) {
         applyCopiedSettings(pending.copy)
@@ -1166,14 +1155,6 @@ const handleRenameWorkspace = useCallback(
           : tr('Imported {0} (this browser only)', fileName),
       ]
       if (encrypted) bits.push(tr('encrypted'))
-      if (fix.moved) {
-        bits.push(`moved ${fix.moved} project(s) off Imported`)
-      }
-      if (sal.salsCreated) {
-        bits.push(
-          `migrated ${sal.salsCreated} Progress · removed ${sal.projectsRemoved} fake project(s)`,
-        )
-      }
       showFlash(bits.join(' · '))
     },
     [
@@ -2187,12 +2168,11 @@ const handleRenameWorkspace = useCallback(
               refresh()
             }}
             onDelete={() => {
-              const c = countAccountChildren(selectedAccount.id)
               setDeletePrompt({
                 kind: 'account',
                 id: selectedAccount.id,
                 title: tr('Delete account “{0}”?', selectedAccount.name),
-                message: tr('This permanently removes the account and {0}, {1}, and {2}.', plural(c.projects, 'project', 'projects'), plural(c.temi, 'topic', 'topics'), plural(c.items, 'Item', 'Items')),
+                message: tr('This permanently removes the account. Its projects stay, without an account.'),
                 after: { kind: 'accounts' },
               })
             }}

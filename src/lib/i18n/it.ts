@@ -71,7 +71,7 @@ export const IT: Record<string, string> = {
   'Project restored': 'Progetto ripristinato',
   'Accounts': 'Account',
   'Delete account “{0}”?': 'Eliminare l’account “{0}”?',
-  'This permanently removes the account and {0}, {1}, and {2}.': 'Saranno rimossi definitivamente l’account e {0}, {1} e {2}.',
+  'This permanently removes the account. Its projects stay, without an account.': 'L’account sarà rimosso definitivamente. I suoi progetti restano, senza account.',
   'Delete project “{0}”?': 'Eliminare il progetto “{0}”?',
   'This permanently removes the project and {0} and {1}.': 'Saranno rimossi definitivamente il progetto, {0} e {1}.',
   'Project archived': 'Progetto archiviato',

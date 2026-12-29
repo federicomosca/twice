@@ -142,5 +142,5 @@ test('deleting an account keeps its projects', () => {
   assertNothingLeftBehind()
   assert.equal(q.getProject(one.project.id)?.account_id, null)
   assert.ok(q.getItem(one.inTema.id))
-  assert.ok(q.getNote(one.note.id))
+  assert.equal(q.getNote(one.note.id)?.project_id, one.project.id)
 })

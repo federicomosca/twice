@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::ffi::OsStr;
-use std::fs::{self, OpenOptions};
+use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::panic;
 use std::path::{Path, PathBuf};
@@ -224,7 +224,13 @@ fn read_dump_file(path: &Path) -> Result<Option<String>, String> {
 /// Write next to the target and rename, so a failed write keeps the old file.
 fn write_dump_file(path: &Path, data: &str) -> Result<(), String> {
     let tmp = path.with_extension("b64.tmp");
-    fs::write(&tmp, data.as_bytes()).map_err(|e| format!("write db dump temp: {e}"))?;
+    File::create(&tmp)
+        .and_then(|mut file| {
+            file.write_all(data.as_bytes())?;
+            // On disk before it replaces the old one, or a power cut loses both.
+            file.sync_all()
+        })
+        .map_err(|e| format!("write db dump temp: {e}"))?;
     fs::rename(&tmp, path).map_err(|e| format!("replace db dump: {e}"))
 }
 
@@ -248,7 +254,23 @@ fn load_db_dump(app: AppHandle, workspace_id: String) -> Result<Option<String>, 
 fn save_db_dump(app: AppHandle, data: String, workspace_id: String) -> Result<(), String> {
     let live = app.state::<LiveCopyState>();
     let _vault_file = lock(&live.vault_file);
-    write_dump_file(&workspace_dump_path(&app, &workspace_id)?, &data)
+    write_dump_file(&workspace_dump_path(&app, &workspace_id)?, &data)?;
+    if sanitize_workspace_id(&workspace_id) == DEFAULT_WORKSPACE_ID {
+        // The vault is saved: this is tried again at the next save.
+        if let Err(e) = remove_legacy_dump(&app) {
+            append_log_for_app(&app, "WARN", &e);
+        }
+    }
+    Ok(())
+}
+
+/// The single-vault file of older versions: a stale, maybe readable copy once
+/// the default vault has its own.
+fn remove_legacy_dump(app: &AppHandle) -> Result<(), String> {
+    match fs::remove_file(legacy_dump_path(app)?) {
+        Err(e) if e.kind() != ErrorKind::NotFound => Err(format!("remove legacy dump: {e}")),
+        _ => Ok(()),
+    }
 }
 
 /// Delete a workspace vault folder under AppData (and legacy root dump for `default`).
@@ -261,10 +283,7 @@ fn delete_db_dump(app: AppHandle, workspace_id: String) -> Result<(), String> {
         fs::remove_dir_all(&dir).map_err(|e| format!("remove workspace dir: {e}"))?;
     }
     if id == DEFAULT_WORKSPACE_ID {
-        let legacy = legacy_dump_path(&app)?;
-        if legacy.exists() {
-            fs::remove_file(&legacy).map_err(|e| format!("remove legacy dump: {e}"))?;
-        }
+        remove_legacy_dump(&app)?;
     }
     Ok(())
 }
@@ -1331,6 +1350,19 @@ fn hide_main_window(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Let the page save the latest changes: it answers with `quit_app`. Quit anyway
+/// when it does not, for example because it never loaded.
+fn request_quit(app: &AppHandle) {
+    if let Some(webview) = app.get_webview_window("main") {
+        let _ = webview.eval("window.dispatchEvent(new CustomEvent('twice-quit-requested'));");
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(10));
+        app.exit(0);
+    });
+}
+
 /// Fully quit (tray + windows).
 #[tauri::command]
 fn quit_app(app: AppHandle) -> Result<(), String> {
@@ -1638,7 +1670,7 @@ pub fn run() {
                         .show_menu_on_left_click(false)
                         .on_menu_event(|app, event| match event.id.as_ref() {
                             "show" => show_main_window(app),
-                            "quit" => app.exit(0),
+                            "quit" => request_quit(app),
                             _ => {}
                         })
                         .on_tray_icon_event(|tray, event| {
@@ -1728,7 +1760,7 @@ pub fn run() {
                 CloseBehavior::Quit => {
                     // Explicit exit so a live tray cannot keep the process around.
                     api.prevent_close();
-                    app.exit(0);
+                    request_quit(&app);
                 }
                 CloseBehavior::Background => {
                     api.prevent_close();

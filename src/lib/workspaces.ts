@@ -188,19 +188,22 @@ export function deleteWorkspace(id: string): { nextActiveId: string } {
   return { nextActiveId }
 }
 
-/** Wipe browser localStorage vault dump for a workspace (and legacy key if default). */
-export function wipeBrowserVaultStorage(workspaceId: string): void {
-  try {
-    localStorage.removeItem(vaultStorageKey(workspaceId))
-  } catch {
-    /* quota / private mode */
-  }
+/** Where the browser storage can hold a vault, current place first. */
+export function browserVaultKeys(workspaceId: string): string[] {
+  const keys = [vaultStorageKey(workspaceId)]
+  // Before there were several vaults.
   if (workspaceId === DEFAULT_WORKSPACE_ID) {
-    try {
-      localStorage.removeItem(LEGACY_STORAGE_KEY)
-    } catch {
-      /* ignore */
-    }
+    keys.push(LEGACY_STORAGE_KEY, 'twice.sqlite.v4')
+  }
+  return keys
+}
+
+/** Remove a vault from the browser storage. */
+export function removeBrowserVault(workspaceId: string): void {
+  for (const key of browserVaultKeys(workspaceId)) {
+    localStorage.removeItem(key)
+    // Name of the app before Twice (see migrateLegacyStorage).
+    localStorage.removeItem(key.replace(/^twice/, 'mtco'))
   }
 }
 

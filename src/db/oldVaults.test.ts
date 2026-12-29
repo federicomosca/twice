@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import initSqlJs, { type Database } from 'sql.js'
-import { disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
+import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
 
 const SQL = await initSqlJs()
 
@@ -87,7 +87,7 @@ for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0']) {
   test(`a ${version} vault ends up like a new one`, async () => {
     disk.set('default', toBase64(openOld(version)))
     const upgraded = await openCurrent()
-    resetDesktop()
+    await resetDesktop()
     const client = await launch()
     await client.openDatabase()
     client.startFirstVault(false)
@@ -109,6 +109,27 @@ for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0']) {
     }
   })
 }
+
+test('an old vault is set aside as it was, once', async () => {
+  const old = toBase64(openOld('2.5.0'))
+  disk.set('default', old)
+  await openCurrent()
+  assert.deepEqual([...backups.values()], [old])
+  assert.match([...backups.keys()][0], /^twice\.vault\.default\.sqlite\.v5-\d{4}-\d\d-\d\d-\d{6}\.b64$/)
+  await openCurrent()
+  assert.equal(backups.size, 1)
+})
+
+test('an upgrade step that fails leaves the data as it was', async () => {
+  const old = openOld('1.0.0')
+  // In the way of the table that the step builds.
+  old.run('CREATE TABLE temi__free_v1 (id TEXT)')
+  disk.set('default', toBase64(old))
+  const now = await openCurrent()
+  const query = 'SELECT id, title, notes FROM temi ORDER BY id'
+  assert.deepEqual(rows(now, query), rows(old, query))
+  assert.deepEqual(rows(now, 'PRAGMA foreign_keys'), [{ foreign_keys: 1 }])
+})
 
 test('the “top priority” of the first versions becomes a level', async () => {
   disk.set('default', toBase64(openOld('0.1.0')))

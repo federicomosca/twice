@@ -1,9 +1,5 @@
 import type { BindParams, SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
-import {
-  matchProjectIdForSalHeading,
-  parseSalMarkdown,
-} from '../lib/salMarkdown'
 import { getDatabase, persistDatabase } from './client'
 import { deleteAssignments } from './people'
 import { parseCrmArtifact } from '../lib/crmArtifact'
@@ -626,31 +622,6 @@ export function updateAccount(
 }
 
 /** Counts used in delete confirmations. */
-export function countAccountChildren(accountId: string): {
-  projects: number
-  temi: number
-  items: number
-} {
-  const projects = Number(
-    allRows(`SELECT COUNT(*) AS n FROM projects WHERE account_id = :id`, {
-      ':id': accountId,
-    })[0]?.n ?? 0,
-  )
-  const temi = Number(
-    allRows(
-      `SELECT COUNT(*) AS n FROM temi WHERE project_id IN (SELECT id FROM projects WHERE account_id = :id)`,
-      { ':id': accountId },
-    )[0]?.n ?? 0,
-  )
-  const items = Number(
-    allRows(
-      `SELECT COUNT(*) AS n FROM items WHERE project_id IN (SELECT id FROM projects WHERE account_id = :id)`,
-      { ':id': accountId },
-    )[0]?.n ?? 0,
-  )
-  return { projects, temi, items }
-}
-
 export function countProjectChildren(projectId: string): {
   temi: number
   items: number
@@ -677,26 +648,10 @@ export function countTemaChildren(temaId: string): { items: number } {
   return { items }
 }
 
-/** Delete account and cascaded projects / temi / items / SAL tiles. */
+/** Delete an account. Its projects stay, without an account. */
 export function deleteAccount(id: string): void {
   if (!getAccount(id)) throw new Error(tr('Account not found'))
-  const db = getDatabase()
-  const projectIds = allRows(
-    `SELECT id FROM projects WHERE account_id = :id`,
-    { ':id': id },
-  ).map((r) => String(r.id))
-  if (projectIds.length > 0) {
-    const placeholders = projectIds.map((_, i) => `:p${i}`).join(', ')
-    const binds: BindParams = {}
-    projectIds.forEach((pid, i) => {
-      binds[`:p${i}`] = pid
-    })
-    db.run(
-      `UPDATE notes SET project_id = NULL WHERE project_id IN (${placeholders})`,
-      binds,
-    )
-  }
-  db.run(`DELETE FROM accounts WHERE id = :id`, { ':id': id })
+  getDatabase().run(`DELETE FROM accounts WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
@@ -1580,229 +1535,6 @@ export function moveItem(
   )
   persistDatabase()
   return getItem(itemId)!
-}
-
-function normalizeAccountKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/\s+s\.?p\.?a\.?\s*$/i, '')
-    .replace(/[^a-z0-9]+/g, '')
-}
-
-/**
- * Reparent projects stuck under a bogus "Imported" account onto real accounts
- * (match by project name prefix "Account - Project" or similar account names).
- * Removes empty Imported accounts afterward.
- */
-export function repairImportedAccounts(): {
-  moved: number
-  removedAccounts: number
-} {
-  const db = getDatabase()
-  const accounts = allRows(`SELECT * FROM accounts`).map(mapAccount)
-  const projects = allRows(`SELECT * FROM projects`).map(mapProject)
-  const byKey = new Map<string, Account>()
-  for (const a of accounts) {
-    if (/^imported$/i.test(a.name.trim())) continue
-    byKey.set(normalizeAccountKey(a.name), a)
-  }
-
-  let moved = 0
-  for (const project of projects) {
-    if (!project.account_id) continue
-    const account = accounts.find((a) => a.id === project.account_id)
-    if (!account || !/^imported$/i.test(account.name.trim())) continue
-
-    let target: Account | undefined
-    const dash = project.name.match(/^(.+?)\s+[-–—]\s+/)
-    if (dash) {
-      target = byKey.get(normalizeAccountKey(dash[1]))
-    }
-    if (!target) {
-      // Fuzzy: project name starts with an account key
-      for (const [key, acc] of byKey) {
-        if (key.length < 3) continue
-        if (normalizeAccountKey(project.name).startsWith(key)) {
-          target = acc
-          break
-        }
-      }
-    }
-    // Prefer Bluarancio for "ISO" / Certificazione under Imported when name hints
-    if (!target && /bluarancio|certificazione\s+iso|iso\s+cert/i.test(project.name)) {
-      target =
-        byKey.get(normalizeAccountKey('Bluarancio')) ||
-        byKey.get(normalizeAccountKey('Bluarancio S.p.A.')) ||
-        byKey.get(normalizeAccountKey('BLUARANCIO'))
-    }
-    if (!target) continue
-    db.run(`UPDATE projects SET account_id = :account_id WHERE id = :id`, {
-      ':account_id': target.id,
-      ':id': project.id,
-    })
-    moved += 1
-  }
-
-  let removedAccounts = 0
-  const importedLeft = allRows(
-    `SELECT a.id AS id FROM accounts a
-     WHERE LOWER(TRIM(a.name)) = 'imported'
-       AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.account_id = a.id)`,
-  )
-  for (const row of importedLeft) {
-    db.run(`DELETE FROM accounts WHERE id = :id`, { ':id': String(row.id) })
-    removedAccounts += 1
-  }
-
-  if (moved > 0 || removedAccounts > 0) persistDatabase()
-  return { moved, removedAccounts }
-}
-
-/**
- * Migrate leftover "SAL" projects (Obsidian _SAL archive wrongly imported as a
- * Bluarancio project) into real `sals` / `sal_entries`, then delete the project.
- */
-export function migrateLeftoverSalProjects(): {
-  salsCreated: number
-  entriesCreated: number
-  projectsRemoved: number
-  itemsRemoved: number
-} {
-  const db = getDatabase()
-  const projects = allRows(`SELECT * FROM projects`).map(mapProject)
-  const salProjects = projects.filter((p) => /^_?sal$/i.test(p.name.trim()))
-  if (salProjects.length === 0) {
-    return {
-      salsCreated: 0,
-      entriesCreated: 0,
-      projectsRemoved: 0,
-      itemsRemoved: 0,
-    }
-  }
-
-  const realProjects = projects.filter((p) => !/^_?sal$/i.test(p.name.trim()))
-  const usedDays = new Set(
-    allRows(`SELECT day FROM sals`).map((r) => String(r.day)),
-  )
-
-  let salsCreated = 0
-  let entriesCreated = 0
-  let itemsRemoved = 0
-
-  for (const salProject of salProjects) {
-    const items = allRows(
-      `SELECT * FROM items WHERE project_id = :id ORDER BY created_at ASC`,
-      { ':id': salProject.id },
-    ).map(mapItem)
-    const temi = allRows(`SELECT * FROM temi WHERE project_id = :id`, {
-      ':id': salProject.id,
-    }).map(mapTema)
-
-    const docs: Array<{ raw: string; sort: string }> = []
-    for (const item of items) {
-      docs.push({ raw: item.body || '', sort: item.created_at })
-    }
-    for (const tema of temi) {
-      docs.push({ raw: tema.notes || '', sort: tema.created_at })
-    }
-    // Prefer body that looks like a SAL doc
-    const salDocs = docs.filter(
-      (d) =>
-        /sal-project-titles/i.test(d.raw) ||
-        /##\s+\S/.test(d.raw) ||
-        /created_at:\s*\d{4}-\d{2}-\d{2}/i.test(d.raw),
-    )
-    const toImport = salDocs.length > 0 ? salDocs : docs
-
-    for (const doc of toImport) {
-      const parsed = parseSalMarkdown(doc.raw)
-      let day = parsed.day
-      if (!day) {
-        const m = doc.sort.match(/^(\d{4}-\d{2}-\d{2})/)
-        day = m ? m[1] : null
-      }
-      if (!day) continue
-
-      let dayKey = day
-      let n = 2
-      while (usedDays.has(dayKey)) {
-        dayKey = `${day}.${n}`
-        n += 1
-      }
-      usedDays.add(dayKey)
-
-      const salId = uuid()
-      const created = `${day}T00:00:00`
-      db.run(
-        `INSERT INTO sals (id, day, title, body, created_at, updated_at)
-         VALUES (:id, :day, :title, :body, :created_at, :updated_at)`,
-        {
-          ':id': salId,
-          ':day': dayKey,
-          ':title': `${day} Progress`,
-          ':body': parsed.body.slice(0, 20000),
-          ':created_at': created,
-          ':updated_at': created,
-        },
-      )
-      salsCreated += 1
-
-      let sortOrder = 0
-      for (const section of parsed.sections) {
-        const projectId = matchProjectIdForSalHeading(
-          section.heading,
-          realProjects,
-        )
-        if (!projectId) continue
-        // Skip if this project already has a tile on this SAL
-        const exists = allRows(
-          `SELECT id FROM sal_entries WHERE sal_id = :sal_id AND project_id = :project_id`,
-          { ':sal_id': salId, ':project_id': projectId },
-        )
-        if (exists.length > 0) continue
-        const color = SAL_TILE_COLORS[sortOrder % SAL_TILE_COLORS.length]
-        db.run(
-          `INSERT INTO sal_entries (
-            id, sal_id, project_id, hot, think, developments, uat, in_production, closed,
-            notes, color, sort_order
-          ) VALUES (
-            :id, :sal_id, :project_id, :hot, :think, :developments, :uat, :in_production, :closed,
-            :notes, :color, :sort_order
-          )`,
-          {
-            ':id': uuid(),
-            ':sal_id': salId,
-            ':project_id': projectId,
-            ':hot': section.flags.hot ? 1 : 0,
-            ':think': section.flags.think ? 1 : 0,
-            ':developments': section.flags.developments ? 1 : 0,
-            ':uat': section.flags.uat ? 1 : 0,
-            ':in_production': section.flags.in_production ? 1 : 0,
-            ':closed': 0,
-            ':notes': section.notes.slice(0, 8000),
-            ':color': color,
-            ':sort_order': sortOrder,
-          },
-        )
-        entriesCreated += 1
-        sortOrder += 1
-      }
-    }
-
-    itemsRemoved += items.length
-    db.run(`UPDATE notes SET project_id = NULL WHERE project_id = :id`, {
-      ':id': salProject.id,
-    })
-    db.run(`DELETE FROM projects WHERE id = :id`, { ':id': salProject.id })
-  }
-
-  persistDatabase()
-  return {
-    salsCreated,
-    entriesCreated,
-    projectsRemoved: salProjects.length,
-    itemsRemoved,
-  }
 }
 
 export type SchematicTemaSection = {

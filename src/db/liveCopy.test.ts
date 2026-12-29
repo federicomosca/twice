@@ -61,6 +61,7 @@ const {
 
 /** Let queued promises (saves, copies) run; timers are mocked. */
 async function settle(): Promise<void> {
+  await client.flushPersist()
   for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r))
 }
 
@@ -111,7 +112,10 @@ beforeEach(async () => {
   await settle()
   attempts = []
 })
-afterEach(() => mock.timers.reset())
+afterEach(async () => {
+  await client.flushPersist() // Its timer belongs to the clock reset here.
+  mock.timers.reset()
+})
 
 test('nothing is copied while the live copy is off', async () => {
   await addAccount('a')
