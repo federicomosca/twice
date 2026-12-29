@@ -24,7 +24,7 @@ export function ArchiveView() {
       <PageHeader
         title={tr('Archive')}
         help="archive"
-        fallback={{ kind: 'pickup' }}
+        fallback={{ kind: 'projects' }}
       />
 
       {projects.length === 0 ? (

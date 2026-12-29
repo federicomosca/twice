@@ -1,9 +1,6 @@
 import type { NavSelection } from '../db/types'
-import { getAccount } from '../db/accounts'
-import { getItem } from '../db/items'
-import { getProject } from '../db/projects'
-import { getTopic } from '../db/topics'
 import { defaultPagePref } from './appPrefs'
+import { pageExists } from './navLabel'
 import { pref } from './pref'
 import { getActiveVaultId } from '../vault/registry'
 
@@ -63,26 +60,10 @@ export function rememberPage(sel: NavSelection): void {
   if (page) pagePref(getActiveVaultId()).save(page)
 }
 
-function exists(page: NavSelection): boolean {
-  switch (page.kind) {
-    case 'knowledge':
-    case 'project':
-      return getProject(page.id) !== null
-    case 'topic':
-      return getTopic(page.id) !== null
-    case 'item':
-      return getItem(page.id) !== null
-    case 'account':
-      return getAccount(page.id) !== null
-    default:
-      return true
-  }
-}
-
 /** The page the open vault starts on: the one chosen in Settings, or the last one. */
 export function startPage(): NavSelection {
   const choice = defaultPagePref.load()
   if (choice !== 'last') return { kind: choice }
   const last = pagePref(getActiveVaultId()).load()
-  return last && exists(last) ? last : { kind: 'pickup' }
+  return last && pageExists(last) ? last : { kind: 'pickup' }
 }

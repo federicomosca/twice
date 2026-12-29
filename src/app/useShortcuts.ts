@@ -37,14 +37,14 @@ function renamePage(): boolean {
  */
 export function useShortcuts(
   app: AppContextValue,
-  { forward, toggleSwitcher }: { forward: () => void; toggleSwitcher: () => void },
+  { stepBack, stepForward, toggleSwitcher }: Record<'stepBack' | 'stepForward' | 'toggleSwitcher', () => void>,
 ): void {
   const { page, open, create, flash } = app
 
   const actions: Partial<Record<ShortcutId, () => void>> = {
     quickSwitcher: toggleSwitcher,
-    back: () => app.back(),
-    forward,
+    back: stepBack,
+    forward: stepForward,
 
     home: () => open({ kind: 'home' }),
     documents: () => open({ kind: 'documents' }),

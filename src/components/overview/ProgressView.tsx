@@ -188,7 +188,7 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
       <PageHeader
         title={progressTitle(report)}
         help="progress"
-        fallback={{ kind: 'pickup' }}
+        fallback={{ kind: 'progress' }}
         actions={
           <>
             <button

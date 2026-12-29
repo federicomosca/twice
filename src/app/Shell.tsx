@@ -55,7 +55,7 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
     void loadNews().then(setNews)
   }, [])
 
-  const { page, previous, open, replace, back, forward } = useNavigation(startPage, closeNews)
+  const { page, previous, open, openAlone, replace, back, stepBack, stepForward } = useNavigation(startPage, closeNews)
   useEffect(() => rememberPage(page), [page])
 
   const { tick, refresh, typing, endTyping } = useRefresh()
@@ -84,13 +84,13 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
     openNotes: () => {
       const { newDay } = openTodayNote()
       refresh()
-      open({ kind: 'notes' })
+      openAlone({ kind: 'notes' })
       if (newDay) flash(tr('New day — Daily Note rolled over'))
     },
     openTodayProgress: () => {
       const { id, created, copied } = startTodayProgress()
       refresh()
-      open({ kind: 'progress-report', id })
+      openAlone({ kind: 'progress-report', id })
       flash(
         copied
           ? tr('Created today’s Progress (carried forward from previous)')
@@ -110,8 +110,11 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
     askForKnowledge: (topicId, closing = false) => setKnowledgeAsk({ topicId, closing }),
   }
 
+  /** For what is outside the page: a page opened there was not opened from the current one. */
+  const outside: AppContextValue = { ...app, open: openAlone }
+
   useBackgroundWork(tick, refresh)
-  useShortcuts(app, { forward, toggleSwitcher: () => setSwitcherOpen((shown) => !shown) })
+  useShortcuts(outside, { stepBack, stepForward, toggleSwitcher: () => setSwitcherOpen((shown) => !shown) })
 
   // Icons only when the window is narrow or the user collapsed the sidebar. In a
   // narrow window the full one opens over the page, until another page opens.
@@ -155,12 +158,15 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
             </div>
           </>
         ) : null}
-        <Sidebar
-          rail={rail}
-          onToggleCollapse={toggleSidebar}
-          newVersion={newVersion}
-          onNewVersion={() => setUpdateOpen(true)}
-        />
+        <AppContext.Provider value={outside}>
+          <Sidebar
+            rail={rail}
+            onToggleCollapse={toggleSidebar}
+            newVersion={newVersion}
+            onNewVersion={() => setUpdateOpen(true)}
+          />
+          {switcherOpen ? <QuickSwitcher onClose={() => setSwitcherOpen(false)} /> : null}
+        </AppContext.Provider>
 
         <main className="main">
           {news ? (
@@ -200,7 +206,6 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
         {creating ? (
           <CreateRecordDialog record={creating} onClose={() => setCreating(null)} />
         ) : null}
-        {switcherOpen ? <QuickSwitcher onClose={() => setSwitcherOpen(false)} /> : null}
         {knowledgeTopic ? (
           <KnowledgeAddDialog
             key={knowledgeTopic.id}

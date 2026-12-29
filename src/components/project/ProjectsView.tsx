@@ -30,7 +30,6 @@ export function ProjectsListView() {
         title={tr('Portfolio')}
         help="projects"
         beside={<ViewSwitch view="projects" />}
-        fallback={{ kind: 'pickup' }}
       />
 
       <div className="list-actions roomy">
