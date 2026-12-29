@@ -4,7 +4,7 @@ Come è fatto Twice, da dove cominciare a leggerlo e come cambiarlo senza romper
 
 ## L’idea in un minuto
 
-Twice è una pagina web (React) dentro una finestra di Windows (Tauri). Un **vault** è un database SQLite intero, tenuto in memoria mentre lavori e salvato come un solo file.
+Twice è una pagina web (React) dentro una finestra di Windows (Tauri). Un **vault** è un database SQLite intero, tenuto in memoria mentre lavori e salvato come un solo file. Il contenuto dei documenti importati sta accanto, un file cifrato per ognuno: così salvare resta veloce.
 
 ```text
  src/components     le pagine e i loro pezzi
@@ -35,6 +35,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Progress | `ProgressReport` (un giorno), `ProgressEntry` (un progetto in quel giorno) | `progress_reports`, `progress_entries` |
 | Knowledge | `knowledge` | `knowledge_pages`, `knowledge_page_topics`, `knowledge_fields`, `knowledge_templates` |
 | Pickup, Pipeline | `pickup`, `pipeline` | nessuna, leggono gli Item |
+| Documents | `document`; il suo contenuto è un `file` | `project_documents`, `note_documents`, `entity_documents`, `book_page_documents`, `loose_documents`; `files` |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
 Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Restano solo in `src/oldVersions`, dove servono a leggere i dati di allora. Sono rimasti anche la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
@@ -82,6 +83,7 @@ Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il 
 4. `src/vault/password.ts`, poi `crypto.ts`: la password e la cifratura.
 5. `src/vault/desktopStore.ts` e `src-tauri/src/lib.rs`: il confine con Rust, visto dai due lati.
 6. `src/vault/upgrade.ts`: come un vault riceve le tabelle nuove.
+7. `src/vault/attachments.ts`: i file dei documenti, dall’importazione a quando si possono cancellare.
 
 ### Quando ti serve
 
@@ -89,7 +91,8 @@ Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il 
 - **Una query:** gli altri file di `src/db` seguono lo schema di `items.ts`. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
 - **Il timer:** `src/lib/timer.ts`, tutto in un file.
 - **Le preferenze:** `src/lib/pref.ts` e l’elenco in `src/lib/appPrefs.ts`.
-- **I backup:** `autoBackup.ts` (copie datate) e `liveCopy.ts` (copia sempre aggiornata), in `src/vault`.
+- **I backup:** `autoBackup.ts` (copie datate) e `liveCopy.ts` (copia sempre aggiornata), in `src/vault`. I documenti vanno nella cartella `twice-attachments` accanto alle copie.
+- **Esporta e Importa:** `src/vault/vaultFile.ts`. Un file `.twice` è un tar: il vault, poi i documenti.
 - **Le esportazioni:** `timePdf.ts`, `knowledgeOdt.ts` e `dashboardHtml.ts`, in `src/lib`. Ognuna sta per conto suo.
 
 ### Mai, se non per curiosità

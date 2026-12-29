@@ -86,13 +86,14 @@ export function duplicateOfLink(linkId: string): ProjectResource | null {
   return first && first.id !== linkId ? first : null
 }
 
-/** Where in the project of `owner` a document with exactly these bytes already is. */
-export function findSameDocument(owner: Owner, content: string): ProjectResource | null {
+/** Where in the project of `owner` a document with the same content already is. */
+export function findSameDocument(owner: Owner, sha256: string): ProjectResource | null {
   const same = new Set(
     allRows<{ id: string }>(
-      `SELECT id FROM project_documents WHERE content_b64 = :content
-       UNION ALL SELECT id FROM entity_documents WHERE content_b64 = :content`,
-      { content },
+      `WITH same AS (SELECT id FROM files WHERE sha256 = :sha256)
+       SELECT id FROM project_documents WHERE file_id IN same
+       UNION ALL SELECT id FROM entity_documents WHERE file_id IN same`,
+      { sha256 },
     ).map((row) => row.id),
   )
   if (same.size === 0) return null

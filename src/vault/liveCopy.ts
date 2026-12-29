@@ -13,18 +13,9 @@ import { errorDetail } from '../lib/errors'
 import { signal } from '../lib/signal'
 import { getActiveVaultId, loadVaultRegistry } from './registry'
 
-const MB = 1024 * 1024
+/** Between a change and its copy: each one makes the drive send the whole file. */
+const COPY_DELAY_MS = 30_000
 export const RETRY_MS = 60_000
-
-/**
- * Wait between a change and its copy. Every copy makes the drive upload the
- * whole file, so large vaults (attached documents) are copied less often.
- */
-function liveCopyDelay(bytes: number): number {
-  if (bytes < 5 * MB) return 30_000
-  if (bytes < 25 * MB) return 2 * 60_000
-  return 5 * 60_000
-}
 
 type LiveCopyStatus = {
   enabled: boolean
@@ -37,7 +28,6 @@ type LiveCopyStatus = {
 
 const queue = vaultQueue(copy)
 const copying = new Set<string>()
-const fileBytes = new Map<string, number>()
 
 const statusChange = signal()
 export const subscribeLiveCopy = statusChange.subscribe
@@ -80,12 +70,11 @@ async function copy(vaultId: string): Promise<void> {
   copying.add(vaultId)
   changed()
   try {
-    const { path, bytes } = await saveLiveCopy(target(vaultId))
-    fileBytes.set(vaultId, bytes)
+    const lastPath = await saveLiveCopy(target(vaultId))
     liveCopyPref.save(
       {
         lastCopyAt: new Date().toISOString(),
-        lastPath: path,
+        lastPath,
         lastError: null,
       },
       vaultId,
@@ -132,6 +121,6 @@ subscribeVaultSaved((vaultId) => {
   if (!isDesktopApp() || !liveCopyPref.load(vaultId).enabled) return
   // Lets the desktop side finish the copy if the app quits during the wait.
   void queueLiveCopy(target(vaultId))
-  queue.later(vaultId, liveCopyDelay(fileBytes.get(vaultId) ?? 0))
+  queue.later(vaultId, COPY_DELAY_MS)
   changed()
 })

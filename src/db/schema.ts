@@ -286,15 +286,22 @@ CREATE TABLE IF NOT EXISTS assignments (
   PRIMARY KEY (owner_kind, owner_id, person_id)
 );
 
-/**
- * Documents imported into a project — bytes stay in the local vault only.
- */
+/** What is inside the documents (see src/vault/attachments.ts). */
+CREATE TABLE IF NOT EXISTS files (
+  id TEXT PRIMARY KEY,
+  key TEXT NOT NULL,
+  sha256 TEXT NOT NULL DEFAULT '',
+  content BLOB,
+  deleted_on TEXT
+);
+
+/** Documents imported into a project. */
 CREATE TABLE IF NOT EXISTS project_documents (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-  content_b64 TEXT NOT NULL,
+  file_id TEXT NOT NULL DEFAULT '',
   size_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
@@ -302,15 +309,13 @@ CREATE TABLE IF NOT EXISTS project_documents (
 CREATE INDEX IF NOT EXISTS idx_project_documents_project
   ON project_documents(project_id);
 
-/**
- * Documents imported into a note — bytes stay in the local vault only.
- */
+/** Documents imported into a note. */
 CREATE TABLE IF NOT EXISTS note_documents (
   id TEXT PRIMARY KEY,
   note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-  content_b64 TEXT NOT NULL,
+  file_id TEXT NOT NULL DEFAULT '',
   size_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
@@ -318,15 +323,13 @@ CREATE TABLE IF NOT EXISTS note_documents (
 CREATE INDEX IF NOT EXISTS idx_note_documents_note
   ON note_documents(note_id);
 
-/**
- * Documents imported into a page of Books — bytes stay in the local vault only.
- */
+/** Documents imported into a page of Books. */
 CREATE TABLE IF NOT EXISTS book_page_documents (
   id TEXT PRIMARY KEY,
   page_id TEXT NOT NULL REFERENCES book_pages(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-  content_b64 TEXT NOT NULL,
+  file_id TEXT NOT NULL DEFAULT '',
   size_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
@@ -334,16 +337,14 @@ CREATE TABLE IF NOT EXISTS book_page_documents (
 CREATE INDEX IF NOT EXISTS idx_book_page_documents_page
   ON book_page_documents(page_id);
 
-/**
- * Documents imported into a Topic or an Item — bytes stay in the local vault only.
- */
+/** Documents imported into a Topic or an Item. */
 CREATE TABLE IF NOT EXISTS entity_documents (
   id TEXT PRIMARY KEY,
   owner_kind TEXT NOT NULL CHECK (owner_kind IN ('topic', 'item')),
   owner_id TEXT NOT NULL,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-  content_b64 TEXT NOT NULL,
+  file_id TEXT NOT NULL DEFAULT '',
   size_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
@@ -393,7 +394,7 @@ CREATE TABLE IF NOT EXISTS loose_documents (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-  content_b64 TEXT NOT NULL,
+  file_id TEXT NOT NULL DEFAULT '',
   size_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );

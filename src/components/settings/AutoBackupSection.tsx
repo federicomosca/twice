@@ -72,7 +72,7 @@ export function AutoBackupSection({ backup }: { backup: ReturnType<typeof useBac
           />
           <span>{tr('Keep a live backup')}</span>
         </label>
-        <p className="muted small">{tr('The live backup is one file, updated about 30 seconds after a change (up to 5 minutes for large vaults). Choose a folder synced by your drive to have it outside this PC. It follows every change, deletions included: dated backups are what lets you go back.')}</p>
+        <p className="muted small">{tr('The live backup is one file, updated about 30 seconds after a change. Choose a folder synced by your drive to have it outside this PC. It follows every change, deletions included: dated backups are what lets you go back. The documents are in the “twice-attachments” folder beside the backups: copy that too, if you move them.')}</p>
         <div className="vault-backup-fields">
           <label>
             <span className="muted small">{tr('Frequency')}</span>

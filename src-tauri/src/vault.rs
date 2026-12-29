@@ -23,7 +23,7 @@ pub fn folder_name(vault_id: &str) -> String {
     safe_id(vault_id, DEFAULT_ID)
 }
 
-fn vault_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
+pub fn vault_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join(VAULTS_FOLDER).join(folder_name(vault_id)))
 }
 

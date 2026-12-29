@@ -2,6 +2,7 @@
 //! the functions marked `#[tauri::command]`, listed in `run`, by name (see
 //! `src/lib/desktop.ts`). Each module covers one area.
 
+mod attachments;
 mod auto_lock;
 mod backups;
 mod dashboard;
@@ -32,9 +33,14 @@ pub fn run() {
         .manage(live_copy::LiveCopyState::default())
         .manage(window::CloseState::default())
         .invoke_handler(tauri::generate_handler![
+            attachments::save_attachment,
+            attachments::load_attachment,
+            attachments::missing_attachments,
+            attachments::remove_attachments,
             auto_lock::set_auto_lock,
             backups::save_export_file,
             backups::save_export_bytes,
+            backups::save_vault_export,
             backups::save_backup_file,
             backups::vault_backups,
             dashboard::queue_dashboard,

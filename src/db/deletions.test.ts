@@ -54,7 +54,7 @@ function assertNothingLeftBehind(): void {
   }
 }
 
-const file = { name: 'a.txt', content_b64: 'aGVsbG8=', size_bytes: 5 }
+const file = { name: 'a.txt', file_id: 'f1', size_bytes: 5 }
 
 /** Two projects with one of everything, so that the second shows what must stay. */
 function fill() {

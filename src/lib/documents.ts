@@ -1,20 +1,14 @@
-import { fromBase64, toBase64 } from './base64'
 import { downloadFile } from './saveFile'
+import { keepFile, readFile } from '../vault/attachments'
+import { sha256Of } from '../vault/crypto'
 import { openVaultDocument } from '../vault/desktopStore'
 import { isDesktopApp } from './desktop'
-import { MAX_DOCUMENT_BYTES, addDocument } from '../db/documents'
+import { addDocument } from '../db/documents'
 import { findSameDocument, resourceOwnerLabel } from '../db/resources'
 import { isOwner } from '../db/rows'
-import type { DocumentPlace } from '../db/types'
+import type { DocumentPlace, VaultDocument } from '../db/types'
 import { tr } from './i18n/tr'
 import { errorDetail } from './errors'
-
-type VaultFile = {
-  id: string
-  name: string
-  mime: string
-  content_b64: string
-}
 
 export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -30,20 +24,16 @@ export async function importFiles(
 ): Promise<number> {
   let imported = 0
   for (const file of files) {
-    if (file.size > MAX_DOCUMENT_BYTES) {
-      onFlash(
-        tr('“{0}” is too large (max {1} MB)', file.name, Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024))),
-      )
-      continue
-    }
     try {
-      const content_b64 = toBase64(new Uint8Array(await file.arrayBuffer()))
-      const same = isOwner(place) ? findSameDocument(place, content_b64) : null
+      const content = new Uint8Array(await file.arrayBuffer())
+      const sha256 = await sha256Of(content)
+      const same = isOwner(place) ? findSameDocument(place, sha256) : null
       if (same) {
         onFlash(tr('“{0}” is already in this project, on {1}', file.name, resourceOwnerLabel(same)))
         continue
       }
-      addDocument(place, { name: file.name, mime: file.type, content_b64, size_bytes: file.size })
+      const file_id = await keepFile(content, sha256)
+      addDocument(place, { name: file.name, mime: file.type, file_id, size_bytes: file.size })
       imported += 1
     } catch (err) {
       onFlash(errorDetail(err))
@@ -55,26 +45,15 @@ export async function importFiles(
 }
 
 export async function openDocument(
-  doc: VaultFile,
-  onFlash?: (message: string) => void,
+  doc: Pick<VaultDocument, 'id' | 'name' | 'file_id'>,
+  onFlash: (message: string) => void,
 ): Promise<void> {
-  if (!doc.content_b64.trim()) {
-    onFlash?.(tr('Document has no content'))
-    return
-  }
-  if (!isDesktopApp()) {
-    downloadFile(doc.name || 'document', new Blob([fromBase64(doc.content_b64)]))
-    return
-  }
   try {
-    const opened = await openVaultDocument({
-      filename: doc.name,
-      contentB64: doc.content_b64,
-      docId: doc.id,
-    })
-    if (!opened) onFlash?.(tr('This file can run programs: open it from its folder if you trust it'))
+    const content = await readFile(doc.file_id)
+    if (!isDesktopApp()) return downloadFile(doc.name, new Blob([content]))
+    const opened = await openVaultDocument(doc.id, doc.name, content)
+    if (!opened) onFlash(tr('This file can run programs: open it from its folder if you trust it'))
   } catch (err) {
-    const detail = errorDetail(err)
-    onFlash?.(detail || tr('Could not open document'))
+    onFlash(errorDetail(err))
   }
 }

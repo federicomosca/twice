@@ -11,7 +11,7 @@ import { tr } from '../lib/i18n/tr'
 import { STEPS, prepareOldVault } from '../oldVersions/vaultSteps'
 
 /** Saved in each vault as `PRAGMA user_version`. */
-const VAULT_VERSION = 3
+const VAULT_VERSION = 4
 
 /** Create the tables, in a new vault. */
 export function createTables(database: Database): void {
@@ -46,6 +46,8 @@ export function upgradeVault(sql: SqlJsStatic, database: Database): boolean {
       database.run('ROLLBACK')
       throw err
     }
+    // The room of what was changed or taken away.
+    database.run('VACUUM')
   }
   database.run('PRAGMA foreign_keys = ON')
   return upgrade

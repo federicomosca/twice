@@ -5,9 +5,10 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use base64::prelude::{Engine, BASE64_STANDARD};
+use tauri::ipc::Request;
 use tauri::AppHandle;
 
+use crate::attachments::{bytes_and_header, text_header};
 use crate::files::{app_data_dir, safe_filename, safe_id, user_path};
 
 const OPENED_FOLDER: &str = "opened-docs";
@@ -117,18 +118,12 @@ pub fn open_url(url: &str) -> Result<(), String> {
 /// program. A file that would run is shown in its folder instead: returns
 /// whether it was opened.
 #[tauri::command]
-pub fn open_vault_document(
-    app: AppHandle,
-    filename: &str,
-    content_b64: &str,
-    doc_id: &str,
-) -> Result<bool, String> {
-    let bytes = BASE64_STANDARD
-        .decode(content_b64)
-        .map_err(|e| format!("damaged document: {e}"))?;
-    let dir = app_data_dir(&app)?.join(OPENED_FOLDER).join(safe_id(doc_id, "doc"));
+pub fn open_vault_document(app: AppHandle, request: Request<'_>) -> Result<bool, String> {
+    let (bytes, filename) = bytes_and_header(&request, "filename")?;
+    let doc_id = text_header(&request, "doc-id")?;
+    let dir = app_data_dir(&app)?.join(OPENED_FOLDER).join(safe_id(&doc_id, "doc"));
     fs::create_dir_all(&dir).map_err(|e| format!("create documents folder: {e}"))?;
-    let name = safe_filename(filename, "document");
+    let name = safe_filename(&filename, "document");
     let path = dir.join(&name);
     fs::write(&path, bytes).map_err(|e| format!("write document: {e}"))?;
     if is_runnable(&name) {

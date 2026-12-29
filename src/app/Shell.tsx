@@ -113,7 +113,7 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
   /** For what is outside the page: a page opened there was not opened from the current one. */
   const outside: AppContextValue = { ...app, open: openAlone }
 
-  useBackgroundWork(tick, refresh)
+  useBackgroundWork(tick, refresh, flash)
   useShortcuts(outside, { stepBack, stepForward, toggleSwitcher: () => setSwitcherOpen((shown) => !shown) })
 
   // Icons only when the window is narrow or the user collapsed the sidebar. In a

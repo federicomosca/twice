@@ -30,7 +30,7 @@ export function VaultEncryptSection() {
   const lookForOldBackups = async (withPassword: boolean) => {
     if (!isDesktopApp()) return
     try {
-      const count = (await activeVaultBackups(withPassword)).length
+      const count = (await activeVaultBackups({ encrypted: withPassword })).length
       if (count > 0) setStale({ count, encrypted: withPassword })
     } catch (err) {
       setMessage(tr('Could not check the old backups: {0}', String(err)))
@@ -44,7 +44,7 @@ export function VaultEncryptSection() {
     try {
       const path = await runBackupNow()
       if (!path) throw new Error(tr('a backup is already running'))
-      const removed = await activeVaultBackups(withPassword, { keepPath: path, remove: true })
+      const removed = await activeVaultBackups({ encrypted: withPassword, keepPath: path, remove: true })
       setMessage(tr('New backup saved, {0} old one(s) deleted.', removed.length))
     } catch (err) {
       setMessage(tr('Old backups not deleted: {0}', errorDetail(err)))

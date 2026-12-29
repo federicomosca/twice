@@ -21,7 +21,7 @@ beforeEach(async () => {
   await client.openDatabase(meta.id)
 })
 
-const file = { name: 'a.pdf', content_b64: 'aGk=', size_bytes: 2 }
+const file = { name: 'a.pdf', file_id: 'f1', size_bytes: 2 }
 
 function noteWithDocument(title = 'Server') {
   const note = q.createNote(title, 'How to reach it')

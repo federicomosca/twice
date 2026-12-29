@@ -1,24 +1,32 @@
 //! Exports in Downloads and dated backups.
 
-use std::fs;
+use std::fs::{self, File};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use tauri::{AppHandle, Manager};
 
-use crate::files::{app_data_dir, chosen_folder, replace_file, safe_filename, text, user_path};
-use crate::vault;
+use crate::files::{
+    app_data_dir, chosen_folder, create_folder_at, replace_file, replace_file_with, safe_filename,
+    text, user_path,
+};
+use crate::{attachments, vault};
 
 const UNNAMED: &str = "twice-export.b64";
 
-/// Write an export in Downloads, or in the app's folder when there is none.
-/// Returns its path.
-fn save_export(app: &AppHandle, filename: &str, content: &[u8]) -> Result<String, String> {
+/// Where an export goes: in Downloads, or in the app's folder when there is none.
+fn export_path(app: &AppHandle, filename: &str) -> Result<PathBuf, String> {
     let dir = match app.path().download_dir() {
         Ok(dir) => dir,
         Err(_) => app_data_dir(app)?.join("exports"),
     };
-    fs::create_dir_all(&dir).map_err(|e| format!("create export folder: {e}"))?;
-    let path = dir.join(safe_filename(filename, UNNAMED));
+    create_folder_at(Some(&dir))?;
+    Ok(dir.join(safe_filename(filename, UNNAMED)))
+}
+
+/// Write an export and return its path.
+fn save_export(app: &AppHandle, filename: &str, content: &[u8]) -> Result<String, String> {
+    let path = export_path(app, filename)?;
     replace_file(&path, content).map_err(|e| format!("write export: {e}"))?;
     Ok(text(&path))
 }
@@ -34,8 +42,37 @@ pub fn save_export_bytes(app: AppHandle, filename: &str, content: Vec<u8>) -> Re
     save_export(&app, filename, &content)
 }
 
+/// Write a vault and its attachments as one file, a tar: `content` first, as the
+/// file of the vault, then each attachment as it is. Returns its path.
+#[tauri::command(async)]
+pub fn save_vault_export(
+    app: AppHandle,
+    vault_id: &str,
+    filename: &str,
+    content: &str,
+) -> Result<String, String> {
+    let path = export_path(&app, filename)?;
+    let files = attachments::files_of(&app, vault_id)?;
+    replace_file_with(&path, |file| write_vault_export(file, content, &files))
+        .map_err(|e| format!("write export: {e}"))?;
+    Ok(text(&path))
+}
+
+fn write_vault_export(file: &mut File, content: &str, files: &[PathBuf]) -> io::Result<()> {
+    let mut tar = tar::Builder::new(file);
+    let mut header = tar::Header::new_ustar();
+    header.set_size(content.len() as u64);
+    header.set_mode(0o644);
+    tar.append_data(&mut header, "vault", content.as_bytes())?;
+    for path in files {
+        let name = Path::new(attachments::FOLDER).join(path.file_name().unwrap_or_default());
+        tar.append_path_with_name(path, name)?;
+    }
+    tar.finish()
+}
+
 /// Where the backups of a vault go when no folder was chosen.
-fn own_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
+pub fn own_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join("backups").join(vault::folder_name(vault_id)))
 }
 
@@ -69,9 +106,9 @@ fn backups_in(dir: &Path, prefix: &str) -> Vec<(PathBuf, bool)> {
         .collect()
 }
 
-/// Write a backup and keep only the newest `keep` of that vault. Without a
-/// `folder` it goes in the app's own. Returns its path.
-#[tauri::command]
+/// Write a backup, with the attachments beside it, and keep only the newest `keep`
+/// of that vault. Without a `folder` it goes in the app's own. Returns its path.
+#[tauri::command(async)]
 pub fn save_backup_file(
     app: AppHandle,
     vault_id: &str,
@@ -83,11 +120,13 @@ pub fn save_backup_file(
 ) -> Result<String, String> {
     let dir = if folder.trim().is_empty() {
         let dir = own_folder(&app, vault_id)?;
-        fs::create_dir_all(&dir).map_err(|e| format!("create backup folder: {e}"))?;
+        create_folder_at(Some(&dir))?;
         dir
     } else {
         chosen_folder(folder)?
     };
+    // First: a backup never names a file that is not beside it.
+    attachments::copy_beside(&attachments::files_of(&app, vault_id)?, &dir)?;
     let path = dir.join(safe_filename(filename, UNNAMED));
     replace_file(&path, content.as_bytes()).map_err(|e| format!("write backup: {e}"))?;
 
@@ -135,6 +174,30 @@ pub fn vault_backups(
 mod tests {
     use super::*;
     use crate::files::testing::empty_folder;
+
+    #[test]
+    fn an_export_has_the_vault_then_its_attachments() {
+        let dir = empty_folder("export");
+        let attachment = dir.join("3f2a");
+        fs::write(&attachment, [0, 159, 146, 150]).unwrap();
+        let path = dir.join("v.twice");
+        replace_file_with(&path, |file| write_vault_export(file, "vault text", &[attachment])).unwrap();
+        let mut tar = tar::Archive::new(File::open(&path).unwrap());
+        let found: Vec<(String, Vec<u8>)> = tar
+            .entries()
+            .unwrap()
+            .map(|entry| {
+                let mut entry = entry.unwrap();
+                let mut content = Vec::new();
+                io::Read::read_to_end(&mut entry, &mut content).unwrap();
+                let name = String::from_utf8(entry.path_bytes().into_owned()).unwrap();
+                (name, content)
+            })
+            .collect();
+        assert_eq!(found[0], ("vault".into(), b"vault text".to_vec()));
+        assert_eq!(found[1], ("twice-attachments/3f2a".into(), vec![0, 159, 146, 150]));
+        assert_eq!(found.len(), 2);
+    }
 
     #[test]
     fn backups_are_matched_by_vault_and_encryption() {

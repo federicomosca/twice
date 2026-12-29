@@ -1,4 +1,5 @@
-//! The live backup: one file in a chosen folder, that follows the vault.
+//! The live backup: one file in a chosen folder, that follows the vault. The
+//! attachments are in a folder beside it.
 
 use std::collections::HashMap;
 use std::fs;
@@ -8,7 +9,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
 use crate::files::{chosen_folder, replace_file, safe_filename, text};
-use crate::{lock, log, vault};
+use crate::{attachments, lock, log, vault};
 
 /// Where the live backup of a vault goes.
 #[derive(Clone)]
@@ -24,12 +25,6 @@ pub struct LiveCopyState {
     pending: Mutex<HashMap<String, Target>>,
     /// Held during a copy, so that quitting waits for it.
     copying: Mutex<()>,
-}
-
-#[derive(serde::Serialize)]
-pub struct LiveCopy {
-    path: String,
-    bytes: usize,
 }
 
 /// Write `data` as the live backup in `target`, replacing the previous one.
@@ -63,11 +58,13 @@ fn write(data: &str, target: &Target) -> Result<PathBuf, String> {
 }
 
 /// Copy the vault file as it is on disk, so an encrypted vault stays encrypted.
-/// The caller holds `copying`.
-fn copy_vault(app: &AppHandle, vault_id: &str, target: &Target) -> Result<LiveCopy, String> {
+/// The caller holds `copying`. Returns the path of the copy.
+fn copy_vault(app: &AppHandle, vault_id: &str, target: &Target) -> Result<String, String> {
     let data = vault::read_for_copy(app, vault_id)?;
-    let path = write(&data, target)?;
-    Ok(LiveCopy { path: text(&path), bytes: data.len() })
+    // First: the copy never names a file that is not beside it.
+    let files = attachments::files_of(app, vault_id)?;
+    attachments::copy_beside(&files, &chosen_folder(&target.folder)?)?;
+    write(&data, target).map(|path| text(&path))
 }
 
 /// Refresh the live backup now. Off the main thread: the folder can be slow.
@@ -77,7 +74,7 @@ pub fn save_live_copy(
     vault_id: String,
     folder: String,
     stem: String,
-) -> Result<LiveCopy, String> {
+) -> Result<String, String> {
     let live = app.state::<LiveCopyState>();
     let _copying = lock(&live.copying);
     // Taken before reading: a change saved from now on queues a new copy.

@@ -1,8 +1,10 @@
 /**
- * Files imported into the vault. They sit in five tables, by where they are: on
- * a project, on a Topic or an Item, on a note, on a page of Books, or loose
- * (imported from the Documents page and not linked yet).
+ * Documents imported into the vault. They sit in five tables, by where they are:
+ * on a project, on a Topic or an Item, on a note, on a page of Books, or loose
+ * (imported from the Documents page and not linked yet). What is inside them is
+ * apart, in `files` (see `src/vault/attachments.ts`).
  */
+import { isDesktopApp } from '../lib/desktop'
 import { tr } from '../lib/i18n/tr'
 import { allRows, deleteRow, insertRow, isOwner, nowIso, oneRow } from './rows'
 import { sectionOn, showSection } from './sections'
@@ -14,8 +16,8 @@ import type {
   VaultDocument,
 } from './types'
 
-/** Files stay small so the vault stays quick to save. */
-export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+/** In a browser they stay in the vault, which has little room. */
+export const MAX_DOCUMENT_MB = isDesktopApp() ? 50 : 5
 
 type Source = DocumentPlace['kind']
 
@@ -27,6 +29,8 @@ const TABLE: Record<Source, string> = {
   'book-page': 'book_page_documents',
   loose: 'loose_documents',
 }
+
+export const DOCUMENT_TABLES = [...new Set(Object.values(TABLE))]
 
 /** The columns that say where a document is, and their values. */
 function placeColumns(place: DocumentPlace): Record<string, string> {
@@ -60,15 +64,10 @@ export function getDocument(source: Source, id: string): VaultDocument | null {
 }
 
 export function addDocument(place: DocumentPlace, file: NewDocument): VaultDocument {
-  if (file.size_bytes > MAX_DOCUMENT_BYTES) {
-    throw new Error(
-      tr('File too large (max {0} MB)', Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024))),
-    )
-  }
   const document = {
     name: file.name.trim() || 'document',
     mime: file.mime?.trim() || 'application/octet-stream',
-    content_b64: file.content_b64,
+    file_id: file.file_id,
     size_bytes: file.size_bytes,
     created_at: nowIso(),
   }
@@ -80,9 +79,9 @@ export function deleteDocument(source: Source, id: string): void {
   deleteRow(TABLE[source], id)
 }
 
-/** Every imported document of the vault, newest first. Contents are not loaded. */
+/** Every imported document of the vault, newest first. */
 export function listDocumentArchive(): ArchivedDocument[] {
-  const file = 'd.name, d.size_bytes, d.created_at'
+  const file = 'd.name, d.file_id, d.size_bytes, d.created_at'
   const ofProject = 'p.id AS project_id, p.name AS project_name, p.archived'
   const ofNone = 'NULL, NULL, 0'
   return allRows<ArchivedDocument>(
@@ -138,7 +137,7 @@ export function listDocumentTargets(): DocumentTarget[] {
  */
 export function moveDocument(source: Source, id: string, target: Pick<DocumentTarget, 'kind' | 'id'>): void {
   const document = getDocument(source, id)
-  if (!document) throw new Error(tr('Document has no content'))
+  if (!document) throw new Error(tr('That document is not there any more'))
   addDocument(target, document)
   if (isOwner(target) && !sectionOn(target, 'documents')) showSection(target, 'documents', true)
   deleteDocument(source, id)

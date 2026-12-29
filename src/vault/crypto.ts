@@ -5,6 +5,8 @@
 import { fromBase64, toBase64 } from '../lib/base64'
 import { tr } from '../lib/i18n/tr'
 
+export type Bytes = Uint8Array<ArrayBuffer>
+
 // In every encrypted vault already saved: never change them.
 const VAULT_ENC_MAGIC = 'MTCOENC1'
 const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
@@ -214,6 +216,37 @@ async function deriveKey(password: string, salt: BufferSource, iterations: numbe
     ['encrypt', 'decrypt'],
   )
 }
+
+/* ---------- The files of the documents (see `attachments.ts`) ---------- */
+
+const IV_BYTES = 12
+
+export const newFileKey = () => toBase64(crypto.getRandomValues(new Uint8Array(32)))
+
+const fileKey = (key: string) =>
+  crypto.subtle.importKey('raw', fromBase64(key), 'AES-GCM', false, ['encrypt', 'decrypt'])
+
+/** The `iv`, then what is encrypted. */
+export async function encryptFile(plain: Bytes, key: string): Promise<Bytes> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await fileKey(key), plain)
+  const file = new Uint8Array(IV_BYTES + encrypted.byteLength)
+  file.set(iv)
+  file.set(new Uint8Array(encrypted), IV_BYTES)
+  return file
+}
+
+/** Throws when even one byte is not as it was. */
+export async function decryptFile(file: Bytes, key: string): Promise<Bytes> {
+  const iv = file.subarray(0, IV_BYTES)
+  const encrypted = file.subarray(IV_BYTES)
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await fileKey(key), encrypted))
+}
+
+export const sha256Of = async (bytes: Bytes): Promise<string> =>
+  toBase64(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
+
+/* ---------- Texts ---------- */
 
 /** The result is base64, with a new `iv` each time. */
 async function encrypt(key: CryptoKey, plain: string): Promise<{ iv: string; ct: string }> {

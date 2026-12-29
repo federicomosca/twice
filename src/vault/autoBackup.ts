@@ -1,19 +1,16 @@
 import { autoBackupPref, isBackupDue } from '../lib/autoBackupPref'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
-import { formatLocalStamp } from '../lib/formatDate'
+import { fileStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { saveBackupFile, vaultBackups } from './desktopStore'
 import { getActiveVaultId, vaultStorageKey } from './registry'
-import { exportVaultFileContent } from './saveVault'
+import { BEFORE_UPDATE, vaultFileContent, vaultFileExtension } from './saveVault'
 
 let running = false
 
-/** `…-2026-12-21.b64` → `…-2026-12-21-143207.b64` (sortable, one per second). */
-function stampedName(filename: string): string {
-  const time = formatLocalStamp().slice(11).replaceAll(':', '')
-  return filename.replace(/(\.twiceenc\.json|\.b64)$/, `-${time}$1`)
-}
+/** The names of the dated backups start with it; the date follows. */
+const datedPrefix = (vaultId: string) => `${vaultStorageKey(vaultId)}-`
 
 /**
  * Back up the active vault now. An encrypted vault is saved encrypted; if its
@@ -27,13 +24,14 @@ export async function runBackupNow(): Promise<string | null> {
   const vaultId = getActiveVaultId()
   try {
     const pref = autoBackupPref.load(vaultId)
-    const { filename, content } = await exportVaultFileContent()
+    const content = await vaultFileContent()
+    const prefix = datedPrefix(vaultId)
     const path = await saveBackupFile({
       vaultId,
-      filename: stampedName(filename),
+      filename: `${prefix}${fileStamp()}${vaultFileExtension(content)}`,
       content,
       folder: pref.folder,
-      prefix: `${vaultStorageKey(vaultId)}-`,
+      prefix,
       keep: pref.keep,
     })
     autoBackupPref.save(
@@ -50,19 +48,37 @@ export async function runBackupNow(): Promise<string | null> {
   }
 }
 
-/** Dated backups of the active vault, encrypted or readable. */
-export function activeVaultBackups(
-  encrypted: boolean,
-  options: { keepPath?: string; remove?: boolean } = {},
-): Promise<string[]> {
+type Wanted = { encrypted: boolean; keepPath?: string; remove?: boolean }
+
+/** In the app's own folder and in the chosen one. Returns their paths. */
+function find(prefix: string, wanted: Wanted): Promise<string[]> {
   const vaultId = getActiveVaultId()
-  return vaultBackups({
-    vaultId,
-    folder: autoBackupPref.load(vaultId).folder,
-    prefix: `${vaultStorageKey(vaultId)}-`,
-    encrypted,
-    ...options,
-  })
+  return vaultBackups({ vaultId, folder: autoBackupPref.load(vaultId).folder, prefix, ...wanted })
+}
+
+const datedBackups = (wanted: Wanted) => find(datedPrefix(getActiveVaultId()), wanted)
+
+/** The copies of the active vault from before an update; with `remove`, deletes them. */
+export const copiesBeforeUpdate = async (options: { remove?: boolean } = {}): Promise<string[]> => [
+  ...(await find(BEFORE_UPDATE, { encrypted: true, ...options })),
+  ...(await find(BEFORE_UPDATE, { encrypted: false, ...options })),
+]
+
+/** Every backup of the active vault, encrypted or readable; with `remove`, deletes them. */
+export const activeVaultBackups = async (wanted: Wanted): Promise<string[]> => [
+  ...(await datedBackups(wanted)),
+  ...(await find(BEFORE_UPDATE, wanted)),
+]
+
+/**
+ * The day of the oldest dated backup, or null. The copies from before an update
+ * do not count: they have inside all that they need.
+ */
+export async function oldestBackupDay(): Promise<string | null> {
+  if (!isDesktopApp()) return null
+  const paths = await Promise.all([true, false].map((encrypted) => datedBackups({ encrypted })))
+  const days = paths.flat().map((path) => /-(\d{4}-\d\d-\d\d)[^\\/]*$/.exec(path)?.[1] ?? '')
+  return days.sort()[0] ?? null
 }
 
 /** Run a backup if the schedule says it is due. Never throws. */

@@ -28,7 +28,7 @@ function tree(name: string) {
   return { project, topic, item }
 }
 
-const file = { name: 'a.pdf', content_b64: 'aGk=', size_bytes: 2 }
+const file = { name: 'a.pdf', file_id: 'f1', size_bytes: 2 }
 
 test('a project change leaves the Topics and Items already there alone', () => {
   const { project, topic, item } = tree('P')

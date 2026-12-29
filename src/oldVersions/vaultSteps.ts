@@ -4,7 +4,9 @@
  */
 import type { Database, SqlValue } from 'sql.js'
 import { formatLocalStamp, parseStoredDate } from '../lib/formatDate'
+import { fromBase64 } from '../lib/base64'
 import { parseVaultEntityConfig } from '../lib/vaultEntityConfig'
+import { newFileKey } from '../vault/crypto'
 import { renameOldNames } from './names'
 
 type Step = (database: Database) => void
@@ -20,6 +22,7 @@ export const STEPS: Record<number, Step> = {
   1: repairOfficeArrivals,
   2: convertFirstVersions,
   3: orderBookPages,
+  4: moveContentsToFiles,
 }
 
 const values = (database: Database, sql: string): SqlValue[][] => database.exec(sql)[0]?.values ?? []
@@ -190,4 +193,42 @@ function orderBookPages(database: Database): void {
          AND (p.created_at, p.rowid) < (book_pages.created_at, book_pages.rowid)
      ) WHERE book_id IS NOT NULL`,
   )
+}
+
+/* ---------- Version 4 ---------- */
+
+/** What is inside a document was in its row, as base64. */
+function moveContentsToFiles(database: Database): void {
+  for (const table of [
+    'project_documents',
+    'note_documents',
+    'book_page_documents',
+    'entity_documents',
+    'loose_documents',
+  ]) {
+    const old = `SELECT 1 FROM pragma_table_info('${table}') WHERE name = 'content_b64'`
+    // The first versions did not have them all.
+    if (!values(database, old).length) continue
+    for (const [document] of values(database, `SELECT id FROM ${table}`)) {
+      const content = database.exec(`SELECT content_b64 FROM ${table} WHERE id = ?`, [document])[0].values[0][0]
+      const file = crypto.randomUUID()
+      database.run('INSERT INTO files (id, key, content) VALUES (?, ?, ?)', [
+        file,
+        newFileKey(),
+        decoded(String(content)),
+      ])
+      // Emptied at once: the next one goes in its room.
+      database.run(`UPDATE ${table} SET file_id = ?, content_b64 = '' WHERE id = ?`, [file, document])
+    }
+    database.run(`ALTER TABLE ${table} DROP COLUMN content_b64`)
+  }
+}
+
+/** One damaged document must not keep the whole vault closed: it stays as it is. */
+function decoded(content: string): Uint8Array {
+  try {
+    return fromBase64(content)
+  } catch {
+    return new TextEncoder().encode(content)
+  }
 }
