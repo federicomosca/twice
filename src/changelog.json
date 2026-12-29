@@ -1,5 +1,88 @@
 [
   {
+    "version": "3.4.0",
+    "date": "2026-12-29",
+    "en": "Home shows what to do now, the sidebar has names, and the app is much faster.",
+    "it": "La Home mostra che cosa fare ora, la barra laterale ha i nomi e l’app è molto più veloce.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Home shows what to do now: the Item to go on from, the hours of today, what is late or due in the next seven days, and the HOT projects.",
+        "it": "La Home mostra che cosa fare ora: l’Item da cui riprendere, le ore di oggi, ciò che è in ritardo o scade nei prossimi sette giorni e i progetti HOT."
+      },
+      {
+        "kind": "feature",
+        "en": "Sidebar: every page has its name under the icon.",
+        "it": "Barra laterale: ogni pagina ha il suo nome sotto l’icona."
+      },
+      {
+        "kind": "improvement",
+        "en": "Red is for what is urgent: “To do” is now neutral, and the circle of an open Item turns red when it is late.",
+        "it": "Il rosso è per ciò che è urgente: “Da fare” ora è neutro, e il cerchio di un Item aperto diventa rosso quando è in ritardo."
+      },
+      {
+        "kind": "improvement",
+        "en": "Home, Calendar and Pipeline show the status of each Item with its colour, like the other lists.",
+        "it": "Home, Calendario e Ciclo di vita mostrano lo stato di ogni Item con il suo colore, come gli altri elenchi."
+      },
+      {
+        "kind": "improvement",
+        "en": "Faster start and faster typing, above all in vaults with many Items.",
+        "it": "Avvio e scrittura più veloci, soprattutto nei vault con molti Item."
+      },
+      {
+        "kind": "improvement",
+        "en": "Vault settings: URLs, Local paths and Documents are for new projects only. Those you already have stay as they are.",
+        "it": "Impostazioni del vault: URL, Percorsi locali e Documenti valgono solo per i progetti nuovi. Quelli che hai già restano come sono."
+      },
+      {
+        "kind": "improvement",
+        "en": "Add to Knowledge: Enter is a new line in the text.",
+        "it": "Aggiungi al Manuale: Invio manda a capo il testo."
+      },
+      {
+        "kind": "improvement",
+        "en": "The passage from MTCO, the name of the app before Twice, is gone: update to 3.3.0 first if you still use it.",
+        "it": "Il passaggio da MTCO, il nome dell’app prima di Twice, non c’è più: se lo usi ancora, aggiorna prima alla 3.3.0."
+      },
+      {
+        "kind": "fix",
+        "en": "An encrypted vault is never saved unencrypted, not even if the data of the window is lost.",
+        "it": "Un vault cifrato non viene mai salvato in chiaro, nemmeno se si perdono i dati della finestra."
+      },
+      {
+        "kind": "fix",
+        "en": "Notes with an image alone on a line open and can be written in without errors.",
+        "it": "Le note con un’immagine da sola su una riga si aprono e si modificano senza errori."
+      },
+      {
+        "kind": "fix",
+        "en": "Progress: opening today’s again no longer brings back the notes and phases you removed.",
+        "it": "SAL: riaprire quello di oggi non fa più tornare le note e le fasi che avevi tolto."
+      },
+      {
+        "kind": "fix",
+        "en": "Calendar: the dates of Topics are hidden when the vault turns them off.",
+        "it": "Calendario: le date dei Topic sono nascoste quando il vault le spegne."
+      },
+      {
+        "kind": "fix",
+        "en": "Accounts: a name already in use is refused with a message.",
+        "it": "Account: un nome già usato viene rifiutato con un messaggio."
+      },
+      {
+        "kind": "fix",
+        "en": "Artifact tags: renaming one to a name that exists joins the two, instead of removing it from its Items.",
+        "it": "Tag degli artifact: rinominarne uno con un nome che esiste già li unisce, invece di toglierlo dai suoi Item."
+      },
+      {
+        "kind": "fix",
+        "en": "Texts that were still in English in the Italian app.",
+        "it": "Testi rimasti in inglese nell’app in italiano."
+      }
+    ]
+  },
+  {
     "version": "3.3.0",
     "date": "2026-12-29",
     "en": "Books with chapters and links, and tidier project pages.",
