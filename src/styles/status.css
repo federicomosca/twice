@@ -5,34 +5,36 @@
 
 .topic-status-todo,
 .item-icon.todo {
-  --status: var(--ink-soft);
-  --status-dot: var(--ink-soft);
+  --status: var(--priority);
+  --status-dot: var(--dot-todo);
 }
 
 .topic-status-in_progress,
 .item-icon.in_progress {
   --status: var(--in-progress);
-  --status-dot: var(--dot-in-progress);
+  --status-dot: var(--in-progress);
 }
 
 .topic-status-suspended,
 .item-icon.suspended {
   --status: var(--suspended);
-  --status-dot: var(--dot-suspended);
+  --status-dot: var(--suspended);
+}
+
+/* Done but still to release: white. */
+.topic-status-done_pending,
+.item-icon.done_pending {
+  --status: var(--ink);
+  --status-dot: var(--ink);
 }
 
 .topic-status-done,
 .topic-status-empty,
-.item-icon.done,
-.item-icon.done_pending {
+.item-icon.done {
   --status: var(--done);
-  --status-dot: var(--dot-done);
+  --status-dot: var(--done);
 }
 
-/* Red is for what is urgent. */
-.item-icon.late {
-  --status-dot: var(--dot-late);
-}
 
 .tree-btn.cluster,
 .moc-topic .moc-cluster {
@@ -47,10 +49,6 @@
 /* On Pickup the titles are as strong as the icons. */
 .pickup-topic-heading {
   color: var(--status-dot);
-}
-
-.pickup-topic-heading:is(.topic-status-done, .topic-status-empty) {
-  color: var(--dot-done-title);
 }
 
 /* The label style: all capitals, small and spaced. */
@@ -72,4 +70,18 @@
 .topic-dates .prop-row :is(.prop-key, .prop-val span) {
   font-variant-numeric: lining-nums tabular-nums;
   font-size: 0.62rem;
+}
+
+.item-mark {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.12rem;
+}
+
+.late-mark {
+  color: var(--dot-todo);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { Item, Tree } from '../db/types.ts'
 import { languagePref } from './appPrefs.ts'
 import { formatLocalDay } from './formatDate.ts'
-import { daysAfter, isLate, listDue, longDay, nearDay } from './today.ts'
+import { daysAfter, isLate, listDue, longDay, nearDay, timeLeft } from './today.ts'
 
 const storage = new Map<string, string>()
 Object.assign(globalThis, {
@@ -66,8 +66,16 @@ test('a day is written as near as it is, also across the year', () => {
   const near = (day: string) => nearDay(day, '2026-12-29')
   assert.deepEqual(
     ['2026-12-14', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-05', '2027-01-06'].map(near),
-    ['dec 14', 'Yesterday', 'Today', 'Tomorrow', 'Thu 31', 'Tue 5', 'jan 6'],
+    ['14 dec', 'Yesterday', 'Today', 'Tomorrow', 'Thu 31', 'Tue 5', '6 jan'],
   )
+})
+
+test('how far a due date is, also across the year and the change of hour', () => {
+  assert.deepEqual(
+    ['2026-12-26', '2026-12-28', '2026-12-29', '2026-12-30', '2027-01-02'].map((due) => timeLeft(due, '2026-12-29')),
+    ['3 days late', '1 day late', 'due today', 'due tomorrow', '4 days left'],
+  )
+  assert.equal(timeLeft('2027-03-30', '2027-03-27'), '3 days left')
 })
 
 test('the day of today is written in the language of the app', () => {

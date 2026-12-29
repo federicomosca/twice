@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import type { CalendarEntry } from '../../lib/calendarMonth'
-import { formatDate } from '../../lib/formatDate'
 import { IconTopic } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
+import { DueBar } from './DueBar'
 
 /** The Topics and Items below the grid, to open. */
 export function CalendarEntryList({ entries }: { entries: CalendarEntry[] }) {
@@ -34,10 +34,10 @@ export function CalendarEntryList({ entries }: { entries: CalendarEntry[] }) {
             <span className="timeline-bucket">
               <strong>{entry.title}</strong>
               <span className="muted small">
-                {entry.days.map((day) => formatDate(day)).join(' – ')} · {entry.accountName} ·{' '}
-                {entry.projectName}
+                {entry.accountName} · {entry.projectName}
               </span>
             </span>
+            <DueBar entry={entry} />
           </button>
         </li>
       ))}

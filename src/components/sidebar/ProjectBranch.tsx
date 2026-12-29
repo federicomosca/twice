@@ -5,7 +5,7 @@ import type { Item, TreeProject } from '../../db/types'
 import { acceptInProject, dragItemInProject, draggedItemId } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
 import { quickItemsId } from '../../lib/tree'
-import { isTopicComplete, topicStatusRowClass } from '../../lib/itemStatus'
+import { itemVisualStatus, topicItemsToGo, topicStatusRowClass } from '../../lib/itemStatus'
 import { Chevron } from '../common/Chevron'
 import { IconPlus, IconProject, IconQuickItems, IconTopic } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
@@ -26,12 +26,14 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null)
 
   const onScreen = (record: { id: string }) => 'id' in page && page.id === record.id
-  // Finished work leaves the sidebar (it is still in the page of the project,
-  // in Pickup, in the search…), but not while it is on screen.
+  // Only what still has something to do or to release is in the sidebar, and what is
+  // on screen. The page of the project has all the Topics.
   const topics = project.topics.filter(
-    (topic) => !isTopicComplete(topic.items) || onScreen(topic) || topic.items.some(onScreen),
+    (topic) => topicItemsToGo(topic.items) > 0 || onScreen(topic) || topic.items.some(onScreen),
   )
-  const quickItems = project.looseItems.filter((item) => item.status !== 'done' || onScreen(item))
+  const quickItems = project.looseItems.filter(
+    (item) => itemVisualStatus(item) !== 'done' || onScreen(item),
+  )
 
   /** `topicId` null: among the Quick Items. */
   const dropZone = (row: string, topicId: string | null, className: string) => ({

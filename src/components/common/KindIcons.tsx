@@ -119,25 +119,11 @@ export function IconTopic({ className = 'kind-icon', ...props }: IconProps) {
   )
 }
 
-/**
- * An Item: a ring, filled once it is done. Its colours are in `status.css`.
- */
-export function IconItem({
-  status = 'todo',
-  ...props
-}: IconProps & { status?: string }) {
-  const filled = status === 'done'
-  const pending = status === 'done_pending'
+/** An Item: a ring. The colour of its status is in `status.css`. */
+export function IconItem(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle
-        cx="8"
-        cy="8"
-        r="4.55"
-        fill={pending ? '#ffffff' : filled ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        strokeWidth="1.35"
-      />
+      <circle cx="8" cy="8" r="4.55" fill="none" stroke="currentColor" strokeWidth="1.35" />
     </Svg>
   )
 }

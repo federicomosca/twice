@@ -17,7 +17,8 @@
   --accent-soft: #d0e6da;
   --shadow-card: 0 1px 2px rgba(20, 40, 30, 0.1), 0 8px 24px rgba(20, 40, 30, 0.07);
   --done: #8a8f8c;
-  --suspended: #b07a3a;
+  --suspended: #8d6f42;
+  --near: #a06600;
   --sidebar: #e9f0ec;
   --sidebar-text: #1b2420;
   --sidebar-muted: #4f5d56;
@@ -26,16 +27,12 @@
   --sidebar-guide: #aebcb3;
   --danger: #a94442;
   --priority: #c0392b;
-  --in-progress: #3d6ea8;
+  --in-progress: #2b6fd1;
   --prop-label: #6e6e6e;
   --topic-chrome: #c46a3a;
 
-  /* Icons of Items and Topics, by status */
-  --dot-late: #c81e12;
-  --dot-in-progress: #1459c7;
-  --dot-suspended: #a85f00;
-  --dot-done: #56625c;
-  --dot-done-title: #3f4a45;
+  /* The icons to do; their texts have --priority */
+  --dot-todo: #c81e12;
 
   /* Time: the timer, the slices of the chart */
   --recording: #c9443a;
@@ -97,7 +94,8 @@
   --accent-soft: #1f3329;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
   --done: #8a8a8a;
-  --suspended: #c49a5a;
+  --suspended: #a78a5e;
+  --near: #e0a03a;
   --sidebar: #181d1a;
   --sidebar-text: #dfe5e1;
   --sidebar-muted: #98a39d;
@@ -106,16 +104,12 @@
   --sidebar-guide: #3a433d;
   --danger: #d07070;
   --priority: #e26a5c;
-  --in-progress: #6a9bd1;
+  --in-progress: #7ab8ff;
   --prop-label: #9a9a9a;
   --topic-chrome: #d4895c;
   color-scheme: dark;
 
-  --dot-late: #ff6252;
-  --dot-in-progress: #5aa9ff;
-  --dot-suspended: #ffb53d;
-  --dot-done: #aab4ae;
-  --dot-done-title: #c3ccc7;
+  --dot-todo: #ff6252;
 
   --slice-1: #5fc196;
   --slice-2: #5aa9ff;

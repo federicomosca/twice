@@ -147,7 +147,7 @@
 
 .home-day.today {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--near);
 }
 
 .home-day.late {

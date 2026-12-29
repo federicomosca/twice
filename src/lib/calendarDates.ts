@@ -38,12 +38,6 @@ export function formatCalendarDateTime(value: Stored): string {
   return date ? formatLocalDateTime(date) : ''
 }
 
-/** The day it starts and the day it is due, or the only one. */
-export function calendarDaysOf(start: Stored, due: Stored): string[] {
-  const days = [start, due].map((day) => normalizeCalendarDay(day)).filter((day) => day !== null)
-  return [...new Set(days)]
-}
-
 /** When an Item is due: not later than its Topic. */
 export function clampDueToParent(due: Stored, topicDue: Stored): string | null {
   const wanted = normalizeCalendarDateTime(due)
