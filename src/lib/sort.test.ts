@@ -70,6 +70,6 @@ test('the Topics of a project go by status, what is closed or empty last', () =>
     topic('to do, urgent', [item('x', 'todo')], 1),
   ])
   assert.deepEqual(sorted.map((t) => t.title), [
-    'to do, urgent', 'to do', 'going', 'to release', 'suspended', 'closed', 'empty',
+    'going', 'to do, urgent', 'to do', 'suspended', 'to release', 'closed', 'empty',
   ])
 })
