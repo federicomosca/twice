@@ -3,14 +3,13 @@ import { getAccount } from '../db/accounts'
 import { getItem } from '../db/items'
 import { getProject } from '../db/projects'
 import { getTema } from '../db/topics'
+import { pref } from './pref'
 
 /**
  * “Open at start: Last page” — the last page visited, remembered per vault.
  * App Settings, Vault settings, Properties and similar screens are never
  * remembered: the app reopens on the page you were last *working* on.
  */
-const key = (workspaceId: string) => `twice.lastPage.v1.${workspaceId}`
-
 const PLAIN = new Set<NavSelection['kind']>([
   'home',
   'schematic',
@@ -48,37 +47,36 @@ function lastPageOf(sel: NavSelection): NavSelection | null {
   }
 }
 
-export function saveLastPage(workspaceId: string, sel: NavSelection): void {
+const pagePref = (vaultId: string) =>
+  pref<NavSelection | null>(
+    `twice.lastPage.v1.${vaultId}`,
+    (stored) => (stored ? lastPageOf(JSON.parse(stored) as NavSelection) : null),
+    JSON.stringify,
+  )
+
+export function saveLastPage(vaultId: string, sel: NavSelection): void {
   const page = lastPageOf(sel)
-  if (!page) return
-  try {
-    localStorage.setItem(key(workspaceId), JSON.stringify(page))
-  } catch {
-    /* ignore */
+  if (page) pagePref(vaultId).save(page)
+}
+
+function exists(page: NavSelection): boolean {
+  switch (page.kind) {
+    case 'manual':
+    case 'project':
+      return getProject(page.id) !== null
+    case 'tema':
+      return getTema(page.id) !== null
+    case 'item':
+      return getItem(page.id) !== null
+    case 'account':
+      return getAccount(page.id) !== null
+    default:
+      return true
   }
 }
 
 /** The remembered page, or null when none / it no longer exists. */
-export function loadLastPage(workspaceId: string): NavSelection | null {
-  try {
-    const raw = localStorage.getItem(key(workspaceId))
-    if (!raw) return null
-    const sel = JSON.parse(raw) as NavSelection
-    const page = lastPageOf(sel)
-    if (!page) return null
-    if ('id' in page) {
-      const exists =
-        page.kind === 'project'
-          ? getProject(page.id)
-          : page.kind === 'tema'
-            ? getTema(page.id)
-            : page.kind === 'item'
-              ? getItem(page.id)
-              : getAccount(page.id)
-      if (!exists) return null
-    }
-    return page
-  } catch {
-    return null
-  }
+export function loadLastPage(vaultId: string): NavSelection | null {
+  const page = pagePref(vaultId).load()
+  return page && exists(page) ? page : null
 }

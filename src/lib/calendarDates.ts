@@ -1,5 +1,5 @@
 import {
-  formatLocalDate,
+  formatLocalDateTime,
   formatLocalDay,
   formatLocalStamp,
   parseStoredDate,
@@ -57,15 +57,12 @@ export function combineDue(
   return `${d}T${hm}:00`
 }
 
-function parseLocalCalendarDateTime(
+export function parseLocalCalendarDateTime(
   value: string | null | undefined,
 ): Date | null {
   const n = normalizeCalendarDateTime(value)
   if (!n) return null
-  const [datePart, timePart] = n.split('T')
-  const [y, m, d] = datePart.split('-').map(Number)
-  const [hh, min, sec] = timePart.split(':').map(Number)
-  const date = new Date(y, (m ?? 1) - 1, d ?? 1, hh ?? 0, min ?? 0, sec ?? 0, 0)
+  const date = new Date(n)
   return Number.isNaN(date.getTime()) ? null : date
 }
 
@@ -74,10 +71,7 @@ export function formatCalendarDateTime(
   value: string | null | undefined,
 ): string {
   const d = parseLocalCalendarDateTime(value)
-  if (!d) return ''
-  const hh = String(d.getHours()).padStart(2, '0')
-  const min = String(d.getMinutes()).padStart(2, '0')
-  return `${formatLocalDate(d)} ${hh}:${min}`
+  return d ? formatLocalDateTime(d) : ''
 }
 
 /**

@@ -14,6 +14,7 @@ import { tr } from '../lib/i18n/tr'
 import { DuplicateLink } from './DuplicateLink'
 import { linkHref } from './EntityLinksSection'
 import { IconPlus, IconTrash } from './KindIcons'
+import { errorDetail } from '../lib/errors'
 
 type Props = {
   project: Project
@@ -55,7 +56,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
   }
 
   const open = (r: ProjectResource) => {
-    const failed = (err: unknown) => onFlash(err instanceof Error ? err.message : String(err))
+    const failed = (err: unknown) => onFlash(errorDetail(err))
     if (r.kind === 'url') return void openExternalUrl(linkHref(r.value)).catch(failed)
     if (r.kind === 'path') return void revealInFolder(r.value.trim()).catch(failed)
     const doc = getDocument(r.owner, r.id)

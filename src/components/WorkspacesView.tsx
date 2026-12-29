@@ -1,10 +1,9 @@
 import { isActiveVaultEncrypted, isWorkspaceEncrypted } from '../db/client'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import type { WorkspaceMeta } from '../lib/workspaces'
-import type { WorkspaceMode } from '../lib/workspaceModePref'
-import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconRename, IconTrash } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import type { WorkspaceMode } from '../lib/appPrefs'
 
 type Props = {
   workspaces: WorkspaceMeta[]
@@ -34,7 +33,6 @@ export function WorkspacesView({
   onDelete,
   onOpenImportExport,
 }: Props) {
-  const { t } = useI18n()
   const multi = workspaceMode === 'multi'
   const active =
     workspaces.find((w) => w.id === activeId) ?? workspaces[0] ?? null
@@ -55,7 +53,7 @@ export function WorkspacesView({
             onClick={onCreate}
           >
             <IconPlus className="kind-icon" />
-            {t('workspaces.new')}
+            {tr('Vault')}
           </button>
         </div>
       ) : null}
@@ -74,17 +72,17 @@ export function WorkspacesView({
                   className="linkish"
                   onClick={onOpenImportExport}
                 >
-                  {t('nav.importExport')}
+                  {tr('Import / Export')}
                 </button>
                 ).
               </>
             ) : (
-              ` (${t('workspaces.settings')}).`
+              ` (${tr('Vault settings')}).`
             )}
           </>
         ) : (
           <>
-            {t('workspaces.singleHint')}{tr(' Export / Import moves this vault as a')}{' '}
+            {tr('Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.')}{tr(' Export / Import moves this vault as a')}{' '}
             <code>.b64</code>{tr(' dump')}{onOpenImportExport ? (
               <>
                 {' '}
@@ -94,31 +92,31 @@ export function WorkspacesView({
                   className="linkish"
                   onClick={onOpenImportExport}
                 >
-                  {t('nav.importExport')}
+                  {tr('Import / Export')}
                 </button>
                 ).
               </>
             ) : (
-              ` (${t('workspaces.settings')}).`
+              ` (${tr('Vault settings')}).`
             )}
           </>
         )}
       </p>
 
       <p className="workspaces-active muted small">
-        {t('workspaces.active')}:{' '}
-        <strong>{active?.name ?? t('nav.workspace')}</strong>
+        {tr('Active')}:{' '}
+        <strong>{active?.name ?? tr('Vault')}</strong>
       </p>
 
       <section
         className="workspaces-list-section"
         aria-labelledby="workspaces-list-title"
       >
-        <h2 id="workspaces-list-title">{t('workspaces.vaults')}</h2>
+        <h2 id="workspaces-list-title">{tr('Vaults')}</h2>
         <div
           className="workspaces-page-list"
           role="listbox"
-          aria-label={t('nav.workspaces')}
+          aria-label={tr('Vaults')}
         >
           {listed.map((w) => {
             const selected = w.id === activeId

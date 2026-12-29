@@ -8,11 +8,9 @@ import type {
   Tema,
 } from '../db/types'
 import {
-  formatTrackedDuration,
   sumTrackedMsForProject,
   sumTrackedMsForTema,
 } from '../db/timeAndActivity'
-import type { ItemListSortPref } from '../lib/itemListSortPref'
 import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import {
   countProjectSectionData,
@@ -47,6 +45,8 @@ import { ListPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
+import type { ItemListSortPref } from '../lib/appPrefs'
+import { formatTrackedDuration } from '../lib/duration'
 
 type Props = {
   project: Project

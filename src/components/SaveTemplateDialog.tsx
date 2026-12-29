@@ -69,9 +69,6 @@ export function SaveTemplateDialog({ defaultName, fields, pages, onSaved, onClos
         placeholder={tr('Template name')}
         aria-label={tr('Template name')}
         onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) save()
-        }}
       />
       <div className="template-choices">
         {choices(tr('Properties'), named.map((f) => ({ id: f.id, label: f.name })))}

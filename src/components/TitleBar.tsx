@@ -1,24 +1,10 @@
 import { useEffect, useState, type MouseEvent } from 'react'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp, tryDesktop } from '../lib/desktop'
 import { tr } from '../lib/i18n/tr'
-import { useI18n } from '../hooks/useI18n'
+import { languagePref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
 
-type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>
-
-function getInvoke(): Invoke | null {
-  const w = window as unknown as {
-    __TAURI_INTERNALS__?: { invoke: Invoke }
-  }
-  return w.__TAURI_INTERNALS__?.invoke ?? null
-}
-
-async function win<T = void>(cmd: string): Promise<T | undefined> {
-  try {
-    return await getInvoke()?.<T>(`plugin:window|${cmd}`)
-  } catch {
-    return undefined
-  }
-}
+const win = <T,>(command: string) => tryDesktop<T>(`plugin:window|${command}`)
 
 /**
  * Window chrome drawn in the app's own colors (the native frame is off on
@@ -68,7 +54,7 @@ function TitleBar() {
 
 /** Renders the bar only inside the desktop shell. */
 export function DesktopTitleBar() {
-  useI18n() // re-render when the language changes: this sits outside App.
+  usePref(languagePref) // re-render when the language changes: this sits outside App.
   if (!isDesktopApp()) return null
   return <TitleBar />
 }

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import {
   checkForAppUpdate,
   installAppUpdate,
   type UpdateCheckResult,
 } from '../lib/appUpdater'
-import { loadCheckOnStartup } from '../lib/updaterPrefs'
+import { checkOnStartupPref } from '../lib/appPrefs'
 
 export type AvailableUpdateInfo = {
   version: string
@@ -94,14 +94,8 @@ export function useUpdateAvailable(ready: boolean) {
 
   // Startup quiet check — only when the pref is on.
   useEffect(() => {
-    if (!ready || !isDesktopApp() || !loadCheckOnStartup()) return
-    let cancelled = false
-    void quietCheck().then(() => {
-      if (cancelled) return
-    })
-    return () => {
-      cancelled = true
-    }
+    if (!ready || !isDesktopApp() || !checkOnStartupPref.load()) return
+    void quietCheck()
   }, [ready, quietCheck])
 
   // Focus / visibility re-check (throttled), same pref gate.
@@ -109,7 +103,7 @@ export function useUpdateAvailable(ready: boolean) {
     if (!ready || !isDesktopApp()) return
     const onVis = () => {
       if (document.visibilityState !== 'visible') return
-      if (!loadCheckOnStartup()) return
+      if (!checkOnStartupPref.load()) return
       if (Date.now() - lastCheckRef.current < FOCUS_RECHECK_MS) return
       void quietCheck()
     }

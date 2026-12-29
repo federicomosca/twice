@@ -8,28 +8,24 @@ import {
 } from '../db/settingsBackup'
 import { runBackupNow } from '../db/autoBackup'
 import { applyLiveCopySettings, copyNow } from '../db/liveCopy'
-import {
-  isDesktopApp,
-  revealInFolder,
-  saveExportFile,
-} from '../db/desktopStore'
-import { downloadJsonFile } from '../db/exportJson'
+import { revealInFolder } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import {
   clampKeep,
-  loadAutoBackupPref,
-  saveAutoBackupPref,
-  type AutoBackupFrequency,
+  autoBackupPref,
+  type AutoBackup,
 } from '../lib/autoBackupPref'
-import { isInsideFolder, loadDashboardPref } from '../lib/dashboardPref'
+import { isInsideFolder, dashboardPref } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
-import { loadLiveCopyPref, saveLiveCopyPref } from '../lib/liveCopyPref'
-import { useI18n } from '../hooks/useI18n'
+import { liveCopyPref } from '../lib/liveCopyPref'
 import { useMissingFolder } from '../hooks/useMissingFolder'
 import { ConfirmDialog } from './ConfirmDialog'
 import { IconExport, IconImport } from './KindIcons'
 import { liveCopyTime, useLiveCopyStatus } from './LiveCopyIndicator'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
+import { saveFile } from '../lib/saveFile'
 
 type SettingsBackupProps = {
   busy?: boolean
@@ -44,7 +40,6 @@ export function VaultSettingsBackupSection({
   onSettingsRestored,
   onFlash,
 }: SettingsBackupProps) {
-  const desktop = isDesktopApp()
   const fileRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<SettingsBackup | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -54,15 +49,9 @@ export function VaultSettingsBackupSection({
     try {
       const filename = settingsBackupFilename()
       const content = buildSettingsBackup()
-      if (desktop) {
-        const path = await saveExportFile(filename, content)
-        onFlash(tr('Exported {0}', filename), path)
-      } else {
-        downloadJsonFile(filename, content)
-        onFlash(tr('Exported {0}', filename))
-      }
+      onFlash(tr('Exported {0}', filename), await saveFile(filename, content))
     } catch (err) {
-      setError(err instanceof Error ? err.message : tr('Export failed'))
+      setError(errorDetail(err))
     }
   }
 
@@ -72,7 +61,7 @@ export function VaultSettingsBackupSection({
     try {
       setPending(parseSettingsBackup(await file.text()))
     } catch (err) {
-      setError(err instanceof Error ? err.message : tr('Could not read the file'))
+      setError(errorDetail(err))
     }
   }
 
@@ -83,7 +72,7 @@ export function VaultSettingsBackupSection({
       onSettingsRestored()
       onFlash(tr('Settings restored'))
     } catch (err) {
-      setError(err instanceof Error ? err.message : tr('Restore failed'))
+      setError(errorDetail(err))
     }
     setPending(null)
   }
@@ -148,17 +137,17 @@ type AutoDraft = {
   enabled: boolean
   /** Live backup; it shares the folder with the automatic backup. */
   live: boolean
-  frequency: AutoBackupFrequency
+  frequency: AutoBackup['frequency']
   folder: string
   /** Kept as text while typing; clamped on save. */
   keep: string
 }
 
 function savedAutoDraft(): AutoDraft {
-  const pref = loadAutoBackupPref()
+  const pref = autoBackupPref.load()
   return {
     enabled: pref.enabled,
-    live: loadLiveCopyPref().enabled,
+    live: liveCopyPref.load().enabled,
     frequency: pref.frequency,
     folder: pref.folder,
     keep: String(pref.keep),
@@ -169,16 +158,16 @@ function savedAutoDraft(): AutoDraft {
 export function useAutoBackupDraft() {
   const [saved, setSaved] = useState<AutoDraft>(() => savedAutoDraft())
   const draft = useSectionDraft(saved)
-  const [info, setInfo] = useState(() => loadAutoBackupPref())
+  const [info, setInfo] = useState(() => autoBackupPref.load())
   const save = () =>
     draft.save((d) => {
-      const next = saveAutoBackupPref({
+      const next = autoBackupPref.save({
         enabled: d.enabled,
         frequency: d.frequency,
         folder: d.folder.trim(),
-        keep: clampKeep(d.keep),
+        keep: clampKeep(Number(d.keep)),
       })
-      saveLiveCopyPref({ enabled: d.live })
+      liveCopyPref.save({ enabled: d.live })
       void applyLiveCopySettings()
       setSaved(savedAutoDraft())
       setInfo(next)
@@ -224,7 +213,6 @@ export function AutoBackupSection({
   onFlash: (message: string, openPath?: string) => void
   controller: ReturnType<typeof useAutoBackupDraft>
 }) {
-  const { t } = useI18n()
   const desktop = isDesktopApp()
   const { draft, info, setInfo } = controller
   const live = useLiveCopyStatus()
@@ -238,9 +226,9 @@ export function AutoBackupSection({
       const path = await runBackupNow()
       if (path) onFlash(tr('Backup saved'), path)
     } catch (err) {
-      setError(err instanceof Error ? err.message : tr('Backup failed'))
+      setError(errorDetail(err))
     } finally {
-      setInfo(loadAutoBackupPref())
+      setInfo(autoBackupPref.load())
       setRunning(false)
     }
   }
@@ -258,7 +246,7 @@ export function AutoBackupSection({
   }
 
   const d = draft.draft
-  const dashboard = loadDashboardPref()
+  const dashboard = dashboardPref.load()
   const inSharedFolder =
     (d.enabled || d.live) &&
     dashboard.enabled &&
@@ -297,7 +285,7 @@ export function AutoBackupSection({
               onChange={(e) =>
                 draft.setDraft({
                   ...d,
-                  frequency: e.target.value as AutoBackupFrequency,
+                  frequency: e.target.value as AutoBackup['frequency'],
                 })
               }
             >
@@ -345,7 +333,7 @@ export function AutoBackupSection({
             className="ghost"
             disabled={busy || running || draft.dirty}
             title={
-              draft.dirty ? t('common.save') + tr(' first') : tr('Back up this vault now')
+              draft.dirty ? tr('Save') + tr(' first') : tr('Back up this vault now')
             }
             onClick={() => void backupNow()}
           >
@@ -365,7 +353,7 @@ export function AutoBackupSection({
               className="ghost"
               onClick={() => {
                 revealInFolder(live.lastPath!).catch((err) =>
-                  onFlash(err instanceof Error ? err.message : String(err)),
+                  onFlash(errorDetail(err)),
                 )
               }}
             >{tr('Show live backup')}</button>

@@ -1,6 +1,7 @@
 /** Notes: the Daily Note, Quick Notes, knowledge and questions. */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
+import { pref } from '../lib/pref'
 import { tr } from '../lib/i18n/tr'
 import { getDatabase, persistDatabase } from './client'
 import { todayLocalDay } from './progress'
@@ -87,7 +88,8 @@ export function createNote(
   return getNote(id)!
 }
 
-const DAILY_SESSION_KEY = 'twice.dailyNote.sessionDay'
+/** The day of the last Daily Note opened on this computer. */
+const sessionDayPref = pref('twice.dailyNote.sessionDay', (stored) => stored ?? '')
 
 const EPHEMERAL_DAILY_ID_PREFIX = 'ephemeral-daily:'
 
@@ -224,45 +226,17 @@ export function saveTodayDailyNoteBody(body: string): {
 }
 
 /**
- * End-of-day roll: if the local calendar day changed since last session,
- * keep a contentful previous Daily Note and open today’s editor shell
- * (ephemeral until typed). Empty shells are pruned, never listed.
- * Call on boot and when opening Notes.
+ * Open the Daily Note of today: when the app starts and when Notes is opened.
+ * The one of an earlier day stays in the list, unless it is empty. `rolled` tells
+ * that the day changed since the last time.
  */
-export function rollDailyNoteIfNeeded(): {
-  rolled: boolean
-  fromDay: string | null
-  toDay: string
-  note: Note
-} {
+export function rollDailyNoteIfNeeded(): { rolled: boolean; note: Note } {
   const today = todayLocalDay()
-  let last: string | null = null
-  try {
-    last = localStorage.getItem(DAILY_SESSION_KEY)
-  } catch {
-    /* ignore */
-  }
-
+  const last = sessionDayPref.load()
   pruneEmptyCalendarDailyNotes()
-
-  if (last && last !== today) {
-    // Contentful previous day stays in the Notes list; empty was pruned.
-    const { note } = getOrCreateDailyNoteForDay(today)
-    try {
-      localStorage.setItem(DAILY_SESSION_KEY, today)
-    } catch {
-      /* ignore */
-    }
-    return { rolled: true, fromDay: last, toDay: today, note }
-  }
-
   const { note } = getOrCreateDailyNoteForDay(today)
-  try {
-    localStorage.setItem(DAILY_SESSION_KEY, today)
-  } catch {
-    /* ignore */
-  }
-  return { rolled: false, fromDay: null, toDay: today, note }
+  sessionDayPref.save(today)
+  return { rolled: last !== '' && last !== today, note }
 }
 
 export function updateNote(

@@ -1,73 +1,47 @@
+import { IDLE_MINUTES } from './appPrefs'
+import { pref } from './pref'
 import { listWorkspaces } from './workspaces'
 
-/** 0 = never lock for inactivity. */
-export const IDLE_MINUTES = [0, 1, 3, 5, 15, 30, 60] as const
-
-export type AutoLockPref = {
+/** When every encrypted vault locks by itself; 0 minutes = never. */
+export type AutoLock = {
   onWindowsLock: boolean
   idleMinutes: number
 }
 
-/** Fired when encryption or the lock settings change. */
-export const SECURITY_CHANGED = 'twice-security-changed'
-
-export function notifySecurityChanged(): void {
-  window.dispatchEvent(new Event(SECURITY_CHANGED))
-}
-
-/** Machine-local, one for the app: it applies to every encrypted vault. */
 const KEY = 'twice.autoLock.v2'
-/** Up to 2.6.2 each vault had its own. Left in place, for a downgrade. */
-const legacyKey = (workspaceId: string) => `twice.autoLock.v1.${workspaceId}`
 
-const OFF: AutoLockPref = { onWindowsLock: false, idleMinutes: 0 }
-
-function parse(raw: string | null): AutoLockPref | null {
-  if (!raw) return null
+function parse(stored: string | null): AutoLock | null {
+  if (!stored) return null
   try {
-    const o = JSON.parse(raw)
+    const { onWindowsLock, idleMinutes } = JSON.parse(stored)
     return {
-      onWindowsLock: o.onWindowsLock === true,
-      idleMinutes: IDLE_MINUTES.includes(o.idleMinutes) ? o.idleMinutes : 0,
+      onWindowsLock: onWindowsLock === true,
+      idleMinutes: IDLE_MINUTES.includes(idleMinutes) ? idleMinutes : 0,
     }
   } catch {
     return null
   }
 }
 
-/** The strictest of the vaults, so that nobody ends up less protected. */
-function fromVaults(): AutoLockPref | null {
+/**
+ * Up to 2.6.2 each vault had its own: take the strictest, so that nobody ends up
+ * less protected, and keep it at once, as a vault can be deleted later.
+ */
+function fromVaults(): AutoLock {
   const all = listWorkspaces()
-    .map((w) => parse(localStorage.getItem(legacyKey(w.id))))
-    .filter((pref) => pref !== null)
-  if (all.length === 0) return null
-  const minutes = all.map((pref) => pref.idleMinutes).filter((m) => m > 0)
-  return {
-    onWindowsLock: all.some((pref) => pref.onWindowsLock),
+    .map((w) => parse(localStorage.getItem(`twice.autoLock.v1.${w.id}`)))
+    .filter((saved) => saved !== null)
+  const minutes = all.map((saved) => saved.idleMinutes).filter((m) => m > 0)
+  const strictest = {
+    onWindowsLock: all.some((saved) => saved.onWindowsLock),
     idleMinutes: minutes.length ? Math.min(...minutes) : 0,
   }
+  if (all.length) localStorage.setItem(KEY, JSON.stringify(strictest))
+  return strictest
 }
 
-export function loadAutoLockPref(): AutoLockPref {
-  try {
-    const saved = parse(localStorage.getItem(KEY))
-    if (saved) return saved
-    const migrated = fromVaults()
-    if (!migrated) return { ...OFF }
-    // Kept at once: deleting a vault later must not change it.
-    localStorage.setItem(KEY, JSON.stringify(migrated))
-    return migrated
-  } catch {
-    return { ...OFF }
-  }
-}
-
-export function saveAutoLockPref(patch: Partial<AutoLockPref>): void {
-  const next = { ...loadAutoLockPref(), ...patch }
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    /* ignore */
-  }
-  notifySecurityChanged()
-}
+export const autoLockPref = pref<AutoLock>(
+  KEY,
+  (stored) => parse(stored) ?? fromVaults(),
+  JSON.stringify,
+)

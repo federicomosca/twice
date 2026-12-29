@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   comboFromEvent,
   defaultShortcuts,
-  loadShortcuts,
+  shortcutsPref,
   reservedReason,
 } from './shortcutPref.ts'
 
@@ -43,7 +43,7 @@ test('a combination chosen by the user wins over a default', () => {
   globalThis.localStorage = {
     getItem: () => JSON.stringify({ pickup: 'Alt+W' }),
   } as unknown as Storage
-  const bound = loadShortcuts()
+  const bound = shortcutsPref.load()
   assert.equal(bound.pickup, 'Alt+W')
   assert.equal(bound.home, '')
 })

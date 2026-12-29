@@ -38,16 +38,17 @@ import {
 } from '../lib/vaultCrypto'
 import {
   deleteDesktopVault,
-  isDesktopApp,
   loadDesktopDbDump,
   saveBackupFile,
   saveDesktopDbDump,
 } from './desktopStore'
-import { loadAutoBackupPref } from '../lib/autoBackupPref'
-import { VaultUnreadableError, errorDetail } from '../lib/vaultErrors'
+import { isDesktopApp } from '../lib/desktop'
+import { autoBackupPref } from '../lib/autoBackupPref'
+import { VaultUnreadableError, errorDetail } from '../lib/errors'
 import { seedDatabase } from './seed'
 import { createTables, upgradeVault } from './upgrade'
 import { tr } from '../lib/i18n/tr'
+import { fromBase64, toBase64 } from '../lib/base64'
 
 /**
  * Active vault localStorage key (workspace-scoped).
@@ -123,22 +124,6 @@ export type OpenDatabaseOptions = {
   welcomeIfEmpty?: boolean
 }
 
-function uint8ToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return btoa(binary)
-}
-
-function base64ToUint8(b64: string): Uint8Array {
-  const binary = atob(b64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-  return bytes
-}
-
 /**
  * Open a plaintext dump. Throws before anything else changes when the content
  * is not a readable database, so it can never replace a good vault.
@@ -150,7 +135,7 @@ function openDump(
 ): Database {
   let database: Database | null = null
   try {
-    const bytes = base64ToUint8(b64.replace(/\s+/g, ''))
+    const bytes = fromBase64(b64.replace(/\s+/g, ''))
     // sql.js turns an empty buffer into a new, empty database.
     if (bytes.length === 0) throw new Error(tr('the file is empty'))
     database = new sql.Database(bytes)
@@ -238,7 +223,7 @@ function openSavedVault(
           content: saved,
           folder: '',
           prefix,
-          keep: loadAutoBackupPref(workspaceId).keep,
+          keep: autoBackupPref.load(workspaceId).keep,
         }),
       )
       .then(() => {}, () => {})
@@ -499,7 +484,7 @@ export async function flushPersist(): Promise<void> {
 /** Raw sql.js dump as base64 — plaintext bytes of the open DB. */
 export function exportDatabaseBase64(): string {
   if (!db) throw new Error(tr('Database not initialized'))
-  return uint8ToBase64(db.export())
+  return toBase64(db.export())
 }
 
 /**

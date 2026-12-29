@@ -14,6 +14,8 @@ function isDumpKey(key: string): boolean {
 
 export function migrateLegacyStorage(): void {
   try {
+    // A GitHub token that the first versions needed for updates.
+    localStorage.removeItem('twice.updater.githubToken')
     const keys: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)

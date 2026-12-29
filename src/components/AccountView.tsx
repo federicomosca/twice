@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Account, TreeProject } from '../db/types'
 import {
-  formatTrackedDuration,
   sumTrackedMsForAccount,
   sumTrackedMsForProject,
 } from '../db/timeAndActivity'
@@ -15,6 +14,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
+import { formatTrackedDuration } from '../lib/duration'
 
 type Props = {
   account: Account

@@ -6,7 +6,6 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react'
-import { useI18n } from '../hooks/useI18n'
 import { tr } from '../lib/i18n/tr'
 
 function cloneJson<T>(value: T): T {
@@ -73,7 +72,6 @@ export function SettingsSectionCard({
   hideHeading?: boolean
   children: ReactNode
 }) {
-  const { t } = useI18n()
   return (
     <section className="workspaces-settings-card" aria-label={title}>
       {hideHeading ? null : (
@@ -89,14 +87,14 @@ export function SettingsSectionCard({
             disabled={!dirty || busy}
             onClick={onCancel}
           >
-            {t('common.cancel')}
+            {tr('Cancel')}
           </button>
           <button
             type="button"
             disabled={!dirty || busy}
             onClick={onSave}
           >
-            {t('common.save')}
+            {tr('Save')}
           </button>
         </div>
       ) : null}
@@ -122,15 +120,14 @@ export function SettingsPageActions({
   /** Extra action for the shown section, at the left of the same row. */
   start?: ReactNode
 }) {
-  const { t } = useI18n()
   return (
     <div className="settings-page-actions">
       {start ? <div className="settings-page-actions-start">{start}</div> : null}
       <button type="button" className="ghost" disabled={!dirty || busy} onClick={onCancel}>
-        {t('common.cancel')}
+        {tr('Cancel')}
       </button>
       <button type="button" disabled={!dirty || busy} onClick={onSave}>
-        {t('common.save')}
+        {tr('Save')}
       </button>
     </div>
   )

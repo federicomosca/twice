@@ -1,5 +1,5 @@
 import { tr } from '../lib/i18n/tr'
-import { useEffect, useRef } from 'react'
+import { Dialog } from './Dialog'
 
 type Props = {
   title: string
@@ -11,7 +11,7 @@ type Props = {
   onCancel: () => void
 }
 
-/** Modal confirm — used for destructive deletes. */
+/** Asks before doing something; by default a deletion. */
 export function ConfirmDialog({
   title,
   message,
@@ -21,48 +21,23 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
-  const confirmRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    confirmRef.current?.focus()
-  }, [])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onCancel])
-
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onCancel}>
-      <div
-        className="modal"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-body"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="confirm-dialog-title">{title}</h2>
-        <p id="confirm-dialog-body" className="confirm-message">
-          {message}
-        </p>
-        <div className="modal-actions">
+    <Dialog
+      alert
+      title={title}
+      message={message}
+      onClose={onCancel}
+      onSubmit={onConfirm}
+      actions={
+        <>
           <button type="button" className="ghost" onClick={onCancel}>
             {cancelLabel}
           </button>
-          <button
-            ref={confirmRef}
-            type="button"
-            className={danger ? 'danger' : undefined}
-            onClick={onConfirm}
-          >
+          <button type="submit" autoFocus className={danger ? 'danger' : undefined}>
             {confirmLabel}
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   )
 }

@@ -1,16 +1,16 @@
 import { v4 as uuid } from 'uuid'
-import { loadAutoBackupPref } from './autoBackupPref'
-import { loadLiveCopyPref } from './liveCopyPref'
-import { getActiveWorkspaceId, loadWorkspaceRegistry } from './workspaces'
-
-export type DashboardLanguage = 'it' | 'en'
+import type { AppLanguage } from './appPrefs'
+import { autoBackupPref } from './autoBackupPref'
+import { liveCopyPref } from './liveCopyPref'
+import { vaultPref } from './vaultPref'
+import { loadWorkspaceRegistry } from './workspaces'
 
 /** Team dashboard of one vault: a read-only page in a shared folder. */
-export type DashboardPref = {
+export type Dashboard = {
   enabled: boolean
   /** Absolute folder, usually synced by OneDrive. */
   folder: string
-  language: DashboardLanguage
+  language: AppLanguage
   /** Chosen when first turned on, so that colleagues keep the same link. */
   filename: string
   /** ISO time of the last page written. */
@@ -22,49 +22,24 @@ export type DashboardPref = {
   stalePaths: string[]
 }
 
-const DEFAULT_DASHBOARD: DashboardPref = {
-  enabled: false,
-  folder: '',
-  language: 'it',
-  filename: '',
-  lastWriteAt: null,
-  lastPath: null,
-  lastError: null,
-  stalePaths: [],
-}
-
-/** Machine-local, like the backup settings. */
-function keyFor(workspaceId: string): string {
-  return `twice.dashboard.v1.${workspaceId}`
-}
-
-export function loadDashboardPref(
-  workspaceId = getActiveWorkspaceId(),
-): DashboardPref {
-  try {
-    const raw = localStorage.getItem(keyFor(workspaceId))
-    return { ...DEFAULT_DASHBOARD, ...(raw ? JSON.parse(raw) : null) }
-  } catch {
-    return { ...DEFAULT_DASHBOARD }
-  }
-}
-
-export function saveDashboardPref(
-  patch: Partial<DashboardPref>,
-  workspaceId = getActiveWorkspaceId(),
-): DashboardPref {
-  const next = { ...loadDashboardPref(workspaceId), ...patch }
-  if (next.enabled && !next.filename) {
-    // The random part keeps two PCs or vaults from overwriting each other.
-    next.filename = `twice-dashboard-${uuid().slice(0, 8)}.html`
-  }
-  try {
-    localStorage.setItem(keyFor(workspaceId), JSON.stringify(next))
-  } catch {
-    /* ignore */
-  }
-  return next
-}
+export const dashboardPref = vaultPref<Dashboard>(
+  'dashboard',
+  {
+    enabled: false,
+    folder: '',
+    language: 'it',
+    filename: '',
+    lastWriteAt: null,
+    lastPath: null,
+    lastError: null,
+    stalePaths: [],
+  },
+  (next) =>
+    next.enabled && !next.filename
+      ? // The random part keeps two PCs or vaults from overwriting each other.
+        { ...next, filename: `twice-dashboard-${uuid().slice(0, 8)}.html` }
+      : next,
+)
 
 function comparable(folder: string): string {
   const path = folder
@@ -84,9 +59,9 @@ export function isInsideFolder(folder: string, parent: string): boolean {
 /** True when some vault is backed up inside `sharedFolder`. */
 export function hasBackupInside(sharedFolder: string): boolean {
   return loadWorkspaceRegistry().workspaces.some(({ id }) => {
-    const backup = loadAutoBackupPref(id)
+    const backup = autoBackupPref.load(id)
     return (
-      (backup.enabled || loadLiveCopyPref(id).enabled) &&
+      (backup.enabled || liveCopyPref.load(id).enabled) &&
       isInsideFolder(backup.folder, sharedFolder)
     )
   })

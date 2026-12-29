@@ -1,19 +1,9 @@
-import { useEffect, useState } from 'react'
 import { isActiveVaultEncrypted } from '../db/client'
-import { loadAutoLockPref, SECURITY_CHANGED } from '../lib/autoLockPref'
+import { autoLockPref } from '../lib/autoLockPref'
+import { usePref } from './usePref'
 
-const read = () => ({
-  encrypted: isActiveVaultEncrypted(),
-  ...loadAutoLockPref(),
-})
-
-/** Encryption and lock settings of the open vault, kept up to date. */
+/** Whether the open vault is encrypted, and when vaults lock by themselves. */
 export function useVaultSecurity() {
-  const [state, setState] = useState(read)
-  useEffect(() => {
-    const update = () => setState(read())
-    window.addEventListener(SECURITY_CHANGED, update)
-    return () => window.removeEventListener(SECURITY_CHANGED, update)
-  }, [])
-  return state
+  const [autoLock] = usePref(autoLockPref)
+  return { encrypted: isActiveVaultEncrypted(), ...autoLock }
 }

@@ -5,18 +5,13 @@ import {
   stopDashboard,
   subscribeDashboard,
 } from '../db/dashboard'
-import {
-  isDesktopApp,
-  openExternalUrl,
-  revealInFolder,
-} from '../db/desktopStore'
+import { openExternalUrl, revealInFolder } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import { listPeople, newPerson, savePeople } from '../db/people'
 import type { Person } from '../db/types'
 import {
-  loadDashboardPref,
-  saveDashboardPref,
-  type DashboardLanguage,
-  type DashboardPref,
+  dashboardPref,
+  type Dashboard,
 } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
 import { useMissingFolder } from '../hooks/useMissingFolder'
@@ -24,23 +19,25 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { IconPlus, IconTrash } from './KindIcons'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
 import { tr } from '../lib/i18n/tr'
+import type { AppLanguage } from '../lib/appPrefs'
+import { errorDetail } from '../lib/errors'
 
 /** Settings and outcome of the active vault's dashboard, kept up to date. */
-export function useDashboardPref(): DashboardPref {
+export function useDashboardPref(): Dashboard {
   useSyncExternalStore(subscribeDashboard, getDashboardVersion)
-  return loadDashboardPref()
+  return dashboardPref.load()
 }
 
 type TeamDraft = {
   people: Person[]
   enabled: boolean
   folder: string
-  language: DashboardLanguage
+  language: AppLanguage
 }
 
 function savedTeamDraft(): TeamDraft {
   const people = listPeople()
-  const { enabled, folder, language } = loadDashboardPref()
+  const { enabled, folder, language } = dashboardPref.load()
   return {
     // The owner's row is always there to fill in.
     people: people.some((p) => p.is_me) ? people : [newPerson(true), ...people],
@@ -56,9 +53,9 @@ export function useTeamDraft() {
   const draft = useSectionDraft(saved)
   const save = () =>
     draft.save((d) => {
-      const wasEnabled = loadDashboardPref().enabled
+      const wasEnabled = dashboardPref.load().enabled
       savePeople(d.people)
-      saveDashboardPref({
+      dashboardPref.save({
         enabled: d.enabled,
         folder: d.folder.trim(),
         language: d.language,
@@ -162,7 +159,7 @@ export function PeopleSection({
                     title={tr('Open a Teams chat with this person')}
                     onClick={() => {
                       openTeamsChat(p.email.trim()).catch((err) =>
-                        onFlash(err instanceof Error ? err.message : String(err)),
+                        onFlash(errorDetail(err)),
                       )
                     }}
                   >{tr('Teams')}</button>
@@ -259,7 +256,7 @@ export function DashboardSection({
               onChange={(e) =>
                 draft.setDraft({
                   ...d,
-                  language: e.target.value as DashboardLanguage,
+                  language: e.target.value as AppLanguage,
                 })
               }
             >
@@ -284,7 +281,7 @@ export function DashboardSection({
                   className="ghost"
                   onClick={() => {
                     revealInFolder(pref.lastPath!).catch((err) =>
-                      onFlash(err instanceof Error ? err.message : String(err)),
+                      onFlash(errorDetail(err)),
                     )
                   }}
                 >{tr('Show page in folder')}</button>

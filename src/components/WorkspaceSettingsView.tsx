@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { countVaultSwitchData } from '../db/vaultConfig'
 import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
-import { useI18n } from '../hooks/useI18n'
 import {
   IconExport,
   IconImport,
@@ -36,7 +35,8 @@ type Props = {
   backLabel?: string
   onExport?: () => void
   onImport?: () => void
-  onEncryptionChange?: (encrypted: boolean) => void
+  /** Encryption was turned on or off: the lock of the app follows it. */
+  onEncryptionChange: () => void
   /** Reload settings after a restore from a settings backup file. */
   onSettingsRestored?: () => void
   onFlash?: (message: string, openPath?: string) => void
@@ -74,7 +74,6 @@ function ToggleRow({
   disabled?: boolean
   onChange: (on: boolean) => void
 }) {
-  const { t } = useI18n()
   return (
     <div className="workspaces-nav-toggle-row">
       <div className="workspaces-nav-toggle-copy">
@@ -90,8 +89,8 @@ function ToggleRow({
         onChange={onChange}
         options={
           [
-            { value: true, label: t('common.on') },
-            { value: false, label: t('common.off') },
+            { value: true, label: tr('On') },
+            { value: false, label: tr('Off') },
           ] as const
         }
       />
@@ -117,7 +116,6 @@ export function WorkspaceSettingsView({
   onSettingsRestored,
   onFlash,
 }: Props) {
-  const { t } = useI18n()
 
   const savedProject: ProjectDraft = {
     project_urls: entity.project_urls,
@@ -162,11 +160,11 @@ export function WorkspaceSettingsView({
   const [hiding, setHiding] = useState<string | null>(null)
   const hiddenData = () => {
     const switches = [
-      ['project_urls', t('workspaces.entity.projectUrls')],
-      ['project_local_paths', t('workspaces.entity.projectLocalPaths')],
-      ['project_documents', t('workspaces.entity.projectDocuments')],
-      ['tema_due_dates', t('workspaces.entity.dueDates')],
-      ['tema_priority', t('workspaces.entity.priority')],
+      ['project_urls', tr('URLs')],
+      ['project_local_paths', tr('Local paths')],
+      ['project_documents', tr('Documents')],
+      ['tema_due_dates', tr('Due dates')],
+      ['tema_priority', tr('Priority')],
     ] as const
     const draft = { ...project.draft, ...tema.draft }
     return switches
@@ -198,17 +196,17 @@ export function WorkspaceSettingsView({
   }> = [
     {
       key: 'project_urls',
-      label: t('workspaces.entity.projectUrls'),
+      label: tr('URLs'),
       hint: tr('Web links on the project page.'),
     },
     {
       key: 'project_local_paths',
-      label: t('workspaces.entity.projectLocalPaths'),
+      label: tr('Local paths'),
       hint: tr('Folders on this PC.'),
     },
     {
       key: 'project_documents',
-      label: t('workspaces.entity.projectDocuments'),
+      label: tr('Documents'),
       hint: tr('Files attached to the project.'),
     },
   ]
@@ -245,13 +243,13 @@ export function WorkspaceSettingsView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('workspaces.settings')}
+            kind={tr('Vault settings')}
             kindIcon={<IconWorkspaceSettings className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('workspaces.settings')}</h1>
+            <h1>{tr('Vault settings')}</h1>
             <PageHelp page="vaultSettings" />
           </div>
         </div>
@@ -261,7 +259,7 @@ export function WorkspaceSettingsView({
         sections={[
           {
             id: 'vaults',
-            label: t('nav.workspaces'),
+            label: tr('Vaults'),
             instant: true,
             content: vaultsSection,
           },
@@ -271,7 +269,7 @@ export function WorkspaceSettingsView({
             dirty: project.dirty,
             content: (
               <SettingsSectionCard
-                title={t('workspaces.entity.project')}
+                title={tr('Project Settings')}
                 showActions={false}
                 hideHeading
               >
@@ -297,12 +295,12 @@ export function WorkspaceSettingsView({
             content: (
               <>
                 <SettingsSectionCard
-                  title={t('workspaces.entity.tema')}
+                  title={tr('Topic Settings')}
                   showActions={false}
                   hideHeading
                 >
                   <ToggleRow
-                    label={t('workspaces.entity.dueDates')}
+                    label={tr('Due dates')}
                     hint={tr('Start and due dates, shown in Calendar.')}
                     value={tema.draft.tema_due_dates}
                     disabled={busy}
@@ -311,7 +309,7 @@ export function WorkspaceSettingsView({
                     }
                   />
                   <ToggleRow
-                    label={t('workspaces.entity.priority')}
+                    label={tr('Priority')}
                     hint={tr('Priority on Topics, inherited by new Items.')}
                     value={tema.draft.tema_priority}
                     disabled={busy}
@@ -369,7 +367,7 @@ export function WorkspaceSettingsView({
               <>
                 <VaultSecurityStatus />
                 <SettingsSectionCard
-                  title={t('settings.encrypt')}
+                  title={tr('Encrypt data')}
                   showActions={false}
                   hideHeading
                 >
@@ -400,7 +398,7 @@ export function WorkspaceSettingsView({
                     controller={auto}
                   />
                 <SettingsSectionCard
-                  title={t('nav.importExport')}
+                  title={tr('Import / Export')}
                   showActions={false}
                 >
                   <div className="workspaces-io-actions">
@@ -412,7 +410,7 @@ export function WorkspaceSettingsView({
                         onClick={onExport}
                       >
                         <IconExport className="kind-icon" />
-                        {t('workspaces.export')}
+                        {tr('Export')}
                       </button>
                     ) : null}
                     {onImport ? (
@@ -423,7 +421,7 @@ export function WorkspaceSettingsView({
                         onClick={onImport}
                       >
                         <IconImport className="kind-icon" />
-                        {t('workspaces.import')}
+                        {tr('Import')}
                       </button>
                     ) : null}
                   </div>

@@ -6,19 +6,18 @@ import {
   enableVaultEncryption,
   isActiveVaultEncrypted,
 } from '../db/client'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import { copyNow } from '../db/liveCopy'
-import { useI18n } from '../hooks/useI18n'
 import { ConfirmDialog } from './ConfirmDialog'
-import { notifySecurityChanged } from '../lib/autoLockPref'
 import { PasswordDialog, type PasswordDialogMode } from './PasswordDialog'
 import { SettingsChipGroup } from './SettingsChips'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
 
 type Props = {
   workspaceName: string
   busy?: boolean
-  onEncryptionChange?: (encrypted: boolean) => void
+  onEncryptionChange: () => void
 }
 
 /**
@@ -30,7 +29,6 @@ export function VaultEncryptSection({
   busy = false,
   onEncryptionChange,
 }: Props) {
-  const { t } = useI18n()
   const [encrypted, setEncrypted] = useState(() => isActiveVaultEncrypted())
   const [cryptoBusy, setCryptoBusy] = useState(false)
   const [passwordMode, setPasswordMode] = useState<PasswordDialogMode | null>(
@@ -68,7 +66,7 @@ export function VaultEncryptSection({
       setCryptoMsg(tr('New backup saved, {0} old one(s) deleted.', removed.length))
     } catch (err) {
       setCryptoMsg(
-        tr('Old backups not deleted: {0}', err instanceof Error ? err.message : String(err)),
+        tr('Old backups not deleted: {0}', errorDetail(err)),
       )
     } finally {
       setCryptoBusy(false)
@@ -92,7 +90,7 @@ export function VaultEncryptSection({
         await enableVaultEncryption(password)
         setEncrypted(true)
         setCryptoMsg(tr('Vault encrypted at rest. Exports will be ciphertext.'))
-        onEncryptionChange?.(true)
+        onEncryptionChange()
         await askAboutBackups(false)
       } else if (passwordMode === 'change') {
         await changeVaultPassword(current, password)
@@ -103,14 +101,11 @@ export function VaultEncryptSection({
         await disableVaultEncryption(password)
         setEncrypted(false)
         setCryptoMsg(tr('Encryption turned off. Vault stored as plaintext.'))
-        onEncryptionChange?.(false)
+        onEncryptionChange()
       }
       setPasswordMode(null)
-      notifySecurityChanged()
     } catch (err) {
-      setPasswordError(
-        err instanceof Error ? err.message : tr('Password action failed'),
-      )
+      setPasswordError(errorDetail(err))
     } finally {
       setCryptoBusy(false)
     }
@@ -153,10 +148,10 @@ export function VaultEncryptSection({
       ) : null}
 
       <h3 className="workspaces-settings-sub" id="vault-encrypt-title">
-        {t('settings.encrypt')}
+        {tr('Encrypt data')}
       </h3>
       <SettingsChipGroup
-        label={t('settings.encrypt')}
+        label={tr('Encrypt data')}
         value={encrypted}
         disabled={cryptoBusy || busy}
         onChange={(on) => {
@@ -166,8 +161,8 @@ export function VaultEncryptSection({
         }}
         options={
           [
-            { value: true, label: t('common.on') },
-            { value: false, label: t('common.off') },
+            { value: true, label: tr('On') },
+            { value: false, label: tr('Off') },
           ] as const
         }
       />

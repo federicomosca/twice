@@ -4,16 +4,28 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { DesktopTitleBar } from './components/TitleBar'
 import { flushPersist } from './db/client'
-import { isDesktopApp } from './db/desktopStore'
-import { QUIT_REQUESTED_EVENT, quitDesktopApp } from './lib/closeToTray'
+import { isDesktopApp } from './lib/desktop'
+import { applyCloseBehavior, QUIT_REQUESTED_EVENT, quitDesktopApp } from './lib/closeToTray'
 import { installCrashLogging } from './lib/crashLog'
-import { applyDocumentLanguage } from './lib/i18n'
+import { applyOpenAtLogin } from './lib/openAtLogin'
+import { closeBehaviorPref, languagePref, openAtLoginPref, themePref } from './lib/appPrefs'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/inter/wght-italic.css'
 import './index.css'
 
 installCrashLogging()
-applyDocumentLanguage()
+
+/** Do this now and whenever the choice changes. */
+function follow(pref: { subscribe: (listener: () => void) => void }, apply: () => void): void {
+  apply()
+  pref.subscribe(apply)
+}
+const { documentElement } = document
+follow(themePref, () => documentElement.setAttribute('data-theme', themePref.load()))
+follow(languagePref, () => documentElement.setAttribute('lang', languagePref.load()))
+follow(openAtLoginPref, () => void applyOpenAtLogin())
+follow(closeBehaviorPref, () => void applyCloseBehavior())
+
 if (isDesktopApp()) document.body.classList.add('has-titlebar')
 
 // Changes are saved shortly after they are made: do not leave before that.

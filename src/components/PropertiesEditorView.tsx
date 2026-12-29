@@ -11,7 +11,6 @@ import {
   listArtifactTags,
   type ArtifactTagEdit,
 } from '../db/vaultConfig'
-import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconPropertiesEditor, IconTrash } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import {
@@ -41,7 +40,6 @@ function EntityOptionTable({
   onChange: (next: EntityRow[]) => void
   disabled?: boolean
 }) {
-  const { t } = useI18n()
   return (
     <div className="project-config-list entity-config-table-wrap">
       <div className="project-config-list-head">
@@ -50,8 +48,8 @@ function EntityOptionTable({
       <table className="entity-config-table">
         <thead>
           <tr>
-            <th>{t('workspaces.entity.logicalName')}</th>
-            <th>{t('workspaces.entity.label')}</th>
+            <th>{tr('Logical name')}</th>
+            <th>{tr('Label')}</th>
           </tr>
         </thead>
         <tbody>
@@ -64,7 +62,7 @@ function EntityOptionTable({
                 <input
                   value={row.label}
                   disabled={disabled}
-                  aria-label={`${title} ${t('workspaces.entity.label')}`}
+                  aria-label={`${title} ${tr('Label')}`}
                   onChange={(e) => {
                     const label = e.target.value
                     onChange(
@@ -117,7 +115,6 @@ function ArtifactTagTable({
   onChange: (next: ArtifactTagEdit[]) => void
   disabled?: boolean
 }) {
-  const { t } = useI18n()
   return (
     <div className="project-config-list entity-config-table-wrap">
       <div className="project-config-list-head">
@@ -129,11 +126,11 @@ function ArtifactTagTable({
           onClick={() => onChange([...rows, { origin: null, label: '' }])}
         >
           <IconPlus className="kind-icon" />
-          {t('workspaces.entity.addTag')}
+          {tr('Add tag')}
         </button>
       </div>
       {rows.length === 0 ? (
-        <p className="muted small">{t('workspaces.entity.noTags')}</p>
+        <p className="muted small">{tr('No tags yet.')}</p>
       ) : (
         <ul className="artifact-tag-grid">
           {rows.map((row, index) => (
@@ -145,7 +142,7 @@ function ArtifactTagTable({
                 value={row.label}
                 disabled={disabled}
                 aria-label={`${title} ${index + 1}`}
-                placeholder={t('workspaces.entity.tagPlaceholder')}
+                placeholder={tr('Tag')}
                 onChange={(e) => {
                   const label = e.target.value
                   onChange(
@@ -159,8 +156,8 @@ function ArtifactTagTable({
                 type="button"
                 className="ghost danger icon-action"
                 disabled={disabled}
-                title={t('common.delete')}
-                aria-label={t('common.delete')}
+                title={tr('Delete')}
+                aria-label={tr('Delete')}
                 onClick={() =>
                   onChange(rows.filter((_, i) => i !== index))
                 }
@@ -238,7 +235,6 @@ export function PropertiesEditorView({
   onBack,
   backLabel = tr('Vault settings'),
 }: Props) {
-  const { t } = useI18n()
 
   const saved: PropsDraft = {
     stages: entity.stages,
@@ -255,20 +251,20 @@ export function PropertiesEditorView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('workspaces.entity.propertiesEditor')}
+            kind={tr('Properties Editor')}
             kindIcon={<IconPropertiesEditor className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('workspaces.entity.propertiesEditor')}</h1>
+            <h1>{tr('Properties Editor')}</h1>
             <PageHelp page="properties" />
           </div>
         </div>
       </header>
 
       <SettingsSectionCard
-        title={t('workspaces.entity.propertiesEditor')}
+        title={tr('Properties Editor')}
         hideHeading
         showActions={false}
       >
@@ -280,7 +276,7 @@ export function PropertiesEditorView({
             className={tab === 'stages' ? 'on' : ''}
             onClick={() => setTab('stages')}
           >
-            {t('workspaces.entity.stages')}
+            {tr('Stages')}
           </button>
           <button
             type="button"
@@ -289,7 +285,7 @@ export function PropertiesEditorView({
             className={tab === 'types' ? 'on' : ''}
             onClick={() => setTab('types')}
           >
-            {t('workspaces.entity.types')}
+            {tr('Types')}
           </button>
           <button
             type="button"
@@ -298,7 +294,7 @@ export function PropertiesEditorView({
             className={tab === 'statuses' ? 'on' : ''}
             onClick={() => setTab('statuses')}
           >
-            {t('workspaces.entity.statuses')}
+            {tr('Statuses')}
           </button>
           <button
             type="button"
@@ -307,7 +303,7 @@ export function PropertiesEditorView({
             className={tab === 'priority' ? 'on' : ''}
             onClick={() => setTab('priority')}
           >
-            {t('workspaces.entity.priority')}
+            {tr('Priority')}
           </button>
           <button
             type="button"
@@ -316,12 +312,12 @@ export function PropertiesEditorView({
             className={tab === 'tags' ? 'on' : ''}
             onClick={() => setTab('tags')}
           >
-            {t('workspaces.entity.artifactTags')}
+            {tr('Artifact tags')}
           </button>
         </div>
         {tab === 'stages' ? (
           <EntityOptionTable
-            title={t('workspaces.entity.stages')}
+            title={tr('Stages')}
             rows={labeledToRows(props.draft.stages)}
             disabled={busy}
             onChange={(rows) =>
@@ -334,7 +330,7 @@ export function PropertiesEditorView({
         ) : null}
         {tab === 'types' ? (
           <EntityOptionTable
-            title={t('workspaces.entity.types')}
+            title={tr('Types')}
             rows={labeledToRows(props.draft.item_types)}
             disabled={busy}
             onChange={(rows) =>
@@ -347,7 +343,7 @@ export function PropertiesEditorView({
         ) : null}
         {tab === 'statuses' ? (
           <EntityOptionTable
-            title={t('workspaces.entity.statuses')}
+            title={tr('Statuses')}
             rows={labeledToRows(props.draft.statuses)}
             disabled={busy}
             onChange={(rows) =>
@@ -360,7 +356,7 @@ export function PropertiesEditorView({
         ) : null}
         {tab === 'priority' ? (
           <EntityOptionTable
-            title={t('workspaces.entity.priority')}
+            title={tr('Priority')}
             rows={prioritiesToRows(props.draft.priorities)}
             disabled={busy}
             onChange={(rows) =>
@@ -373,7 +369,7 @@ export function PropertiesEditorView({
         ) : null}
         {tab === 'tags' ? (
           <ArtifactTagTable
-            title={t('workspaces.entity.artifactTags')}
+            title={tr('Artifact tags')}
             rows={props.draft.artifact_tags}
             disabled={busy}
             onChange={(artifact_tags) =>

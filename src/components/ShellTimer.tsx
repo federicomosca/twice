@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { getItem } from '../db/items'
 import { getProject } from '../db/projects'
 import { getTema } from '../db/topics'
@@ -39,9 +38,11 @@ import {
 import { dropResumeOffer, resumeOfferFor } from '../lib/resumeOffer'
 import { getOpenVaultId } from '../db/client'
 import { ConfirmDialog } from './ConfirmDialog'
+import { Dialog } from './Dialog'
 import { ItemPickerDialog } from './ItemPickerDialog'
 import { IconClose, IconPause, IconTracking, IconTrash } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import { formatElapsedLong } from '../lib/duration'
 
 type Props = {
   /** `row` in the sidebar, `pill` in the top strip when the sidebar is collapsed. */
@@ -73,15 +74,6 @@ type View =
       context: string
       entry: TimeEntry | null
     }
-
-function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${h}:${pad(m)}:${pad(s)}`
-}
 
 function describeSubject(subject: TimeSubject): { title: string; context: string } {
   if (subject.kind === 'item') {
@@ -335,7 +327,7 @@ export function ShellTimer({
       return false
     }
     clearDraft()
-    onFlash?.(tr('Saved {0} on “{1}”', formatElapsed(draft.accumulatedMs), getItem(itemId)?.title ?? tr('Item')))
+    onFlash?.(tr('Saved {0} on “{1}”', formatElapsedLong(draft.accumulatedMs), getItem(itemId)?.title ?? tr('Item')))
     changed()
     return true
   }
@@ -362,7 +354,7 @@ export function ShellTimer({
       {dialog?.type === 'save' && view.kind === 'draft' ? (
         <ItemPickerDialog
           title={tr('Which Item gets this time?')}
-          subtitle={formatElapsed(view.elapsedMs)}
+          subtitle={formatElapsedLong(view.elapsedMs)}
           confirmHint={tr('Cancel keeps the timer paused: nothing is lost.')}
           onPick={(id) => {
             if (saveDraftOnItem(id)) closeDialog()
@@ -385,7 +377,7 @@ export function ShellTimer({
           title={view.kind === 'draft' ? tr('Discard this timer?') : tr('Delete the running record?')}
           message={
             view.kind === 'draft'
-              ? tr('The {0} tracked so far will be lost.', formatElapsed(view.kind === 'draft' ? view.elapsedMs : 0))
+              ? tr('The {0} tracked so far will be lost.', formatElapsedLong(view.kind === 'draft' ? view.elapsedMs : 0))
               : tr('The record being tracked will be deleted.')
           }
           confirmLabel={tr('Discard')}
@@ -396,51 +388,46 @@ export function ShellTimer({
           }}
         />
       ) : null}
-      {dialog?.type === 'conflict' && !dialog.picking
-        ? createPortal(
-            <div className="modal-backdrop" role="presentation" onClick={closeDialog}>
-              <div
-                className="modal"
-                role="alertdialog"
-                aria-modal="true"
-                aria-labelledby="draft-conflict-title"
-                onClick={(e) => e.stopPropagation()}
+      {dialog?.type === 'conflict' && !dialog.picking ? (
+        <Dialog
+          alert
+          title={tr('A free timer is running')}
+          message={
+            (view.kind === 'draft'
+              ? tr('{0} are not on any Item yet. ', formatElapsedLong(view.elapsedMs))
+              : '') + tr('Save them on an item or discard them, then the new timer starts.')
+          }
+          onClose={closeDialog}
+          onSubmit={() => {
+            pauseDraft()
+            setDialog({ ...dialog, picking: true })
+          }}
+          actions={
+            <>
+              <button type="button" className="ghost" onClick={closeDialog}>
+                {tr('Cancel')}
+              </button>
+              <button
+                type="button"
+                className="ghost danger"
+                onClick={() => {
+                  closeDialog()
+                  clearDraft()
+                  changed()
+                  dialog.proceed()
+                }}
               >
-                <h2 id="draft-conflict-title">{tr('A free timer is running')}</h2>
-                <p className="confirm-message">
-                  {view.kind === 'draft'
-                    ? tr('{0} are not on any Item yet. ', formatElapsed(view.elapsedMs))
-                    : ''}{tr('Save them on an item or discard them, then the new timer starts.')}</p>
-                <div className="modal-actions">
-                  <button type="button" className="ghost" onClick={closeDialog}>{tr('Cancel')}</button>
-                  <button
-                    type="button"
-                    className="ghost danger"
-                    onClick={() => {
-                      const proceed = dialog.proceed
-                      closeDialog()
-                      clearDraft()
-                      changed()
-                      proceed()
-                    }}
-                  >{tr('Discard and start')}</button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      pauseDraft()
-                      setDialog({ ...dialog, picking: true })
-                    }}
-                  >{tr('Save on an Item…')}</button>
-                </div>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+                {tr('Discard and start')}
+              </button>
+              <button type="submit">{tr('Save on an Item…')}</button>
+            </>
+          }
+        />
+      ) : null}
       {dialog?.type === 'conflict' && dialog.picking ? (
         <ItemPickerDialog
           title={tr('Which Item gets this time?')}
-          subtitle={view.kind === 'draft' ? formatElapsed(view.elapsedMs) : undefined}
+          subtitle={view.kind === 'draft' ? formatElapsedLong(view.elapsedMs) : undefined}
           confirmHint={tr('After saving, the new timer starts.')}
           onPick={(id) => {
             const proceed = dialog.proceed
@@ -455,7 +442,7 @@ export function ShellTimer({
     </>
   )
 
-  const time = formatElapsed(view.kind === 'idle' ? 0 : view.elapsedMs)
+  const time = formatElapsedLong(view.kind === 'idle' ? 0 : view.elapsedMs)
   const live = view.kind !== 'idle' && view.running
   const dotClass = `shell-timer-dot${live ? ' live' : view.kind === 'idle' ? ' idle' : ' paused'}`
 

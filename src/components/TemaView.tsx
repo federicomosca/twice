@@ -3,7 +3,6 @@ import { useState, useLayoutEffect, useRef } from 'react'
 import type { Account, Item, Project, Tema } from '../db/types'
 import { getProjectConfig, getWorkspaceEntityConfig } from '../db/vaultConfig'
 import {
-  formatTrackedDuration,
   sumTrackedMsForTema,
 } from '../db/timeAndActivity'
 import { formatDateTime } from '../lib/formatDate'
@@ -13,12 +12,7 @@ import {
   temaStatusIconClass,
 } from '../lib/itemStatus'
 import { moveInOrder, sortListedItems } from '../lib/itemSort'
-import type { ItemListSortPref } from '../lib/itemListSortPref'
 import { optionLabel } from '../lib/workspaceEntityConfig'
-import {
-  loadTemaNotesOpenPref,
-  saveTemaNotesOpenPref,
-} from '../lib/temaNotesOpenPref'
 import { linkSections } from '../db/linkSections'
 import { manualPagesCiting } from '../db/manual'
 import { documentsOn } from '../db/documents'
@@ -46,6 +40,9 @@ import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
 import { tr } from '../lib/i18n/tr'
+import { type ItemListSortPref, temaNotesOpenPref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
+import { formatTrackedDuration } from '../lib/duration'
 
 type Props = {
   tema: Tema
@@ -103,7 +100,7 @@ export function TemaView({
   onLinksChanged,
   onFlash,
 }: Props) {
-  const [notesOpen, setNotesOpen] = useState(loadTemaNotesOpenPref)
+  const [notesOpen, setNotesOpen] = usePref(temaNotesOpenPref)
   const temaCfg = getProjectConfig(project)
   const entity = getWorkspaceEntityConfig()
   const stageOpts = temaCfg.stages
@@ -439,7 +436,6 @@ export function TemaView({
           onClick={() => {
             const next = !notesOpen
             setNotesOpen(next)
-            saveTemaNotesOpenPref(next)
           }}
         >
           {notesOpen ? (

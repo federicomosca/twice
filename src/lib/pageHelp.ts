@@ -1,4 +1,4 @@
-import { boolPref } from './boolPref'
+import { boolPref, pref } from './pref'
 import type { ShortcutId } from './shortcutPref'
 
 /**
@@ -128,8 +128,12 @@ export const PAGE_HELP = {
 
 export type PageHelpId = keyof typeof PAGE_HELP
 
-const SEEN_KEY = 'twice.pageHelpSeen.v1'
-const FAREWELL_KEY = 'twice.pageHelpFarewell.v1'
+const seenPref = pref<string[]>(
+  'twice.pageHelpSeen.v1',
+  (stored) => (stored ? (JSON.parse(stored) as string[]) : []),
+  JSON.stringify,
+)
+const farewellShownPref = boolPref('twice.pageHelpFarewell.v1', false)
 
 /** Whether the “?” are shown. Turned off once every one has been opened. */
 export const pageHelpPref = boolPref('twice.pageHelp.v1', true)
@@ -137,45 +141,24 @@ export const pageHelpPref = boolPref('twice.pageHelp.v1', true)
 /** Window event fired when an open help is closed, leaving the page included. */
 export const PAGE_HELP_CLOSED_EVENT = 'twice-page-help-closed'
 
-function loadSeen(): string[] {
-  try {
-    const seen: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]')
-    return Array.isArray(seen) ? seen.map(String) : []
-  } catch {
-    return []
-  }
-}
-
 /** True once the help of this page has been opened on this PC. */
 export function isPageHelpSeen(page: PageHelpId): boolean {
-  return loadSeen().includes(page)
+  return seenPref.load().includes(page)
 }
 
 export function markPageHelpSeen(page: PageHelpId): void {
-  try {
-    localStorage.setItem(
-      SEEN_KEY,
-      JSON.stringify([...new Set([...loadSeen(), page])]),
-    )
-  } catch {
-    /* ignore */
-  }
+  seenPref.save([...new Set([...seenPref.load(), page])])
 }
 
 /** True when the user has to be told, once, that the “?” are going away. */
 export function isHelpFarewellDue(): boolean {
-  try {
-    if (localStorage.getItem(FAREWELL_KEY)) return false
-  } catch {
-    return false
-  }
-  return pageHelpPref.load() && (Object.keys(PAGE_HELP) as PageHelpId[]).every(isPageHelpSeen)
+  return (
+    !farewellShownPref.load() &&
+    pageHelpPref.load() &&
+    (Object.keys(PAGE_HELP) as PageHelpId[]).every(isPageHelpSeen)
+  )
 }
 
 export function markHelpFarewellShown(): void {
-  try {
-    localStorage.setItem(FAREWELL_KEY, '1')
-  } catch {
-    /* ignore */
-  }
+  farewellShownPref.save(true)
 }

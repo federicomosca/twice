@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFolder, getFolderState } from '../db/desktopStore'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
 
 /**
  * Before a folder is used: if it does not exist, hold it as `missing` so the
@@ -20,7 +21,7 @@ export function useMissingFolder() {
       else if (state === 'file') setError(tr('This is a file, not a folder: {0}', folder))
       else setError(tr('Enter the full path of the folder: {0}', folder))
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorDetail(err))
     }
     return false
   }
@@ -33,7 +34,7 @@ export function useMissingFolder() {
       await createFolder(missing)
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(errorDetail(err))
       return false
     }
   }

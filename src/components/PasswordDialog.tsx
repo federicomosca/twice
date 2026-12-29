@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { tr } from '../lib/i18n/tr'
+import { Dialog } from './Dialog'
 
 export type PasswordDialogMode =
   | 'unlock'
@@ -62,7 +63,36 @@ const COPY: Record<
   },
 }
 
-/** Password prompt for encrypt / unlock / import / disable. */
+function PasswordField({
+  label,
+  autoFocus,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string
+  autoFocus?: boolean
+  value: string
+  disabled: boolean
+  onChange: (value: string) => void
+}) {
+  return (
+    <label>
+      <span>{label}</span>
+      <input
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        autoFocus={autoFocus}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  )
+}
+
+/** Asks for the password to unlock, encrypt, decrypt, import or export. */
 export function PasswordDialog({
   mode,
   workspaceName,
@@ -75,123 +105,74 @@ export function PasswordDialog({
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [current, setCurrent] = useState('')
-  const needCurrent = mode === 'change'
-  const inputRef = useRef<HTMLInputElement>(null)
+  const changing = mode === 'change'
 
-  useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
-
-  useEffect(() => {
-    if (!onCancel) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onCancel()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [busy, onCancel])
-
-  const mismatch =
-    copy.needConfirm && confirm.length > 0 && password !== confirm
+  const mismatch = copy.needConfirm && confirm.length > 0 && password !== confirm
   const canSubmit =
     password.length > 0 &&
-    (!needCurrent || current.length > 0) &&
+    (!changing || current.length > 0) &&
     (!copy.needConfirm || password === confirm) &&
     !busy
 
-  const submit = () => {
-    if (!canSubmit) return
-    onSubmit(password, current)
-  }
-
-  const title =
-    mode === 'unlock' && workspaceName
-      ? tr('Unlock “{0}”', workspaceName)
-      : tr(copy.title)
-
-  const unlockGate = mode === 'unlock' && !onCancel
-
   return (
-    <div
-      className={unlockGate ? 'unlock-boot' : 'modal-backdrop'}
-      role="presentation"
-      onClick={onCancel && !busy ? onCancel : undefined}
-    >
-      <form
-        className="modal password-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="password-dialog-title"
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-      >
-        {unlockGate ? <div className="boot-brand">{tr('TWICE')}</div> : null}
-        <h2 id="password-dialog-title">{title}</h2>
-        <p className="muted small password-dialog-lead">{tr(copy.lead)}</p>
-        {needCurrent ? (
-          <label>
-            <span>{tr('Current password')}</span>
-            <input
-              ref={inputRef}
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={current}
-              disabled={busy}
-              onChange={(e) => setCurrent(e.target.value)}
-            />
-          </label>
-        ) : null}
-        <label>
-          <span>{needCurrent ? tr('New password') : tr('Password')}</span>
-          <input
-            ref={needCurrent ? undefined : inputRef}
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            value={password}
-            disabled={busy}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        {copy.needConfirm ? (
-          <label>
-            <span>{tr('Confirm password')}</span>
-            <input
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={confirm}
-              disabled={busy}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-          </label>
-        ) : null}
-        {mismatch ? (
-          <p className="password-dialog-error" role="alert">{tr('Passwords do not match')}</p>
-        ) : null}
-        {error ? (
-          <p className="password-dialog-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <div className="modal-actions">
+    <Dialog
+      gate={!onCancel}
+      className="password-modal"
+      title={
+        mode === 'unlock' && workspaceName ? tr('Unlock “{0}”', workspaceName) : tr(copy.title)
+      }
+      onClose={busy ? undefined : onCancel}
+      onSubmit={() => {
+        if (canSubmit) onSubmit(password, current)
+      }}
+      actions={
+        <>
           {onCancel ? (
-            <button
-              type="button"
-              className="ghost"
-              disabled={busy}
-              onClick={onCancel}
-            >{tr('Cancel')}</button>
+            <button type="button" className="ghost" disabled={busy} onClick={onCancel}>
+              {tr('Cancel')}
+            </button>
           ) : null}
           <button type="submit" disabled={!canSubmit}>
             {busy ? tr('Working…') : tr(copy.confirmLabel)}
           </button>
-        </div>
-      </form>
-    </div>
+        </>
+      }
+    >
+      <p className="muted small password-dialog-lead">{tr(copy.lead)}</p>
+      {changing ? (
+        <PasswordField
+          label={tr('Current password')}
+          autoFocus
+          value={current}
+          disabled={busy}
+          onChange={setCurrent}
+        />
+      ) : null}
+      <PasswordField
+        label={changing ? tr('New password') : tr('Password')}
+        autoFocus={!changing}
+        value={password}
+        disabled={busy}
+        onChange={setPassword}
+      />
+      {copy.needConfirm ? (
+        <PasswordField
+          label={tr('Confirm password')}
+          value={confirm}
+          disabled={busy}
+          onChange={setConfirm}
+        />
+      ) : null}
+      {mismatch ? (
+        <p className="password-dialog-error" role="alert">
+          {tr('Passwords do not match')}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="password-dialog-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
   )
 }

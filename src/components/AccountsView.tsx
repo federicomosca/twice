@@ -1,13 +1,13 @@
 import { ColorPicker } from './ColorPicker'
 import type { TreeAccount } from '../db/types'
-import { formatTrackedDuration, sumTrackedMsForAccount } from '../db/timeAndActivity'
+import { sumTrackedMsForAccount } from '../db/timeAndActivity'
 import { IconAccount, IconPortfolio, IconPlus, IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 import { ViewSwitch } from './ViewSwitch'
-import { useI18n } from '../hooks/useI18n'
-import type { ProjectsView } from '../lib/projectsViewPref'
 import { PageHelp } from './PageHelp'
+import type { ProjectsView } from '../lib/appPrefs'
+import { formatTrackedDuration } from '../lib/duration'
 
 type ListProps = {
   tree: TreeAccount[]
@@ -30,19 +30,18 @@ export function AccountsListView({
   onSwitchView,
   onColorChange,
 }: ListProps) {
-  const { t } = useI18n()
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('nav.portfolio')}
+            kind={tr('Portfolio')}
             kindIcon={<IconPortfolio className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('nav.portfolio')}</h1>
+            <h1>{tr('Portfolio')}</h1>
             <PageHelp page="accounts" />
             <ViewSwitch view="accounts" onSwitch={onSwitchView} />
           </div>

@@ -1,9 +1,5 @@
-import {
-  ITEM_LIST_SORT_FIELDS,
-  type ItemListSortDir,
-  type ItemListSortPref,
-} from '../lib/itemListSortPref'
 import { tr } from '../lib/i18n/tr'
+import { ITEM_LIST_SORT_FIELDS, type ItemListSortPref } from '../lib/appPrefs'
 
 type Props = {
   value: ItemListSortPref
@@ -40,7 +36,7 @@ export function ItemListSortControls({ value, onChange }: Props) {
           onChange={(e) =>
             onChange({
               ...value,
-              dir: e.target.value as ItemListSortDir,
+              dir: e.target.value as ItemListSortPref['dir'],
             })
           }
         >

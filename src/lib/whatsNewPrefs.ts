@@ -1,11 +1,14 @@
 import { CHANGELOG, type ChangelogEntry } from './changelogData'
+import { boolPref, pref } from './pref'
 import { compareSemver, normalizeVersion } from './semver'
 
-const LAST_SEEN_KEY = 'twice.whatsNew.lastSeenVersion'
-/** Set just before downloadAndInstall so the relaunch knows the prior build. */
-const PENDING_FROM_KEY = 'twice.whatsNew.pendingFrom'
-/** Dev/screenshot: `twice.whatsNew.demo=1` forces the page. */
-const WHATS_NEW_DEMO_KEY = 'twice.whatsNew.demo'
+const version = (stored: string | null) => (stored ? normalizeVersion(stored) : null)
+const lastSeenPref = pref('twice.whatsNew.lastSeenVersion', version)
+/** The version before an update, noted just before installing it. */
+const pendingFromPref = pref('twice.whatsNew.pendingFrom', version, (v) => v ?? '')
+/** For screenshots: `twice.whatsNew.demo` = 1 always shows the page. */
+const demoPref = boolPref('twice.whatsNew.demo', false)
+const DEMO_FROM = '0.1.7'
 
 export type WhatsNewPayload = {
   currentVersion: string
@@ -13,50 +16,14 @@ export type WhatsNewPayload = {
   entries: ChangelogEntry[]
 }
 
-function loadLastSeenWhatsNewVersion(): string | null {
-  try {
-    const v = localStorage.getItem(LAST_SEEN_KEY)
-    return v ? normalizeVersion(v) : null
-  } catch {
-    return null
-  }
+export function saveLastSeenWhatsNewVersion(seen: string): void {
+  lastSeenPref.save(normalizeVersion(seen))
+  pendingFromPref.save(null)
 }
 
-export function saveLastSeenWhatsNewVersion(version: string): void {
-  try {
-    localStorage.setItem(LAST_SEEN_KEY, normalizeVersion(version))
-    localStorage.removeItem(PENDING_FROM_KEY)
-  } catch {
-    /* ignore */
-  }
-}
-
-/** Call immediately before install + relaunch. */
+/** Call just before installing an update. */
 export function markWhatsNewPendingFrom(previousVersion: string): void {
-  try {
-    localStorage.setItem(PENDING_FROM_KEY, normalizeVersion(previousVersion))
-  } catch {
-    /* ignore */
-  }
-}
-
-function consumeWhatsNewPendingFrom(): string | null {
-  try {
-    const v = localStorage.getItem(PENDING_FROM_KEY)
-    if (!v) return null
-    localStorage.removeItem(PENDING_FROM_KEY)
-    return normalizeVersion(v)
-  } catch {
-    return null
-  }
-}
-
-function isWhatsNewDemoForced(): boolean {
-  try {
-    return localStorage.getItem(WHATS_NEW_DEMO_KEY) === '1'
-  } catch {
-    return false
-  }
+  pendingFromPref.save(normalizeVersion(previousVersion))
 }
 
 /**
@@ -77,56 +44,22 @@ function notesSince(
 }
 
 /**
- * Decide whether to show What’s new after boot.
- * - Demo flag → always show notes for the newest changelog entry.
- * - Else if pendingFrom or lastSeen is older than running version → show delta.
- * - First run (no lastSeen, no pending): show current version notes once.
+ * What to show after an update: the entries since the version seen last, or
+ * those of this version on the first start. Null when there is nothing new. In a
+ * browser the app has no version: the newest entry counts as the current one.
  */
-export function buildWhatsNewPayload(
-  runningVersion: string,
-): WhatsNewPayload | null {
-  const current = normalizeVersion(runningVersion)
-  if (!current || current === 'unknown' || current === 'browser') {
-    // Browser/dev: fall back to newest documented release for demo/dev.
-    const newest = CHANGELOG[0]
-    if (!newest) return null
-    if (isWhatsNewDemoForced()) {
-      return {
-        currentVersion: newest.version,
-        previousVersion: '0.1.7',
-        entries: notesSince(newest.version, '0.1.7'),
-      }
-    }
+export function buildWhatsNewPayload(runningVersion: string): WhatsNewPayload | null {
+  const running = normalizeVersion(runningVersion)
+  const known = running && running !== 'unknown' && running !== 'browser'
+  const currentVersion = known ? running : CHANGELOG[0].version
+  if (demoPref.load()) {
+    const entries = notesSince(currentVersion, DEMO_FROM)
+    return { currentVersion, previousVersion: DEMO_FROM, entries }
   }
 
-  const version =
-    !current || current === 'unknown' || current === 'browser'
-      ? (CHANGELOG[0]?.version ?? '0.0.0')
-      : current
-
-  if (isWhatsNewDemoForced()) {
-    const previous = '0.1.7'
-    return {
-      currentVersion: version,
-      previousVersion: previous,
-      entries: notesSince(version, previous),
-    }
-  }
-
-  const pendingFrom = consumeWhatsNewPendingFrom()
-  const lastSeen = loadLastSeenWhatsNewVersion()
-  const previous = pendingFrom ?? lastSeen
-
-  if (previous != null && compareSemver(previous, version) >= 0) {
-    return null
-  }
-
-  const entries = notesSince(version, previous)
-  if (entries.length === 0) return null
-
-  return {
-    currentVersion: version,
-    previousVersion: previous,
-    entries,
-  }
+  const previousVersion = pendingFromPref.load() ?? lastSeenPref.load()
+  pendingFromPref.save(null)
+  if (previousVersion && compareSemver(previousVersion, currentVersion) >= 0) return null
+  const entries = notesSince(currentVersion, previousVersion)
+  return entries.length ? { currentVersion, previousVersion, entries } : null
 }

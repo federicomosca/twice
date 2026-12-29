@@ -1,7 +1,7 @@
 /** When the user arrived at the office, day by day. */
 import type { SqlValue } from 'sql.js'
 import { tr } from '../lib/i18n/tr'
-import { dayOfLocalDateTime, normalizeOfficeArrivalInput } from '../lib/officeArrival'
+import { normalizeOfficeArrivalInput } from '../lib/officeArrival'
 import { getDatabase, persistDatabase } from './client'
 import { todayLocalDay } from './progress'
 import { allRows, nowIso } from './rows'
@@ -38,7 +38,7 @@ export function upsertOfficeArrival(
 ): OfficeDay {
   const arrived_at = normalizeOfficeArrivalInput(arrivedAt)
   if (!arrived_at) throw new Error(tr('Arrival time required'))
-  const day = dayOfLocalDateTime(arrived_at)
+  const day = arrived_at.slice(0, 10)
   const existing = getOfficeDay(day)
   const updated_at = nowIso()
   if (existing) {

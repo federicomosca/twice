@@ -1,21 +1,30 @@
 import { useEffect, useState } from 'react'
 import { isWorkspaceEncrypted } from '../db/client'
+import { getDesktopDataDir } from '../db/desktopStore'
+import { exportAllVaults } from '../db/exportAllVaults'
 import {
-  getDesktopDataDir,
-  isDesktopApp,
-  loadDesktopDbDump,
-  saveExportFile,
-} from '../db/desktopStore'
-import {
-  downloadJsonFile,
-  exportWorkspaceDumpAsync,
-} from '../db/exportJson'
-import {
-  getActiveWorkspace,
-  listWorkspaces,
-  vaultStorageKey,
-  workspaceFolderName,
-} from '../lib/workspaces'
+  type CloseBehavior,
+  type DefaultPage,
+  type ThemeMode,
+  type WorkspaceMode,
+  checkOnStartupPref,
+  closeBehaviorPref,
+  DEFAULT_PAGES,
+  defaultPagePref,
+  exportAllEncryptPref,
+  IDLE_FLASH_MINUTES,
+  IDLE_MINUTES,
+  idleFlashMinutesPref,
+  idleTaskbarFlashPref,
+  languagePref,
+  officeArrivalPref,
+  officeMinutesPref,
+  openAtLoginPref,
+  openOnCreatePref,
+  spellcheckPref,
+  themePref,
+  workspaceModePref,
+} from '../lib/appPrefs'
 import {
   checkForAppUpdate,
   getAppVersionLabel,
@@ -23,107 +32,100 @@ import {
   openReleasesPage,
   type UpdateCheckResult,
 } from '../lib/appUpdater'
+import { autoLockPref } from '../lib/autoLockPref'
 import { getCrashLogPath } from '../lib/crashLog'
-import {
-  loadCheckOnStartup,
-  saveCheckOnStartup,
-} from '../lib/updaterPrefs'
-import { useCloseBehavior } from '../hooks/useCloseBehavior'
-import { useDefaultPage } from '../hooks/useDefaultPage'
-import { useIdleTaskbarFlash } from '../hooks/useIdleTaskbarFlash'
-import {
-  IDLE_FLASH_MINUTES_OPTIONS,
-  loadIdleFlashMinutesPref,
-  saveIdleFlashMinutesPref,
-} from '../lib/idleFlashMinutesPref'
-import { IDLE_MINUTES, loadAutoLockPref, saveAutoLockPref } from '../lib/autoLockPref'
-import { useOpenAtLogin } from '../hooks/useOpenAtLogin'
-import { useI18n } from '../hooks/useI18n'
+import { isDesktopApp } from '../lib/desktop'
+import { errorDetail } from '../lib/errors'
+import { tr } from '../lib/i18n/tr'
+import { navTitle } from '../lib/navLabel'
+import { pageHelpPref } from '../lib/pageHelp'
+import type { Pref } from '../lib/pref'
+import { defaultShortcuts, shortcutsPref } from '../lib/shortcutPref'
+import { getActiveWorkspace, listWorkspaces, workspaceFolderName } from '../lib/workspaces'
 import { DurationFields } from './DurationFields'
-import { useOfficeArrivalPrompt } from '../hooks/useOfficeArrivalPrompt'
-import {
-  loadOfficeMinutesPref,
-  saveOfficeMinutesPref,
-} from '../lib/officeHoursPref'
-import { useOpenOnCreate } from '../hooks/useOpenOnCreate'
-import { useSpellcheck } from '../hooks/useSpellcheck'
-import { useWorkspaceMode } from '../hooks/useWorkspaceMode'
-import {
-  loadExportAllEncryptPref,
-  saveExportAllEncryptPref,
-} from '../lib/exportAllEncryptPref'
-import {
-  createCryptoFromPassword,
-  encryptPlainDump,
-  looksLikeEncryptedVault,
-} from '../lib/vaultCrypto'
-import { PasswordDialog } from './PasswordDialog'
-import type { ThemeMode } from '../hooks/useTheme'
-import type { CloseBehavior } from '../lib/closeBehaviorPref'
-import {
-  defaultPageLabel,
-  DEFAULT_PAGE_OPTIONS,
-} from '../lib/i18n'
-import type { DefaultPageKind } from '../lib/defaultPagePref'
-import type { WorkspaceMode } from '../lib/workspaceModePref'
-
 import { IconMoon, IconSun } from './KindIcons'
+import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
+import { PasswordDialog } from './PasswordDialog'
+import { SettingsChipGroup } from './SettingsChips'
 import {
   SettingsPageActions,
   SettingsSections,
   sameJson,
   useSectionDraft,
 } from './settingsSection'
-import { SettingsChipGroup } from './SettingsChips'
 import { ShortcutSettings } from './ShortcutSettings'
-import {
-  defaultShortcuts,
-  loadShortcuts,
-  saveShortcuts,
-} from '../lib/shortcutPref'
-import { tr } from '../lib/i18n/tr'
-import { PageHelp } from './PageHelp'
-import { PaneBackNav } from './PaneBackNav'
-import { useBoolPref } from '../hooks/useBoolPref'
-import { pageHelpPref } from '../lib/pageHelp'
+
+/** What this page changes. A new choice goes in `appPrefs.ts`, then here. */
+const PREFS = {
+  theme: themePref,
+  language: languagePref,
+  spellcheck: spellcheckPref,
+  openOnCreate: openOnCreatePref,
+  closeBehavior: closeBehaviorPref,
+  officeArrival: officeArrivalPref,
+  officeMinutes: officeMinutesPref,
+  defaultPage: defaultPagePref,
+  workspaceMode: workspaceModePref,
+  idleTaskbarFlash: idleTaskbarFlashPref,
+  idleFlashMinutes: idleFlashMinutesPref,
+  autoLock: autoLockPref,
+  openAtLogin: openAtLoginPref,
+  pageHelp: pageHelpPref,
+  checkOnStartup: checkOnStartupPref,
+  exportAllEncrypt: exportAllEncryptPref,
+  shortcuts: shortcutsPref,
+}
+type Prefs = {
+  [K in keyof typeof PREFS]: (typeof PREFS)[K] extends Pref<infer T> ? T : never
+}
+const PREF_NAMES = Object.keys(PREFS) as (keyof Prefs)[]
+
+const loadPrefs = () =>
+  Object.fromEntries(PREF_NAMES.map((name) => [name, PREFS[name].load()])) as Prefs
+
+function savePrefs(next: Prefs): void {
+  const saved = loadPrefs()
+  for (const name of PREF_NAMES) {
+    if (!sameJson(next[name], saved[name])) (PREFS[name] as Pref<unknown>).save(next[name])
+  }
+}
+
+/** The page the app opens on, as the sidebar names it. */
+function defaultPageLabel(page: DefaultPage): string {
+  if (page === 'last') return tr('Last page')
+  if (page === 'accounts') return tr('Accounts')
+  if (page === 'projects') return tr('Projects')
+  return navTitle({ kind: page })
+}
+
+const onOff = () => [
+  { value: true, label: tr('On') },
+  { value: false, label: tr('Off') },
+]
 
 type Props = {
   onBack: () => void
   backLabel?: string
-  theme: ThemeMode
-  onThemeChange: (mode: ThemeMode) => void
   /** Notify the shell badge when a manual check finds (or clears) an update. */
   onUpdateCheckResult?: (result: UpdateCheckResult) => void
-  /** Active vault settings — filters default-page options. */
 }
 
-export function SettingsView({
-  onBack,
-  backLabel = tr('Home'),
-  theme: savedTheme,
-  onThemeChange: applyTheme,
-  onUpdateCheckResult,
-}: Props) {
-  const { lang, setLang, t } = useI18n()
-  const { spellcheck: savedSpellcheck, setSpellcheck: applySpellcheck } =
-    useSpellcheck()
-  const { openOnCreate: savedOpenOnCreate, setOpenOnCreate: applyOpenOnCreate } =
-    useOpenOnCreate()
-  const { closeBehavior: savedCloseBehavior, setCloseBehavior: applyCloseBehavior } =
-    useCloseBehavior()
-  const {
-    officeArrivalPrompt: savedOfficeArrival,
-    setOfficeArrivalPrompt: applyOfficeArrival,
-  } = useOfficeArrivalPrompt()
-  const { defaultPage: savedDefaultPage, setDefaultPage: applyDefaultPage } =
-    useDefaultPage()
-  const { workspaceMode: savedWorkspaceMode, setWorkspaceMode: applyWorkspaceMode } =
-    useWorkspaceMode()
-  const { idleTaskbarFlash: savedIdleFlash, setIdleTaskbarFlash: applyIdleFlash } =
-    useIdleTaskbarFlash()
-  const { openAtLogin: savedOpenAtLogin, setOpenAtLogin: applyOpenAtLogin } =
-    useOpenAtLogin()
-  const [savedPageHelp, applyPageHelp] = useBoolPref(pageHelpPref)
+export function SettingsView({ onBack, backLabel = tr('Home'), onUpdateCheckResult }: Props) {
+  const [saved, setSaved] = useState(loadPrefs)
+  // Every preference on this page is a draft: nothing applies until Save.
+  const prefs = useSectionDraft(saved)
+  const { draft } = prefs
+  const patch = (next: Partial<Prefs>) => prefs.setDraft((d) => ({ ...d, ...next }))
+  // The “?” can be turned off from the notice while this page has a draft.
+  useEffect(
+    () =>
+      pageHelpPref.subscribe(() => {
+        setSaved(loadPrefs())
+        patch({ pageHelp: pageHelpPref.load() })
+      }),
+    [],
+  )
   const [loadMsg, setLoadMsg] = useState<string | null>(null)
   const [dataDir, setDataDir] = useState<string | null>(null)
   const [logPath, setLogPath] = useState<string | null>(null)
@@ -132,110 +134,9 @@ export function SettingsView({
   const [updateMsg, setUpdateMsg] = useState<string | null>(null)
   const [exportBusy, setExportBusy] = useState(false)
   const [exportPasswordOpen, setExportPasswordOpen] = useState(false)
-  const [exportPasswordError, setExportPasswordError] = useState<string | null>(
-    null,
-  )
-  const [pendingUpdate, setPendingUpdate] = useState<UpdateCheckResult | null>(
-    null,
-  )
+  const [pendingUpdate, setPendingUpdate] = useState<UpdateCheckResult | null>(null)
   const desktop = isDesktopApp()
   const [section, setSection] = useState('')
-
-  // Every preference on this page is a draft: nothing applies until Save.
-  const saved = {
-    theme: savedTheme,
-    lang,
-    spellcheck: savedSpellcheck,
-    openOnCreate: savedOpenOnCreate,
-    closeBehavior: savedCloseBehavior,
-    officeArrivalPrompt: savedOfficeArrival,
-    officeMinutes: loadOfficeMinutesPref(),
-    defaultPage: savedDefaultPage,
-    workspaceMode: savedWorkspaceMode,
-    idleTaskbarFlash: savedIdleFlash,
-    idleFlashMinutes: loadIdleFlashMinutesPref(),
-    lockOnWindows: loadAutoLockPref().onWindowsLock,
-    lockIdleMinutes: loadAutoLockPref().idleMinutes,
-    openAtLogin: savedOpenAtLogin,
-    pageHelp: savedPageHelp,
-    checkOnStartup: loadCheckOnStartup(),
-    exportAllEncrypt: loadExportAllEncryptPref(),
-    shortcuts: loadShortcuts(),
-  }
-  const prefs = useSectionDraft(saved)
-  const [, bumpSaved] = useState(0)
-  const {
-    theme,
-    spellcheck,
-    openOnCreate,
-    closeBehavior,
-    officeArrivalPrompt,
-    officeMinutes,
-    defaultPage,
-    workspaceMode,
-    idleTaskbarFlash,
-    idleFlashMinutes,
-    lockOnWindows,
-    lockIdleMinutes,
-    openAtLogin,
-    pageHelp,
-    checkOnStartup,
-    exportAllEncrypt,
-    shortcuts,
-  } = prefs.draft
-  const patch = (next: Partial<typeof saved>) =>
-    prefs.setDraft((d) => ({ ...d, ...next }))
-  const onThemeChange = (v: ThemeMode) => patch({ theme: v })
-  const setSpellcheck = (v: boolean) => patch({ spellcheck: v })
-  const setOpenOnCreate = (v: boolean) => patch({ openOnCreate: v })
-  const setCloseBehavior = (v: CloseBehavior) => patch({ closeBehavior: v })
-  const setOfficeArrivalPrompt = (v: boolean) => patch({ officeArrivalPrompt: v })
-  const setOfficeMinutes = (v: number) => patch({ officeMinutes: v })
-  const setDefaultPage = (v: DefaultPageKind) => patch({ defaultPage: v })
-  const setWorkspaceMode = (v: WorkspaceMode) => patch({ workspaceMode: v })
-  const setIdleFlashMinutes = (v: number) => patch({ idleFlashMinutes: v })
-  const setIdleTaskbarFlash = (v: boolean) => patch({ idleTaskbarFlash: v })
-  const setOpenAtLogin = (v: boolean) => patch({ openAtLogin: v })
-  const setPageHelp = (v: boolean) => patch({ pageHelp: v })
-  // The “?” can be turned off from the notice while this page has a draft.
-  useEffect(() => {
-    patch({ pageHelp: savedPageHelp })
-  }, [savedPageHelp])
-  const setCheckOnStartup = (v: boolean) => patch({ checkOnStartup: v })
-  const setExportAllEncrypt = (v: boolean) => patch({ exportAllEncrypt: v })
-  const savePrefs = () =>
-    prefs.save((d) => {
-      if (d.theme !== saved.theme) applyTheme(d.theme)
-      if (d.lang !== saved.lang) setLang(d.lang)
-      if (d.spellcheck !== saved.spellcheck) applySpellcheck(d.spellcheck)
-      if (d.openOnCreate !== saved.openOnCreate) applyOpenOnCreate(d.openOnCreate)
-      if (d.closeBehavior && d.closeBehavior !== saved.closeBehavior)
-        applyCloseBehavior(d.closeBehavior)
-      if (d.officeArrivalPrompt !== saved.officeArrivalPrompt)
-        applyOfficeArrival(d.officeArrivalPrompt)
-      if (d.officeMinutes !== saved.officeMinutes) saveOfficeMinutesPref(d.officeMinutes)
-      if (d.defaultPage !== saved.defaultPage) applyDefaultPage(d.defaultPage)
-      if (d.workspaceMode !== saved.workspaceMode) applyWorkspaceMode(d.workspaceMode)
-      if (
-        d.lockOnWindows !== saved.lockOnWindows ||
-        d.lockIdleMinutes !== saved.lockIdleMinutes
-      )
-        saveAutoLockPref({
-          onWindowsLock: d.lockOnWindows,
-          idleMinutes: d.lockIdleMinutes,
-        })
-      if (d.idleFlashMinutes !== saved.idleFlashMinutes)
-        saveIdleFlashMinutesPref(d.idleFlashMinutes)
-      if (d.idleTaskbarFlash !== saved.idleTaskbarFlash)
-        applyIdleFlash(d.idleTaskbarFlash)
-      if (d.openAtLogin !== saved.openAtLogin) applyOpenAtLogin(d.openAtLogin)
-      if (d.pageHelp !== saved.pageHelp) applyPageHelp(d.pageHelp)
-      if (d.checkOnStartup !== saved.checkOnStartup) saveCheckOnStartup(d.checkOnStartup)
-      if (d.exportAllEncrypt !== saved.exportAllEncrypt)
-        saveExportAllEncryptPref(d.exportAllEncrypt)
-      saveShortcuts(d.shortcuts)
-      bumpSaved((n) => n + 1)
-    })
 
   useEffect(() => {
     if (!desktop) return
@@ -276,66 +177,23 @@ export function SettingsView({
     // On success the app relaunches.
   }
 
-  const exportAllWorkspaces = async (exportPassword?: string) => {
+  const runExportAll = async (password?: string) => {
     setExportBusy(true)
     setLoadMsg(null)
     try {
-      const workspaces = listWorkspaces()
-      const active = getActiveWorkspace()
-      const stamp = new Date().toISOString().slice(0, 10)
-      const wrap =
-        exportPassword && exportPassword.length > 0
-          ? await createCryptoFromPassword(exportPassword)
-          : null
-      let count = 0
-      const unreadable: string[] = []
-      for (const w of workspaces) {
-        let content: string | null = null
-        let filename: string
-        if (w.id === active.id) {
-          const file = await exportWorkspaceDumpAsync()
-          content = file.content
-          filename = file.filename
-        } else if (desktop) {
-          try {
-            content = await loadDesktopDbDump(w.id)
-          } catch {
-            unreadable.push(w.name)
-            continue
-          }
-          filename = `twice-${w.id}-${stamp}.b64`
-          if (content && content.trimStart().startsWith('{')) {
-            filename = `twice-${w.id}-${stamp}.twiceenc.json`
-          }
-        } else {
-          content = localStorage.getItem(vaultStorageKey(w.id))
-          filename = `twice-${w.id}-${stamp}.b64`
-          if (content && content.trimStart().startsWith('{')) {
-            filename = `twice-${w.id}-${stamp}.twiceenc.json`
-          }
-        }
-        if (!content) continue
-        if (wrap && !looksLikeEncryptedVault(content)) {
-          content = await encryptPlainDump(content, wrap.key, wrap.meta)
-          filename = `twice-${w.id}-${stamp}.twiceenc.json`
-        }
-        if (desktop) {
-          await saveExportFile(filename, content)
-        } else {
-          downloadJsonFile(filename, content)
-        }
-        count += 1
-      }
-      const done = count
-        ? t('settings.exportAllDone').replace('{n}', String(count))
-        : t('settings.exportAllEmpty')
+      const { saved: count, unreadable } = await exportAllVaults(password)
       setLoadMsg(
-        unreadable.length
-          ? `${done} Not exported, could not be read: ${unreadable.join(', ')}.`
-          : done,
+        [
+          count
+            ? tr('Exported {0} vault dump(s).', count)
+            : tr('No vault dumps found to export.'),
+          ...(unreadable.length
+            ? [tr('Not exported, could not be read: {0}.', unreadable.join(', '))]
+            : []),
+        ].join(' '),
       )
     } catch (err) {
-      setLoadMsg(err instanceof Error ? err.message : tr('Export failed'))
+      setLoadMsg(errorDetail(err))
     } finally {
       setExportBusy(false)
     }
@@ -346,25 +204,18 @@ export function SettingsView({
       {exportPasswordOpen ? (
         <PasswordDialog
           mode="exportAll"
-          busy={exportBusy}
-          error={exportPasswordError}
-          onSubmit={(pw) => {
-            setExportPasswordError(null)
+          onSubmit={(password) => {
             setExportPasswordOpen(false)
-            void exportAllWorkspaces(pw)
+            void runExportAll(password)
           }}
-          onCancel={() => {
-            if (exportBusy) return
-            setExportPasswordOpen(false)
-            setExportPasswordError(null)
-          }}
+          onCancel={() => setExportPasswordOpen(false)}
         />
       ) : null}
       <header className="pane-header">
         <div>
           <PaneBackNav backLabel={backLabel} onBack={onBack} />
           <div className="page-title">
-            <h1>{t('settings.title')}</h1>
+            <h1>{tr('Settings')}</h1>
             <PageHelp page="settings" />
           </div>
         </div>
@@ -380,7 +231,7 @@ export function SettingsView({
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.about')}</h2>
+                  <h2>{tr('About')}</h2>
                   <p className="muted small">
                     <strong>{tr('TWICE')}</strong>
                     {desktop ? (
@@ -392,67 +243,59 @@ export function SettingsView({
                   </p>
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.defaultPage')}</h2>
+                  <h2>{tr('Open at start')}</h2>
                   <div className="settings-select-field">
                     <select
-                      aria-label={t('settings.defaultPage')}
-                      value={
-                        defaultPage
-                      }
-                      onChange={(e) =>
-                        setDefaultPage(e.target.value as DefaultPageKind)
-                      }
+                      aria-label={tr('Open at start')}
+                      value={draft.defaultPage}
+                      onChange={(e) => patch({ defaultPage: e.target.value as DefaultPage })}
                     >
-                      {DEFAULT_PAGE_OPTIONS.map((page) => (
+                      {DEFAULT_PAGES.map((page) => (
                         <option key={page} value={page}>
-                          {defaultPageLabel(lang, page)}
+                          {defaultPageLabel(page)}
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.workspaceMode')}</h2>
-                  <p className="muted small">{t('settings.workspaceModeHint')}</p>
+                  <h2>{tr('Vault mode')}</h2>
+                  <p className="muted small">{tr('Single: one vault. Multi: create and switch between vaults.')}</p>
                   <SettingsChipGroup
-                    label={t('settings.workspaceMode')}
-                    value={workspaceMode}
-                    onChange={(next) => setWorkspaceMode(next as WorkspaceMode)}
-                    options={
-                      [
-                        {
-                          value: 'single' as WorkspaceMode,
-                          label: t('settings.workspaceMode.single'),
-                        },
-                        {
-                          value: 'multi' as WorkspaceMode,
-                          label: t('settings.workspaceMode.multi'),
-                        },
-                      ] as const
-                    }
+                    label={tr('Vault mode')}
+                    value={draft.workspaceMode}
+                    onChange={(workspaceMode) => patch({ workspaceMode })}
+                    options={[
+                    {
+                      value: 'single' as WorkspaceMode,
+                      label: tr('Single'),
+                    },
+                    {
+                      value: 'multi' as WorkspaceMode,
+                      label: tr('Multi'),
+                    },
+                    ]}
                   />
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.openOnCreate')}</h2>
-                  <p className="muted small">{t('settings.openOnCreateHint')}</p>
+                  <h2>{tr('Open on create')}</h2>
+                  <p className="muted small">{tr('Open a record right after creating it.')}</p>
                   <SettingsChipGroup
-                    label={t('settings.openOnCreate')}
-                    value={openOnCreate}
-                    onChange={setOpenOnCreate}
-                    options={
-                      [
-                        {
-                          value: true,
-                          label: t('common.on'),
-                          title: t('settings.openOnCreate.onTitle'),
-                        },
-                        {
-                          value: false,
-                          label: t('common.off'),
-                          title: t('settings.openOnCreate.offTitle'),
-                        },
-                      ] as const
-                    }
+                    label={tr('Open on create')}
+                    value={draft.openOnCreate}
+                    onChange={(openOnCreate) => patch({ openOnCreate })}
+                    options={[
+                    {
+                      value: true,
+                      label: tr('On'),
+                      title: tr('Navigate to the new record'),
+                    },
+                    {
+                      value: false,
+                      label: tr('Off'),
+                      title: tr('Stay on the current view'),
+                    },
+                    ]}
                   />
                 </div>
                 </>
@@ -460,31 +303,31 @@ export function SettingsView({
             },
             {
               id: 'appearance',
-              label: t('settings.appearance'),
+              label: tr('Appearance'),
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.theme')}</h2>
+                  <h2>{tr('Theme')}</h2>
                   <div
                     className="settings-chips"
                     role="radiogroup"
-                    aria-label={t('settings.appearance')}
+                    aria-label={tr('Appearance')}
                   >
                     {(
                       [
                         {
                           value: 'light' as ThemeMode,
-                          label: t('common.light'),
+                          label: tr('Light'),
                           Icon: IconSun,
                         },
                         {
                           value: 'dark' as ThemeMode,
-                          label: t('common.dark'),
+                          label: tr('Dark'),
                           Icon: IconMoon,
                         },
                       ] as const
                     ).map((opt) => {
-                      const on = theme === opt.value
+                      const on = draft.theme === opt.value
                       return (
                         <button
                           key={opt.value}
@@ -498,7 +341,7 @@ export function SettingsView({
                               ? 'settings-chip settings-chip-icon on'
                               : 'settings-chip settings-chip-icon'
                           }
-                          onClick={() => onThemeChange(opt.value)}
+                          onClick={() => patch({ theme: opt.value })}
                         >
                           <opt.Icon className="kind-icon" />
                         </button>
@@ -507,11 +350,11 @@ export function SettingsView({
                   </div>
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.language')}</h2>
+                  <h2>{tr('Language')}</h2>
                   <SettingsChipGroup
-                    label={t('settings.language')}
-                    value={prefs.draft.lang}
-                    onChange={(v) => patch({ lang: v })}
+                    label={tr('Language')}
+                    value={draft.language}
+                    onChange={(language) => patch({ language })}
                     options={[
                       { value: 'en', label: 'English' },
                       { value: 'it', label: 'Italiano' },
@@ -519,25 +362,23 @@ export function SettingsView({
                   />
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.spellcheck')}</h2>
+                  <h2>{tr('Spellcheck')}</h2>
                   <SettingsChipGroup
-                    label={t('settings.spellcheck')}
-                    value={spellcheck}
-                    onChange={setSpellcheck}
-                    options={
-                      [
-                        {
-                          value: false,
-                          label: t('common.off'),
-                          title: t('settings.spellcheck.offTitle'),
-                        },
-                        {
-                          value: true,
-                          label: t('common.on'),
-                          title: t('settings.spellcheck.onTitle'),
-                        },
-                      ] as const
-                    }
+                    label={tr('Spellcheck')}
+                    value={draft.spellcheck}
+                    onChange={(spellcheck) => patch({ spellcheck })}
+                    options={[
+                    {
+                      value: false,
+                      label: tr('Off'),
+                      title: tr('Spellcheck off'),
+                    },
+                    {
+                      value: true,
+                      label: tr('On'),
+                      title: tr('Use the browser dictionary'),
+                    },
+                    ]}
                   />
                 </div>
                 </>
@@ -549,28 +390,23 @@ export function SettingsView({
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.idleFlash')}</h2>
-                  <p className="muted small">{t('settings.idleFlashHint')}</p>
+                  <h2>{tr('Taskbar idle flash')}</h2>
+                  <p className="muted small">{tr('Flash the taskbar when no timer has been running for a while.')}</p>
                   <SettingsChipGroup
-                    label={t('settings.idleFlash')}
-                    value={idleTaskbarFlash}
-                    onChange={setIdleTaskbarFlash}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
+                    label={tr('Taskbar idle flash')}
+                    value={draft.idleTaskbarFlash}
+                    onChange={(idleTaskbarFlash) => patch({ idleTaskbarFlash })}
+                    options={onOff()}
                   />
-                  {idleTaskbarFlash ? (
+                  {draft.idleTaskbarFlash ? (
                     <div className="settings-select-field">
                       <label>
                         <span>{tr('Time without a timer')}</span>
                         <select
-                          value={idleFlashMinutes}
-                          onChange={(e) => setIdleFlashMinutes(Number(e.target.value))}
+                          value={draft.idleFlashMinutes}
+                          onChange={(e) => patch({ idleFlashMinutes: Number(e.target.value) })}
                         >
-                          {IDLE_FLASH_MINUTES_OPTIONS.map((m) => (
+                          {IDLE_FLASH_MINUTES.map((m) => (
                             <option key={m} value={m}>
                               {tr('{0} min', m)}
                             </option>
@@ -581,23 +417,18 @@ export function SettingsView({
                   ) : null}
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.officeArrival')}</h2>
-                  <p className="muted small">{t('settings.officeArrivalHint')}</p>
+                  <h2>{tr('Office arrival prompt')}</h2>
+                  <p className="muted small">{tr('Ask for the arrival time on the first open of a weekday.')}</p>
                   <SettingsChipGroup
-                    label={t('settings.officeArrival')}
-                    value={officeArrivalPrompt}
-                    onChange={setOfficeArrivalPrompt}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
+                    label={tr('Office arrival prompt')}
+                    value={draft.officeArrival}
+                    onChange={(officeArrival) => patch({ officeArrival })}
+                    options={onOff()}
                   />
-                  {officeArrivalPrompt ? (
+                  {draft.officeArrival ? (
                     <DurationFields
-                      minutes={officeMinutes}
-                      onChange={setOfficeMinutes}
+                      minutes={draft.officeMinutes}
+                      onChange={(officeMinutes) => patch({ officeMinutes })}
                     />
                   ) : null}
                 </div>
@@ -606,51 +437,39 @@ export function SettingsView({
                   <p className="muted small">{tr('The “?” next to each page title.')}</p>
                   <SettingsChipGroup
                     label={tr('Help on every page')}
-                    value={pageHelp}
-                    onChange={setPageHelp}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
+                    value={draft.pageHelp}
+                    onChange={(pageHelp) => patch({ pageHelp })}
+                    options={onOff()}
                   />
                 </div>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.openAtLogin')}</h2>
+                  <h2>{tr('Open at Windows login')}</h2>
                   <SettingsChipGroup
-                    label={t('settings.openAtLogin')}
-                    value={openAtLogin}
-                    onChange={setOpenAtLogin}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
+                    label={tr('Open at Windows login')}
+                    value={draft.openAtLogin}
+                    onChange={(openAtLogin) => patch({ openAtLogin })}
+                    options={onOff()}
                   />
                 </div>
                 {desktop ? (
                   <div className="settings-block workspaces-settings-card">
-                    <h2>{t('settings.closeWindow')}</h2>
+                    <h2>{tr('Close window')}</h2>
                     <SettingsChipGroup
-                      label={t('settings.closeWindow')}
-                      value={(closeBehavior ?? '') as CloseBehavior}
-                      onChange={setCloseBehavior}
-                      options={
-                        [
-                          {
-                            value: 'background' as const,
-                            label: t('settings.close.background'),
-                            title: t('settings.close.backgroundTitle'),
-                          },
-                          {
-                            value: 'quit' as const,
-                            label: t('settings.close.quit'),
-                            title: t('settings.close.quitTitle'),
-                          },
-                        ] as const
-                      }
+                      label={tr('Close window')}
+                      value={(draft.closeBehavior ?? '') as CloseBehavior}
+                      onChange={(closeBehavior) => patch({ closeBehavior })}
+                      options={[
+                      {
+                        value: 'background' as const,
+                        label: tr('Background'),
+                        title: tr('Hide to the system tray (open again from the tray)'),
+                      },
+                      {
+                        value: 'quit' as const,
+                        label: tr('Quit'),
+                        title: tr('Exit the app when the window closes'),
+                      },
+                      ]}
                     />
                   </div>
                 ) : null}
@@ -659,23 +478,23 @@ export function SettingsView({
             },
             {
               id: 'shortcuts',
-              label: t('home.shortcuts'),
-              dirty: !sameJson(shortcuts, saved.shortcuts),
+              label: tr('Shortcuts'),
+              dirty: !sameJson(draft.shortcuts, saved.shortcuts),
               content: (
                 <ShortcutSettings
-                  value={shortcuts}
-                  onChange={(next) => patch({ shortcuts: next })}
+                  value={draft.shortcuts}
+                  onChange={(shortcuts) => patch({ shortcuts })}
                 />
               ),
             },
             {
               id: 'updates',
-              label: t('settings.updates'),
+              label: tr('App updates'),
               content: (
                 <>
                 {desktop ? (
                   <div className="settings-block workspaces-settings-card">
-                    <h2>{t('settings.updates')}</h2>
+                    <h2>{tr('App updates')}</h2>
                     <p className="muted small">{tr('App version ')}<code>v{appVersion}</code>
                     </p>
                     <div className="settings-data-actions">
@@ -699,16 +518,9 @@ export function SettingsView({
                     <p className="muted small" style={{ marginTop: '0.75rem' }}>{tr('Check on startup')}</p>
                     <SettingsChipGroup
                       label={tr('Check on startup')}
-                      value={checkOnStartup}
-                      onChange={(on) => {
-                        setCheckOnStartup(on)
-                      }}
-                      options={
-                        [
-                          { value: true, label: t('common.on') },
-                          { value: false, label: t('common.off') },
-                        ] as const
-                      }
+                      value={draft.checkOnStartup}
+                      onChange={(checkOnStartup) => patch({ checkOnStartup })}
+                      options={onOff()}
                     />
                   </div>
                 ) : null}
@@ -738,16 +550,20 @@ export function SettingsView({
                     <label className="vault-backup-row">
                       <input
                         type="checkbox"
-                        checked={lockOnWindows}
-                        onChange={(e) => patch({ lockOnWindows: e.target.checked })}
+                        checked={draft.autoLock.onWindowsLock}
+                        onChange={(e) =>
+                          patch({ autoLock: { ...draft.autoLock, onWindowsLock: e.target.checked } })
+                        }
                       />
                       <span>{tr('Lock when Windows locks')}</span>
                     </label>
                     <p className="muted small">{tr('Lock after this long without using the PC:')}</p>
                     <SettingsChipGroup
                       label={tr('Lock after inactivity')}
-                      value={String(lockIdleMinutes)}
-                      onChange={(minutes) => patch({ lockIdleMinutes: Number(minutes) })}
+                      value={String(draft.autoLock.idleMinutes)}
+                      onChange={(minutes) =>
+                        patch({ autoLock: { ...draft.autoLock, idleMinutes: Number(minutes) } })
+                      }
                       options={IDLE_MINUTES.map((m) => ({
                         value: String(m),
                         label: m === 0 ? tr('Never') : tr('{0} min', m),
@@ -759,16 +575,9 @@ export function SettingsView({
                   <h2>{tr('Encrypt the all-vaults export')}</h2>
                   <SettingsChipGroup
                     label={tr('Encrypt the all-vaults export')}
-                    value={exportAllEncrypt}
-                    onChange={(on) => {
-                      setExportAllEncrypt(on)
-                    }}
-                    options={
-                      [
-                        { value: true, label: t('common.on') },
-                        { value: false, label: t('common.off') },
-                      ] as const
-                    }
+                    value={draft.exportAllEncrypt}
+                    onChange={(exportAllEncrypt) => patch({ exportAllEncrypt })}
+                    options={onOff()}
                   />
                 </div>
                 </>
@@ -776,11 +585,11 @@ export function SettingsView({
             },
             {
               id: 'data',
-              label: t('settings.data'),
+              label: tr('Data'),
               content: (
                 <>
                 <div className="settings-block workspaces-settings-card">
-                  <h2>{t('settings.data')}</h2>
+                  <h2>{tr('Data')}</h2>
                   {desktop && dataDir ? (
                     <p className="muted small">{tr('Data folder: ')}<code>{dataDir}</code>
                       <br />{tr('Active vault: ')}<code>{getActiveWorkspace().name}</code>
@@ -796,17 +605,13 @@ export function SettingsView({
                       type="button"
                       disabled={exportBusy}
                       onClick={() => {
-                        if (exportAllEncrypt) {
-                          setExportPasswordError(null)
-                          setExportPasswordOpen(true)
-                          return
-                        }
-                        void exportAllWorkspaces()
+                        if (draft.exportAllEncrypt) setExportPasswordOpen(true)
+                        else void runExportAll()
                       }}
                     >
                       {exportBusy
-                        ? t('settings.exportAllBusy')
-                        : t('settings.exportAll')}
+                        ? tr('Exporting…')
+                        : tr('Export all vaults…')}
                     </button>
                   </div>
                   {loadMsg ? <p className="muted small">{loadMsg}</p> : null}
@@ -819,7 +624,12 @@ export function SettingsView({
       </div>
       <SettingsPageActions
         dirty={prefs.dirty}
-        onSave={savePrefs}
+        onSave={() =>
+          prefs.save((next) => {
+            savePrefs(next)
+            setSaved(loadPrefs())
+          })
+        }
         onCancel={prefs.cancel}
         start={
           section === 'shortcuts' ? (

@@ -4,15 +4,11 @@
  * so an encrypted vault stays encrypted. Dated backups are separate files.
  */
 import { flushPersist, subscribeVaultSaved } from './client'
-import {
-  cancelLiveCopy,
-  isDesktopApp,
-  queueLiveCopy,
-  saveLiveCopy,
-} from './desktopStore'
-import { loadAutoBackupPref } from '../lib/autoBackupPref'
-import { loadLiveCopyPref, saveLiveCopyPref } from '../lib/liveCopyPref'
-import { errorDetail } from '../lib/vaultErrors'
+import { cancelLiveCopy, queueLiveCopy, saveLiveCopy } from './desktopStore'
+import { isDesktopApp } from '../lib/desktop'
+import { autoBackupPref } from '../lib/autoBackupPref'
+import { liveCopyPref } from '../lib/liveCopyPref'
+import { errorDetail } from '../lib/errors'
 import { getActiveWorkspaceId, loadWorkspaceRegistry } from '../lib/workspaces'
 
 const MB = 1024 * 1024
@@ -61,7 +57,7 @@ export function subscribeLiveCopy(listener: () => void): () => void {
 export function getLiveCopyStatus(): LiveCopyStatus {
   if (!snapshot) {
     const id = getActiveWorkspaceId()
-    const { enabled, lastCopyAt, lastPath, lastError } = loadLiveCopyPref(id)
+    const { enabled, lastCopyAt, lastPath, lastError } = liveCopyPref.load(id)
     snapshot = {
       enabled,
       lastCopyAt,
@@ -90,8 +86,8 @@ function schedule(workspaceId: string, ms: number): void {
 function target(workspaceId: string) {
   return {
     workspaceId,
-    folder: loadAutoBackupPref(workspaceId).folder,
-    stem: loadLiveCopyPref(workspaceId).stem,
+    folder: autoBackupPref.load(workspaceId).folder,
+    stem: liveCopyPref.load(workspaceId).stem,
   }
 }
 
@@ -99,13 +95,13 @@ async function copy(workspaceId: string): Promise<void> {
   const exists = loadWorkspaceRegistry().workspaces.some(
     (w) => w.id === workspaceId,
   )
-  if (!exists || !loadLiveCopyPref(workspaceId).enabled) return
+  if (!exists || !liveCopyPref.load(workspaceId).enabled) return
   copying.add(workspaceId)
   changed()
   try {
     const { path, bytes } = await saveLiveCopy(target(workspaceId))
     fileBytes.set(workspaceId, bytes)
-    saveLiveCopyPref(
+    liveCopyPref.save(
       {
         lastCopyAt: new Date().toISOString(),
         lastPath: path,
@@ -114,7 +110,7 @@ async function copy(workspaceId: string): Promise<void> {
       workspaceId,
     )
   } catch (err) {
-    saveLiveCopyPref({ lastError: errorDetail(err) }, workspaceId)
+    liveCopyPref.save({ lastError: errorDetail(err) }, workspaceId)
     schedule(workspaceId, RETRY_MS)
   } finally {
     copying.delete(workspaceId)
@@ -133,7 +129,7 @@ export function copyNow(workspaceId = getActiveWorkspaceId()): Promise<void> {
 export async function startLiveCopy(): Promise<void> {
   const workspaceId = getActiveWorkspaceId()
   changed()
-  if (!isDesktopApp() || !loadLiveCopyPref(workspaceId).enabled) return
+  if (!isDesktopApp() || !liveCopyPref.load(workspaceId).enabled) return
   await flushPersist()
   await copyNow(workspaceId)
 }
@@ -142,11 +138,11 @@ export async function startLiveCopy(): Promise<void> {
 export async function applyLiveCopySettings(): Promise<void> {
   const workspaceId = getActiveWorkspaceId()
   if (!isDesktopApp()) return
-  if (loadLiveCopyPref(workspaceId).enabled) return startLiveCopy()
+  if (liveCopyPref.load(workspaceId).enabled) return startLiveCopy()
   clearTimer(workspaceId)
   chain = chain.then(async () => {
     clearTimer(workspaceId)
-    saveLiveCopyPref({ lastError: null }, workspaceId)
+    liveCopyPref.save({ lastError: null }, workspaceId)
     await cancelLiveCopy(workspaceId)
     changed()
   })
@@ -154,7 +150,7 @@ export async function applyLiveCopySettings(): Promise<void> {
 }
 
 subscribeVaultSaved((workspaceId) => {
-  if (!isDesktopApp() || !loadLiveCopyPref(workspaceId).enabled) return
+  if (!isDesktopApp() || !liveCopyPref.load(workspaceId).enabled) return
   // Lets the desktop side finish the copy if the app quits during the wait.
   void queueLiveCopy(target(workspaceId))
   schedule(workspaceId, liveCopyDelay(fileBytes.get(workspaceId) ?? 0))

@@ -33,8 +33,10 @@ import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
 import { tr } from '../lib/i18n/tr'
-import { loadTemaNotesOpenPref, saveTemaNotesOpenPref } from '../lib/temaNotesOpenPref'
-import { formatTrackedDuration, listTimeEntriesFor, timeEntryMs } from '../db/timeAndActivity'
+import { listTimeEntriesFor, timeEntryMs } from '../db/timeAndActivity'
+import { temaNotesOpenPref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
+import { formatTrackedDuration } from '../lib/duration'
 
 type Props = {
   item: Item
@@ -102,7 +104,7 @@ export function ItemEditor({
     : getWorkspaceEntityConfig()
   const showPriority = isActivePriorityStatus(item.status)
   /** Same choice as on a Topic. */
-  const [notesOpen, setNotesOpen] = useState(loadTemaNotesOpenPref)
+  const [notesOpen, setNotesOpen] = usePref(temaNotesOpenPref)
   const [releasePromptOpen, setReleasePromptOpen] = useState(false)
   const [releaseDraft, setReleaseDraft] = useState<string | null>(null)
   const statusOptions =
@@ -455,7 +457,6 @@ export function ItemEditor({
           onClick={() => {
             const next = !notesOpen
             setNotesOpen(next)
-            saveTemaNotesOpenPref(next)
           }}
         >
           {notesOpen ? (
