@@ -43,7 +43,7 @@
 }
 
 .topic-item-group.status-todo .topic-item-group-heading {
-  color: var(--priority);
+  color: var(--ink-soft);
 }
 
 .topic-item-group.status-in_progress .topic-item-group-heading {

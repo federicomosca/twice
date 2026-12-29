@@ -1,4 +1,4 @@
-/** What Home shows of the work: what is due soon, and how its days are written. */
+/** What is late or due soon, and how Home writes its days. */
 import type { Item, Topic, Tree } from '../db/types'
 import { languagePref } from './appPrefs'
 import { normalizeCalendarDay } from './calendarDates'
@@ -11,9 +11,10 @@ import { projectItems, treeProjects } from './tree'
 
 /** An open Item, or a Topic with some, and the day it is due. */
 export type DueEntry = {
-  kind: 'topic' | 'item'
   id: string
   title: string
+  /** Missing if it is a Topic. */
+  item?: Item
   /** `YYYY-MM-DD` */
   day: string
   /** Its account and its project. */
@@ -27,21 +28,27 @@ export function daysAfter(day: string, n: number): string {
   return formatLocalDay(new Date(y, m - 1, d + n))
 }
 
+/** Still open after the day it was due. */
+export function isLate({ status, due_at }: Pick<Item, 'status' | 'due_at'>): boolean {
+  const day = normalizeCalendarDay(due_at)
+  return day !== null && day < formatLocalDay() && isOpenItemStatus(status)
+}
+
 /** What is due up to a day, the late ones first. */
 export function listDue(tree: Tree, until: string, withTopics: boolean): DueEntry[] {
   const due: DueEntry[] = []
   for (const { project, account } of treeProjects(tree)) {
-    const add = (kind: DueEntry['kind'], { id, title, due_at }: Item | Topic) => {
+    const add = ({ id, title, due_at }: Item | Topic, item?: Item) => {
       const day = normalizeCalendarDay(due_at)
       if (!day || day > until) return
       const place = [account?.name, project.name].filter(Boolean).join(' · ')
-      due.push({ kind, id, title, day, place, accountColor: account?.color })
+      due.push({ id, title, item, day, place, accountColor: account?.color })
     }
     for (const topic of withTopics ? project.topics : []) {
-      if (topic.items.some((item) => isOpenItemStatus(item.status))) add('topic', topic)
+      if (topic.items.some((item) => isOpenItemStatus(item.status))) add(topic)
     }
     for (const { item } of projectItems(project)) {
-      if (isOpenItemStatus(item.status)) add('item', item)
+      if (isOpenItemStatus(item.status)) add(item, item)
     }
   }
   return due.sort((a, b) => compareDates(a.day, b.day) || compareText(a.title, b.title))

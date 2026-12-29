@@ -15,7 +15,7 @@ import {
   rememberArtifactTag,
 } from '../../db/vaultConfig'
 import { tr } from '../../lib/i18n/tr'
-import { isOpenItemStatus, itemVisualStatus } from '../../lib/itemStatus'
+import { isOpenItemStatus } from '../../lib/itemStatus'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
@@ -23,7 +23,8 @@ import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelations } from './ItemRelations'
 import { ItemRelease } from './ItemRelease'
 import { ItemTypeIcon } from '../common/ItemTypeIcon'
-import { IconBook, IconItem } from '../common/KindIcons'
+import { IconBook } from '../common/KindIcons'
+import { ItemIcon } from '../common/StatusMark'
 import { NotesField } from '../fields/NotesField'
 import { PriorityRow } from '../fields/PriorityRow'
 import { PropRow } from '../fields/PropRow'
@@ -70,12 +71,7 @@ export function ItemEditor({ item }: { item: Item }) {
         onRename={(title) => onChange({ title })}
         kind={tr('Item')}
         help="item"
-        kindIcon={
-          <IconItem
-            className={`kind-icon item-icon ${itemVisualStatus(item)}`}
-            status={itemVisualStatus(item)}
-          />
-        }
+        kindIcon={<ItemIcon item={item} />}
         fallback={parent}
         crumbs={[
           account && { label: account.name, page: { kind: 'account', id: account.id } },

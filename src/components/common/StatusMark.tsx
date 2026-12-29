@@ -1,7 +1,8 @@
 import { getVaultEntityConfig } from '../../db/vaultConfig'
-import type { ItemStatus } from '../../db/types'
+import type { Item } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { itemVisualStatus } from '../../lib/itemStatus'
+import { isLate } from '../../lib/today'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { IconItem } from './KindIcons'
 
@@ -22,23 +23,36 @@ function stageLabel(stage: string): string {
   )
 }
 
-type Props = {
-  status: ItemStatus
-  /** To be released: once done it is white, with its stage, until it reaches production. */
-  toRelease?: boolean
-  stage?: string | null
+type Props = { item: Pick<Item, 'status' | 'to_release' | 'stage' | 'due_at'> }
+
+/** The circle of an Item: it has the colour of the status, or red when it is late. */
+export function ItemIcon({ item }: Props) {
+  const visual = itemVisualStatus(item)
+  return (
+    <IconItem
+      status={visual}
+      className={`kind-icon item-icon ${visual}${isLate(item) ? ' late' : ''}`}
+    />
+  )
 }
 
-/** The status of an Item in a list. */
-export function StatusMark({ status, toRelease = false, stage = null }: Props) {
-  const visual = itemVisualStatus({ status, to_release: toRelease, stage })
-  const waitingAt = visual === 'done_pending' ? stageLabel(stage ?? 'development') : null
+/** The status of an Item in a list. Done but still to release, it shows its stage too. */
+export function StatusMark({ item }: Props) {
+  const waitingAt =
+    itemVisualStatus(item) === 'done_pending' ? stageLabel(item.stage ?? 'development') : null
+  const status = tr(LABELS[item.status])
   return (
     <span
       className="status-priority-marks"
-      title={waitingAt ? tr('Done, awaiting release ({0})', waitingAt) : tr(LABELS[status])}
+      title={
+        waitingAt
+          ? tr('Done, awaiting release ({0})', waitingAt)
+          : isLate(item)
+            ? `${status} · ${tr('Late')}`
+            : status
+      }
     >
-      <IconItem status={visual} className={`kind-icon item-icon ${visual}`} />
+      <ItemIcon item={item} />
       {waitingAt ? <span className="stage-badge">{waitingAt}</span> : null}
     </span>
   )

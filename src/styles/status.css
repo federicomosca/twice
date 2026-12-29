@@ -5,8 +5,8 @@
 
 .topic-status-todo,
 .item-icon.todo {
-  --status: var(--priority);
-  --status-dot: var(--dot-todo);
+  --status: var(--ink-soft);
+  --status-dot: var(--ink-soft);
 }
 
 .topic-status-in_progress,
@@ -27,6 +27,11 @@
 .item-icon.done_pending {
   --status: var(--done);
   --status-dot: var(--dot-done);
+}
+
+/* Red is for what is urgent. */
+.item-icon.late {
+  --status-dot: var(--dot-late);
 }
 
 .tree-btn.cluster,

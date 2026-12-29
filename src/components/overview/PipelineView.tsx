@@ -10,7 +10,8 @@ import {
   type PipelineColumn,
 } from '../../lib/pipelineColumns'
 import { optionLabel } from '../../lib/vaultEntityConfig'
-import { IconItem, IconTopic } from '../common/KindIcons'
+import { IconTopic } from '../common/KindIcons'
+import { ItemIcon } from '../common/StatusMark'
 import { projectItems, treeProjects } from '../../lib/tree'
 import { tr } from '../../lib/i18n/tr'
 import { PageHeader } from '../common/PageHeader'
@@ -191,7 +192,7 @@ export function PipelineView() {
                               className="linkish pipeline-comp-open"
                               onClick={() => open({ kind: 'item', id: item.id })}
                             >
-                              <IconItem className="kind-icon" />
+                              <ItemIcon item={item} />
                               <span className="pipeline-comp-text">
                                 {item.crm_artifact?.trim() ? (
                                   <span className="pipeline-artifact-chip one-line">
