@@ -1,5 +1,25 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Safer vaults, and the whole app tidied up inside.':
+    'Vault più al sicuro, e tutta l’app riordinata all’interno.',
+  'Encrypted vaults use a stronger key. Your password stays the same: the vault is updated when you unlock it.':
+    'I vault cifrati usano una chiave più robusta. La password resta la stessa: il vault si aggiorna quando lo sblocchi.',
+  'Safer saving: the vault has one place on disk, readable copies left there by older versions are removed, and Twice waits for the last save before it quits, locks or updates.':
+    'Salvataggio più sicuro: il vault sta in un solo posto sul disco, le copie leggibili lasciate lì dalle versioni precedenti vengono rimosse, e Twice aspetta l’ultimo salvataggio prima di chiudersi, bloccarsi o aggiornarsi.',
+  'A vault from an older version is set aside with the dated backups before it is upgraded.':
+    'Un vault di una versione precedente viene messo da parte con i backup datati prima di essere aggiornato.',
+  'Deleting an account keeps its projects and the links of their notes, and the message says so.':
+    'Eliminando un account restano i suoi progetti e i collegamenti delle loro note, e il messaggio lo dice.',
+  'Calendar: an empty day says so instead of listing the whole month, and office hours also show on the days of the neighbouring months.':
+    'Calendario: un giorno vuoto lo dice invece di elencare tutto il mese, e gli orari d’ufficio si vedono anche sui giorni dei mesi vicini.',
+  'Shortcuts are off while a dialog is open.':
+    'Le scorciatoie sono spente mentre è aperta una finestra di dialogo.',
+  'A Topic whose stage was cleared no longer takes it back from its Items when the app starts again.':
+    'Un Topic a cui hai tolto lo stage non lo riprende più dai suoi Item al riavvio dell’app.',
+  'Notes: Back names the page it goes to.':
+    'Note: Indietro porta il nome della pagina a cui va.',
+  'Some messages that stayed in English are now in Italian.':
+    'Alcuni messaggi rimasti in inglese ora sono in italiano.',
   'Safer links and documents.':
     'Link e documenti più sicuri.',
   'Links and documents open more safely. A document that can run programs is shown in its folder instead of being opened.':

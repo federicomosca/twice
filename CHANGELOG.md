@@ -6,6 +6,20 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 3.2.0 — 2026-12-29
+
+Safer vaults, and the whole app tidied up inside.
+
+- **Improved** Encrypted vaults use a stronger key. Your password stays the same: the vault is updated when you unlock it.
+- **Improved** Safer saving: the vault has one place on disk, readable copies left there by older versions are removed, and Twice waits for the last save before it quits, locks or updates.
+- **Improved** A vault from an older version is set aside with the dated backups before it is upgraded.
+- **Improved** Deleting an account keeps its projects and the links of their notes, and the message says so.
+- **Improved** Calendar: an empty day says so instead of listing the whole month, and office hours also show on the days of the neighbouring months.
+- **Improved** Shortcuts are off while a dialog is open.
+- **Fixed** A Topic whose stage was cleared no longer takes it back from its Items when the app starts again.
+- **Fixed** Notes: Back names the page it goes to.
+- **Fixed** Some messages that stayed in English are now in Italian.
+
 ## 3.1.1 — 2026-12-29
 
 Safer links and documents.

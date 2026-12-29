@@ -23,6 +23,49 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.2.0',
+    date: '2026-12-29',
+    summary: 'Safer vaults, and the whole app tidied up inside.',
+    items: [
+      {
+        kind: 'improvement',
+        text: 'Encrypted vaults use a stronger key. Your password stays the same: the vault is updated when you unlock it.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Safer saving: the vault has one place on disk, readable copies left there by older versions are removed, and Twice waits for the last save before it quits, locks or updates.',
+      },
+      {
+        kind: 'improvement',
+        text: 'A vault from an older version is set aside with the dated backups before it is upgraded.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Deleting an account keeps its projects and the links of their notes, and the message says so.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Calendar: an empty day says so instead of listing the whole month, and office hours also show on the days of the neighbouring months.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Shortcuts are off while a dialog is open.',
+      },
+      {
+        kind: 'fix',
+        text: 'A Topic whose stage was cleared no longer takes it back from its Items when the app starts again.',
+      },
+      {
+        kind: 'fix',
+        text: 'Notes: Back names the page it goes to.',
+      },
+      {
+        kind: 'fix',
+        text: 'Some messages that stayed in English are now in Italian.',
+      },
+    ],
+  },
+  {
     version: '3.1.1',
     date: '2026-12-29',
     summary: 'Safer links and documents.',
