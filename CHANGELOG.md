@@ -3,6 +3,16 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.1.0 — 2026-12-30
+
+Keep what you learnt from an Item or a Topic, and search in the text of your notes.
+
+- **New** Items and Topics: the Book button is now “Keep what you learnt”. It shows the notes, to change or leave as they are, and puts a copy in a Book or in the Knowledge. The copy and the Item or Topic link to each other.
+- **New** Quick search: it also looks in the text of notes, pages of Books, Items, Topics, projects and accounts, with the words in any order. Names come first, then what you kept in Books and in the Knowledge.
+- **Improved** Books: a new page is always created in a Book, and you can create the Book while you move a note or keep a text. Loose pages you already have stay where they are.
+- **Improved** Topics: “Keep what you learnt” takes the place of “Add to Knowledge”. The question when you close a Topic stays.
+- **Fixed** Every page opens from its top, even when the one before was scrolled down.
+
 ## 4.0.0 — 2026-12-29
 
 Documents in files of their own, and simpler pages for Items, Topics and projects.
