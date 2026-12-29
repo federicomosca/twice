@@ -18,7 +18,6 @@ import {
   type BookChapter,
   type BookPage,
   type Item,
-  type Note,
 } from './types'
 
 /* ---------- Books ---------- */
@@ -177,11 +176,6 @@ export function deleteBookPage(id: string): void {
 /** Copy an Item into Books as an editable page. The Item stays where it is. */
 export function copyItemToBooks({ id, title, body }: Item): BookPage {
   return createBookPage({ title, body, source_item_id: id })
-}
-
-/** Copy a note into Books as an editable page. The note stays where it is. */
-export function copyNoteToBooks({ title, body }: Note): BookPage {
-  return createBookPage({ title, body })
 }
 
 /* ---------- Links to projects and Topics ---------- */

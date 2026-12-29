@@ -1,0 +1,83 @@
+/** “Move to…”: a note leaves Notes with its text, its documents and the links to it. */
+import assert from 'node:assert/strict'
+import { beforeEach, test } from 'node:test'
+
+const storage = new Map<string, string>()
+const g = globalThis as Record<string, unknown>
+g.localStorage = {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, String(v)),
+  removeItem: (k: string) => void storage.delete(k),
+}
+g.window = { dispatchEvent: () => true }
+
+const client = await import('../test/client.ts')
+const q = await import('../test/queries.ts')
+const { createVault } = await import('../vault/registry.ts')
+
+beforeEach(async () => {
+  storage.clear()
+  const meta = createVault('Test')
+  await client.openDatabase(meta.id)
+})
+
+const file = { name: 'a.pdf', content_b64: 'aGk=', size_bytes: 2 }
+
+function noteWithDocument(title = 'Server') {
+  const note = q.createNote(title, 'How to reach it')
+  q.addDocument({ kind: 'note', id: note.id }, file)
+  return note
+}
+
+test('a note becomes the last page of a chapter, with its documents and the links to it', () => {
+  const book = q.createBook('Handbook')
+  const chapter_id = q.createChapter(book.id, 'Servers')
+  q.createBookPage({ title: 'First', book_id: book.id, chapter_id })
+  const note = noteWithDocument()
+  const link = `see [Server](twice://note/${note.id})`
+  const project = q.createProject({ account_id: null, name: 'P' })
+  q.updateProject(project.id, { summary: link })
+  const item = q.createItem({ project_id: project.id, title: 'I' })
+  q.updateItem(item.id, { body: link })
+
+  const page = q.moveNote(note, { kind: 'book', book_id: book.id, chapter_id })
+  assert.equal(page.kind, 'book-page')
+  const id = 'id' in page ? page.id : ''
+  assert.deepEqual(q.listBookSections(book.id)[1].pages.map((p) => p.title), ['First', 'Server'])
+  assert.equal(q.getBookPage(id)?.body, 'How to reach it')
+  assert.deepEqual(q.listDocuments({ kind: 'book-page', id }).map((d) => d.name), ['a.pdf'])
+  assert.equal(q.getNote(note.id), null)
+  assert.equal(q.countRows('note_documents'), 0)
+  const moved = `see [Server](twice://book-page/${id})`
+  assert.equal(q.getProject(project.id)?.summary, moved)
+  assert.equal(q.getItem(item.id)?.body, moved)
+})
+
+test('a note goes at the end of an area, its documents to the project', () => {
+  const project = q.createProject({ account_id: null, name: 'P' })
+  const area = q.createKnowledgePage(project.id, 'Network', 'Before')
+  const to = { kind: 'area', pageId: area.id } as const
+  assert.deepEqual(q.moveNote(noteWithDocument(), to), {
+    kind: 'knowledge',
+    id: project.id,
+    pageId: area.id,
+  })
+  // The name of a Daily Note is only its day.
+  q.moveNote(q.createNote('2026-12-14 Daily Note', 'After'), to)
+  assert.equal(
+    q.getKnowledgePage(area.id)?.body,
+    'Before\n\n## Server\n\nHow to reach it\n\nAfter',
+  )
+  assert.deepEqual(q.listDocuments({ kind: 'project', id: project.id }).map((d) => d.name), ['a.pdf'])
+  assert.equal(q.countRows('notes'), 0)
+})
+
+test('a note becomes a new area, after the others', () => {
+  const project = q.createProject({ account_id: null, name: 'P' })
+  q.createKnowledgePage(project.id, 'Network')
+  q.moveNote(noteWithDocument(), { kind: 'new-area', projectId: project.id, title: 'Machines' })
+  assert.deepEqual(
+    q.listKnowledgePages(project.id).map((p) => [p.title, p.body]),
+    [['Network', ''], ['Machines', 'How to reach it']],
+  )
+})

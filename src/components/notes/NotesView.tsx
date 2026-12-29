@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { copyNoteToBooks } from '../../db/books'
 import {
   deleteNote,
   isEmptyDailyNote,
@@ -12,8 +11,8 @@ import {
 import type { Note } from '../../db/types'
 import { formatDateTime } from '../../lib/formatDate'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconBook } from '../common/KindIcons'
 import { DocumentsSection } from '../fields/DocumentsSection'
+import { MoveNoteDialog } from './MoveNoteDialog'
 import { NotesEditor } from './NotesEditor'
 import { tr } from '../../lib/i18n/tr'
 import { NumberedList } from '../common/NumberedList'
@@ -83,7 +82,8 @@ export function DailyNotesView() {
 }
 
 export function NoteEditorView({ note }: { note: Note }) {
-  const { replace, openCreated, refresh, flash, askDelete } = useApp()
+  const { replace, refresh, askDelete } = useApp()
+  const [moving, setMoving] = useState(false)
 
   const change = (patch: Partial<Pick<Note, 'title' | 'body'>>) => {
     // An empty note of a past day is not kept.
@@ -96,13 +96,6 @@ export function NoteEditorView({ note }: { note: Note }) {
     refresh()
   }
 
-  const copyToBooks = () => {
-    const page = copyNoteToBooks(note)
-    refresh()
-    flash(tr('Page created — the note stays in Notes'))
-    openCreated({ kind: 'book-page', id: page.id })
-  }
-
   return (
     <div className="pane">
       <RecordHeader
@@ -113,14 +106,8 @@ export function NoteEditorView({ note }: { note: Note }) {
         fallback={{ kind: 'notes' }}
         actions={
           <>
-            <button
-              type="button"
-              className="ghost notes-book-toggle icon-action"
-              title={tr('Copy to Books')}
-              aria-label={tr('Copy to Books')}
-              onClick={copyToBooks}
-            >
-              <IconBook className="kind-icon" />
+            <button type="button" onClick={() => setMoving(true)}>
+              {tr('Move to…')}
             </button>
             <DeleteButton
               onClick={() =>
@@ -151,6 +138,8 @@ export function NoteEditorView({ note }: { note: Note }) {
       </div>
 
       <DocumentsSection place={{ kind: 'note', id: note.id }} />
+
+      {moving ? <MoveNoteDialog note={note} onClose={() => setMoving(false)} /> : null}
     </div>
   )
 }
