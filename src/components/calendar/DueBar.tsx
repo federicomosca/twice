@@ -16,6 +16,7 @@ export function DueBar({ entry }: { entry: CalendarEntry }) {
     status === 'suspended' ? tr('suspended') : status?.startsWith('done') ? tr('done') : null
   const late = !closed && due < today
   const gone = start ? (daysBetween(start, today) + 1) / (daysBetween(start, due) + 1) : 0
+  const full = late ? 1 : Math.min(1, Math.max(0, gone))
   return (
     <span
       className={`due-bar${closed ? ' closed' : late ? ' late' : daysBetween(today, due) <= 1 ? ' near' : ''}`}
@@ -25,7 +26,7 @@ export function DueBar({ entry }: { entry: CalendarEntry }) {
       <span className="due-bar-left">{closed ?? timeLeft(due, today)}</span>
       <span className="due-bar-day">{shortDay(due)}</span>
       <span className="due-bar-line">
-        <span style={{ width: `${late ? 100 : Math.min(100, gone * 100)}%` }} />
+        <span style={{ width: `${full * 100}%` }} />
       </span>
     </span>
   )
