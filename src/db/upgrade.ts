@@ -6,7 +6,7 @@
  * new tables and columns by themselves.
  */
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
-import { repairDoubleUtcShiftedOfficeArrival } from '../lib/officeArrival'
+import { formatLocalStamp, parseStoredDate } from '../lib/formatDate'
 import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { SCHEMA_SQL } from './schema'
 
@@ -128,9 +128,13 @@ function rebuildTable(
 
 /** Arrival times were shifted twice from local time to UTC. */
 function repairOfficeArrivals(database: Database): void {
+  const toLocal = (stored: string) => {
+    const date = parseStoredDate(stored)
+    return date ? formatLocalStamp(date) : stored
+  }
   for (const [day, arrivedAt] of values(database, 'SELECT day, arrived_at FROM office_days')) {
     database.run('UPDATE office_days SET arrived_at = ? WHERE day = ?', [
-      repairDoubleUtcShiftedOfficeArrival(String(arrivedAt)),
+      toLocal(toLocal(String(arrivedAt))),
       day,
     ])
   }

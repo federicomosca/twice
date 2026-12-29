@@ -1,7 +1,7 @@
 import { CHANGELOG } from './changelogData'
 import { normalizeVersion } from './semver'
 import { getAppVersionLabel } from './appUpdater'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp } from './desktop'
 
 /** Running app version for What’s new (desktop invoke, else newest changelog). */
 export async function resolveRunningAppVersion(): Promise<string> {

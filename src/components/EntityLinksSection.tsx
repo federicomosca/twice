@@ -6,14 +6,12 @@ import {
   updateEntityLink,
 } from '../db/links'
 import type { EntityLink, EntityLinkKind, EntityLinkOwnerKind } from '../db/types'
-import {
-  isDesktopApp,
-  openExternalUrl,
-  revealInFolder,
-} from '../db/desktopStore'
+import { openExternalUrl, revealInFolder } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import { DuplicateLink } from './DuplicateLink'
 import { IconPlus, IconTrash } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
 
 type Props = {
   ownerKind: EntityLinkOwnerKind
@@ -56,7 +54,7 @@ async function openLocalPath(
     // Desktop: open folder / reveal file in Windows File Explorer (shell).
     await revealInFolder(trimmed)
   } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err)
+    const detail = errorDetail(err)
     onFlash?.(detail || tr('Could not open path in Explorer'))
   }
 }
@@ -177,7 +175,7 @@ function LinkRows({
                     onClick={() => {
                       void openExternalUrl(href).catch((err) => {
                         const detail =
-                          err instanceof Error ? err.message : String(err)
+                          errorDetail(err)
                         onFlash?.(detail || tr('Could not open URL'))
                       })
                     }}

@@ -1,4 +1,5 @@
 import { tr } from './i18n/tr'
+import { fromBase64, toBase64 } from './base64'
 /**
  * Local vault at-rest encryption: WebCrypto PBKDF2-SHA256 + AES-GCM-256.
  * (Argon2id is not available in browsers without a heavy WASM dep; PBKDF2 is the light path.)
@@ -42,23 +43,7 @@ function cryptoKeyStorage(workspaceId: string): string {
   return `twice.vault.${workspaceId}.crypto.v1`
 }
 
-function bytesToB64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return btoa(binary)
-}
-
-function b64ToBytes(b64: string): Uint8Array {
-  const binary = atob(b64.replace(/\s+/g, ''))
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-  return bytes
-}
-
-function randomBytes(n: number): Uint8Array {
+function randomBytes(n: number): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(n)
   crypto.getRandomValues(out)
   return out
@@ -158,13 +143,9 @@ export function metaFromEncryptedBlob(
   }
 }
 
-function asBufferSource(bytes: Uint8Array): BufferSource {
-  return bytes as BufferSource
-}
-
 async function deriveKey(
   password: string,
-  salt: Uint8Array,
+  salt: BufferSource,
   iterations: number,
 ): Promise<CryptoKey> {
   const enc = new TextEncoder()
@@ -178,7 +159,7 @@ async function deriveKey(
   return crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt: asBufferSource(salt),
+      salt,
       iterations,
       hash: 'SHA-256',
     },
@@ -191,15 +172,15 @@ async function deriveKey(
 
 async function aesGcmEncrypt(
   key: CryptoKey,
-  plaintext: Uint8Array,
+  plaintext: BufferSource,
 ): Promise<{ ivB64: string; ctB64: string }> {
   const iv = randomBytes(12)
   const ct = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv: asBufferSource(iv) },
+    { name: 'AES-GCM', iv },
     key,
-    asBufferSource(plaintext),
+    plaintext,
   )
-  return { ivB64: bytesToB64(iv), ctB64: bytesToB64(new Uint8Array(ct)) }
+  return { ivB64: toBase64(iv), ctB64: toBase64(new Uint8Array(ct)) }
 }
 
 async function aesGcmDecrypt(
@@ -207,12 +188,12 @@ async function aesGcmDecrypt(
   ivB64: string,
   ctB64: string,
 ): Promise<Uint8Array> {
-  const iv = b64ToBytes(ivB64)
-  const ct = b64ToBytes(ctB64)
+  const iv = fromBase64(ivB64)
+  const ct = fromBase64(ctB64)
   const plain = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: asBufferSource(iv) },
+    { name: 'AES-GCM', iv },
     key,
-    asBufferSource(ct),
+    ct,
   )
   return new Uint8Array(plain)
 }
@@ -231,7 +212,7 @@ export async function createCryptoFromPassword(
     version: 1,
     kdf: 'pbkdf2-sha256',
     iterations,
-    saltB64: bytesToB64(salt),
+    saltB64: toBase64(salt),
     verifierIvB64: ver.ivB64,
     verifierCtB64: ver.ctB64,
   }
@@ -249,7 +230,7 @@ export async function unlockWithPassword(
   try {
     const key = await deriveKey(
       password,
-      b64ToBytes(meta.saltB64),
+      fromBase64(meta.saltB64),
       meta.iterations,
     )
     const plain = await aesGcmDecrypt(

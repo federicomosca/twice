@@ -10,6 +10,8 @@ import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { choicePref } from '../lib/pref'
+import { usePref } from '../hooks/usePref'
 
 type ListProps = {
   lessons: Lesson[]
@@ -27,7 +29,6 @@ type ListProps = {
   onDeleteBook: (id: string) => void
 }
 
-const SORT_KEY = 'twice.books.sort'
 const SORTS = [
   { id: 'title', label: 'Title A → Z' },
   { id: 'titleDesc', label: 'Title Z → A' },
@@ -36,10 +37,7 @@ const SORTS = [
 ] as const
 type BookSort = (typeof SORTS)[number]['id']
 
-function loadBookSort(): BookSort {
-  const saved = localStorage.getItem(SORT_KEY)
-  return SORTS.find((s) => s.id === saved)?.id ?? 'title'
-}
+const bookSortPref = choicePref<BookSort>('twice.books.sort', SORTS.map((s) => s.id), 'title')
 
 /** Books in the chosen order; ties fall back to the title. */
 function sortBooks(books: Book[], lessons: Lesson[], sort: BookSort): Book[] {
@@ -71,7 +69,7 @@ export function LessonsListView({
   onOpenManual,
 }: ListProps) {
   const [newBook, setNewBook] = useState('')
-  const [sort, setSort] = useState(loadBookSort)
+  const [sort, setSort] = usePref(bookSortPref)
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null)
 
   const lessonRows = (list: Lesson[]) => (
@@ -134,11 +132,7 @@ export function LessonsListView({
           <span className="muted small">{tr('Sort books')}</span>
           <select
             value={sort}
-            onChange={(e) => {
-              const next = e.target.value as BookSort
-              localStorage.setItem(SORT_KEY, next)
-              setSort(next)
-            }}
+            onChange={(e) => setSort(e.target.value as BookSort)}
           >
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>

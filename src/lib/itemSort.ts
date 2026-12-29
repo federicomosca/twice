@@ -1,6 +1,5 @@
 import { DEFAULT_ITEM_PRIORITY, priorityToInt } from './itemPriority'
 import { ITEM_STATUS_LIST_ORDER } from './itemStatus'
-import type { ItemListSortDir, ItemListSortField } from './itemListSortPref'
 import type {
   Item,
   ItemPriority,
@@ -9,6 +8,7 @@ import type {
   Tema,
   TemaStage,
 } from '../db/types'
+import type { ItemListSortPref } from './appPrefs'
 
 /** Pipeline stage order: DEV → UAT → Prod → custom → unset. */
 function stageSortKey(stage: TemaStage | null | undefined): number {
@@ -127,7 +127,7 @@ function typeSortKey(type: ItemType | null | undefined): number {
 function fieldCompare(
   a: ItemSortable,
   b: ItemSortable,
-  field: ItemListSortField,
+  field: ItemListSortPref['field'],
 ): number {
   switch (field) {
     case 'priority':
@@ -155,8 +155,8 @@ function fieldCompare(
 function compareItemsByField(
   a: ItemSortable,
   b: ItemSortable,
-  field: ItemListSortField,
-  dir: ItemListSortDir,
+  field: ItemListSortPref['field'],
+  dir: ItemListSortPref['dir'],
 ): number {
   const primary = fieldCompare(a, b, field)
   if (primary !== 0) return dir === 'asc' ? primary : -primary
@@ -174,8 +174,8 @@ function compareItemsByField(
 /** Sort a copy of `items` by one Tema/Project list field + direction. */
 function sortItemsByField<T extends ItemSortable>(
   items: T[],
-  field: ItemListSortField,
-  dir: ItemListSortDir,
+  field: ItemListSortPref['field'],
+  dir: ItemListSortPref['dir'],
 ): T[] {
   return [...items].sort((a, b) => compareItemsByField(a, b, field, dir))
 }
@@ -212,8 +212,8 @@ export function moveInOrder(ids: string[], id: string, targetId: string): string
  */
 export function sortListedItems<T extends ItemSortable>(
   items: T[],
-  field: ItemListSortField,
-  dir: ItemListSortDir,
+  field: ItemListSortPref['field'],
+  dir: ItemListSortPref['dir'],
   getStage?: (item: T) => TemaStage | null | undefined,
 ): T[] {
   if (field === 'manual') {

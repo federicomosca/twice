@@ -24,19 +24,20 @@ import {
 import { signalTimerActivity } from '../lib/idleTrackingNudge'
 import { guardDraft } from '../lib/draftTimer'
 import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
-import { useI18n } from '../hooks/useI18n'
+import { getItem } from '../db/items'
+import { getTema } from '../db/topics'
+import { ConfirmDialog } from './ConfirmDialog'
+import { IconPause, IconTracking, IconTrash } from './KindIcons'
+import { tr } from '../lib/i18n/tr'
+import { timeLogOpenPref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
+import { formatElapsed } from '../lib/duration'
 import {
   formatDateTime,
   fromDatetimeLocalValue,
   toDatetimeLocalValue,
+  storedTimeMs,
 } from '../lib/formatDate'
-import { getItem } from '../db/items'
-import { getTema } from '../db/topics'
-import { useBoolPref } from '../hooks/useBoolPref'
-import { timeLogOpenPref } from '../lib/sidebarCollapsedPref'
-import { ConfirmDialog } from './ConfirmDialog'
-import { IconPause, IconTracking, IconTrash } from './KindIcons'
-import { tr } from '../lib/i18n/tr'
 
 type TimeGroup = {
   key: string
@@ -56,25 +57,8 @@ type Props = {
   logPopup?: boolean
 }
 
-function parseEntryMs(iso: string): number {
-  const withZ = /Z$|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}Z`
-  const t = Date.parse(withZ)
-  return Number.isFinite(t) ? t : Date.now()
-}
-
-function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  if (h > 0) return `${h}:${pad(m)}:${pad(s)}`
-  return `${pad(m)}:${pad(s)}`
-}
-
 export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
-  const { t } = useI18n()
-  const [logPinned, setLogPinned] = useBoolPref(timeLogOpenPref)
+  const [logPinned, setLogPinned] = usePref(timeLogOpenPref)
   // A panel over the page does not stay open from one Topic to the next.
   const [popupOpen, setPopupOpen] = useState(false)
   const logOpen = logPopup ? popupOpen : logPinned
@@ -298,7 +282,7 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
   }
 
   const accumulated = session?.accumulatedMs ?? 0
-  const liveMs = running ? now - parseEntryMs(running.started_at) : 0
+  const liveMs = running ? now - storedTimeMs(running.started_at) : 0
   const elapsedMs = accumulated + liveMs
   const elapsedLabel = active ? formatElapsed(elapsedMs) : '00:00'
   const rowClass = [
@@ -352,8 +336,8 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
   }
 
   const renderEntry = (entry: TimeEntry) => {
-            const start = parseEntryMs(entry.started_at)
-            const end = entry.ended_at ? parseEntryMs(entry.ended_at) : null
+            const start = storedTimeMs(entry.started_at)
+            const end = entry.ended_at ? storedTimeMs(entry.ended_at) : null
             const durationLabel = end
               ? formatElapsed(end - start)
               : 'running'
@@ -486,9 +470,9 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
   )
 
   return (
-    <section ref={sectionRef} className="timer-section" aria-label={t('timeTracker.title')}>
+    <section ref={sectionRef} className="timer-section" aria-label={tr('Time tracker')}>
       <div className="props-head">
-        <span>{t('timeTracker.title')}</span>
+        <span>{tr('Time tracker')}</span>
         {history.length > 0 ? (
           <button
             type="button"
@@ -569,9 +553,9 @@ export function TimeTracker({ subject, onTimeChanged, logPopup }: Props) {
       </div>
       {!showLog ? null : logPopup ? (
         createPortal(
-          <div ref={popupRef} className="timer-popup" role="dialog" aria-label={t('timeTracker.title')}>
+          <div ref={popupRef} className="timer-popup" role="dialog" aria-label={tr('Time tracker')}>
             <div className="props-head">
-              <span>{t('timeTracker.title')}</span>
+              <span>{tr('Time tracker')}</span>
             </div>
             {logList}
           </div>,

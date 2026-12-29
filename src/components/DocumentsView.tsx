@@ -9,7 +9,6 @@ import type { ArchivedDocument, NavSelection } from '../db/types'
 import { formatSize, importFiles, openDocument } from '../lib/documents'
 import { formatDate } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
-import { useI18n } from '../hooks/useI18n'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DocumentTargetDialog } from './DocumentTargetDialog'
 import {
@@ -44,7 +43,6 @@ const ICONS = {
  * loose ones are also imported and linked here.
  */
 export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
-  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [linking, setLinking] = useState<ArchivedDocument | null>(null)
   const [deleting, setDeleting] = useState<ArchivedDocument | null>(null)
@@ -168,13 +166,13 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('nav.documents')}
+            kind={tr('Documents')}
             kindIcon={<IconDocument className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('nav.documents')}</h1>
+            <h1>{tr('Documents')}</h1>
             <PageHelp page="documents" />
           </div>
         </div>
@@ -219,7 +217,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           ) : null}
           {groups.length ? (
             <section className="moc-section">
-              <h2>{t('nav.projects')}</h2>
+              <h2>{tr('Projects')}</h2>
               <div className="list-groups">
                 {groups.map((docs) => (
                   <section key={docs[0].project_id}>
@@ -235,7 +233,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           ) : null}
           {notes.length ? (
             <section className="moc-section doc-flat">
-              <h2>{t('nav.notes')}</h2>
+              <h2>{tr('Notes')}</h2>
               {rows(notes)}
             </section>
           ) : null}

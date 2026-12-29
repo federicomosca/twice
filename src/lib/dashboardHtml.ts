@@ -4,7 +4,7 @@
  * dialog, and the policy below allows that exact text and no other.
  */
 import { MONTH_ABBR, MONTH_ABBR_IT } from './formatDate'
-import type { DashboardLanguage } from './dashboardPref'
+import type { AppLanguage } from './appPrefs'
 
 export type DashboardPerson = { id: string; name: string; role: string }
 
@@ -132,7 +132,7 @@ function clock(date: Date): string {
 
 export function renderDashboard(
   data: DashboardData,
-  language: DashboardLanguage,
+  language: AppLanguage,
   now: Date,
 ): string {
   const t = TEXT[language]

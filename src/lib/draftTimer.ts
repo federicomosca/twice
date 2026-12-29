@@ -1,4 +1,6 @@
+import { jsonPref, withDefaults } from './pref'
 import { getActiveWorkspaceId } from './workspaces'
+import { nowIso, storedTimeMs, toStoredIso } from './formatDate'
 
 /**
  * A free timer (not yet tied to an item). `time_entries` needs an item or a
@@ -16,58 +18,32 @@ export type DraftTimer = {
   itemId: string | null
 }
 
-const CHANGE_EVENT = 'twice:draft-timer-change'
+const draftPref = (vaultId: string) =>
+  jsonPref<DraftTimer>(`twice.draftTimer.v1.${vaultId}`, (stored) =>
+    withDefaults({ startedAt: '', accumulatedMs: 0, runningSince: null, itemId: null }, stored),
+  )
 
-function keyFor(workspaceId: string): string {
-  return `twice.draftTimer.v1.${workspaceId}`
-}
+const listeners = new Set<() => void>()
 
-function isoNow(): string {
-  return new Date().toISOString().slice(0, 19)
-}
-
-function parseMs(iso: string): number {
-  const withZ = /Z$|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}Z`
-  const t = Date.parse(withZ)
-  return Number.isFinite(t) ? t : Date.now()
-}
-
-export function loadDraft(workspaceId = getActiveWorkspaceId()): DraftTimer | null {
-  try {
-    const raw = localStorage.getItem(keyFor(workspaceId))
-    if (!raw) return null
-    const o = JSON.parse(raw) as Partial<DraftTimer>
-    if (typeof o.startedAt !== 'string' || !o.startedAt) return null
-    return {
-      startedAt: o.startedAt,
-      accumulatedMs: Math.max(0, Number(o.accumulatedMs) || 0),
-      runningSince: typeof o.runningSince === 'string' ? o.runningSince : null,
-      itemId: typeof o.itemId === 'string' && o.itemId ? o.itemId : null,
-    }
-  } catch {
-    return null
-  }
-}
-
-function write(draft: DraftTimer | null, workspaceId = getActiveWorkspaceId()): void {
-  try {
-    if (draft) localStorage.setItem(keyFor(workspaceId), JSON.stringify(draft))
-    else localStorage.removeItem(keyFor(workspaceId))
-  } catch {
-    /* ignore quota / private mode */
-  }
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(CHANGE_EVENT))
-  }
-}
-
+/** Called when the free timer changes. Returns how to stop. */
 export function onDraftChange(listener: () => void): () => void {
-  window.addEventListener(CHANGE_EVENT, listener)
-  return () => window.removeEventListener(CHANGE_EVENT, listener)
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function loadDraft(vaultId = getActiveWorkspaceId()): DraftTimer | null {
+  const draft = draftPref(vaultId).load()
+  return draft.startedAt ? draft : null
+}
+
+function write(draft: DraftTimer | null): void {
+  const saved = draftPref(getActiveWorkspaceId())
+  saved.save(draft ?? { ...saved.load(), startedAt: '' })
+  for (const listener of listeners) listener()
 }
 
 export function draftElapsedMs(draft: DraftTimer, now = Date.now()): number {
-  const live = draft.runningSince ? Math.max(0, now - parseMs(draft.runningSince)) : 0
+  const live = draft.runningSince ? Math.max(0, now - storedTimeMs(draft.runningSince)) : 0
   return draft.accumulatedMs + live
 }
 
@@ -76,7 +52,7 @@ export function isDraftRunning(): boolean {
 }
 
 export function startDraft(): DraftTimer {
-  const now = isoNow()
+  const now = nowIso()
   const draft: DraftTimer = { startedAt: now, accumulatedMs: 0, runningSince: now, itemId: null }
   write(draft)
   return draft
@@ -93,7 +69,7 @@ export function pauseDraft(): DraftTimer | null {
 export function resumeDraft(): DraftTimer | null {
   const d = loadDraft()
   if (!d || d.runningSince) return d
-  const next = { ...d, runningSince: isoNow() }
+  const next = { ...d, runningSince: nowIso() }
   write(next)
   return next
 }
@@ -112,15 +88,15 @@ export function draftRecordFields(draft: DraftTimer): {
   started_at: string
   ended_at: string
 } {
-  const start = parseMs(draft.startedAt)
+  const start = storedTimeMs(draft.startedAt)
   const end = start + draftElapsedMs(draft)
   return {
     started_at: draft.startedAt,
-    ended_at: new Date(end).toISOString().slice(0, 19),
+    ended_at: toStoredIso(new Date(end)),
   }
 }
 
-// ——— A linked timer is about to start while a free one is open ———
+/* ---------- A linked timer is about to start while a free one is open ---------- */
 
 type ConflictResolver = (proceed: () => void) => void
 let resolver: ConflictResolver | null = null

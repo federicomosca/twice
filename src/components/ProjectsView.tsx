@@ -1,5 +1,4 @@
-import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
-import { useI18n } from '../hooks/useI18n'
+import { sumTrackedMsForProject } from '../db/timeAndActivity'
 import {
   IconManual,
   IconPlus,
@@ -11,7 +10,8 @@ import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { ViewSwitch } from './ViewSwitch'
-import type { ProjectsView } from '../lib/projectsViewPref'
+import type { ProjectsView } from '../lib/appPrefs'
+import { formatTrackedDuration } from '../lib/duration'
 
 type ProjectListRow = {
   id: string
@@ -44,7 +44,6 @@ export function ProjectsListView({
   onOpenManual,
   onSwitchView,
 }: ListProps) {
-  const { t } = useI18n()
 
   // Group by account, keeping the incoming order (accounts by first project).
   const groups: Array<{
@@ -71,13 +70,13 @@ export function ProjectsListView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('nav.portfolio')}
+            kind={tr('Portfolio')}
             kindIcon={<IconPortfolio className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
           <div className="page-title">
-            <h1>{t('nav.portfolio')}</h1>
+            <h1>{tr('Portfolio')}</h1>
             <PageHelp page="projects" />
             {onSwitchView ? <ViewSwitch view="projects" onSwitch={onSwitchView} /> : null}
           </div>
@@ -87,18 +86,18 @@ export function ProjectsListView({
       <div className="list-actions roomy">
         <button type="button" className="ghost add-action" onClick={onCreate}>
           <IconPlus className="kind-icon" />
-          {t('project.add')}
+          {tr('Project')}
         </button>
       </div>
 
       {projects.length === 0 ? (
-        <p className="empty-hint">{t('projects.empty')}</p>
+        <p className="empty-hint">{tr('No projects yet. Create one with + Project.')}</p>
       ) : (
         <div className="list-groups">
           {groups.map((group) => (
             <section key={group.key}>
               <h2 className="list-group-title">
-                {group.name ?? t('projects.noAccount')}
+                {group.name ?? tr('No account')}
               </h2>
               <ul className="list-rows with-side indented">
                 {group.rows.map((project) => (

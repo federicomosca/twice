@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { useI18n } from '../hooks/useI18n'
-import type { AppLanguage } from '../lib/languagePref'
 import { tr } from '../lib/i18n/tr'
 import { BrandMark } from './BrandMark'
+import { type AppLanguage, languagePref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
 
 const LANGUAGES: { id: AppLanguage; label: string }[] = [
   { id: 'en', label: 'English' },
@@ -18,7 +18,7 @@ type Props = {
 
 /** First launch, before any vault exists: language, structure, where to start. */
 export function WelcomeView({ busy, onNewProject, onDemo, onImport }: Props) {
-  const { lang, setLang } = useI18n()
+  const [lang, setLang] = usePref(languagePref)
 
   const choice = (
     title: string,

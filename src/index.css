@@ -815,7 +815,7 @@ button.brand-home:active {
   overflow-y: auto;
 }
 
-.create-workspace-actions {
+.create-workspace-dialog .modal-actions {
   flex-wrap: wrap;
   position: sticky;
   bottom: -0.75rem;
@@ -825,7 +825,7 @@ button.brand-home:active {
   border-top: 1px solid var(--line);
 }
 
-.create-workspace-actions .ghost {
+.create-workspace-dialog .modal-actions .ghost {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;

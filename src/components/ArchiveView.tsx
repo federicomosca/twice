@@ -1,9 +1,10 @@
 import type { ArchivedProjectRow } from '../db/projects'
-import { formatTrackedDuration, sumTrackedMsForProject } from '../db/timeAndActivity'
+import { sumTrackedMsForProject } from '../db/timeAndActivity'
 import { IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
+import { formatTrackedDuration } from '../lib/duration'
 
 type Props = {
   projects: ArchivedProjectRow[]

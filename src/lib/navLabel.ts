@@ -7,7 +7,6 @@ import { getSal } from '../db/progress'
 import { getProject } from '../db/projects'
 import { getTema } from '../db/topics'
 import type { NavSelection } from '../db/types'
-import { getLanguage, t } from './i18n'
 
 /** Stable key for equality / history dedupe. */
 export function navKey(sel: NavSelection): string {
@@ -20,61 +19,60 @@ export function navKey(sel: NavSelection): string {
 
 /** Short label for Back / chrome (not internal kind ids). Language-aware. */
 export function navTitle(sel: NavSelection): string {
-  const lang = getLanguage()
   switch (sel.kind) {
     case 'home':
-      return t('nav.home', lang)
+      return tr('Home')
     case 'updates':
-      return t('nav.updates', lang)
+      return tr('Updates')
     case 'schematic':
-      return t('nav.pickup', lang)
+      return tr('Pickup')
     case 'pipeline':
-      return t('nav.pipeline', lang)
+      return tr('Pipeline')
     case 'calendar':
-      return t('nav.calendar', lang)
+      return tr('Calendar')
     case 'timeline':
-      return t('nav.time', lang)
+      return tr('Time')
     case 'settings':
-      return t('nav.settings', lang)
+      return tr('Settings')
     case 'workspace-settings':
-      return t('workspaces.settings', lang)
+      return tr('Vault settings')
     case 'properties-editor':
-      return t('workspaces.entity.propertiesEditor', lang)
+      return tr('Properties Editor')
     case 'workspaces':
-      return t('nav.workspaces', lang)
+      return tr('Vaults')
     case 'notes':
-      return t('nav.notes', lang)
+      return tr('Notes')
     case 'note':
-      return getNote(sel.id)?.title || t('nav.note', lang)
+      return getNote(sel.id)?.title || tr('Note')
     case 'lessons':
-      return t('nav.learn', lang)
+      return tr('Books')
     case 'lesson':
-      return getLesson(sel.id)?.title || t('nav.learn', lang)
+      return getLesson(sel.id)?.title || tr('Books')
     case 'sals':
-      return t('nav.sal', lang)
+      return tr('Progress')
     case 'sal': {
       const sal = getSal(sel.id)
-      return sal ? `${tr('Progress')} ${sal.day}` : t('nav.sal', lang)
+      return sal ? `${tr('Progress')} ${sal.day}` : tr('Progress')
     }
     case 'manual':
       return tr('Knowledge')
     case 'documents':
-      return t('nav.documents', lang)
+      return tr('Documents')
     case 'accounts':
-      return t('nav.portfolio', lang)
+      return tr('Portfolio')
     case 'account':
-      return getAccount(sel.id)?.name || t('nav.account', lang)
+      return getAccount(sel.id)?.name || tr('Account')
     case 'projects':
-      return t('nav.portfolio', lang)
+      return tr('Portfolio')
     case 'archive':
-      return t('nav.archive', lang)
+      return tr('Archive')
     case 'new-project':
-      return t('project.new', lang)
+      return tr('New project')
     case 'project':
-      return getProject(sel.id)?.name || t('nav.project', lang)
+      return getProject(sel.id)?.name || tr('Project')
     case 'tema':
-      return getTema(sel.id)?.title || t('nav.tema', lang)
+      return getTema(sel.id)?.title || tr('Topic')
     case 'item':
-      return getItem(sel.id)?.title || t('nav.item', lang)
+      return getItem(sel.id)?.title || tr('Item')
   }
 }

@@ -1,6 +1,6 @@
+import { tr } from '../lib/i18n/tr'
 import { useEffect, useRef, useState } from 'react'
 import type { Account } from '../db/types'
-import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 
@@ -27,7 +27,6 @@ export function NewProjectView({
   backLabel = 'Home',
   onCreate,
 }: Props) {
-  const { t } = useI18n()
   const [name, setName] = useState('')
   const [accountId, setAccountId] = useState(
     initialAccountId,
@@ -54,17 +53,17 @@ export function NewProjectView({
       <header className="pane-header">
         <div>
           <PaneBackNav
-            kind={t('project.new')}
+            kind={tr('New project')}
             kindIcon={<IconProject className="kind-icon" />}
             backLabel={backLabel}
             onBack={onBack}
           />
-          <h1>{t('project.new')}</h1>
+          <h1>{tr('New project')}</h1>
         </div>
       </header>
 
       <p className="muted small new-project-lead">
-        {t('project.newLead')}
+        {tr('Create a project. Account is optional — leave empty for solo work.')}
       </p>
 
       <form
@@ -75,13 +74,13 @@ export function NewProjectView({
         }}
       >
         <label className="summary-field">
-          <span>{t('project.accountOptional')}</span>
+          <span>{tr('Account (optional)')}</span>
           <select
             value={accountId}
-            aria-label={t('project.accountOptional')}
+            aria-label={tr('Account (optional)')}
             onChange={(e) => setAccountId(e.target.value)}
           >
-            <option value="">{t('project.accountNone')}</option>
+            <option value="">{tr('— None —')}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -91,12 +90,12 @@ export function NewProjectView({
         </label>
 
         <label className="summary-field">
-          <span>{t('project.name')}</span>
+          <span>{tr('Project name')}</span>
           <input
             ref={inputRef}
             value={name}
-            placeholder={t('project.namePlaceholder')}
-            aria-label={t('project.name')}
+            placeholder={tr('e.g. Customer portal')}
+            aria-label={tr('Project name')}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') onBack()
@@ -106,7 +105,7 @@ export function NewProjectView({
 
         <div className="new-project-actions">
           <button type="button" className="ghost" onClick={onBack}>
-            {t('common.cancel')}
+            {tr('Cancel')}
           </button>
           <button
             type="submit"
@@ -114,7 +113,7 @@ export function NewProjectView({
             disabled={!canSubmit}
           >
             <IconPlus className="kind-icon" />
-            {t('project.create')}
+            {tr('Create project')}
           </button>
         </div>
       </form>

@@ -1,5 +1,6 @@
-import { tr } from './i18n/tr'
 /** Keyboard shortcuts: defaults plus the user's own bindings (machine-local). */
+import { tr } from './i18n/tr'
+import { pref } from './pref'
 
 export const SHORTCUT_ACTIONS = [
   { id: 'newTopic', label: 'New topic', keys: 'Alt+T', group: 'app' },
@@ -35,8 +36,6 @@ export const SHORTCUT_ACTIONS = [
 
 export type ShortcutId = (typeof SHORTCUT_ACTIONS)[number]['id']
 
-const STORAGE_KEY = 'twice.shortcuts.v1'
-
 type KeyLike = {
   key: string
   code: string
@@ -70,51 +69,36 @@ export function reservedReason(combo: string): string | null {
   return null
 }
 
-function loadOverrides(): Partial<Record<ShortcutId, string>> {
-  try {
-    const o = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    return o && typeof o === 'object' ? o : {}
-  } catch {
-    return {}
-  }
-}
-
-export function loadShortcuts(): Record<ShortcutId, string> {
-  const overrides = loadOverrides()
-  const chosen = new Set(Object.values(overrides))
-  // A combination the user gave to an action wins over another's default.
-  return Object.fromEntries(
-    SHORTCUT_ACTIONS.map((a) => [
-      a.id,
-      overrides[a.id] ?? (chosen.has(a.keys) ? '' : a.keys),
-    ]),
-  ) as Record<ShortcutId, string>
-}
-
 export function defaultShortcuts(): Record<ShortcutId, string> {
   return Object.fromEntries(
     SHORTCUT_ACTIONS.map((a) => [a.id, a.keys]),
   ) as Record<ShortcutId, string>
 }
 
-/** Stores only what differs from the defaults. */
-export function saveShortcuts(bound: Record<ShortcutId, string>): void {
-  const changed = SHORTCUT_ACTIONS.filter((a) => bound[a.id] !== a.keys)
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(Object.fromEntries(changed.map((a) => [a.id, bound[a.id]]))),
-    )
-  } catch {
-    /* ignore */
-  }
-}
+/** The combination of each action, or '' for none. Only what differs from the defaults is stored. */
+export const shortcutsPref = pref<Record<ShortcutId, string>>(
+  'twice.shortcuts.v1',
+  (stored) => {
+    const own: Partial<Record<ShortcutId, string>> = JSON.parse(stored ?? '{}')
+    const taken = new Set(Object.values(own))
+    // A combination the user gave to an action wins over another's default.
+    return Object.fromEntries(
+      SHORTCUT_ACTIONS.map((a) => [a.id, own[a.id] ?? (taken.has(a.keys) ? '' : a.keys)]),
+    ) as Record<ShortcutId, string>
+  },
+  (bound) =>
+    JSON.stringify(
+      Object.fromEntries(
+        SHORTCUT_ACTIONS.filter((a) => bound[a.id] !== a.keys).map((a) => [a.id, bound[a.id]]),
+      ),
+    ),
+)
 
 /** The action bound to this key press, if any. */
 export function shortcutFor(e: KeyLike): ShortcutId | null {
   const combo = comboFromEvent(e)
   if (!combo) return null
-  const bound = loadShortcuts()
+  const bound = shortcutsPref.load()
   return SHORTCUT_ACTIONS.find((a) => bound[a.id] === combo)?.id ?? null
 }
 
@@ -128,5 +112,5 @@ export function formatCombo(combo: string): string {
 }
 
 export function shortcutLabel(id: ShortcutId): string {
-  return formatCombo(loadShortcuts()[id])
+  return formatCombo(shortcutsPref.load()[id])
 }

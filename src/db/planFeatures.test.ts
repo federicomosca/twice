@@ -20,7 +20,7 @@ const session = await import('../lib/timerSession.ts')
 const draft = await import('../lib/draftTimer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
-const { loadAutoLockPref, saveAutoLockPref } = await import('../lib/autoLockPref.ts')
+const { autoLockPref } = await import('../lib/autoLockPref.ts')
 const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
 
 async function newVault(name: string): Promise<string> {
@@ -97,9 +97,9 @@ test('the auto lock is one for the app, the strictest of the old per-vault ones'
   storage.delete('twice.autoLock.v2')
   storage.set(`twice.autoLock.v1.${first}`, '{"onWindowsLock":true,"idleMinutes":0}')
   storage.set(`twice.autoLock.v1.${second}`, '{"onWindowsLock":false,"idleMinutes":15}')
-  assert.deepEqual(loadAutoLockPref(), { onWindowsLock: true, idleMinutes: 15 })
-  saveAutoLockPref({ idleMinutes: 30 })
-  assert.deepEqual(loadAutoLockPref(), { onWindowsLock: true, idleMinutes: 30 })
+  assert.deepEqual(autoLockPref.load(), { onWindowsLock: true, idleMinutes: 15 })
+  autoLockPref.save({ onWindowsLock: true, idleMinutes: 30 })
+  assert.deepEqual(autoLockPref.load(), { onWindowsLock: true, idleMinutes: 30 })
 })
 
 test('settings are read from a closed, encrypted vault without changing it', async () => {

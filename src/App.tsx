@@ -48,12 +48,12 @@ import {
   type WorkspaceEntityConfig,
 } from './lib/workspaceEntityConfig'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
-import { loadProjectsView, saveProjectsView, type ProjectsView } from './lib/projectsViewPref'
 import { Sidebar } from './components/Sidebar'
 import { WhatsNewView } from './components/WhatsNewView'
 import { WelcomeView } from './components/WelcomeView'
 import { TimelineView } from './components/TimelineView'
 import {
+  exportVaultFileContent,
   isWorkspaceEncrypted,
   loadDatabaseFromImportText,
   openDatabase,
@@ -64,11 +64,8 @@ import {
   verifyWorkspacePassword,
   wipeWorkspaceVault,
 } from './db/client'
-import {
-  isDesktopApp,
-  revealInFolder,
-  saveExportFile,
-} from './db/desktopStore'
+import { revealInFolder } from './db/desktopStore'
+import { isDesktopApp } from './lib/desktop'
 import {
   createWorkspace,
   deleteWorkspace,
@@ -81,9 +78,7 @@ import {
   setActiveWorkspaceId,
   type WorkspaceMeta,
 } from './lib/workspaces'
-import { VaultUnreadableError } from './lib/vaultErrors'
 import { appendCrashLog } from './lib/crashLog'
-import { applyStoredOpenAtLogin } from './lib/openAtLogin'
 import { looksLikeEncryptedVault } from './lib/vaultCrypto'
 import { resolveRunningAppVersion } from './lib/changelogNotes'
 import {
@@ -91,9 +86,7 @@ import {
   saveLastSeenWhatsNewVersion,
   type WhatsNewPayload,
 } from './lib/whatsNewPrefs'
-import { useCloseBehavior } from './hooks/useCloseBehavior'
 import { useUpdateAvailable } from './hooks/useUpdateAvailable'
-import { loadCloseBehaviorPref } from './lib/closeBehaviorPref'
 import {
   isHelpFarewellDue,
   markHelpFarewellShown,
@@ -105,19 +98,12 @@ import {
   CLOSE_REQUESTED_EVENT,
   hideMainToTray,
   quitDesktopApp,
-  syncDesktopCloseBehavior,
 } from './lib/closeToTray'
-import { loadOpenOnCreatePref } from './lib/openOnCreatePref'
-import {
-  downloadJsonFile,
-  exportWorkspaceDumpAsync,
-} from './db/exportJson'
+import { saveFile } from './lib/saveFile'
 import { PasswordDialog } from './components/PasswordDialog'
 import { VaultLock } from './components/VaultLock'
 import { logActivity } from './db/timeAndActivity'
 import { startIdleTrackingNudge } from './lib/idleTrackingNudge'
-import { useIdleTaskbarFlash } from './hooks/useIdleTaskbarFlash'
-import { useIdleFlashMinutes } from './hooks/useIdleFlashMinutes'
 import {
   syncTimerTaskbarOverlay,
 } from './lib/timerOverlay'
@@ -186,32 +172,17 @@ import {
   getWorkspaceEntityConfig,
   updateWorkspaceEntityConfig,
 } from './db/vaultConfig'
-import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
-import { formatOfficeDuration } from './lib/officeHoursPref'
-import {
-  defaultPageSelection,
-  loadDefaultPagePref,
-} from './lib/defaultPagePref'
 import type {
   NavSelection,
   TemaStage,
   TreeAccount,
   TreeProject,
 } from './db/types'
-import { useI18n } from './hooks/useI18n'
-import { useOfficeArrivalPrompt } from './hooks/useOfficeArrivalPrompt'
-import { useWorkspaceMode } from './hooks/useWorkspaceMode'
 import { sortItems, sortTemiInProject } from './lib/itemSort'
-import {
-  loadItemListSortPref,
-  saveItemListSortPref,
-  type ItemListSortPref,
-} from './lib/itemListSortPref'
 import {
   useAppShortcuts,
   type ShortcutCreate,
 } from './hooks/useAppShortcuts'
-import { useTheme } from './hooks/useTheme'
 import { IconSidebarToggle } from './components/KindIcons'
 import { SaveErrorBanner } from './components/SaveErrorBanner'
 import { LiveCopyErrorBanner } from './components/LiveCopyIndicator'
@@ -222,12 +193,28 @@ import { buildHits, rankHits } from './lib/quickSearch'
 import { readVaultSettings } from './db/vaultSettings'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import type { ItemStatus } from './db/types'
-import { useBoolPref } from './hooks/useBoolPref'
 import { useNarrowWindow } from './hooks/useNarrowWindow'
-import { sidebarCollapsedPref } from './lib/sidebarCollapsedPref'
-import { formatNoteTitleNow } from './lib/formatDate'
 import { navKey, navTitle } from './lib/navLabel'
 import { tr } from './lib/i18n/tr'
+import {
+  closeBehaviorPref,
+  defaultPagePref,
+  idleFlashMinutesPref,
+  idleTaskbarFlashPref,
+  itemListSortPref,
+  languagePref,
+  officeArrivalPref,
+  openOnCreatePref,
+  type ProjectsView,
+  projectsViewPref,
+  sidebarCollapsedPref,
+  workspaceModePref,
+} from './lib/appPrefs'
+import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
+import { usePref } from './hooks/usePref'
+import { VaultUnreadableError, errorDetail } from './lib/errors'
+import { formatLocalDateTime } from './lib/formatDate'
+import { formatMinutes } from './lib/duration'
 type DialogState = ShortcutCreate | null
 
 /** How often the open app re-checks whether an automatic backup is due. */
@@ -247,8 +234,8 @@ function plural(n: number, one: string, many: string): string {
 }
 
 function startupSelection(): NavSelection {
-  const page = loadDefaultPagePref()
-  if (page !== 'last') return defaultPageSelection(page)
+  const page = defaultPagePref.load()
+  if (page !== 'last') return { kind: page }
   return loadLastPage(getActiveWorkspaceId()) ?? { kind: 'schematic' }
 }
 
@@ -277,20 +264,18 @@ async function createAndOpenVault(name: string): Promise<WorkspaceMeta> {
 }
 
 export default function App() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useBoolPref(sidebarCollapsedPref)
-  const { t: tk } = useI18n()
+  const [sidebarCollapsed, setSidebarCollapsed] = usePref(sidebarCollapsedPref)
   // Icons only when the window is narrow or the user collapsed the sidebar. In a
   // narrow window the full one opens over the page.
   const narrow = useNarrowWindow()
   const rail = narrow || sidebarCollapsed
-  const { workspaceMode } = useWorkspaceMode()
-  const { idleTaskbarFlash } = useIdleTaskbarFlash()
-  const idleFlashMinutes = useIdleFlashMinutes()
-  useEffect(() => {
-    void applyStoredOpenAtLogin()
-  }, [])
+  // Texts are read again when the language changes.
+  usePref(languagePref)
+  const [workspaceMode] = usePref(workspaceModePref)
+  const [idleTaskbarFlash] = usePref(idleTaskbarFlashPref)
+  const [idleFlashMinutes] = usePref(idleFlashMinutesPref)
   const [entityConfig, setEntityConfig] = useState(defaultWorkspaceEntityConfig)
-  const [projectsView, setProjectsView] = useState(loadProjectsView)
+  const [projectsView, setProjectsView] = usePref(projectsViewPref)
   // The Topic whose piece of Knowledge is being asked for.
   const [manualAsk, setManualAsk] = useState<{ temaId: string; closing: boolean } | null>(null)
   useEffect(() => {
@@ -298,7 +283,7 @@ export default function App() {
       if (shouldAskForManual(temaId)) setManualAsk({ temaId, closing: true })
     }
   }, [])
-  const { officeArrivalPrompt } = useOfficeArrivalPrompt()
+  const [officeArrivalPrompt] = usePref(officeArrivalPref)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [vaultUnreadable, setVaultUnreadable] = useState(false)
@@ -355,9 +340,7 @@ export default function App() {
   const flashTimerRef = useRef<number | null>(null)
   const [tick, setTick] = useState(0)
   const [noteFocusBody, setNoteFocusBody] = useState(false)
-  const [itemListSort, setItemListSort] = useState<ItemListSortPref>(
-    loadItemListSortPref,
-  )
+  const [itemListSort, setItemListSort] = usePref(itemListSortPref)
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
   const [importExportOpen, setImportExportOpen] = useState(false)
   const [updatePromptOpen, setUpdatePromptOpen] = useState(false)
@@ -373,10 +356,9 @@ export default function App() {
   const officeArrivalSkippedRef = useRef(false)
   /** First window-close: ask tray vs quit (desktop). */
   const [closePromptOpen, setClosePromptOpen] = useState(false)
-  const { setCloseBehavior } = useCloseBehavior()
   /** The last “?” was just closed: offer to turn them all off. */
   const [helpFarewellOpen, setHelpFarewellOpen] = useState(false)
-  const [, setPageHelpOn] = useBoolPref(pageHelpPref)
+  const [, setPageHelpOn] = usePref(pageHelpPref)
   /** Length mirror so Back labels re-render; stack lives in the ref. */
   const [navHistoryLen, setNavHistoryLen] = useState(0)
   const navHistoryRef = useRef<NavSelection[]>([])
@@ -385,7 +367,6 @@ export default function App() {
   const selectionRef = useRef<NavSelection>(selection)
   selectionRef.current = selection
   const importFileRef = useRef<HTMLInputElement>(null)
-  const { theme, setTheme } = useTheme()
   const {
     available: availableUpdate,
     installing: updateInstalling,
@@ -448,11 +429,7 @@ export default function App() {
         updateWorkspaceEntityConfig(patch)
         refresh()
       } catch (err) {
-        showFlash(
-          err instanceof Error
-            ? err.message
-            : tr('Could not update entity config'),
-        )
+        showFlash(errorDetail(err))
       }
     },
     [refresh, showFlash],
@@ -685,7 +662,6 @@ const handleRenameWorkspace = useCallback(
 
   // Projects | Accounts: the same place in history, and the choice is kept.
   const switchProjectsView = (view: ProjectsView) => {
-    saveProjectsView(view)
     setProjectsView(view)
     replaceNav({ kind: view })
   }
@@ -748,7 +724,7 @@ const handleRenameWorkspace = useCallback(
         setReady(true)
         syncTimerTaskbarOverlay()
       } catch (e) {
-        const msg = e instanceof Error ? e.message : tr('Failed to load database')
+        const msg = errorDetail(e)
         setVaultUnreadable(e instanceof VaultUnreadableError)
         setError(msg)
         void appendCrashLog('ERROR', `openDatabase failed: ${msg}`)
@@ -816,7 +792,7 @@ const handleRenameWorkspace = useCallback(
   // Idle nudge: the time set in Settings without an active timer → taskbar flashes 5× (no toast).
   useEffect(() => {
     if (!ready || locked || !idleTaskbarFlash) return
-    return startIdleTrackingNudge({ idleMs: idleFlashMinutes * 60 * 1000 })
+    return startIdleTrackingNudge(idleFlashMinutes * 60 * 1000)
   }, [ready, locked, idleTaskbarFlash, idleFlashMinutes])
 
   // The timer shown on the taskbar icon follows the open vault.
@@ -845,9 +821,6 @@ const handleRenameWorkspace = useCallback(
   // Desktop: first close asks tray vs quit; Rust emits CustomEvent when unset.
   useEffect(() => {
     if (!isDesktopApp()) return
-    // Sync pref early (Settings may not be mounted yet).
-    void syncDesktopCloseBehavior(loadCloseBehaviorPref())
-
     const onCloseRequested = () => {
       setClosePromptOpen(true)
     }
@@ -898,9 +871,7 @@ const handleRenameWorkspace = useCallback(
   /** A drop inside a status group: the list goes to manual order. */
   const reorderItems = (ids: string[]) => {
     setItemOrder(ids)
-    const next: ItemListSortPref = { field: 'manual', dir: 'asc' }
-    setItemListSort(next)
-    saveItemListSortPref(next)
+    setItemListSort({ field: 'manual', dir: 'asc' })
     refresh()
   }
 
@@ -968,7 +939,7 @@ const handleRenameWorkspace = useCallback(
         setReady(true)
         showFlash(tr('Vault unlocked'))
       } catch (e) {
-        setUnlockError(e instanceof Error ? e.message : tr('Unlock failed'))
+        setUnlockError(errorDetail(e))
       } finally {
         setUnlockBusy(false)
       }
@@ -992,16 +963,10 @@ const handleRenameWorkspace = useCallback(
   const exportVault = useCallback(() => {
     void (async () => {
       try {
-        const { filename, content } = await exportWorkspaceDumpAsync()
-        if (isDesktopApp()) {
-          const path = await saveExportFile(filename, content)
-          showFlash(tr('Exported {0}', filename), path)
-        } else {
-          downloadJsonFile(filename, content)
-          showFlash(tr('Exported {0}', filename))
-        }
+        const { filename, content } = await exportVaultFileContent()
+        showFlash(tr('Exported {0}', filename), await saveFile(filename, content))
       } catch (err) {
-        showFlash(err instanceof Error ? err.message : tr('Export failed'))
+        showFlash(errorDetail(err))
       }
     })()
   }, [showFlash])
@@ -1050,11 +1015,7 @@ const handleRenameWorkspace = useCallback(
         const result = await loadDatabaseFromImportText(text)
         applyImportedVault(file.name, result.encrypted)
       } catch (err) {
-        showFlash(
-          err instanceof Error
-            ? err.message
-            : tr('Failed to import vault dump (.b64)'),
-        )
+        showFlash(errorDetail(err))
       }
     },
     [applyImportedVault, showFlash],
@@ -1074,9 +1035,7 @@ const handleRenameWorkspace = useCallback(
         setPendingImportText(null)
         applyImportedVault('encrypted vault', result.encrypted)
       } catch (err) {
-        setImportPasswordError(
-          err instanceof Error ? err.message : tr('Import failed'),
-        )
+        setImportPasswordError(errorDetail(err))
       } finally {
         setImportPasswordBusy(false)
       }
@@ -1287,7 +1246,7 @@ const handleRenameWorkspace = useCallback(
 
   function handleCreateConfirm(value: string, parent?: CreateParent) {
     if (!dialog) return
-    const openCreated = loadOpenOnCreatePref()
+    const openCreated = openOnCreatePref.load()
     if (dialog.type === 'account') {
       const acc = createAccount(value)
       refresh()
@@ -1334,9 +1293,7 @@ const handleRenameWorkspace = useCallback(
         try {
           addItemRelation(dialog.relateToItemId, itm.id, 'related')
         } catch (err) {
-          showFlash(
-            err instanceof Error ? err.message : tr('Could not relate Items'),
-          )
+          showFlash(errorDetail(err))
         }
       }
       refresh()
@@ -1345,7 +1302,7 @@ const handleRenameWorkspace = useCallback(
       }
     } else if (dialog.type === 'note') {
       const n = createNote(
-        value.trim() || formatNoteTitleNow(),
+        value.trim() || formatLocalDateTime(),
         '',
         null,
         dialog.noteKind,
@@ -1438,12 +1395,12 @@ const handleRenameWorkspace = useCallback(
         void clearDesktopCloseAsk()
       }}
       onBackground={() => {
-        setCloseBehavior('background')
+        closeBehaviorPref.save('background')
         setClosePromptOpen(false)
         void hideMainToTray()
       }}
       onQuit={() => {
-        setCloseBehavior('quit')
+        closeBehaviorPref.save('quit')
         setClosePromptOpen(false)
         void quitDesktopApp()
       }}
@@ -1690,8 +1647,6 @@ const handleRenameWorkspace = useCallback(
 
         {selection.kind === 'settings' && (
           <SettingsView
-            theme={theme}
-            onThemeChange={setTheme}
             backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onUpdateCheckResult={reportFromSettings}
@@ -1706,7 +1661,8 @@ const handleRenameWorkspace = useCallback(
             entity={entityConfig}
             busy={workspaceBusy}
             onChangeEntityConfig={applyEntityConfig}
-            backLabel={historyBackLabel ?? tk('nav.home')}
+            onEncryptionChange={refresh}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onExport={() => {
               exportVault()
@@ -1759,7 +1715,7 @@ const handleRenameWorkspace = useCallback(
             entity={entityConfig}
             busy={workspaceBusy}
             onChangeEntityConfig={applyEntityConfig}
-            backLabel={historyBackLabel ?? tk('nav.home')}
+            backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
           />
         )}
@@ -1811,7 +1767,7 @@ const handleRenameWorkspace = useCallback(
                   const lesson = copyNoteToLesson(note)
                   refresh()
                   showFlash(tr('Page created — the note stays in Notes'))
-                  if (loadOpenOnCreatePref()) {
+                  if (openOnCreatePref.load()) {
                     navigate({ kind: 'lesson', id: lesson.id })
                   }
                 }
@@ -1904,7 +1860,7 @@ const handleRenameWorkspace = useCallback(
           <AccountsListView
             tree={tree}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            backLabel={historyBackLabel ?? tr('Pickup')}
             onSwitchView={switchProjectsView}
             onOpen={(id) => navigate({ kind: 'account', id })}
             onCreate={() => setDialog({ type: 'account' })}
@@ -1918,7 +1874,7 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'documents' && (
           <DocumentsView
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            backLabel={historyBackLabel ?? tr('Pickup')}
             onOpen={(sel) => navigate(sel)}
             onFlash={showFlash}
           />
@@ -1928,7 +1884,7 @@ const handleRenameWorkspace = useCallback(
           <ProjectsListView
             projects={projectsBrowseList}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            backLabel={historyBackLabel ?? tr('Pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onOpenManual={(id) => navigate({ kind: 'manual', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
@@ -1956,7 +1912,7 @@ const handleRenameWorkspace = useCallback(
           <ArchiveView
             projects={archivedProjects}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
-            backLabel={historyBackLabel ?? tk('nav.pickup')}
+            backLabel={historyBackLabel ?? tr('Pickup')}
             onOpen={(id) => navigate({ kind: 'project', id })}
             onRestore={(id) => {
               setProjectArchived(id, false)
@@ -1974,14 +1930,14 @@ const handleRenameWorkspace = useCallback(
               selection.accountId ?? ''
             }
             onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
-            backLabel={historyBackLabel ?? tk('nav.portfolio')}
+            backLabel={historyBackLabel ?? tr('Portfolio')}
             onCreate={({ name, accountId }) => {
               const prj = createProject({
                 account_id: accountId,
                 name,
               })
               refresh()
-              if (loadOpenOnCreatePref()) {
+              if (openOnCreatePref.load()) {
                 replaceNav({ kind: 'project', id: prj.id })
               } else {
                 goBack(() => replaceNav({ kind: 'projects' }))
@@ -1998,7 +1954,7 @@ const handleRenameWorkspace = useCallback(
               tree.find((a) => a.id === selectedAccount.id)?.projects ?? []
             }
             onBack={() => goBack(() => replaceNav({ kind: 'accounts' }))}
-            backLabel={historyBackLabel ?? tk('nav.portfolio')}
+            backLabel={historyBackLabel ?? tr('Portfolio')}
             onNameChange={(name) => {
               updateAccount(selectedAccount.id, { name })
               refresh()
@@ -2036,10 +1992,7 @@ const handleRenameWorkspace = useCallback(
             temi={projectBundle.temi}
             looseItems={projectBundle.looseItems}
             itemSort={itemListSort}
-            onItemSortChange={(next) => {
-              setItemListSort(next)
-              saveItemListSortPref(next)
-            }}
+            onItemSortChange={setItemListSort}
             onBack={() =>
               goBack(() =>
                 replaceNav(
@@ -2052,7 +2005,7 @@ const handleRenameWorkspace = useCallback(
             backLabel={
               historyBackLabel ??
               projectBundle.account?.name ??
-              tk('nav.projects')
+              tr('Projects')
             }
             onOpenAccount={
               projectBundle.account
@@ -2137,11 +2090,7 @@ const handleRenameWorkspace = useCallback(
                 updateProjectSectionFlags(projectBundle.project.id, patch)
                 refresh()
               } catch (err) {
-                showFlash(
-                  err instanceof Error
-                    ? err.message
-                    : tr('Could not update project sections'),
-                )
+                showFlash(errorDetail(err))
               }
             }}
             linksTick={tick}
@@ -2166,10 +2115,7 @@ const handleRenameWorkspace = useCallback(
                 ?.items ?? []
             }
             itemSort={itemListSort}
-            onItemSortChange={(next) => {
-              setItemListSort(next)
-              saveItemListSortPref(next)
-            }}
+            onItemSortChange={setItemListSort}
             onBack={() =>
               goBack(() =>
                 replaceNav({
@@ -2283,7 +2229,7 @@ const handleRenameWorkspace = useCallback(
               const lesson = markItemAsLesson(selectedItem)
               refresh()
               showFlash(tr('Page created'))
-              if (loadOpenOnCreatePref()) {
+              if (openOnCreatePref.load()) {
                 navigate({ kind: 'lesson', id: lesson.id })
               }
             }}
@@ -2417,7 +2363,7 @@ const handleRenameWorkspace = useCallback(
             setOfficeArrivalOpen(false)
             refresh()
             showFlash(
-              tr('Office arrival saved · leave marker +{0} on Calendar', formatOfficeDuration(leaveMinutes)),
+              tr('Office arrival saved · leave marker +{0} on Calendar', formatMinutes(leaveMinutes)),
             )
           }}
         />
@@ -2466,7 +2412,7 @@ const handleRenameWorkspace = useCallback(
             dialog.type === 'item' ? tr('e.g. prepare customer demo') : undefined
           }
           initialValue={
-            dialog.type === 'note' ? formatNoteTitleNow() : undefined
+            dialog.type === 'note' ? formatLocalDateTime() : undefined
           }
           allowEmptyUseInitial={dialog.type === 'note'}
           accountOptions={

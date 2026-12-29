@@ -1,12 +1,13 @@
 import { exportVaultFileContent, getStorageKey, isWorkspaceEncrypted } from './client'
-import { isDesktopApp, saveBackupFile, vaultBackups } from './desktopStore'
+import { saveBackupFile, vaultBackups } from './desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import {
   isBackupDue,
-  loadAutoBackupPref,
-  saveAutoBackupPref,
+  autoBackupPref,
 } from '../lib/autoBackupPref'
 import { getActiveWorkspaceId } from '../lib/workspaces'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
 
 let running = false
 
@@ -33,7 +34,7 @@ export async function runBackupNow(): Promise<string | null> {
   running = true
   const workspaceId = getActiveWorkspaceId()
   try {
-    const pref = loadAutoBackupPref(workspaceId)
+    const pref = autoBackupPref.load(workspaceId)
     const { filename, content } = await exportVaultFileContent()
     if (isWorkspaceEncrypted(workspaceId) && !filename.endsWith('.twiceenc.json')) {
       throw new Error(tr('Vault is locked — unlock it to back up'))
@@ -46,14 +47,14 @@ export async function runBackupNow(): Promise<string | null> {
       prefix: `${getStorageKey(workspaceId)}-`,
       keep: pref.keep,
     })
-    saveAutoBackupPref(
+    autoBackupPref.save(
       { lastRunAt: new Date().toISOString(), lastError: null },
       workspaceId,
     )
     return path
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Backup failed'
-    saveAutoBackupPref({ lastError: message }, workspaceId)
+    const message = errorDetail(err)
+    autoBackupPref.save({ lastError: message }, workspaceId)
     throw err instanceof Error ? err : new Error(message)
   } finally {
     running = false
@@ -68,7 +69,7 @@ export function activeVaultBackups(
   const workspaceId = getActiveWorkspaceId()
   return vaultBackups({
     workspaceId,
-    folder: loadAutoBackupPref(workspaceId).folder,
+    folder: autoBackupPref.load(workspaceId).folder,
     prefix: `${getStorageKey(workspaceId)}-`,
     encrypted,
     ...options,
@@ -78,7 +79,7 @@ export function activeVaultBackups(
 /** Run a backup if the schedule says it is due. Never throws. */
 export async function runBackupIfDue(): Promise<void> {
   if (!isDesktopApp()) return
-  const pref = loadAutoBackupPref()
+  const pref = autoBackupPref.load()
   if (!isBackupDue(pref)) return
   try {
     await runBackupNow()

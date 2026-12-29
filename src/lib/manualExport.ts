@@ -1,6 +1,5 @@
 import { Editor } from '@tiptap/core'
 import { listManualFields, listManualPages, listPageTopics } from '../db/manual'
-import { isDesktopApp, saveExportBytes } from '../db/desktopStore'
 import type { Project } from '../db/types'
 import { entityLabel } from './editor/entityLink'
 import { markdownExtensions } from './editor/markdownExtensions'
@@ -9,6 +8,7 @@ import { tr } from './i18n/tr'
 import { listProjectResources } from '../db/resources'
 import { manualOdt } from './manualOdt'
 import { buildManualHtml } from './manualHtml'
+import { saveFile } from './saveFile'
 
 /** The HTML of a text as the editor reads it; links into the app become names. */
 function toHtml(markdown: string): string {
@@ -89,15 +89,5 @@ function fileName(project: Project, extension: string): string {
 export async function exportManualDocument(project: Project, withResources = false): Promise<string> {
   const name = fileName(project, 'odt')
   const file = await manualOdt(manualPages(project, withResources), `${project.name} – ${tr('Knowledge')}`)
-  if (isDesktopApp()) {
-    const path = await saveExportBytes(name, new Uint8Array(await file.arrayBuffer()))
-    return path
-  }
-  const url = URL.createObjectURL(file)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-  return name
+  return (await saveFile(name, file)) ?? name
 }

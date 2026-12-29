@@ -1,9 +1,11 @@
 import { useCallback, useEffect } from 'react'
-import { isDesktopApp, setAutoLock } from '../db/desktopStore'
+import { setAutoLock } from '../db/desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import { lockVault } from '../db/lockVault'
 import { useVaultSecurity } from '../hooks/useVaultSecurity'
 import { IconLock } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
+import { errorDetail } from '../lib/errors'
 
 /** Round lock button, and the automatic lock. Only for encrypted vaults. */
 export function VaultLock({ onError }: { onError: (message: string) => void }) {
@@ -11,7 +13,7 @@ export function VaultLock({ onError }: { onError: (message: string) => void }) {
 
   const lock = useCallback(() => {
     lockVault().catch((err) =>
-      onError(err instanceof Error ? err.message : String(err)),
+      onError(errorDetail(err)),
     )
   }, [onError])
 

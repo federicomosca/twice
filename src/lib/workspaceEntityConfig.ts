@@ -5,7 +5,7 @@
  * of them in `projects.config_json`.
  */
 import { tr } from './i18n/tr'
-import { loadLanguagePref } from './languagePref'
+import { languagePref } from './appPrefs'
 
 export type LabeledOption = {
   id: string
@@ -100,7 +100,7 @@ export function optionLabel(
 ): string {
   if (!opt) return id ?? ''
   const { label_en: en, label_it: it } = opt
-  if (loadLanguagePref() !== 'it') return en || it || id || ''
+  if (languagePref.load() !== 'it') return en || it || id || ''
   // Several built-in options carry English in both fields: translate those.
   if (it && it !== en) return it
   // A name given by the user, not the Pipeline page.

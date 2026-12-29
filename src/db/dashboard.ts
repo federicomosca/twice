@@ -4,12 +4,8 @@
  * when the vault is encrypted, so only the fields below ever reach it.
  */
 import { flushPersist, getOpenVaultId, subscribeVaultSaved } from './client'
-import {
-  isDesktopApp,
-  queueDashboard,
-  removeDashboard,
-  writeDashboard,
-} from './desktopStore'
+import { queueDashboard, removeDashboard, writeDashboard } from './desktopStore'
+import { isDesktopApp } from '../lib/desktop'
 import { listPeople, peopleOnItem } from './people'
 import { listDashboardItems } from './items'
 import { getWorkspaceEntityConfig } from './vaultConfig'
@@ -21,17 +17,16 @@ import {
 } from '../lib/dashboardHtml'
 import {
   hasBackupInside,
-  loadDashboardPref,
-  saveDashboardPref,
-  type DashboardLanguage,
+  dashboardPref,
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
 import type { LabeledOption } from '../lib/workspaceEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
-import { errorDetail } from '../lib/vaultErrors'
+import { errorDetail } from '../lib/errors'
 import { getActiveWorkspaceId } from '../lib/workspaces'
 import { tr } from '../lib/i18n/tr'
+import type { AppLanguage } from '../lib/appPrefs'
 
 const WRITE_DELAY_MS = 30_000
 const RETRY_MS = 60_000
@@ -40,7 +35,7 @@ const DONE_DAYS = 7
 function label(
   options: LabeledOption[],
   id: string | null,
-  language: DashboardLanguage,
+  language: AppLanguage,
 ): string | null {
   if (!id) return null
   const option = options.find((o) => o.id === id)
@@ -52,7 +47,7 @@ function label(
 
 /** What the page shows. Throws when the owner has no name yet. */
 export function collectDashboard(
-  language: DashboardLanguage,
+  language: AppLanguage,
   now = new Date(),
 ): DashboardData {
   const people = listPeople()
@@ -127,9 +122,9 @@ export function getDashboardVersion(): number {
 
 function report(
   workspaceId: string,
-  patch: Parameters<typeof saveDashboardPref>[0],
+  patch: Parameters<typeof dashboardPref.save>[0],
 ): void {
-  saveDashboardPref(patch, workspaceId)
+  dashboardPref.save(patch, workspaceId)
   changed()
 }
 
@@ -159,7 +154,7 @@ function enqueue(task: () => Promise<void>): Promise<void> {
 async function queue(workspaceId: string): Promise<boolean> {
   // Only the open vault can be read; the others keep the page queued earlier.
   if (getOpenVaultId() !== workspaceId) return false
-  const { folder, filename, language } = loadDashboardPref(workspaceId)
+  const { folder, filename, language } = dashboardPref.load(workspaceId)
   try {
     if (!folder.trim()) throw new Error(tr('Choose the shared folder'))
     if (hasBackupInside(folder)) {
@@ -182,7 +177,7 @@ async function queue(workspaceId: string): Promise<boolean> {
 }
 
 async function write(workspaceId: string): Promise<void> {
-  const before = loadDashboardPref(workspaceId)
+  const before = dashboardPref.load(workspaceId)
   if (!before.enabled) return
   try {
     const path = await writeDashboard(workspaceId)
@@ -208,7 +203,7 @@ async function write(workspaceId: string): Promise<void> {
 async function removeStale(workspaceId: string): Promise<void> {
   const left: string[] = []
   let lastError: string | null = null
-  const { stalePaths } = loadDashboardPref(workspaceId)
+  const { stalePaths } = dashboardPref.load(workspaceId)
   if (stalePaths.length === 0) return
   for (const path of stalePaths) {
     try {
@@ -225,7 +220,7 @@ async function removeStale(workspaceId: string): Promise<void> {
 export async function refreshDashboard(): Promise<void> {
   const workspaceId = getActiveWorkspaceId()
   if (!isDesktopApp()) return
-  if (!loadDashboardPref(workspaceId).enabled) {
+  if (!dashboardPref.load(workspaceId).enabled) {
     return enqueue(() => removeStale(workspaceId))
   }
   await flushPersist()
@@ -242,7 +237,7 @@ export async function stopDashboard(
   clearTimer(workspaceId)
   await enqueue(async () => {
     clearTimer(workspaceId)
-    const { lastPath, stalePaths } = loadDashboardPref(workspaceId)
+    const { lastPath, stalePaths } = dashboardPref.load(workspaceId)
     report(workspaceId, {
       enabled: false,
       lastPath: null,
@@ -252,11 +247,11 @@ export async function stopDashboard(
     })
     await removeStale(workspaceId)
   })
-  return loadDashboardPref(workspaceId).stalePaths.length === 0
+  return dashboardPref.load(workspaceId).stalePaths.length === 0
 }
 
 subscribeVaultSaved((workspaceId) => {
-  if (!isDesktopApp() || !loadDashboardPref(workspaceId).enabled) return
+  if (!isDesktopApp() || !dashboardPref.load(workspaceId).enabled) return
   void queue(workspaceId).then((queued) => {
     if (queued) schedule(workspaceId, WRITE_DELAY_MS)
   })

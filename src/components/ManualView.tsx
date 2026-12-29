@@ -28,6 +28,7 @@ import { NotesEditor } from './NotesEditor'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
+import { errorDetail } from '../lib/errors'
 
 type Props = {
   project: Project
@@ -200,7 +201,7 @@ export function ManualView({ project, pageId, onSelectPage, onBack, backLabel, o
       (path) => {
         if (path) onNotify(tr('Saved to {0}', path), path)
       },
-      (err: unknown) => onNotify(err instanceof Error ? err.message : String(err)),
+      (err: unknown) => onNotify(errorDetail(err)),
     )
   }
 
@@ -502,9 +503,6 @@ export function ManualView({ project, pageId, onSelectPage, onBack, backLabel, o
             placeholder={tr('Area name')}
             aria-label={tr('Area name')}
             onChange={(e) => setAdding(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing) add()
-            }}
           />
           {temi.length > 0 ? (
             <select

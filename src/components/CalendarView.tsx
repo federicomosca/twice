@@ -13,11 +13,8 @@ import type {
   TreeProject,
 } from '../db/types'
 import {
-  dayOfLocalDateTime,
   defaultOfficeArrival,
   expectedLeaveAt,
-  formatClock,
-  formatOfficeDateTime,
 } from '../lib/officeArrival'
 import {
   formatDate,
@@ -26,7 +23,6 @@ import {
 } from '../lib/formatDate'
 import { isTemaListPriorityActive } from '../lib/itemStatus'
 import { getWorkspaceEntityConfig } from '../db/vaultConfig'
-import { calendarDaysOf } from '../lib/calendarDates'
 import { IconItem, IconPlus, IconTema } from './KindIcons'
 import { ListPriorityMark } from './PriorityMark'
 import { OfficeArrivalDialog } from './OfficeArrivalDialog'
@@ -34,6 +30,7 @@ import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
+import { calendarDaysOf, formatCalendarDateTime } from '../lib/calendarDates'
 
 type Props = {
   tree: TreeAccount[]
@@ -236,7 +233,7 @@ function markersByDay(officeDays: OfficeDay[]): Map<string, DayMarker[]> {
       officeDay: office,
       at: office.arrived_at,
     })
-    push(dayOfLocalDateTime(leaveAt), {
+    push(leaveAt.slice(0, 10), {
       kind: 'leave',
       officeDay: office,
       at: leaveAt,
@@ -423,7 +420,7 @@ export function CalendarView({
                     <li key={`${m.kind}-${m.officeDay.day}`}>
                       <span className={`cal-office-tag ${m.kind}`}>
                         {m.kind === 'arrival' ? tr('In') : tr('Out')}{' '}
-                        {formatClock(m.at)}
+                        {m.at.slice(11, 16)}
                       </span>
                     </li>
                   ))}
@@ -535,15 +532,15 @@ export function CalendarView({
               <ul className="cal-office-detail">
                 <li>
                   <span className="cal-office-tag arrival">{tr('Arrival')}</span>
-                  <span>{formatOfficeDateTime(selectedOffice.arrived_at)}</span>
+                  <span>{formatCalendarDateTime(selectedOffice.arrived_at)}</span>
                 </li>
                 {selectedLeave ? (
                   <li>
                     <span className="cal-office-tag leave">{tr('Expected leave')}</span>
-                    <span>{formatOfficeDateTime(selectedLeave)}</span>
-                    {dayOfLocalDateTime(selectedLeave) !== selectedDay ? (
+                    <span>{formatCalendarDateTime(selectedLeave)}</span>
+                    {selectedLeave.slice(0, 10) !== selectedDay ? (
                       <span className="muted small">
-                        ({dayOfLocalDateTime(selectedLeave)})
+                        ({selectedLeave.slice(0, 10)})
                       </span>
                     ) : null}
                   </li>
@@ -556,7 +553,7 @@ export function CalendarView({
                     <span className={`cal-office-tag ${m.kind}`}>
                       {m.kind === 'arrival' ? tr('Arrival') : tr('Expected leave')}
                     </span>
-                    <span>{formatOfficeDateTime(m.at)}</span>
+                    <span>{formatCalendarDateTime(m.at)}</span>
                     {m.kind === 'leave' && m.officeDay.day !== selectedDay ? (
                       <span className="muted small">{tr('(from ')}{m.officeDay.day})
                       </span>
@@ -643,7 +640,7 @@ export function CalendarView({
           onCancel={() => setEditOpen(false)}
           onConfirm={(arrivedAt, leaveMinutes) => {
             const prevDay = selectedOffice?.day
-            const nextDay = dayOfLocalDateTime(arrivedAt)
+            const nextDay = arrivedAt.slice(0, 10)
             upsertOfficeArrival(arrivedAt, leaveMinutes)
             if (prevDay && prevDay !== nextDay) {
               deleteOfficeDay(prevDay)

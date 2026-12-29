@@ -1,6 +1,6 @@
-import { useI18n } from '../hooks/useI18n'
-import type { ProjectsView } from '../lib/projectsViewPref'
+import { tr } from '../lib/i18n/tr'
 import { IconAccount, IconProjects } from './KindIcons'
+import type { ProjectsView } from '../lib/appPrefs'
 
 type Props = {
   view: ProjectsView
@@ -9,10 +9,9 @@ type Props = {
 
 /** Projects | Accounts, at the end of the title row of both pages. */
 export function ViewSwitch({ view, onSwitch }: Props) {
-  const { t } = useI18n()
   const options = [
-    { id: 'projects', label: t('nav.projects'), Icon: IconProjects },
-    { id: 'accounts', label: t('nav.accounts'), Icon: IconAccount },
+    { id: 'projects', label: tr('Projects'), Icon: IconProjects },
+    { id: 'accounts', label: tr('Accounts'), Icon: IconAccount },
   ] as const
   return (
     <div className="view-switch" role="group">

@@ -1,20 +1,4 @@
-type TauriInternals = {
-  invoke: <T>(
-    cmd: string,
-    args?: Record<string, unknown>,
-    options?: unknown,
-  ) => Promise<T>
-}
-
-function getInvoke(): TauriInternals['invoke'] | null {
-  if (typeof window === 'undefined') return null
-  const w = window as unknown as { __TAURI_INTERNALS__?: TauriInternals }
-  return w.__TAURI_INTERNALS__?.invoke ?? null
-}
-
-function isDesktopRuntime(): boolean {
-  return getInvoke() != null
-}
+import { tryDesktop } from './desktop'
 
 function serializeUnknown(err: unknown): string {
   if (err instanceof Error) {
@@ -27,30 +11,13 @@ function serializeUnknown(err: unknown): string {
   }
 }
 
-/** Append a line to `%APPDATA%\\it.dogs.twice\\twice.log` on desktop. */
-export async function appendCrashLog(
-  level: string,
-  message: string,
-): Promise<void> {
-  if (!isDesktopRuntime()) return
-  const invoke = getInvoke()
-  if (!invoke) return
-  try {
-    await invoke('append_log', { level, message: message.slice(0, 8000) })
-  } catch {
-    // Avoid recursive logging loops.
-  }
+/** Append a line to `twice.log`, in the data folder of the desktop app. */
+export async function appendCrashLog(level: string, message: string): Promise<void> {
+  await tryDesktop('append_log', { level, message: message.slice(0, 8000) })
 }
 
 export async function getCrashLogPath(): Promise<string | null> {
-  if (!isDesktopRuntime()) return null
-  const invoke = getInvoke()
-  if (!invoke) return null
-  try {
-    return await invoke<string>('get_log_path')
-  } catch {
-    return null
-  }
+  return (await tryDesktop<string>('get_log_path')) ?? null
 }
 
 let installed = false

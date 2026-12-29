@@ -49,10 +49,10 @@ const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
 const people = await import('./people.ts')
 const dashboard = await import('./dashboard.ts')
-const { loadDashboardPref, saveDashboardPref, isInsideFolder } = await import(
+const { dashboardPref, saveDashboardPref, isInsideFolder } = await import(
   '../lib/dashboardPref.ts'
 )
-const { saveAutoBackupPref } = await import('../lib/autoBackupPref.ts')
+const { autoBackupPref } = await import('../lib/autoBackupPref.ts')
 
 const person = (id: string, is_me = false): Person => ({
   id,
@@ -68,7 +68,7 @@ async function settle(): Promise<void> {
 }
 
 async function turnOn(folder = '/team'): Promise<void> {
-  saveDashboardPref({ enabled: true, folder })
+  dashboardPref.save({ enabled: true, folder })
   await dashboard.refreshDashboard()
 }
 
@@ -206,11 +206,11 @@ test('a change reaches the page after the wait', async () => {
 test('a failure is reported and retried', async () => {
   driveError = 'folder not found'
   await turnOn()
-  assert.equal(loadDashboardPref().lastError, 'folder not found')
+  assert.equal(dashboardPref.load().lastError, 'folder not found')
   driveError = null
   mock.timers.tick(60_000)
   await settle()
-  assert.equal(loadDashboardPref().lastError, null)
+  assert.equal(dashboardPref.load().lastError, null)
   assert.equal(shared.size, 1)
 })
 
@@ -224,18 +224,18 @@ test('moving or turning off removes the old page, also after a failure', async (
   driveError = null
   await dashboard.refreshDashboard()
   assert.equal(shared.size, 0)
-  assert.equal(loadDashboardPref().lastError, null)
+  assert.equal(dashboardPref.load().lastError, null)
 })
 
 test('no page without the owner name, or next to a backup', async () => {
-  saveAutoBackupPref({ enabled: true, folder: '/TEAM/backups/' })
+  autoBackupPref.save({ enabled: true, folder: '/TEAM/backups/' })
   await turnOn()
-  assert.match(loadDashboardPref().lastError!, /whole vault/)
+  assert.match(dashboardPref.load().lastError!, /whole vault/)
   assert.equal(shared.size, 0)
-  saveAutoBackupPref({ folder: '/teammates' })
+  autoBackupPref.save({ folder: '/teammates' })
   people.savePeople([])
   await dashboard.refreshDashboard()
-  assert.match(loadDashboardPref().lastError!, /your own name/)
+  assert.match(dashboardPref.load().lastError!, /your own name/)
   assert.ok(isInsideFolder('C:\\Team\\', 'c:/team'))
   assert.ok(!isInsideFolder('/teammates', '/team'))
 })

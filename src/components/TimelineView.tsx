@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item, Tema, TreeAccount, TreeProject } from '../db/types'
 import {
-  formatTrackedDuration,
   listTimeEntriesInRange,
   timeEntryMs,
 } from '../db/timeAndActivity'
-import { isDesktopApp, saveExportFile } from '../db/desktopStore'
-import { formatLocalDate, formatLocalDay, monthAbbr, parseStoredDate } from '../lib/formatDate'
-import { loadTimeDashPref, saveTimeDashPref, type TimePeriod, type TimeGroup } from '../lib/timeDashPref'
 import {
   groupRows,
   nextLevel,
@@ -19,11 +15,22 @@ import {
   type ReportRow,
   type Step,
 } from '../lib/timeReport'
-import { loadLanguagePref } from '../lib/languagePref'
 import { timePdf } from '../lib/timePdf'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
+import { languagePref, timeDashPref, type TimeGroup, type TimePeriod } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
+import { errorDetail } from '../lib/errors'
+import { saveFile } from '../lib/saveFile'
+import { formatTrackedDuration } from '../lib/duration'
+import {
+  formatLocalDate,
+  formatLocalDay,
+  monthAbbr,
+  parseStoredDate,
+  toStoredIso,
+} from '../lib/formatDate'
 
 type Props = {
   tree: TreeAccount[]
@@ -76,11 +83,6 @@ function periodLabel(period: TimePeriod, start: Date, end: Date): string {
   return `${formatLocalDate(start)} – ${formatLocalDate(last)}`
 }
 
-/** Stored instants are UTC wall without `Z`. */
-function toStorageIso(d: Date): string {
-  return d.toISOString().slice(0, 19)
-}
-
 /** Every Item and Topic of the tree, with the names around it. */
 function indexTree(tree: TreeAccount[], unassigned: TreeProject[]) {
   type Place = Omit<ReportRow, 'day' | 'ms'>
@@ -118,7 +120,7 @@ export function TimelineView({
   onBack,
   backLabel = tr('Home'),
 }: Props) {
-  const [pref, setPref] = useState(loadTimeDashPref)
+  const [pref, setPref] = usePref(timeDashPref)
   const [anchor, setAnchor] = useState(() => new Date())
   const [path, setPath] = useState<Step[]>([])
   const [otherOpen, setOtherOpen] = useState(false)
@@ -126,7 +128,6 @@ export function TimelineView({
   const [timerTick, setTimerTick] = useState(0)
   const picker = useRef<HTMLInputElement>(null)
 
-  useEffect(() => saveTimeDashPref(pref), [pref])
 
   // The timer is driven from the sidebar: reread the entries when it changes.
   useEffect(() => {
@@ -147,8 +148,8 @@ export function TimelineView({
     const now = Date.now()
     const out: ReportRow[] = []
     for (const entry of listTimeEntriesInRange(
-      toStorageIso(new Date(startMs)),
-      toStorageIso(new Date(endMs)),
+      toStoredIso(new Date(startMs)),
+      toStoredIso(new Date(endMs)),
     )) {
       const place = entry.item_id
         ? places.byItem.get(entry.item_id)
@@ -218,20 +219,12 @@ export function TimelineView({
   }
 
   /** Into Downloads on the desktop, as a browser download otherwise. */
-  const save = async (name: string, content: string, type: string) => {
+  const save = async (name: string, content: string) => {
     try {
-      if (isDesktopApp()) {
-        setNotice(tr('Saved to {0}', await saveExportFile(name, content)))
-        return
-      }
-      const url = URL.createObjectURL(new Blob([content], { type }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = name
-      a.click()
-      URL.revokeObjectURL(url)
+      const path = await saveFile(name, content)
+      if (path) setNotice(tr('Saved to {0}', path))
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : tr('Failed to save export file'))
+      setNotice(errorDetail(err))
     }
   }
 
@@ -252,16 +245,16 @@ export function TimelineView({
         color: color(i),
       })),
     })
-    void save(fileName('pdf'), content, 'application/pdf')
+    void save(fileName('pdf'), content)
   }
 
   const exportCsv = async () => {
     const content = toCsv(
       rows,
       [tr('Date'), tr('Account'), tr('Project'), tr('Topic'), tr('Item'), tr('Duration')],
-      loadLanguagePref() === 'it' ? ';' : ',',
+      languagePref.load() === 'it' ? ';' : ',',
     )
-    await save(fileName('csv'), content, 'text/csv;charset=utf-8')
+    await save(fileName('csv'), content)
   }
 
   const legendRow = (g: Group, color: string, percent: number) => (

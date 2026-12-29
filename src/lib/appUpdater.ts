@@ -1,8 +1,9 @@
 import { saveLatestChanges } from '../db/lockVault'
-import { isDesktopApp } from '../db/desktopStore'
+import { isDesktopApp, tryDesktop } from './desktop'
 import { appendCrashLog } from './crashLog'
 import { markWhatsNewPendingFrom } from './whatsNewPrefs'
 import { tr } from './i18n/tr'
+import { errorDetail } from './errors'
 
 export type UpdateCheckResult =
   | { status: 'unavailable' }
@@ -16,28 +17,8 @@ export type UpdateCheckResult =
     }
   | { status: 'error'; message: string }
 
-type TauriInternals = {
-  invoke: <T>(
-    cmd: string,
-    args?: Record<string, unknown>,
-    options?: unknown,
-  ) => Promise<T>
-}
-
-function getInvoke(): TauriInternals['invoke'] | null {
-  if (typeof window === 'undefined') return null
-  const w = window as unknown as { __TAURI_INTERNALS__?: TauriInternals }
-  return w.__TAURI_INTERNALS__?.invoke ?? null
-}
-
 async function currentAppVersion(): Promise<string> {
-  const invoke = getInvoke()
-  if (!invoke) return 'browser'
-  try {
-    return await invoke<string>('get_app_version')
-  } catch {
-    return 'unknown'
-  }
+  return (await tryDesktop<string>('get_app_version')) ?? 'unknown'
 }
 
 /** Check GitHub Releases updater endpoint (desktop only; public repo, no token). */
@@ -63,7 +44,7 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
       date: update.date ?? null,
     }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
+    const message = errorDetail(err)
     void appendCrashLog('ERROR', `updater check: ${message}`)
     return { status: 'error', message }
   }
@@ -102,7 +83,7 @@ export async function installAppUpdate(): Promise<
     await relaunch()
     return { ok: true }
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
+    const message = errorDetail(err)
     void appendCrashLog('ERROR', `updater install: ${message}`)
     return { ok: false, message }
   }

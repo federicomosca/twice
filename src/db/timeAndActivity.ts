@@ -3,6 +3,7 @@ import { v4 as uuid } from 'uuid'
 import { localStampOf } from '../lib/calendarDates'
 import { getDatabase, persistDatabase } from './client'
 import { allRows, nowIso } from './rows'
+import { storedTimeMs } from '../lib/formatDate'
 
 export type TimeSubjectKind = 'item' | 'tema'
 
@@ -261,8 +262,8 @@ export function updateTimeEntry(
       ? null
       : patch.ended_at.trim()
   if (ended) {
-    const startMs = parseEntryMs(started)
-    const endMs = parseEntryMs(ended)
+    const startMs = storedTimeMs(started)
+    const endMs = storedTimeMs(ended)
     if (endMs < startMs) return null
   }
   const db = getDatabase()
@@ -297,8 +298,8 @@ export function createTimeEntry(
   const started = fields.started_at.trim()
   const ended = fields.ended_at.trim()
   if (!started || !ended) return null
-  const startMs = parseEntryMs(started)
-  const endMs = parseEntryMs(ended)
+  const startMs = storedTimeMs(started)
+  const endMs = storedTimeMs(ended)
   if (endMs < startMs) return null
   const id = uuid()
   const note = fields.note ?? ''
@@ -375,34 +376,11 @@ export function listTimeEntriesInRange(
   ).map(mapTime)
 }
 
-function parseEntryMs(iso: string): number {
-  const withZ = /Z$|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}Z`
-  const t = Date.parse(withZ)
-  return Number.isFinite(t) ? t : Date.now()
-}
-
 /** Duration of one timer entry (running timers count until now). */
 export function timeEntryMs(entry: TimeEntry, now = Date.now()): number {
-  const start = parseEntryMs(entry.started_at)
-  const end = entry.ended_at ? parseEntryMs(entry.ended_at) : now
+  const start = storedTimeMs(entry.started_at)
+  const end = entry.ended_at ? storedTimeMs(entry.ended_at) : now
   return Math.max(0, end - start)
-}
-
-/** Tracked badge / rollup label — includes seconds (e.g. `13m 05s`). */
-export function formatTrackedDuration(ms: number): string {
-  const totalSec = Math.max(0, Math.floor(ms / 1000))
-  if (totalSec <= 0) return '0s'
-  const h = Math.floor(totalSec / 3600)
-  const m = Math.floor((totalSec % 3600) / 60)
-  const s = totalSec % 60
-  const pad = (n: number) => String(n).padStart(2, '0')
-  if (h > 0) {
-    return m === 0 && s === 0 ? `${h}h` : `${h}h ${m}m ${pad(s)}s`
-  }
-  if (m > 0) {
-    return `${m}m ${pad(s)}s`
-  }
-  return `${s}s`
 }
 
 function sumTracked(where: string, id: string): number {

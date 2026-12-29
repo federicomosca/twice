@@ -45,7 +45,6 @@ import { LiveCopyIndicator } from './LiveCopyIndicator'
 import { RailVaultPicker } from './RailVaultPicker'
 import { ShellTimer } from './ShellTimer'
 import { ListPriorityMark } from './PriorityMark'
-import { useI18n } from '../hooks/useI18n'
 import {
   isTemaComplete,
   isTemaListPriorityActive,
@@ -54,7 +53,7 @@ import {
 } from '../lib/itemStatus'
 import { compareTemiInProject } from '../lib/itemSort'
 import { tr } from '../lib/i18n/tr'
-import type { ProjectsView } from '../lib/projectsViewPref'
+import type { ProjectsView } from '../lib/appPrefs'
 
 type FlatProject = TreeProject
 
@@ -400,7 +399,6 @@ export function Sidebar({
   onTimerChanged,
   onFlash,
 }: Props) {
-  const { t } = useI18n()
   /** Only explicitly true ids are open — default / missing = collapsed (startup safe). */
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [dropTarget, setDropTarget] = useState<string | null>(null)
@@ -548,8 +546,8 @@ export function Sidebar({
             type="button"
             className={`ghost brand-home ${isSel('home') ? 'active' : ''}`}
             onClick={() => onSelect({ kind: 'home' })}
-            title={t('nav.brandHome')}
-            aria-label={t('nav.home')}
+            title={tr('TWICE — cut once')}
+            aria-label={tr('Home')}
           >
             <BrandMark />
           </button>
@@ -584,8 +582,8 @@ export function Sidebar({
               selection.kind === 'properties-editor' ? 'active' : ''
             }`}
             onClick={() => onSelect({ kind: 'properties-editor' })}
-            title={t('nav.propertiesEditor')}
-            aria-label={t('nav.propertiesEditor')}
+            title={tr('Properties Editor')}
+            aria-label={tr('Properties Editor')}
           >
             <IconPropertiesEditor />
           </button>
@@ -595,8 +593,8 @@ export function Sidebar({
               selection.kind === 'workspace-settings' ? 'active' : ''
             }`}
             onClick={() => onSelect({ kind: 'workspace-settings' })}
-            title={t('nav.workspaceSettings')}
-            aria-label={t('nav.workspaceSettings')}
+            title={tr('Vault settings')}
+            aria-label={tr('Vault settings')}
           >
             <IconWorkspaceSettings />
           </button>
@@ -604,8 +602,8 @@ export function Sidebar({
             type="button"
             className={`nav-icon-btn ${selection.kind === 'settings' ? 'active' : ''}`}
             onClick={() => onSelect({ kind: 'settings' })}
-            title={t('nav.settings')}
-            aria-label={t('nav.settings')}
+            title={tr('Settings')}
+            aria-label={tr('Settings')}
           >
             <IconSettings />
           </button>
@@ -617,8 +615,8 @@ export function Sidebar({
           vaults={vaults}
           activeId={activeVaultId}
           busy={vaultBusy}
-          label={t('nav.workspacePick')}
-          createLabel={t('nav.workspaceAdd')}
+          label={tr('Switch vault')}
+          createLabel={tr('+ Create new vault')}
           onSwitch={onSwitchVault}
           onCreate={onCreateVault}
         />
@@ -630,8 +628,8 @@ export function Sidebar({
             className="sidebar-vault-select"
             value={activeVaultId}
             disabled={vaultBusy}
-            aria-label={t('nav.workspacePick')}
-            title={t('nav.workspacePick')}
+            aria-label={tr('Switch vault')}
+            title={tr('Switch vault')}
             onChange={(e) => {
               // Controlled: it keeps showing the open vault until the switch.
               if (e.target.value === NEW_VAULT) onCreateVault?.()
@@ -643,7 +641,7 @@ export function Sidebar({
                 {v.name}
               </option>
             ))}
-            <option value={NEW_VAULT}>{t('nav.workspaceAdd')}</option>
+            <option value={NEW_VAULT}>{tr('+ Create new vault')}</option>
           </select>
         </label>
       ) : null}
@@ -668,10 +666,10 @@ export function Sidebar({
           3×3 shortcuts, always all of them:
           Time | Pipeline | Calendar / Books | Progress | Notes / Documents | Projects | Pickup
         */}
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'timeline' })} title={t('nav.time')}            aria-label={t('nav.time')}          >            <IconTimeline />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'pipeline' })} title={t('nav.pipeline')}            aria-label={t('nav.pipeline')}          >            <IconPipeline />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'calendar' })} title={t('nav.calendar')}            aria-label={t('nav.calendar')}          >            <IconCalendar />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'lessons' })} title={t('nav.learn')} aria-label={t('nav.learn')}          >            <IconBook />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'timeline' })} title={tr('Time')}            aria-label={tr('Time')}          >            <IconTimeline />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'pipeline' })} title={tr('Pipeline')}            aria-label={tr('Pipeline')}          >            <IconPipeline />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'calendar' })} title={tr('Calendar')}            aria-label={tr('Calendar')}          >            <IconCalendar />          </button>
+          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'lessons' })} title={tr('Books')} aria-label={tr('Books')}          >            <IconBook />          </button>
         <button
           type="button"
           className={`side-icon-btn ${
@@ -680,8 +678,8 @@ export function Sidebar({
           onClick={() =>
             onOpenTodaySal ? onOpenTodaySal() : onSelect({ kind: 'sals' })
           }
-          title={t('nav.sal')}
-          aria-label={t('nav.sal')}
+          title={tr('Progress')}
+          aria-label={tr('Progress')}
         >
           <IconSal />
         </button>
@@ -694,8 +692,8 @@ export function Sidebar({
           }`}
           onClick={() => onOpenNotes?.()}
           disabled={!onOpenNotes}
-          title={t('nav.notes')}
-          aria-label={t('nav.notes')}
+          title={tr('Notes')}
+          aria-label={tr('Notes')}
         >
           <IconPenLine />
         </button>
@@ -703,8 +701,8 @@ export function Sidebar({
           type="button"
           className={`side-icon-btn ${isSel('documents') ? 'active' : ''}`}
           onClick={() => onSelect({ kind: 'documents' })}
-          title={t('nav.documents')}
-          aria-label={t('nav.documents')}
+          title={tr('Documents')}
+          aria-label={tr('Documents')}
         >
           <IconDocument />
         </button>
@@ -714,8 +712,8 @@ export function Sidebar({
             selection.kind === 'projects' || selection.kind === 'accounts' ? 'active' : ''
           }`}
           onClick={() => onSelect({ kind: projectsView })}
-          title={t('nav.portfolio')}
-          aria-label={t('nav.portfolio')}
+          title={tr('Portfolio')}
+          aria-label={tr('Portfolio')}
         >
           <IconPortfolio />
         </button>
@@ -723,8 +721,8 @@ export function Sidebar({
           type="button"
           className={`side-icon-btn ${isSel('schematic') ? 'active' : ''}`}
           onClick={() => onSelect({ kind: 'schematic' })}
-          title={t('nav.pickup')}
-          aria-label={t('nav.pickup')}
+          title={tr('Pickup')}
+          aria-label={tr('Pickup')}
         >
           <IconPickup />
         </button>
@@ -737,9 +735,9 @@ export function Sidebar({
                 selection.kind === 'projects' ? ' active' : ''
               }`}
               onClick={() => onSelect({ kind: 'projects' })}
-              title={t('nav.projects')}
+              title={tr('Projects')}
             >
-              {t('project.sidebarLabel')}
+              {tr('Projects')}
             </button>
             <div className="toolbar-actions">
               <button
@@ -766,8 +764,8 @@ export function Sidebar({
                   selection.kind === 'new-project' ? ' active' : ''
                 }`}
                 onClick={() => onCreateProject()}
-                title={t('project.new')}
-                aria-label={t('project.new')}
+                title={tr('New project')}
+                aria-label={tr('New project')}
               >
                 <IconPlus className="toolbar-icon" />
               </button>
@@ -777,7 +775,7 @@ export function Sidebar({
           <nav className="tree">
             {projects.length === 0 && (
               <p className="empty-hint">
-                {t('project.emptyHint')}
+                {tr('No projects yet. Use + Project to create one.')}
               </p>
             )}
             {hotProjects.length > 0 && (

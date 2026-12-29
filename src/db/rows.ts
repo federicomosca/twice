@@ -22,7 +22,4 @@ export function oneRow(sql: string, params: BindParams): Record<string, SqlValue
   return allRows(sql, params)[0] ?? null
 }
 
-/** The current time, as it is stored: UTC, to the second. */
-export function nowIso(): string {
-  return new Date().toISOString().slice(0, 19)
-}
+export { nowIso } from '../lib/formatDate'

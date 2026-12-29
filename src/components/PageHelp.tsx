@@ -1,5 +1,4 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { useBoolPref } from '../hooks/useBoolPref'
 import { tr } from '../lib/i18n/tr'
 import {
   isPageHelpSeen,
@@ -11,6 +10,7 @@ import {
   type PageHelpText,
 } from '../lib/pageHelp'
 import { shortcutLabel } from '../lib/shortcutPref'
+import { usePref } from '../hooks/usePref'
 
 /** `**words**` → bold. */
 function withBold(text: string) {
@@ -24,7 +24,7 @@ const MARGIN = 12
 
 /** “?” next to a page title. The dot stays until the help is first opened. */
 export function PageHelp({ page }: { page: PageHelpId }) {
-  const [enabled] = useBoolPref(pageHelpPref)
+  const [enabled] = usePref(pageHelpPref)
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState(() => isPageHelpSeen(page))
   const [shift, setShift] = useState(0)

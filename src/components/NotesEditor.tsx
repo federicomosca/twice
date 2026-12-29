@@ -9,7 +9,6 @@ import { Editor } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { openExternalUrl } from '../db/desktopStore'
-import { useSpellcheck } from '../hooks/useSpellcheck'
 import { codeBlockView } from '../lib/editor/codeBlockView'
 import {
   clearFormatting,
@@ -32,6 +31,8 @@ import {
 import { tr } from '../lib/i18n/tr'
 import { shortcutFor } from '../lib/shortcutPref'
 import { linkHref } from './EntityLinksSection'
+import { spellcheckPref } from '../lib/appPrefs'
+import { usePref } from '../hooks/usePref'
 
 type Props = {
   value: string
@@ -149,7 +150,7 @@ export function NotesEditor({
   'aria-label': ariaLabel = tr('Note'),
   autoFocus = false,
 }: Props) {
-  const { spellcheck } = useSpellcheck()
+  const [spellcheck] = usePref(spellcheckPref)
   const host = useRef<HTMLDivElement>(null)
   const editorRef = useRef<Editor | null>(null)
   const lastEmitted = useRef(value)

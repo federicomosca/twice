@@ -48,8 +48,8 @@ console.error = () => {}
 
 const client = await import('./client.ts')
 const live = await import('./liveCopy.ts')
-const { saveAutoBackupPref } = await import('../lib/autoBackupPref.ts')
-const { loadLiveCopyPref, saveLiveCopyPref } = await import(
+const { autoBackupPref } = await import('../lib/autoBackupPref.ts')
+const { liveCopyPref } = await import(
   '../lib/liveCopyPref.ts'
 )
 const {
@@ -88,13 +88,13 @@ function hasAccount(name: string): boolean {
 }
 
 async function turnOn(): Promise<void> {
-  saveAutoBackupPref({ folder: '/drive' })
-  saveLiveCopyPref({ enabled: true })
+  autoBackupPref.save({ folder: '/drive' })
+  liveCopyPref.save({ enabled: true })
   await live.applyLiveCopySettings()
   attempts = []
 }
 
-const copyPath = () => loadLiveCopyPref().lastPath!
+const copyPath = () => liveCopyPref.load().lastPath!
 
 /** Copies of one vault; the vaults of earlier tests can still have one due. */
 const copiesOf = (id = getActiveWorkspaceId()) =>
@@ -196,7 +196,7 @@ test('a deleted vault keeps its last copy and is not copied again', async () => 
 test('turning it off stops the copies', async () => {
   await turnOn()
   await addAccount('a')
-  saveLiveCopyPref({ enabled: false })
+  liveCopyPref.save({ enabled: false })
   await live.applyLiveCopySettings()
   await wait(10 * 60_000)
   assert.equal(copiesOf(), 0)
@@ -229,10 +229,10 @@ test('the copy of an encrypted vault is encrypted and restores with the password
 
 test('the file name never matches the dated backups or another installation', async () => {
   await turnOn()
-  const { stem } = loadLiveCopyPref()
+  const { stem } = liveCopyPref.load()
   const id = getActiveWorkspaceId()
   assert.match(stem, /^twice-live-copy-lavoro-\d+-[0-9a-f]{8}$/)
   assert.equal(stem.startsWith(client.getStorageKey(id)), false)
   storage.delete(`twice.liveCopy.v1.${id}`) // same vault on a new PC
-  assert.notEqual(saveLiveCopyPref({ enabled: true }).stem, stem)
+  assert.notEqual(liveCopyPref.save({ enabled: true }).stem, stem)
 })

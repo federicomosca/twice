@@ -1,5 +1,5 @@
-import { loadLanguagePref } from './languagePref'
 import { tr } from './i18n/tr'
+import { languagePref } from './appPrefs'
 
 /**
  * Name of a SAL as shown. The automatic one is `YYYY-MM-DD Progress` (read back
@@ -10,7 +10,7 @@ export function salTitle(sal: { title: string }): string {
   const match = /^(\d{4})-(\d{2})-(\d{2}) (?:Progress|SAL)$/.exec(sal.title)
   if (!match) return sal.title
   const [, year, month, day] = match.map(Number)
-  const italian = loadLanguagePref() === 'it'
+  const italian = languagePref.load() === 'it'
   const name = new Intl.DateTimeFormat(italian ? 'it-IT' : 'en-GB', {
     month: 'long',
   }).format(new Date(year, month - 1, day))

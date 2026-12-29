@@ -3,13 +3,13 @@
  * Italian for it. `{0}`, `{1}`… stand for the values that follow. A text with
  * no translation shows in English.
  */
-import { loadLanguagePref } from '../languagePref'
 import { CHANGELOG_IT } from './changelogIt'
 import { IT } from './it'
+import { languagePref } from '../appPrefs'
 
 export function tr(text: string, ...values: unknown[]): string {
   const key = text.trim()
-  const found = loadLanguagePref() === 'it' ? (IT[key] ?? CHANGELOG_IT[key]) : undefined
+  const found = languagePref.load() === 'it' ? (IT[key] ?? CHANGELOG_IT[key]) : undefined
   // Keep the spaces that separate this text from its neighbours.
   const shown = found == null ? text : text.replace(key, () => found)
   return values.length === 0

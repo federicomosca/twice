@@ -1,8 +1,12 @@
-import { isDesktopApp, openVaultDocument } from '../db/desktopStore'
+import { fromBase64, toBase64 } from './base64'
+import { downloadFile } from './saveFile'
+import { openVaultDocument } from '../db/desktopStore'
+import { isDesktopApp } from './desktop'
 import { MAX_DOCUMENT_BYTES, addDocument } from '../db/documents'
 import { findSameDocument, resourceOwnerLabel } from '../db/resources'
 import type { DocumentPlace } from '../db/types'
 import { tr } from './i18n/tr'
+import { errorDetail } from './errors'
 
 type VaultFile = {
   id: string
@@ -15,22 +19,6 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = ''
-  const chunk = 0x8000
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
-  }
-  return btoa(binary)
-}
-
-function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
-  const binary = atob(b64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-  return bytes
 }
 
 /** Import files from the computer; returns how many. The reasons of the others are shown. */
@@ -48,7 +36,7 @@ export async function importFiles(
       continue
     }
     try {
-      const content_b64 = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
+      const content_b64 = toBase64(new Uint8Array(await file.arrayBuffer()))
       const same =
         place.kind === 'loose' || place.kind === 'note'
           ? null
@@ -60,28 +48,12 @@ export async function importFiles(
       addDocument(place, { name: file.name, mime: file.type, content_b64, size_bytes: file.size })
       imported += 1
     } catch (err) {
-      onFlash((err instanceof Error && err.message) || tr('Could not import “{0}”', file.name))
+      onFlash(errorDetail(err))
     }
   }
   if (imported === 1) onFlash(tr('Document imported (local)'))
   else if (imported > 1) onFlash(tr('{0} documents imported (local)', imported))
   return imported
-}
-
-/** Browser fallback: download the vault blob (desktop uses shell open). */
-function downloadDocument(doc: VaultFile): void {
-  const blob = new Blob([base64ToBytes(doc.content_b64)], {
-    type: doc.mime || 'application/octet-stream',
-  })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = doc.name || 'document'
-  a.rel = 'noopener'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
 }
 
 export async function openDocument(
@@ -93,7 +65,7 @@ export async function openDocument(
     return
   }
   if (!isDesktopApp()) {
-    downloadDocument(doc)
+    downloadFile(doc.name || 'document', new Blob([fromBase64(doc.content_b64)]))
     return
   }
   try {
@@ -104,7 +76,7 @@ export async function openDocument(
     })
     if (!opened) onFlash?.(tr('This file can run programs: open it from its folder if you trust it'))
   } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err)
+    const detail = errorDetail(err)
     onFlash?.(detail || tr('Could not open document'))
   }
 }
