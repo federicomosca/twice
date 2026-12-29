@@ -1,0 +1,140 @@
+# Guida al codice di Twice
+
+Come è fatto Twice, da dove cominciare a leggerlo e come cambiarlo senza rompere i dati.
+
+## L’idea in un minuto
+
+Twice è una pagina web (React) dentro una finestra di Windows (Tauri). Un **vault** è un database SQLite intero, tenuto in memoria mentre lavori e salvato come un solo file.
+
+```text
+ src/components     le pagine e i loro pezzi
+        │  leggono e scrivono
+        ▼
+ src/db             le query sul vault aperto
+        │  persistDatabase(): salva poco dopo ogni modifica
+        ▼
+ src/db/client.ts   il vault in memoria, il salvataggio, la password
+        │  comandi per nome, tramite src/lib/desktop.ts
+        ▼
+ src-tauri/src      Rust: file, backup, finestra, Windows
+```
+
+Nel browser (`npm run dev`) la parte Rust non c’è e il vault finisce nel `localStorage`. È il modo più comodo per lavorare all’interfaccia.
+
+## I nomi che non coincidono
+
+Alcune parti hanno cambiato nome nell’app, ma non nel codice né nelle tabelle: rinominarle avrebbe voluto dire convertire tutti i vault.
+
+| Nell’app | Nel codice | Tabella |
+| --- | --- | --- |
+| Topic | `tema`, `temi` | `temi` |
+| Quick Item | un `item` con `tema_id` nullo | `items` |
+| Books, pagina di un libro | `lessons`, `lesson` | `books`, `lessons` |
+| Progress | `sal` | `sals`, `sal_entries` |
+| Knowledge | `manual` | `manual_pages`, `manual_fields` |
+| Pickup | `schematic` | nessuna, legge gli Item |
+| Portfolio | `projects`, `accounts` | `projects`, `accounts` |
+| Vault | `workspace` | un file per vault |
+
+La gerarchia è Account → Project → Topic → Item. L’account può mancare.
+
+## Le cartelle
+
+| Dove | Che cosa |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | l’avvio: tema, lingua, apertura del vault |
+| `src/app/` | tutto ciò che sta intorno alle pagine: navigazione, scorciatoie, cambio di vault, finestre |
+| `src/components/` | le pagine, una cartella per area; `common`, `fields` e `dialogs` sono i pezzi usati da più pagine |
+| `src/db/` | le tabelle e le query, un file per argomento |
+| `src/lib/` | la logica senza interfaccia: timer, date, preferenze, cifratura, esportazioni |
+| `src/hooks/` | la logica di `lib` in forma utile ai componenti |
+| `src/styles/` | gli stili, un file per area |
+| `src-tauri/src/` | la parte Rust, un modulo per area |
+| `src/test/`, `*.test.ts` | i test, accanto a ciò che provano |
+
+## In che ordine leggerlo
+
+Una decina di file bastano a capire il resto. Nell’ordine:
+
+1. `src/db/schema.ts`: le tabelle. Dice di che cosa è fatta l’app.
+2. `src/db/rows.ts` e `src/db/items.ts`: come si legge e si scrive un record. Gli altri file di `src/db` seguono lo stesso schema.
+3. `src/App.tsx`, poi `src/app/Shell.tsx`: dall’avvio al vault aperto.
+4. `src/app/AppContext.ts`: che cosa può chiedere una pagina all’app (`open`, `refresh`, `flash`, `create`…).
+5. `src/app/Page.tsx`: l’elenco di tutte le pagine.
+6. `src/components/item/ItemEditor.tsx`: una pagina intera, fatta con i pezzi comuni.
+7. `src/app/useItemActions.ts`: che cosa succede quando cambi un Item.
+8. `src/lib/timer.ts`: il timer, tutto in un file.
+9. `src/db/client.ts`: apertura, salvataggio e password. È il file più delicato: leggilo quando il resto ti è chiaro.
+10. `src/db/desktopStore.ts` e `src-tauri/src/lib.rs`: il confine con Rust, visto dai due lati.
+
+## Il giro di una modifica
+
+Che cosa succede quando segni un Item come fatto:
+
+1. `ItemEditor` chiama `change(item, { status: 'done' })` di `useItemActions`.
+2. `updateItem` in `src/db/items.ts` esegue l’`UPDATE` e chiama `persistDatabase()`.
+3. `refresh()` fa rileggere il vault: la pagina e la barra laterale si ridisegnano con i dati nuovi. Non ci sono copie dei dati da tenere allineate.
+4. Poco dopo, `client.ts` salva il vault intero, cifrato se ha una password.
+5. Nell’app per Windows il salvataggio arriva a `save_db_dump` in `src-tauri/src/vault.rs`. Il file nuovo è scritto accanto al vecchio e poi lo sostituisce, così un errore non lascia un vault a metà.
+
+Da qui la regola principale: **dopo aver scritto nel vault, chiama `refresh()`**.
+
+## Come si fa a…
+
+### Aggiungere una proprietà agli Item
+
+1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS` solo se bisogna anche convertire dati già salvati.
+2. Aggiungila al tipo `Item` in `types.ts`, a `mapItem` e a `updateItem` in `items.ts`.
+3. Mostrala in `ItemEditor.tsx` con un `PropRow`.
+
+Non cancellare e non rinominare colonne: i vault vecchi le hanno.
+
+### Aggiungere una pagina
+
+1. Aggiungi il suo nome a `NavSelection` in `src/db/types.ts`.
+2. Collega il componente in `src/app/Page.tsx` e dalle un nome in `src/lib/navLabel.ts` (se lo dimentichi, TypeScript lo segnala).
+3. Aggiungi il pulsante in `components/sidebar/Sidebar.tsx`.
+
+### Aggiungere una preferenza
+
+- Se vale per questo PC, una riga in `src/lib/appPrefs.ts`; nei componenti si legge con `usePref`.
+- Se appartiene al vault, va nelle sue tabelle, con `src/db/vaultConfig.ts`.
+
+### Aggiungere un testo
+
+Scrivilo in inglese dove serve, dentro `tr('…')`, e aggiungi la traduzione in `src/lib/i18n/it.ts`. Se manca, si vede l’inglese.
+
+### Chiamare qualcosa di Windows
+
+1. Scrivi la funzione in un modulo di `src-tauri/src` con `#[tauri::command]`.
+2. Aggiungila all’elenco in `lib.rs`.
+3. Chiamala da `desktopStore.ts` con `run('nome_del_comando', { … })`. Gli argomenti sono `camelCase` in TypeScript e `snake_case` in Rust.
+
+### Cambiare un colore o uno stile
+
+I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file dell’area. L’ordine in `src/styles/index.css` conta: a parità di peso vince il file che viene dopo.
+
+## Regole da non rompere
+
+- **Un vault che non si legge non è un vault vuoto.** Se il file c’è ma non si apre, l’app lo dice e non lo sovrascrive. Vale in `client.ts` e in `vault.rs`.
+- **I file si scrivono solo con `replace_file`** (Rust), che non lascia mai un file a metà.
+- **La password non si salva mai.** La chiave resta in memoria finché il vault è aperto. Senza password i dati non si recuperano.
+- **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
+- **Le note non caricano nulla da internet** e i file che possono avviare un programma non si aprono con un clic: si mostrano nella loro cartella.
+- **Una cartella scelta dall’utente non si crea da sola:** se manca, di solito è un disco scollegato.
+
+## Controllare e pubblicare
+
+```bash
+npm run dev      # l’app nel browser, su http://127.0.0.1:5173
+npm test         # i test
+npm run lint     # errori tipici
+npm run build    # controllo dei tipi e versione finale
+npm run tauri:dev   # l’app per Windows, in prova (serve Rust)
+```
+
+Per i test di Rust: `cargo test --lib` dentro `src-tauri`, dopo un `npm run build`. Su GitHub gli stessi controlli partono a ogni pull request.
+
+I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `oldVaults.test.ts` (i vault vecchi si aprono ancora) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `client.ts`, `schema.ts` o `upgrade.ts`, devono passare.
+
+Per una nuova versione: aggiorna il numero in `package.json`, `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json` (con i rispettivi file di lock), scrivi le novità in `CHANGELOG.md`, `changelogData.ts` e `i18n/changelogIt.ts`, poi crea il tag `v…`.

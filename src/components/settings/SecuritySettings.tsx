@@ -3,7 +3,7 @@ import { IDLE_MINUTES } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
 import { listWorkspaces } from '../../lib/workspaces'
-import { SettingsChipGroup } from '../SettingsChips'
+import { SettingsChipGroup } from './SettingsChips'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
 

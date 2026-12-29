@@ -1,0 +1,656 @@
+/* Sidebar: navigation, open vault, tree of projects. */
+
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.brand-leading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.brand-home {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.brand-home:hover,
+.brand-home.active {
+  background: var(--sidebar-hover);
+}
+
+/* The mark alone does not look clickable: lift it like a button. */
+button.brand-home {
+  border: 0;
+  /* Same corners as the app icon (30 of 128). */
+  border-radius: 23%;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+button.brand-home:hover,
+button.brand-home.active {
+  background: var(--panel);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+button.brand-home .brand-logo {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+button.brand-home:active {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* A shadow is lost on a dark sidebar: lift with a lighter face and a top light. */
+[data-theme='dark'] button.brand-home {
+  background: color-mix(in srgb, var(--sidebar) 95%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] button.brand-home:hover,
+[data-theme='dark'] button.brand-home.active {
+  background: color-mix(in srgb, var(--sidebar) 91%, #fff);
+}
+
+.brand-logo {
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.brand-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 0 0 auto;
+}
+
+/* * Home shortcuts 3×3 — disabled feature tiles stay visible (grey). */
+.sidebar-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: auto;
+  border-bottom: 1px solid var(--line);
+  height: auto;
+  box-sizing: border-box;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem 0.65rem;
+}
+
+.side-icon-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--sidebar-text);
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.side-icon-btn .kind-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.side-icon-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--line));
+  background: var(--sidebar-active);
+  color: var(--accent);
+}
+
+.side-icon-btn.active:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.side-icon-btn:disabled {
+  color: color-mix(in srgb, var(--sidebar-muted) 55%, var(--sidebar));
+  background: color-mix(in srgb, var(--sidebar) 70%, var(--paper-2));
+  border-color: color-mix(in srgb, var(--line) 55%, var(--sidebar));
+  opacity: 1;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.sidebar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem 0.3rem;
+  gap: 0.35rem;
+}
+
+.sidebar-add-project {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.25rem 0.4rem;
+  gap: 0.25rem;
+  color: var(--sidebar-text);
+}
+
+.sidebar-add-project.active {
+  background: var(--sidebar-active);
+}
+
+.sidebar-add-project .toolbar-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.toolbar-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  display: block;
+}
+
+.sidebar-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+}
+
+.sidebar-label-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.1rem 0.15rem;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+}
+
+.sidebar-label-btn:hover,
+.sidebar-label-btn.active {
+  color: var(--sidebar-text);
+}
+
+.tree {
+  overflow: auto;
+  padding: 0.25rem 0.4rem 1.1rem;
+  min-height: 0;
+  flex: 1;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0.05rem 0;
+}
+
+.tree-row.drop-target,
+.tree-cluster.drop-target,
+.moc-tema.drop-target,
+.moc-section.drop-target,
+.pipeline-col.drop-target,
+.tema-item-group.drop-target {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 1px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.tree-btn[draggable='true'] {
+  cursor: grab;
+}
+
+.tree-btn[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.tree-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  border-radius: var(--radius);
+  padding: 0.28rem 0.4rem;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.tree-btn:hover,
+.tree-btn.active {
+  background: var(--sidebar-active);
+}
+
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tree-account-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: var(--account-color, var(--accent));
+}
+
+.tree-account-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 0.55rem;
+}
+
+.tree-account-group:first-child {
+  margin-top: 0.1rem;
+}
+
+.tree-account-heading {
+  --account-color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.35rem 0.28rem 0.2rem;
+  margin: 0 0 0.08rem;
+  color: color-mix(in srgb, var(--account-color) 72%, var(--ink));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--account-color) 28%, var(--line));
+  user-select: none;
+  pointer-events: none;
+}
+
+.tree-account-heading-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--account-color, var(--accent));
+  flex: 0 0 auto;
+}
+
+.tree-account-heading-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tree-hot-heading {
+  --account-color: #c45c3e;
+  color: color-mix(in srgb, #c45c3e 78%, var(--ink));
+  border-bottom-color: color-mix(in srgb, #c45c3e 32%, var(--line));
+}
+
+.tree-archive-link {
+  display: block;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tree-archive-link:hover,
+.tree-archive-link.active {
+  color: var(--ink);
+  background: var(--sidebar-active);
+}
+
+.tree-btn.project {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--sidebar-text);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.32rem 0.45rem;
+  gap: 0.4rem;
+  letter-spacing: 0.01em;
+}
+
+.tree-btn.project:hover,
+.tree-btn.project.active {
+  background: var(--sidebar-active);
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--ink);
+}
+
+.tree-btn.project .kind-icon {
+  color: inherit;
+  opacity: 1;
+}
+
+.tree-project {
+  margin: 0.18rem 0 0.22rem;
+}
+
+.tree-cluster {
+  margin: 0 0 0.05rem;
+}
+
+.tree-children {
+  position: relative;
+  margin: 0.05rem 0 0.15rem 0.55rem;
+  padding: 0.05rem 0 0.1rem 0.65rem;
+  border-left: 1px solid var(--sidebar-guide);
+}
+
+.tree-children.level-2 {
+  margin-left: 0.45rem;
+  padding-left: 0.55rem;
+}
+
+.tree-btn.cluster {
+  color: var(--sidebar-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-style: normal;
+  gap: 0.35rem;
+}
+
+.tree-btn.cluster .kind-icon {
+  color: var(--sidebar-text);
+  opacity: 1;
+}
+
+.tree-btn.item {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--sidebar-muted);
+  padding-left: 0.55rem;
+  width: 100%;
+  gap: 0.3rem;
+}
+
+.tree-btn.item .kind-icon {
+  opacity: 0.85;
+}
+
+.tree-btn.item:hover,
+.tree-btn.item.active {
+  color: var(--sidebar-text);
+}
+
+.item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  color: inherit;
+}
+
+.tree-row-spacer {
+  flex: 0 0 auto;
+  width: 1rem;
+  min-width: 1rem;
+}
+
+/* Match Tema (cluster) weight/color; keep as non-button label in the tree row */
+.tree-loose-label.tree-btn.cluster {
+  pointer-events: none;
+  cursor: default;
+  color: var(--sidebar-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.tree-loose-label.tree-btn.cluster .kind-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--sidebar-text);
+  opacity: 1;
+}
+
+.tree-row:hover .ghost.tiny,
+.tree-row:focus-within .ghost.tiny,
+.ghost.tiny.twisty {
+  opacity: 1;
+}
+
+.sidebar .ghost.tiny.twisty {
+  color: var(--sidebar-muted);
+}
+
+/* Sidebar footer: time of the last live copy */
+.live-copy-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.live-copy-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #4f8f6e;
+}
+
+.live-copy-line.waiting .live-copy-dot {
+  background: #c9a227;
+}
+
+.live-copy-line.failed {
+  color: var(--priority);
+}
+
+.live-copy-line.failed .live-copy-dot {
+  background: var(--priority);
+}
+
+[data-theme='dark'] .brand {
+  border-bottom-color: color-mix(in srgb, var(--neon) 60%, transparent);
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--neon) 40%, transparent),
+    0 5px 16px -4px color-mix(in srgb, var(--neon) 24%, transparent);
+}
+
+[data-theme='dark'] .sidebar-nav-grid {
+  padding-top: 1.15rem;
+}
+
+[data-theme='dark'] .side-icon-btn.active:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--neon),
+    0 0 14px color-mix(in srgb, var(--neon) 45%, transparent);
+}
+
+/* Shell time tracker (sidebar row + collapsed pill) */
+.sidebar-timer {
+  padding: 0.6rem 0.75rem 0;
+}
+
+/* Narrow sidebar: one step (0.4rem) between tiles, more air under the logo */
+.sidebar.rail {
+  align-items: center;
+  overflow-y: auto;
+  padding: 1.25rem 0;
+  gap: 0.4rem;
+}
+
+.sidebar.rail .brand {
+  display: contents;
+}
+
+.sidebar.rail .brand-leading {
+  flex: 0 0 auto;
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar.rail .brand-nav {
+  order: 10;
+  margin-top: auto;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sidebar.rail .sidebar-toolbar,
+.sidebar.rail .tree,
+.sidebar.rail > :last-child:not(.sidebar-nav-grid) {
+  display: none;
+}
+
+.sidebar.rail .sidebar-nav-grid {
+  grid-template-columns: 36px;
+  padding: 0.35rem 0;
+  border-bottom: 0;
+  padding-top: 0;
+}
+
+/* The timer becomes the floating pill; dialogs of the hidden one still show */
+.sidebar.rail .sidebar-timer {
+  display: contents;
+}
+
+.sidebar.rail .shell-timer.row {
+  display: none;
+}
+
+/* Sidebar buttons slightly raised; the active one keeps its own look */
+.sidebar .side-icon-btn:not(:disabled):not(.active),
+.sidebar .nav-icon-btn:not(.active) {
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Open sidebar: the shortcuts sit close to the timer, in both themes */
+.sidebar:not(.rail) .sidebar-timer + .sidebar-nav-grid {
+  padding-top: 0.55rem;
+}
+
+/* Sidebar: open vault, on its own row so the name has the full width */
+.sidebar-vault {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  /* Lines up with the timer box under it. */
+  margin: 1.1rem 0.75rem 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sidebar-text);
+}
+
+.sidebar-vault-caption {
+  flex: 0 0 auto;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sidebar-vault-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* The open list is drawn by the system: give it the theme's colours */
+.sidebar-vault-select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* Narrow sidebar: the vault picker is a tile like the others */
+.side-icon-btn.sidebar-vault-rail {
+  flex: 0 0 auto;
+  width: 36px;
+}
+
+/* Sidebar buttons: stronger icons with a thicker stroke. */
+.sidebar .side-icon-btn:not(:disabled):not(.active):not(:hover),
+.sidebar .nav-icon-btn:not(.active):not(.update-available-btn):not(:hover) {
+  color: color-mix(in srgb, var(--sidebar-text) 65%, var(--sidebar-muted));
+}
+
+.sidebar .side-icon-btn .kind-icon g,
+.sidebar .nav-icon-btn .kind-icon g {
+  stroke-width: 2;
+}

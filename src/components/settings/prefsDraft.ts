@@ -19,7 +19,7 @@ import { autoLockPref } from '../../lib/autoLockPref'
 import { pageHelpPref } from '../../lib/pageHelp'
 import type { Pref } from '../../lib/pref'
 import { shortcutsPref } from '../../lib/shortcutPref'
-import { sameJson } from '../settingsSection'
+import { sameJson } from './settingsSection'
 
 /** A new choice goes in `appPrefs.ts`, then here. */
 const PREFS = {

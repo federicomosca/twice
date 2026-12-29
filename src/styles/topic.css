@@ -1,0 +1,217 @@
+/* Topic page (“tema” in the code). */
+
+/* The Items sit above the time tracker: room around them. */
+.tema-items {
+  margin: 0.75rem 0;
+  padding: 0 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tema-items .item-list-sort-bar {
+  margin: 0 -0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.tema-items .tema-item-add {
+  margin-top: 0.4rem;
+  padding-left: 0;
+}
+
+.tema-item-groups {
+  overflow-y: auto;
+  /* Room for the outline of a drop target, not cut by the scrolling. */
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 0.85rem;
+}
+
+.tema-item-group-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tema-item-group.status-todo .tema-item-group-heading {
+  /* Match item todo circle red (--priority), not the green --todo token */
+  color: var(--priority);
+}
+
+.tema-item-group.status-in_progress .tema-item-group-heading {
+  color: var(--in-progress);
+}
+
+.tema-item-group.status-done .tema-item-group-heading {
+  color: var(--done);
+}
+
+.tema-item-group.status-suspended .tema-item-group-heading {
+  color: var(--suspended);
+}
+
+.tema-item-group .moc-items.flat {
+  margin-top: 0;
+  padding-left: 0;
+}
+
+.tema-pane {
+  --pane-rail: var(--tema-chrome);
+}
+
+.tema-pane .pane-kind,
+.item-pane .pane-kind {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.65rem;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, var(--line));
+}
+
+.tema-pane .pane-kind .kind-icon,
+.item-pane .pane-kind .kind-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tema-pane .pane-kind {
+  background: color-mix(in srgb, var(--tema-chrome) 18%, transparent);
+  color: var(--tema-chrome);
+}
+
+.tema-stage-row.prop-row,
+.item-stage-row.prop-row,
+.item-crm-artifact-row.prop-row {
+  margin: 0.15rem 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--paper-2) 70%, var(--panel));
+  min-height: 2.35rem;
+}
+
+.tema-stage-row .prop-key {
+  color: var(--ink-soft);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tema-stage-row .prop-val .check,
+.item-crm-artifact-row .prop-val .check {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tema-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Topic: Start and Add entry read as buttons, Start first. */
+:is(.tema-pane, .item-pane) .props-split .timer-controls {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls button {
+  /* All the same size, however long the word. */
+  flex: 1 1 0;
+  justify-content: center;
+  max-width: 6.75rem;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-on,
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-paused {
+  border-color: currentColor;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-row {
+  padding: 0.4rem;
+  row-gap: 0.35rem;
+}
+
+/* Topic: the due pickers are no taller than the other property rows. */
+:is(.tema-pane, .item-pane) .props .tema-due-row.prop-row {
+  padding-block: 0.2rem;
+}
+
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'] {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+}
+
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+}
+
+/* Topic: the due pickers have no frame; focus still shows. */
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'],
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
+  border-color: transparent;
+}
+
+/* Topic: Documents has the same frame as URLs and Local paths. */
+:is(.tema-pane, .item-pane) .project-docs-section {
+  margin: 0 0 1.1rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The sections of a Topic, as on/off buttons. */
+.feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.feature-buttons button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.feature-buttons button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}

@@ -7,7 +7,7 @@ import {
 } from '../../lib/appUpdater'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { SettingsChipGroup } from '../SettingsChips'
+import { SettingsChipGroup } from './SettingsChips'
 import type { SectionProps } from './prefsDraft'
 import { onOff, SettingBlock } from './SettingBlock'
 

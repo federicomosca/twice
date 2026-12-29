@@ -1,0 +1,192 @@
+/* Pickup (“schematic” in the code). */
+
+.schematic-block {
+  margin-bottom: 1.25rem;
+}
+
+.schematic-heading {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 0.55rem;
+}
+
+.schematic-heading.hot {
+  color: var(--priority);
+}
+
+.schematic-heading.suspended {
+  color: var(--suspended);
+}
+
+/* Suspended-only projects: no title, just a separator from the active ones. */
+.schematic-block-suspended {
+  margin-top: 1.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.schematic-project {
+  background: var(--panel);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1rem 0.7rem;
+  margin-bottom: 0.85rem;
+  box-shadow: var(--shadow-card);
+}
+
+.schematic-project.is-hot {
+  border-color: color-mix(in srgb, var(--priority) 35%, var(--line));
+  background: var(--panel);
+}
+
+.schematic-project-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.schematic-project-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.schematic-reorder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+/* Always visible (do not use .ghost.tiny — that is opacity:0 until tree-row hover). */
+.schematic-move {
+  min-width: 1.5rem;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 1;
+}
+
+.schematic-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.schematic-project-name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--ink);
+  text-align: left;
+}
+
+.schematic-project-name:hover {
+  color: var(--accent);
+}
+
+.schematic-tema-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
+}
+
+.schematic-tema-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  margin: 0 0 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+button.schematic-tema-heading.schematic-tema-link {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+button.schematic-tema-heading.schematic-tema-link:hover {
+  color: var(--accent);
+}
+
+/* Same horizontal indent as Tema titles (not nested under items). */
+.schematic-new-tema {
+  display: flex;
+  width: 100%;
+  margin-top: 0.55rem;
+  padding: 0.2rem 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.schematic-new-tema:hover {
+  background: var(--paper-2);
+}
+
+.schematic-items {
+  overflow: visible;
+}
+
+/* Pickup: HOT projects carry the same two-corner glow, in the priority colour.
+   One rule for both themes, replacing the left bar and the full red ring. */
+.schematic-project.is-hot,
+[data-theme='dark'] .schematic-project.is-hot {
+  position: relative;
+  box-shadow: var(--shadow-card);
+}
+
+.schematic-project.is-hot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--priority) 100%, var(--line));
+  border-radius: inherit;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--priority) 45%, transparent);
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 55% 60% at 100% 0, #000 30%, transparent 100%),
+    radial-gradient(ellipse 55% 60% at 0 100%, #000 30%, transparent 100%);
+  mask-repeat: no-repeat;
+  mask-clip: no-clip;
+  mask-position: -16px -16px;
+  mask-size: calc(100% + 32px) calc(100% + 32px);
+}
+
+[data-theme='dark'] .schematic-project.is-hot::before {
+  box-shadow: 0 0 16px color-mix(in srgb, var(--priority) 60%, transparent);
+}
+
+/* Pickup: darker (lighter, in the dark theme) text than the rest of the app. */
+.schematic-pane {
+  --muted: #34423b;
+  --ink-soft: #1b2420;
+}
+
+[data-theme='dark'] .schematic-pane {
+  --muted: #bcc6c1;
+  --ink-soft: #e2e7e4;
+}
+
+.schematic-items button {
+  overflow: visible;
+  color: var(--ink);
+  font-weight: 500;
+}

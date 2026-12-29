@@ -1,0 +1,199 @@
+/* Related Items. */
+
+.item-relations-actions {
+  display: inline-flex;
+  gap: 0.6rem;
+}
+
+.item-relation-picker {
+  margin: 0.7rem 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.item-relation-picker-bar {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.item-relation-picker-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.item-relation-candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.item-relation-candidates button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+/* ItemView: breathing room between Relations and Notes */
+.item-relations + .body-field {
+  margin-top: 1.25rem;
+}
+
+/* Related Items: the kind of relation in the label column, its Items beside
+   it, on the same grid as the rows of the Properties. */
+.item-relations .item-relation-group {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  margin: 0 -0.75rem;
+  padding: 0.25rem 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+/* The header already has its line. */
+.item-relations > .section-head + .item-relation-group {
+  border-top: 0;
+}
+
+.item-relations .item-relation-group:last-child {
+  margin-bottom: -0.7rem;
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+}
+
+.item-relation-group-title {
+  margin: 0;
+  color: var(--prop-label);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.75rem;
+  text-transform: lowercase;
+}
+
+.item-relation-group .entity-links-list {
+  gap: 0;
+  min-width: 0;
+}
+
+/* A row dragged onto another group takes that relation. */
+.item-relations .item-relation-group.drop-over {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.item-relations .entity-link-row {
+  gap: 0.15rem;
+  min-height: 1.75rem;
+  padding-left: 0.4rem;
+  border-radius: var(--radius);
+  cursor: grab;
+}
+
+.item-relations .entity-link-row:hover,
+.item-relations .entity-link-row:focus-within {
+  background: var(--sidebar-hover);
+}
+
+.item-relations .item-relation-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0;
+  padding: 0.2rem 0;
+  color: var(--ink);
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.item-relations .item-relation-open:hover {
+  color: var(--accent);
+}
+
+.item-relation-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The two buttons show on the row in use; its menu keeps them there. */
+.item-relations .entity-link-row .icon-action {
+  padding-block: 0.15rem;
+  border-color: transparent;
+  background: transparent;
+  opacity: 0;
+}
+
+.item-relations .entity-link-row:hover .icon-action,
+.item-relations .entity-link-row:focus-within .icon-action,
+.item-relations .entity-link-row:has([aria-expanded='true']) .icon-action {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .item-relations .entity-link-row .icon-action {
+    opacity: 1;
+  }
+}
+
+.item-relations .entity-link-row .relation-mode {
+  gap: 0.2rem;
+}
+
+.item-relations .entity-link-row .relation-caret {
+  width: 0.7rem;
+  height: 0.7rem;
+  color: var(--muted);
+}
+
+/* Menu of the relation mode: icon, name, tick. */
+.relation-menu button {
+  justify-content: flex-start;
+}
+
+.relation-menu .vault-menu-name {
+  flex: 1;
+}
+
+/* Relations have no title: the actions stay on the right, the groups name themselves. */
+.item-relations .item-relations-actions {
+  margin-left: auto;
+}
+
+/* The row of the actions is a header with its own background, edge to edge. */
+.item-relations > .section-head {
+  margin: -0.6rem -0.75rem 0;
+  /* Low as the header of Properties, plus 1px above and below. */
+  box-sizing: border-box;
+  height: calc(2rem + 2px);
+  padding: 1px 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--paper-2);
+}
+
+/* Its title is a label, as `.pipeline-to-go`; same size as Properties. */
+.item-relations-title {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-variant-numeric: lining-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.item-relations > .section-head .add-action {
+  min-height: 0;
+  height: 1.5rem;
+  padding-block: 0;
+}
+
+/* No related Items: the line has its room under the header. */
+.item-relations > .entity-links-empty {
+  margin-top: 0.6rem;
+}
