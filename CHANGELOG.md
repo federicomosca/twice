@@ -3,7 +3,7 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
-## 4.1.0 — 2026-12-29
+## 4.1.0 — 2026-12-30
 
 Keep what you learnt from an Item or a Topic, and search in the text of your notes.
 
