@@ -2,9 +2,8 @@ import { useApp } from '../../app/AppContext'
 import { trackedMs } from '../../db/time'
 import {
   IconKnowledge,
-  IconProject,
-  IconPortfolio,
   IconClock,
+  IconProject,
 } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { ViewSwitch } from '../common/ViewSwitch'
@@ -31,8 +30,6 @@ export function ProjectsListView() {
         title={tr('Portfolio')}
         help="projects"
         beside={<ViewSwitch view="projects" />}
-        kind={tr('Portfolio')}
-        kindIcon={<IconPortfolio className="kind-icon" />}
         fallback={{ kind: 'pickup' }}
       />
 

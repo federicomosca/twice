@@ -24,8 +24,6 @@ export function ArchiveView() {
       <PageHeader
         title={tr('Archive')}
         help="archive"
-        kind={tr('Archive')}
-        kindIcon={<IconProject className="kind-icon" />}
         fallback={{ kind: 'pickup' }}
       />
 
