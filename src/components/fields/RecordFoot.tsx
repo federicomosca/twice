@@ -17,7 +17,7 @@ export function RecordFoot({ kind, record }: Props) {
   const owner = { kind, id: record.id }
   return (
     <>
-      <div className="tema-foot">
+      <div className="topic-foot">
         <EntityFeatures owner={owner} />
         <p className="page-timestamps">
           <span>{tr('created ')}{formatDateTime(record.created_at)}</span>

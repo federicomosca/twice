@@ -12,8 +12,8 @@ export type PasswordDialogMode =
 
 type Props = {
   mode: PasswordDialogMode
-  /** Optional workspace name in unlock title. */
-  workspaceName?: string
+  /** Optional vault name in unlock title. */
+  vaultName?: string
   busy?: boolean
   error?: string | null
   /** `current` is filled only when changing the password. */
@@ -95,7 +95,7 @@ function PasswordField({
 /** Asks for the password to unlock, encrypt, decrypt, import or export. */
 export function PasswordDialog({
   mode,
-  workspaceName,
+  vaultName,
   busy = false,
   error = null,
   onSubmit,
@@ -119,7 +119,7 @@ export function PasswordDialog({
       gate={!onCancel}
       className="password-modal"
       title={
-        mode === 'unlock' && workspaceName ? tr('Unlock “{0}”', workspaceName) : tr(copy.title)
+        mode === 'unlock' && vaultName ? tr('Unlock “{0}”', vaultName) : tr(copy.title)
       }
       onClose={busy ? undefined : onCancel}
       onSubmit={() => {

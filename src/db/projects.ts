@@ -3,17 +3,18 @@ import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { normalizeCalendarDateTime } from '../lib/calendarDates'
 import { tr } from '../lib/i18n/tr'
-import { ITEM_LIST_ORDER_SQL, sortItems, sortTemiInProject } from '../lib/itemSort'
+import { ITEM_LIST_ORDER_SQL, sortItems, sortTopicsInProject } from '../lib/itemSort'
 import { getAccount, mapAccount } from './accounts'
+import { deleteBookPageLinks } from './books'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments } from './documents'
 import { mapItem } from './items'
 import { deleteAssignments } from './people'
 import { deleteRelationsForItems } from './relations'
 import { allRows, bool, nowIso, oneRow } from './rows'
-import { mapDueDay, mapTema } from './topics'
-import type { Item, Project, Tema, TreeAccount, TreeProject } from './types'
-import { getWorkspaceEntityConfig } from './vaultConfig'
+import { mapDueDay, mapTopic } from './topics'
+import type { Item, Project, Topic, TreeAccount, TreeProject } from './types'
+import { getVaultEntityConfig } from './vaultConfig'
 
 function mapProject(r: Record<string, SqlValue>): Project {
   const rawAccount = r.account_id
@@ -37,23 +38,23 @@ function mapProject(r: Record<string, SqlValue>): Project {
 
 function nestProject(
   project: Project,
-  temi: Tema[],
+  topics: Topic[],
   items: Item[],
 ): TreeProject {
-  const projectTemi = temi.filter((t) => t.project_id === project.id)
+  const projectTopics = topics.filter((t) => t.project_id === project.id)
   return {
     ...project,
-    temi: sortTemiInProject(
-      projectTemi.map((tema) => ({
-        ...tema,
+    topics: sortTopicsInProject(
+      projectTopics.map((topic) => ({
+        ...topic,
         items: sortItems(
-          items.filter((i) => i.tema_id === tema.id),
-          () => tema.stage,
+          items.filter((i) => i.topic_id === topic.id),
+          () => topic.stage,
         ),
       })),
     ),
     looseItems: sortItems(
-      items.filter((i) => i.project_id === project.id && i.tema_id == null),
+      items.filter((i) => i.project_id === project.id && i.topic_id == null),
     ),
   }
 }
@@ -75,7 +76,7 @@ export function listTree(): TreeAccount[] {
     `SELECT * FROM projects ORDER BY name COLLATE NOCASE`,
   ).map(mapProject)
 
-  const temi = allRows(`SELECT * FROM temi ORDER BY created_at DESC`).map(mapTema)
+  const topics = allRows(`SELECT * FROM topics ORDER BY created_at DESC`).map(mapTopic)
 
   const items = allRows(
     `SELECT * FROM items ORDER BY ${ITEM_LIST_ORDER_SQL}`,
@@ -85,7 +86,7 @@ export function listTree(): TreeAccount[] {
     ...account,
     projects: projects
       .filter((p) => p.account_id === account.id && !p.archived)
-      .map((project) => nestProject(project, temi, items)),
+      .map((project) => nestProject(project, topics, items)),
   }))
 }
 
@@ -97,11 +98,11 @@ export function listUnassignedTreeProjects(): TreeProject[] {
      ORDER BY name COLLATE NOCASE`,
   ).map(mapProject)
   if (projects.length === 0) return []
-  const temi = allRows(`SELECT * FROM temi ORDER BY created_at DESC`).map(mapTema)
+  const topics = allRows(`SELECT * FROM topics ORDER BY created_at DESC`).map(mapTopic)
   const items = allRows(
     `SELECT * FROM items ORDER BY ${ITEM_LIST_ORDER_SQL}`,
   ).map(mapItem)
-  return projects.map((project) => nestProject(project, temi, items))
+  return projects.map((project) => nestProject(project, topics, items))
 }
 
 export function getProject(id: string): Project | null {
@@ -114,21 +115,21 @@ export function getTreeProject(id: string): TreeProject | null {
   const project = getProject(id)
   if (!project) return null
   const by = { ':id': id }
-  const temi = allRows(`SELECT * FROM temi WHERE project_id = :id ORDER BY created_at DESC`, by)
+  const topics = allRows(`SELECT * FROM topics WHERE project_id = :id ORDER BY created_at DESC`, by)
   const items = allRows(
     `SELECT * FROM items WHERE project_id = :id ORDER BY ${ITEM_LIST_ORDER_SQL}`,
     by,
   )
-  return nestProject(project, temi.map(mapTema), items.map(mapItem))
+  return nestProject(project, topics.map(mapTopic), items.map(mapItem))
 }
 
 /** Counts used in delete confirmations. */
 export function countProjectChildren(projectId: string): {
-  temi: number
+  topics: number
   items: number
 } {
-  const temi = Number(
-    allRows(`SELECT COUNT(*) AS n FROM temi WHERE project_id = :id`, {
+  const topics = Number(
+    allRows(`SELECT COUNT(*) AS n FROM topics WHERE project_id = :id`, {
       ':id': projectId,
     })[0]?.n ?? 0,
   )
@@ -137,7 +138,7 @@ export function countProjectChildren(projectId: string): {
       ':id': projectId,
     })[0]?.n ?? 0,
   )
-  return { temi, items }
+  return { topics, items }
 }
 
 export function createProject(input: {
@@ -156,8 +157,8 @@ export function createProject(input: {
     throw new Error(tr('Account not found'))
   }
   // A new project starts from the choices of the vault, then keeps its own.
-  const { project_urls, project_local_paths, project_documents, sal_phases } =
-    getWorkspaceEntityConfig()
+  const { project_urls, project_local_paths, project_documents, progress_phases } =
+    getVaultEntityConfig()
   db.run(
     `INSERT INTO projects (
       id, account_id, name, summary, start_date, end_date, gitlab_url,
@@ -177,7 +178,7 @@ export function createProject(input: {
         project_urls,
         project_local_paths,
         project_documents,
-        sal_phases,
+        progress_phases,
       }),
       ':created_at': created_at,
     },
@@ -253,7 +254,7 @@ function nextHotSortOrder(): number {
   return Number(row?.m ?? -1) + 1
 }
 
-/** Toggle project Hot and keep SAL tile Hot flags in sync (same project Hot). */
+/** Toggle project Hot and keep Progress tile Hot flags in sync (same project Hot). */
 export function setProjectHot(id: string, hot: boolean): Project {
   const current = getProject(id)
   if (!current) throw new Error(tr('Project not found'))
@@ -264,7 +265,7 @@ export function setProjectHot(id: string, hot: boolean): Project {
   }
   const project = updateProject(id, patch)
   const db = getDatabase()
-  db.run(`UPDATE sal_entries SET hot = :hot WHERE project_id = :id`, {
+  db.run(`UPDATE progress_entries SET hot = :hot WHERE project_id = :id`, {
     ':id': id,
     ':hot': hot ? 1 : 0,
   })
@@ -320,7 +321,7 @@ export function moveHotProject(
   return true
 }
 
-/** Toggle project Online (live / in esercizio) — shown on SAL next to Hot. */
+/** Toggle project Online (live / in esercizio) — shown on Progress next to Hot. */
 export function setProjectOnline(id: string, online: boolean): Project {
   return updateProject(id, { online })
 }
@@ -349,14 +350,14 @@ export function listArchivedProjects(): ArchivedProjectRow[] {
   }))
 }
 
-/** Delete project (cascades temi/items/SAL entries/docs); unlinks notes + links. */
+/** Delete project (cascades topics/items/Progress entries/docs); unlinks notes + links. */
 export function deleteProject(id: string): void {
   if (!getProject(id)) throw new Error(tr('Project not found'))
   const db = getDatabase()
   db.run(`UPDATE notes SET project_id = NULL WHERE project_id = :id`, {
     ':id': id,
   })
-  const temaIds = allRows(`SELECT id FROM temi WHERE project_id = :id`, {
+  const topicIds = allRows(`SELECT id FROM topics WHERE project_id = :id`, {
     ':id': id,
   }).map((r) => String(r.id))
   const itemIds = allRows(`SELECT id FROM items WHERE project_id = :id`, {
@@ -366,10 +367,10 @@ export function deleteProject(id: string): void {
     `DELETE FROM entity_links WHERE owner_kind = 'project' AND owner_id = :id`,
     { ':id': id },
   )
-  for (const temaId of temaIds) {
+  for (const topicId of topicIds) {
     db.run(
-      `DELETE FROM entity_links WHERE owner_kind = 'tema' AND owner_id = :id`,
-      { ':id': temaId },
+      `DELETE FROM entity_links WHERE owner_kind = 'topic' AND owner_id = :id`,
+      { ':id': topicId },
     )
   }
   for (const itemId of itemIds) {
@@ -379,16 +380,18 @@ export function deleteProject(id: string): void {
     )
   }
   deleteRelationsForItems(itemIds)
-  deleteEntityDocuments('tema', temaIds)
+  deleteEntityDocuments('topic', topicIds)
+  deleteBookPageLinks('project', [id])
+  deleteBookPageLinks('topic', topicIds)
   deleteEntityDocuments('item', itemIds)
-  deleteAssignments('tema', temaIds)
+  deleteAssignments('topic', topicIds)
   deleteAssignments('item', itemIds)
   db.run(
-    `DELETE FROM manual_page_topics WHERE page_id IN (SELECT id FROM manual_pages WHERE project_id = :id)`,
+    `DELETE FROM knowledge_page_topics WHERE page_id IN (SELECT id FROM knowledge_pages WHERE project_id = :id)`,
     { ':id': id },
   )
-  db.run(`DELETE FROM manual_pages WHERE project_id = :id`, { ':id': id })
-  db.run(`DELETE FROM manual_fields WHERE project_id = :id`, { ':id': id })
+  db.run(`DELETE FROM knowledge_pages WHERE project_id = :id`, { ':id': id })
+  db.run(`DELETE FROM knowledge_fields WHERE project_id = :id`, { ':id': id })
   db.run(`DELETE FROM projects WHERE id = :id`, { ':id': id })
   persistDatabase()
 }

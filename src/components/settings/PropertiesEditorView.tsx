@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
   applyArtifactTagCatalog,
-  getWorkspaceEntityConfig,
+  getVaultEntityConfig,
   listArtifactTags,
-  updateWorkspaceEntityConfig,
+  updateVaultEntityConfig,
   type ArtifactTagEdit,
 } from '../../db/vaultConfig'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
-import type { LabeledOption } from '../../lib/workspaceEntityConfig'
+import type { LabeledOption } from '../../lib/vaultEntityConfig'
 import { IconPropertiesEditor } from '../common/KindIcons'
 import { ArtifactTagTable, OptionTable } from './OptionTables'
 import { PageHelp } from '../common/PageHelp'
@@ -29,7 +29,7 @@ type Tab = (typeof TABS)[number]
 /** What the stages, types, statuses and priorities of the vault are called. */
 export function PropertiesEditorView() {
   const { vault, refresh, flash } = useApp()
-  const { stages, item_types, statuses, priorities } = getWorkspaceEntityConfig()
+  const { stages, item_types, statuses, priorities } = getVaultEntityConfig()
   const [tab, setTab] = useState<Tab>(TABS[0])
   const { draft, setDraft, dirty, save, cancel } = useSectionDraft({
     stages,
@@ -40,13 +40,13 @@ export function PropertiesEditorView() {
   })
 
   return (
-    <div className="pane workspaces-pane workspace-settings-pane">
+    <div className="pane vaults-pane vault-settings-pane">
       <header className="pane-header">
         <div>
           <PaneBackNav
             kind={tr('Properties Editor')}
             kindIcon={<IconPropertiesEditor className="kind-icon" />}
-            fallback={{ kind: 'workspace-settings' }}
+            fallback={{ kind: 'vault-settings' }}
           />
           <div className="page-title">
             <h1>{tr('Properties Editor')}</h1>
@@ -94,7 +94,7 @@ export function PropertiesEditorView() {
           save(({ tags, ...labels }) => {
             try {
               applyArtifactTagCatalog(tags)
-              updateWorkspaceEntityConfig(labels)
+              updateVaultEntityConfig(labels)
             } catch (err) {
               flash(errorDetail(err))
             }

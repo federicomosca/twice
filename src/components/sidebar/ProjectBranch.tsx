@@ -4,10 +4,11 @@ import { useItemActions } from '../../app/useItemActions'
 import type { Item, TreeProject } from '../../db/types'
 import { acceptInProject, dragItemInProject, draggedItemId } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
-import { isTemaComplete, itemVisualStatus, temaStatusRowClass } from '../../lib/itemStatus'
+import { quickItemsId } from '../../lib/tree'
+import { isTopicComplete, itemVisualStatus, topicStatusRowClass } from '../../lib/itemStatus'
 import { Chevron } from '../common/Chevron'
-import { IconItem, IconPlus, IconProject, IconQuickItems, IconTema } from '../common/KindIcons'
-import { TemaPriorityMark } from '../common/PriorityMark'
+import { IconItem, IconPlus, IconProject, IconQuickItems, IconTopic } from '../common/KindIcons'
+import { TopicPriorityMark } from '../common/PriorityMark'
 
 type Props = {
   project: TreeProject
@@ -26,13 +27,13 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
   const onScreen = (record: { id: string }) => 'id' in page && page.id === record.id
   // Finished work leaves the sidebar (it is still in the page of the project,
   // in Pickup, in the search…), but not while it is on screen.
-  const temi = project.temi.filter(
-    (tema) => !isTemaComplete(tema.items) || onScreen(tema) || tema.items.some(onScreen),
+  const topics = project.topics.filter(
+    (topic) => !isTopicComplete(topic.items) || onScreen(topic) || topic.items.some(onScreen),
   )
   const quickItems = project.looseItems.filter((item) => item.status !== 'done' || onScreen(item))
 
-  /** `temaId` null: among the Quick Items. */
-  const dropZone = (row: string, temaId: string | null, className: string) => ({
+  /** `topicId` null: among the Quick Items. */
+  const dropZone = (row: string, topicId: string | null, className: string) => ({
     className: `${className} ${dropTarget === row ? 'drop-target' : ''}`.trim(),
     onDragOver: (e: DragEvent) => {
       if (acceptInProject(e, project.id)) setDropTarget(row)
@@ -42,7 +43,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
       e.preventDefault()
       setDropTarget(null)
       const itemId = draggedItemId(e)
-      if (itemId) move(itemId, project.id, temaId)
+      if (itemId) move(itemId, project.id, topicId)
     },
   })
 
@@ -56,6 +57,8 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
       <Chevron open={openIds.has(id)} />
     </button>
   )
+  const quickId = quickItemsId(project.id)
+  const addQuickItem = () => create({ type: 'item', projectId: project.id, topicId: null })
   const items = (list: Item[]) =>
     list.map((item) => (
       <button
@@ -91,52 +94,67 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
         </button>
         <AddButton
           label={tr('New topic')}
-          onClick={() => create({ type: 'tema', projectId: project.id })}
+          onClick={() => create({ type: 'topic', projectId: project.id })}
         />
       </div>
 
       {openIds.has(project.id) ? (
         <div className="tree-children level-1">
-          {temi.map((tema) => (
-            <div key={tema.id} className="tree-cluster">
-              <div {...dropZone(tema.id, tema.id, 'tree-row')}>
-                {twisty(tema.id)}
+          {topics.map((topic) => (
+            <div key={topic.id} className="tree-cluster">
+              <div {...dropZone(topic.id, topic.id, 'tree-row')}>
+                {twisty(topic.id)}
                 <button
                   type="button"
-                  className={`tree-btn cluster ${temaStatusRowClass(tema.items)} ${onScreen(tema) ? 'active' : ''}`.trim()}
+                  className={`tree-btn cluster ${topicStatusRowClass(topic.items)} ${onScreen(topic) ? 'active' : ''}`.trim()}
                   onClick={() => {
-                    open({ kind: 'tema', id: tema.id })
-                    onToggle(tema.id)
+                    open({ kind: 'topic', id: topic.id })
+                    onToggle(topic.id)
                   }}
                 >
-                  <IconTema className="kind-icon" />
-                  <TemaPriorityMark priority={tema.priority} items={tema.items} />
-                  <span className="tree-label">{tema.title}</span>
+                  <IconTopic className="kind-icon" />
+                  <TopicPriorityMark priority={topic.priority} items={topic.items} />
+                  <span className="tree-label">{topic.title}</span>
                 </button>
                 <AddButton
                   label={tr('New Item')}
-                  onClick={() => create({ type: 'item', projectId: project.id, temaId: tema.id })}
+                  onClick={() => create({ type: 'item', projectId: project.id, topicId: topic.id })}
                 />
               </div>
-              {openIds.has(tema.id) ? (
-                <div className="tree-children level-2">{items(tema.items)}</div>
+              {openIds.has(topic.id) ? (
+                <div className="tree-children level-2">{items(topic.items)}</div>
               ) : null}
             </div>
           ))}
 
+          {/* With no Quick Items, only the way to add one; an Item can be dropped on it. */}
           <div {...dropZone('quick', null, 'tree-cluster')}>
             <div className="tree-row">
-              <span className="tree-row-spacer" aria-hidden />
-              <span className="tree-btn cluster tree-loose-label">
-                <IconQuickItems className="kind-icon" />
-                <span className="tree-label">{tr('Quick Items')}</span>
-              </span>
-              <AddButton
-                label={tr('New Quick Item')}
-                onClick={() => create({ type: 'item', projectId: project.id, temaId: null })}
-              />
+              {quickItems.length > 0 ? (
+                <>
+                  {twisty(quickId)}
+                  <button
+                    type="button"
+                    className="tree-btn cluster tree-loose-label"
+                    aria-expanded={openIds.has(quickId)}
+                    onClick={() => onToggle(quickId)}
+                  >
+                    <IconQuickItems className="kind-icon" />
+                    <span className="tree-label">{tr('Quick Items')}</span>
+                  </button>
+                  <AddButton label={tr('New Quick Item')} onClick={addQuickItem} />
+                </>
+              ) : (
+                <>
+                  <span className="tree-row-spacer" aria-hidden />
+                  <button type="button" className="tree-btn cluster tree-quick-add" onClick={addQuickItem}>
+                    <IconPlus className="kind-icon" />
+                    <span className="tree-label">{tr('Quick Item')}</span>
+                  </button>
+                </>
+              )}
             </div>
-            {quickItems.length > 0 ? (
+            {quickItems.length > 0 && openIds.has(quickId) ? (
               <div className="tree-children level-2">{items(quickItems)}</div>
             ) : null}
           </div>

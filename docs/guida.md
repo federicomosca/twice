@@ -21,20 +21,23 @@ Twice è una pagina web (React) dentro una finestra di Windows (Tauri). Un **vau
 
 Nel browser (`npm run dev`) la parte Rust non c’è e il vault finisce nel `localStorage`. È il modo più comodo per lavorare all’interfaccia.
 
-## I nomi che non coincidono
+## I nomi
 
-Alcune parti hanno cambiato nome nell’app, ma non nel codice né nelle tabelle: rinominarle avrebbe voluto dire convertire tutti i vault.
+Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. Le tabelle principali:
 
-| Nell’app | Nel codice | Tabella |
+| Nell’app | Nel codice | Tabelle |
 | --- | --- | --- |
-| Topic | `tema`, `temi` | `temi` |
-| Quick Item | un `item` con `tema_id` nullo | `items` |
-| Books, pagina di un libro | `lessons`, `lesson` | `books`, `lessons` |
-| Progress | `sal` | `sals`, `sal_entries` |
-| Knowledge | `manual` | `manual_pages`, `manual_fields` |
-| Pickup | `schematic` | nessuna, legge gli Item |
-| Portfolio | `projects`, `accounts` | `projects`, `accounts` |
-| Vault | `workspace` | un file per vault |
+| Account, Project | `account`, `project` | `accounts`, `projects` |
+| Topic | `topic` | `topics` |
+| Item | `item` | `items` |
+| Quick Item | un `item` con `topic_id` nullo | `items` |
+| Books | `book`, `chapter`, `bookPage` | `books`, `book_chapters`, `book_pages`, `book_page_links`, `book_page_documents` |
+| Progress | `ProgressReport` (un giorno), `ProgressEntry` (un progetto in quel giorno) | `progress_reports`, `progress_entries` |
+| Knowledge | `knowledge` | `knowledge_pages`, `knowledge_page_topics`, `knowledge_fields`, `knowledge_templates` |
+| Pickup, Pipeline | `pickup`, `pipeline` | nessuna, leggono gli Item |
+| Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
+
+Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Restano solo dove servono a leggere i dati di allora: `src/db/oldNames.ts` per i vault, `src/lib/migrateLegacyStorage.ts` per le preferenze. Sono rimasti anche la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
 
 La gerarchia è Account → Project → Topic → Item. L’account può mancare.
 
@@ -87,7 +90,9 @@ Da qui la regola principale: **dopo aver scritto nel vault, chiama `refresh()`**
 2. Aggiungila al tipo `Item` in `types.ts`, a `mapItem` e a `updateItem` in `items.ts`.
 3. Mostrala in `ItemEditor.tsx` con un `PropRow`.
 
-Non cancellare e non rinominare colonne: i vault vecchi le hanno.
+Non cancellare colonne: i vault vecchi le hanno. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `oldNames.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
+
+Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo.
 
 ### Aggiungere una pagina
 

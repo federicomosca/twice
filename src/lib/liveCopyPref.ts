@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid'
 import { vaultPref } from './vaultPref'
-import { loadWorkspaceRegistry } from './workspaces'
+import { loadVaultRegistry } from './vaults'
 
 /** Live copy of one vault. The folder is shared with the automatic backup. */
 export type LiveCopy = {
@@ -29,9 +29,9 @@ export const liveCopyPref = vaultPref<LiveCopy>(
  * `twice-live-copy-<vault name>-<random>`. It must not start with the vault
  * storage key: the automatic backup prunes old files by that prefix.
  */
-function newStem(workspaceId: string): string {
+function newStem(vaultId: string): string {
   const name =
-    loadWorkspaceRegistry().workspaces.find((w) => w.id === workspaceId)
+    loadVaultRegistry().workspaces.find((w) => w.id === vaultId)
       ?.name ?? ''
   const slug = name
     .normalize('NFKD')

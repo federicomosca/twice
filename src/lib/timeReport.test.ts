@@ -16,8 +16,8 @@ const row = (patch: Partial<ReportRow>): ReportRow => ({
   accountName: 'Acme',
   projectId: 'p',
   projectName: 'Portal',
-  temaId: 't',
-  temaTitle: 'Login',
+  topicId: 't',
+  topicTitle: 'Login',
   itemId: 'i',
   itemTitle: 'Fix',
   ms: 3_600_000,
@@ -39,11 +39,11 @@ test('groups add up per level, largest first', () => {
 
 test('loose Items and Topic timers keep apart', () => {
   const rows = [
-    row({ temaId: '', temaTitle: 'Quick Items' }),
-    row({ temaId: '', temaTitle: 'Quick Items', projectId: 'q' }),
+    row({ topicId: '', topicTitle: 'Quick Items' }),
+    row({ topicId: '', topicTitle: 'Quick Items', projectId: 'q' }),
     row({ itemId: '', itemTitle: '' }),
   ]
-  assert.equal(groupRows(rows, 'tema').length, 3)
+  assert.equal(groupRows(rows, 'topic').length, 3)
   assert.ok(groupRows(rows, 'item').some((g) => g.name === 'Login'))
 })
 

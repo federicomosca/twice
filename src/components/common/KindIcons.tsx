@@ -77,7 +77,7 @@ export function IconDocument(props: IconProps) {
 }
 
 /** Knowledge — open book. */
-export function IconManual(props: IconProps) {
+export function IconKnowledge(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M12 6.5C10 5 7 4.5 3 5v13.5c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5ZM12 6.5V20" />
@@ -110,10 +110,10 @@ export function IconProjects(props: IconProps) {
   return <IconProject {...props} />
 }
 
-/** Tema — speech bubble: a subject under discussion. */
-export function IconTema({ className = 'kind-icon', ...props }: IconProps) {
+/** Topic — speech bubble: a subject under discussion. */
+export function IconTopic({ className = 'kind-icon', ...props }: IconProps) {
   return (
-    <Line {...props} className={`${className} tema-icon`}>
+    <Line {...props} className={`${className} topic-icon`}>
       <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
       <path d="M7.5 8.8h9M7.5 12.4h5.5" />
     </Line>
@@ -193,7 +193,7 @@ export function IconPickup(props: IconProps) {
 }
 
 /** Progress nav — three tracks, each filled as far as it has got. */
-export function IconSal(props: IconProps) {
+export function IconProgress(props: IconProps) {
   return (
     <Line {...props}>
       <path strokeWidth={3} opacity={0.3} d="M4.5 6h15M4.5 12h15M4.5 18h15" />
@@ -273,7 +273,7 @@ export function IconCalendar(props: IconProps) {
 }
 
 /** Vault switcher — two opposite arrows: swap. */
-export function IconWorkspace(props: IconProps) {
+export function IconVault(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5M20 16H6M9.5 12.5 6 16l3.5 3.5" />
@@ -325,7 +325,7 @@ export function IconSettings(props: IconProps) {
 }
 
 /** Vault settings — safe with its dial. */
-export function IconWorkspaceSettings(props: IconProps) {
+export function IconVaultSettings(props: IconProps) {
   return (
     <Line {...props}>
       <rect x="3" y="3.5" width="18" height="15.5" rx="3" />

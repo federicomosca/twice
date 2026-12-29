@@ -1,22 +1,22 @@
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
 import { getAccount } from '../../db/accounts'
-import { markItemAsLesson } from '../../db/books'
+import { copyItemToBooks } from '../../db/books'
 import { deleteItem, getItem } from '../../db/items'
 import { getProject } from '../../db/projects'
 import { sumTrackedMsForItem } from '../../db/timeAndActivity'
-import { listTemiForProject } from '../../db/topics'
+import { listTopicsForProject } from '../../db/topics'
 import type { Item, ItemStatus, NavSelection } from '../../db/types'
 import {
   getProjectConfig,
-  getWorkspaceEntityConfig,
+  getVaultEntityConfig,
   listArtifactTags,
   rememberArtifactTag,
 } from '../../db/vaultConfig'
 import { parseCrmArtifact } from '../../lib/crmArtifact'
 import { tr } from '../../lib/i18n/tr'
 import { isActivePriorityStatus, itemVisualStatus } from '../../lib/itemStatus'
-import { optionLabel } from '../../lib/workspaceEntityConfig'
+import { optionLabel } from '../../lib/vaultEntityConfig'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { CalendarDateFields } from '../fields/CalendarDateFields'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
@@ -46,21 +46,21 @@ export function ItemEditor({ item }: { item: Item }) {
 
   const project = getProject(item.project_id)!
   const account = project.account_id ? getAccount(project.account_id) : null
-  const temi = listTemiForProject(item.project_id)
-  const tema = temi.find((t) => t.id === item.tema_id)
+  const topics = listTopicsForProject(item.project_id)
+  const topic = topics.find((t) => t.id === item.topic_id)
   const source = item.source_item_id ? getItem(item.source_item_id) : null
   const config = getProjectConfig(project)
-  const custom = getWorkspaceEntityConfig()
+  const custom = getVaultEntityConfig()
 
-  const parent: NavSelection = tema
-    ? { kind: 'tema', id: tema.id }
+  const parent: NavSelection = topic
+    ? { kind: 'topic', id: topic.id }
     : { kind: 'project', id: project.id }
 
   const learntSomething = () => {
-    const lesson = markItemAsLesson(item)
+    const bookPage = copyItemToBooks(item)
     refresh()
     flash(tr('Page created'))
-    openCreated({ kind: 'lesson', id: lesson.id })
+    openCreated({ kind: 'book-page', id: bookPage.id })
   }
 
   return (
@@ -83,7 +83,7 @@ export function ItemEditor({ item }: { item: Item }) {
                 ? [{ label: account.name, page: { kind: 'account' as const, id: account.id } }]
                 : []),
               { label: project.name, page: { kind: 'project', id: project.id } },
-              ...(tema ? [{ label: tema.title, page: parent }] : []),
+              ...(topic ? [{ label: topic.title, page: parent }] : []),
             ]}
           />
           <div className="title-row">
@@ -123,7 +123,7 @@ export function ItemEditor({ item }: { item: Item }) {
       </header>
 
       {item.source_item_id ? (
-        <p className="lesson-source">
+        <p className="book-page-source">
           {source ? (
             <button
               type="button"
@@ -139,7 +139,7 @@ export function ItemEditor({ item }: { item: Item }) {
 
       <div className="tracked-row">
         <TrackedTile ms={sumTrackedMsForItem(item.id)} />
-        <div className="tema-dates">
+        <div className="topic-dates">
           <CalendarDateFields
             show="dates"
             startDate={item.start_date}
@@ -159,11 +159,11 @@ export function ItemEditor({ item }: { item: Item }) {
 
           <PropRow name={tr('topic')} label={tr('Topic')} className="item-topic-row">
             <select
-              value={item.tema_id ?? ''}
-              onChange={(e) => onChange({ tema_id: e.target.value || null })}
+              value={item.topic_id ?? ''}
+              onChange={(e) => onChange({ topic_id: e.target.value || null })}
             >
               <option value="">{tr('— Quick Item —')}</option>
-              {temi.map((t) => (
+              {topics.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title}
                 </option>
@@ -222,7 +222,7 @@ export function ItemEditor({ item }: { item: Item }) {
             startDate={item.start_date}
             endDate={item.end_date}
             dueAt={item.due_at}
-            dueMax={tema?.due_at}
+            dueMax={topic?.due_at}
             onDueChange={(due_at) => onChange({ due_at })}
           />
         </section>
@@ -260,7 +260,7 @@ export function ItemEditor({ item }: { item: Item }) {
           create({
             type: 'item',
             projectId: item.project_id,
-            temaId: item.tema_id,
+            topicId: item.topic_id,
             relateToItemId: item.id,
           })
         }

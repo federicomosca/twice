@@ -11,7 +11,7 @@ export type DashboardPerson = { id: string; name: string; role: string }
 export type DashboardItem = {
   title: string
   project: string
-  tema: string | null
+  topic: string | null
   status: 'in_progress' | 'todo' | 'suspended' | 'done'
   highPriority: boolean
   type: string | null
@@ -157,7 +157,7 @@ export function renderDashboard(
       ? `<svg class="high" viewBox="0 0 48 48" role="img" aria-label="${t.high}"><title>${t.high}</title>${HIGH_PATHS}</svg>`
       : ''
   const path = (item: DashboardItem) =>
-    esc(item.tema ? `${item.project} › ${item.tema}` : item.project)
+    esc(item.topic ? `${item.project} › ${item.topic}` : item.project)
   const tag = (label: string | null) =>
     label ? `<span class="tag">${esc(label)}</span>` : ''
 

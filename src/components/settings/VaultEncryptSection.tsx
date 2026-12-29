@@ -15,7 +15,7 @@ import { tr } from '../../lib/i18n/tr'
 import { errorDetail } from '../../lib/errors'
 
 type Props = {
-  workspaceName: string
+  vaultName: string
   busy?: boolean
   onEncryptionChange: () => void
 }
@@ -25,7 +25,7 @@ type Props = {
  * and the Vaults page.
  */
 export function VaultEncryptSection({
-  workspaceName,
+  vaultName,
   busy = false,
   onEncryptionChange,
 }: Props) {
@@ -79,7 +79,7 @@ export function VaultEncryptSection({
     setCryptoMsg(null)
     setPasswordMode(null)
     setPasswordError(null)
-  }, [workspaceName])
+  }, [vaultName])
 
   const onPasswordSubmit = async (password: string, current: string) => {
     if (!passwordMode) return
@@ -147,7 +147,7 @@ export function VaultEncryptSection({
         />
       ) : null}
 
-      <h3 className="workspaces-settings-sub" id="vault-encrypt-title">
+      <h3 className="vaults-settings-sub" id="vault-encrypt-title">
         {tr('Encrypt data')}
       </h3>
       <SettingsChipGroup

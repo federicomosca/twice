@@ -19,7 +19,7 @@ let copyError: string | null = null
 let reportedBytes = 0
 
 async function invoke(cmd: string, args: Args = {}) {
-  const id = args.workspaceId!
+  const id = args.vaultId!
   if (cmd === 'load_db_dump') return disk.get(id) ?? null
   if (cmd === 'save_db_dump') disk.set(id, args.data!)
   if (cmd === 'delete_db_dump') disk.delete(id)
@@ -53,11 +53,11 @@ const { liveCopyPref } = await import(
   '../lib/liveCopyPref.ts'
 )
 const {
-  createWorkspace,
-  deleteWorkspace,
-  getActiveWorkspaceId,
-  setActiveWorkspaceId,
-} = await import('../lib/workspaces.ts')
+  createVault,
+  deleteVault,
+  getActiveVaultId,
+  setActiveVaultId,
+} = await import('../lib/vaults.ts')
 
 /** Let queued promises (saves, copies) run; timers are mocked. */
 async function settle(): Promise<void> {
@@ -97,7 +97,7 @@ async function turnOn(): Promise<void> {
 const copyPath = () => liveCopyPref.load().lastPath!
 
 /** Copies of one vault; the vaults of earlier tests can still have one due. */
-const copiesOf = (id = getActiveWorkspaceId()) =>
+const copiesOf = (id = getActiveVaultId()) =>
   attempts.filter((a) => a === id).length
 
 /** Tests share one client: each one works in a new vault. */
@@ -107,8 +107,8 @@ beforeEach(async () => {
   reportedBytes = 0
   mock.timers.enable({ apis: ['setTimeout'] })
   vaultCount += 1
-  const { id } = createWorkspace(`Lavoro ${vaultCount}`)
-  await client.switchDatabaseWorkspace(id)
+  const { id } = createVault(`Lavoro ${vaultCount}`)
+  await client.switchDatabaseVault(id)
   await settle()
   attempts = []
 })
@@ -131,13 +131,13 @@ test('a change is copied 30 seconds later, once for a burst of changes', async (
   await addAccount('second')
   assert.equal(copiesOf(), 0)
   assert.equal(live.getLiveCopyStatus().waiting, true)
-  assert.equal(queued.has(getActiveWorkspaceId()), true)
+  assert.equal(queued.has(getActiveVaultId()), true)
   await wait(10_000)
   assert.equal(copiesOf(), 1)
-  assert.equal(queued.has(getActiveWorkspaceId()), false)
+  assert.equal(queued.has(getActiveVaultId()), false)
   assert.equal(live.getLiveCopyStatus().waiting, false)
   assert.ok(live.getLiveCopyStatus().lastCopyAt)
-  const saved = disk.get(getActiveWorkspaceId())
+  const saved = disk.get(getActiveVaultId())
   assert.equal(drive.get(copyPath()), saved)
 })
 
@@ -163,16 +163,16 @@ test('a failed copy is reported and retried until it works', async () => {
   copyError = null
   await wait(live.RETRY_MS)
   assert.equal(live.getLiveCopyStatus().lastError, null)
-  assert.equal(drive.get(copyPath()), disk.get(getActiveWorkspaceId()))
+  assert.equal(drive.get(copyPath()), disk.get(getActiveVaultId()))
 })
 
 test('switching vault still copies the changes of the previous one', async () => {
   await turnOn()
-  const first = getActiveWorkspaceId()
+  const first = getActiveVaultId()
   const path = copyPath()
   await addAccount('a')
-  const other = createWorkspace('Altro')
-  await client.switchDatabaseWorkspace(other.id)
+  const other = createVault('Altro')
+  await client.switchDatabaseVault(other.id)
   await wait(30_000)
   assert.equal(drive.get(path), disk.get(first))
   assert.equal(live.getLiveCopyStatus().enabled, false)
@@ -180,14 +180,14 @@ test('switching vault still copies the changes of the previous one', async () =>
 
 test('a deleted vault keeps its last copy and is not copied again', async () => {
   await turnOn()
-  const first = getActiveWorkspaceId()
+  const first = getActiveVaultId()
   const path = copyPath()
   await addAccount('a')
-  const other = createWorkspace('Altro')
-  await client.switchDatabaseWorkspace(other.id)
-  setActiveWorkspaceId(other.id)
-  deleteWorkspace(first)
-  await client.wipeWorkspaceVault(first)
+  const other = createVault('Altro')
+  await client.switchDatabaseVault(other.id)
+  setActiveVaultId(other.id)
+  deleteVault(first)
+  await client.wipeVault(first)
   await wait(5 * 60_000)
   assert.equal(copiesOf(first), 0)
   assert.ok(drive.get(path))
@@ -200,7 +200,7 @@ test('turning it off stops the copies', async () => {
   await live.applyLiveCopySettings()
   await wait(10 * 60_000)
   assert.equal(copiesOf(), 0)
-  assert.equal(queued.has(getActiveWorkspaceId()), false)
+  assert.equal(queued.has(getActiveVaultId()), false)
 })
 
 test('importing the live copy brings the data back', async () => {
@@ -208,7 +208,7 @@ test('importing the live copy brings the data back', async () => {
   await addAccount('to restore')
   await wait(30_000)
   const copy = drive.get(copyPath())!
-  await client.switchDatabaseWorkspace(createWorkspace('Nuovo PC').id)
+  await client.switchDatabaseVault(createVault('Nuovo PC').id)
   assert.equal(hasAccount('to restore'), false)
   await client.loadDatabaseFromImportText(copy)
   assert.ok(hasAccount('to restore'))
@@ -221,7 +221,7 @@ test('the copy of an encrypted vault is encrypted and restores with the password
   await wait(30_000)
   const copy = drive.get(copyPath())!
   assert.match(copy, /^\{/)
-  await client.switchDatabaseWorkspace(createWorkspace('Nuovo PC').id)
+  await client.switchDatabaseVault(createVault('Nuovo PC').id)
   await assert.rejects(client.loadDatabaseFromImportText(copy), /Password/)
   await client.loadDatabaseFromImportText(copy, 'pw')
   assert.ok(hasAccount('secret account'))
@@ -230,7 +230,7 @@ test('the copy of an encrypted vault is encrypted and restores with the password
 test('the file name never matches the dated backups or another installation', async () => {
   await turnOn()
   const { stem } = liveCopyPref.load()
-  const id = getActiveWorkspaceId()
+  const id = getActiveVaultId()
   assert.match(stem, /^twice-live-copy-lavoro-\d+-[0-9a-f]{8}$/)
   assert.equal(stem.startsWith(client.getStorageKey(id)), false)
   storage.delete(`twice.liveCopy.v1.${id}`) // same vault on a new PC

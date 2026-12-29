@@ -2,10 +2,10 @@ import type { NavSelection } from '../db/types'
 import { getAccount } from '../db/accounts'
 import { getItem } from '../db/items'
 import { getProject } from '../db/projects'
-import { getTema } from '../db/topics'
+import { getTopic } from '../db/topics'
 import { defaultPagePref } from './appPrefs'
 import { pref } from './pref'
-import { getActiveWorkspaceId } from './workspaces'
+import { getActiveVaultId } from './vaults'
 
 /**
  * “Open at start: Last page” — the last page visited, remembered per vault.
@@ -14,13 +14,13 @@ import { getActiveWorkspaceId } from './workspaces'
  */
 const PLAIN = new Set<NavSelection['kind']>([
   'home',
-  'schematic',
+  'pickup',
   'pipeline',
   'calendar',
   'timeline',
   'notes',
-  'lessons',
-  'sals',
+  'books',
+  'progress',
   'accounts',
   'documents',
   'projects',
@@ -31,19 +31,20 @@ const PLAIN = new Set<NavSelection['kind']>([
 function lastPageOf(sel: NavSelection): NavSelection | null {
   if (PLAIN.has(sel.kind)) return { kind: sel.kind } as NavSelection
   switch (sel.kind) {
-    case 'manual':
+    case 'knowledge':
     case 'project':
-    case 'tema':
+    case 'topic':
     case 'item':
     case 'account':
       return { kind: sel.kind, id: sel.id }
     // Detail pages without their own start page: reopen their list.
     case 'note':
       return { kind: 'notes' }
-    case 'lesson':
-      return { kind: 'lessons' }
-    case 'sal':
-      return { kind: 'sals' }
+    case 'book':
+    case 'book-page':
+      return { kind: 'books' }
+    case 'progress-report':
+      return { kind: 'progress' }
     default:
       return null
   }
@@ -59,16 +60,16 @@ const pagePref = (vaultId: string) =>
 /** Remember a page as the last one of the open vault. */
 export function rememberPage(sel: NavSelection): void {
   const page = lastPageOf(sel)
-  if (page) pagePref(getActiveWorkspaceId()).save(page)
+  if (page) pagePref(getActiveVaultId()).save(page)
 }
 
 function exists(page: NavSelection): boolean {
   switch (page.kind) {
-    case 'manual':
+    case 'knowledge':
     case 'project':
       return getProject(page.id) !== null
-    case 'tema':
-      return getTema(page.id) !== null
+    case 'topic':
+      return getTopic(page.id) !== null
     case 'item':
       return getItem(page.id) !== null
     case 'account':
@@ -82,6 +83,6 @@ function exists(page: NavSelection): boolean {
 export function startPage(): NavSelection {
   const choice = defaultPagePref.load()
   if (choice !== 'last') return { kind: choice }
-  const last = pagePref(getActiveWorkspaceId()).load()
-  return last && exists(last) ? last : { kind: 'schematic' }
+  const last = pagePref(getActiveVaultId()).load()
+  return last && exists(last) ? last : { kind: 'pickup' }
 }

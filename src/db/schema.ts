@@ -1,7 +1,5 @@
 /**
  * The tables of a vault. To change them, see `upgrade.ts`.
- * Old names stay in the tables: "tema" is a Topic, "sal" is Progress,
- * "lesson" is a page of Books, "manual" is the Knowledge of a project.
  */
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS accounts (
@@ -35,15 +33,15 @@ CREATE TABLE IF NOT EXISTS projects (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS temi (
+CREATE TABLE IF NOT EXISTS topics (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   notes TEXT NOT NULL DEFAULT '',
-  /** Stage id from workspace entity config (builtin or custom). */
+  /** Stage id from vault entity config (builtin or custom). */
   stage TEXT,
-  /** Type id from workspace entity config (no Mixed in UI). */
-  tema_type TEXT,
+  /** Type id from vault entity config (no Mixed in UI). */
+  topic_type TEXT,
   /** 1 = top, 2 = default, 3 = lowest — inherited by new items when enabled. */
   priority INTEGER NOT NULL DEFAULT 2,
   /** Local datetime of first time track (set once). */
@@ -59,7 +57,7 @@ CREATE TABLE IF NOT EXISTS temi (
   urls_on INTEGER,
   paths_on INTEGER,
   /** 1 = do not propose it for Knowledge again. */
-  manual_skipped INTEGER,
+  knowledge_skipped INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT ''
 );
@@ -69,13 +67,13 @@ CREATE TABLE IF NOT EXISTS items (
   sort_order INTEGER,
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-  tema_id TEXT REFERENCES temi(id) ON DELETE SET NULL,
+  topic_id TEXT REFERENCES topics(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   body TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL CHECK (status IN ('todo', 'in_progress', 'done', 'suspended')),
   /** Type id or custom label. */
   item_type TEXT,
-  /** Stage id or custom label (inherited from Tema on create). */
+  /** Stage id or custom label (inherited from Topic on create). */
   stage TEXT,
   /** Free-text artifact tag. */
   crm_artifact TEXT,
@@ -90,7 +88,7 @@ CREATE TABLE IF NOT EXISTS items (
   start_date TEXT,
   /** Local datetime when marked Done (set once). */
   end_date TEXT,
-  /** Manual due datetime; date-only is T00:00:00; not later than parent Tema due. */
+  /** Manual due datetime; date-only is T00:00:00; not later than parent Topic due. */
   due_at TEXT,
   /** 1 = kept off the team dashboard. */
   dashboard_hidden INTEGER NOT NULL DEFAULT 0,
@@ -103,11 +101,11 @@ CREATE TABLE IF NOT EXISTS items (
 );
 
 CREATE INDEX IF NOT EXISTS idx_projects_account ON projects(account_id);
-CREATE INDEX IF NOT EXISTS idx_temi_project ON temi(project_id);
-CREATE INDEX IF NOT EXISTS idx_temi_due ON temi(due_at);
-CREATE INDEX IF NOT EXISTS idx_temi_start_date ON temi(start_date);
+CREATE INDEX IF NOT EXISTS idx_topics_project ON topics(project_id);
+CREATE INDEX IF NOT EXISTS idx_topics_due ON topics(due_at);
+CREATE INDEX IF NOT EXISTS idx_topics_start_date ON topics(start_date);
 CREATE INDEX IF NOT EXISTS idx_items_project ON items(project_id);
-CREATE INDEX IF NOT EXISTS idx_items_tema ON items(tema_id);
+CREATE INDEX IF NOT EXISTS idx_items_topic ON items(topic_id);
 CREATE INDEX IF NOT EXISTS idx_items_status ON items(status);
 CREATE INDEX IF NOT EXISTS idx_items_due ON items(due_at);
 CREATE INDEX IF NOT EXISTS idx_items_start_date ON items(start_date);
@@ -115,11 +113,11 @@ CREATE INDEX IF NOT EXISTS idx_items_start_date ON items(start_date);
 CREATE TABLE IF NOT EXISTS time_entries (
   id TEXT PRIMARY KEY,
   item_id TEXT REFERENCES items(id) ON DELETE CASCADE,
-  tema_id TEXT REFERENCES temi(id) ON DELETE CASCADE,
+  topic_id TEXT REFERENCES topics(id) ON DELETE CASCADE,
   started_at TEXT NOT NULL,
   ended_at TEXT,
   note TEXT NOT NULL DEFAULT '',
-  CHECK (item_id IS NOT NULL OR tema_id IS NOT NULL)
+  CHECK (item_id IS NOT NULL OR topic_id IS NOT NULL)
 );
 
 CREATE TABLE IF NOT EXISTS activity_events (
@@ -131,7 +129,7 @@ CREATE TABLE IF NOT EXISTS activity_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_time_entries_item ON time_entries(item_id);
-CREATE INDEX IF NOT EXISTS idx_time_entries_tema ON time_entries(tema_id);
+CREATE INDEX IF NOT EXISTS idx_time_entries_topic ON time_entries(topic_id);
 CREATE INDEX IF NOT EXISTS idx_time_entries_started ON time_entries(started_at);
 CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_events(at);
 
@@ -147,28 +145,54 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS lessons (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  body TEXT NOT NULL DEFAULT '',
-  source_item_id TEXT,
-  book_id TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS books (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
   color TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at);
-CREATE INDEX IF NOT EXISTS idx_lessons_updated ON lessons(updated_at);
+/** Chapters are optional: a page can sit directly in its book. */
+CREATE TABLE IF NOT EXISTS book_chapters (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
 
-CREATE TABLE IF NOT EXISTS sals (
+CREATE INDEX IF NOT EXISTS idx_book_chapters_book ON book_chapters(book_id);
+
+CREATE TABLE IF NOT EXISTS book_pages (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  source_item_id TEXT,
+  /** NULL = a loose page. */
+  book_id TEXT,
+  chapter_id TEXT REFERENCES book_chapters(id) ON DELETE SET NULL,
+  /** Place in the chapter, or among the pages of the book without one. */
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+/** The projects and Topics a page of Books is about. */
+CREATE TABLE IF NOT EXISTS book_page_links (
+  page_id TEXT NOT NULL REFERENCES book_pages(id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('project', 'topic')),
+  owner_id TEXT NOT NULL,
+  PRIMARY KEY (page_id, owner_kind, owner_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_page_links_owner
+  ON book_page_links(owner_kind, owner_id);
+
+CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at);
+CREATE INDEX IF NOT EXISTS idx_book_pages_updated ON book_pages(updated_at);
+
+CREATE TABLE IF NOT EXISTS progress_reports (
   id TEXT PRIMARY KEY,
   day TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -177,12 +201,12 @@ CREATE TABLE IF NOT EXISTS sals (
   updated_at TEXT NOT NULL
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS idx_sals_day ON sals(day);
-CREATE INDEX IF NOT EXISTS idx_sals_updated ON sals(updated_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_progress_reports_day ON progress_reports(day);
+CREATE INDEX IF NOT EXISTS idx_progress_reports_updated ON progress_reports(updated_at);
 
-CREATE TABLE IF NOT EXISTS sal_entries (
+CREATE TABLE IF NOT EXISTS progress_entries (
   id TEXT PRIMARY KEY,
-  sal_id TEXT NOT NULL REFERENCES sals(id) ON DELETE CASCADE,
+  progress_report_id TEXT NOT NULL REFERENCES progress_reports(id) ON DELETE CASCADE,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   hot INTEGER NOT NULL DEFAULT 0,
   think INTEGER NOT NULL DEFAULT 0,
@@ -193,10 +217,10 @@ CREATE TABLE IF NOT EXISTS sal_entries (
   notes TEXT NOT NULL DEFAULT '',
   color TEXT NOT NULL DEFAULT '#c9a227',
   sort_order INTEGER NOT NULL DEFAULT 0,
-  UNIQUE(sal_id, project_id)
+  UNIQUE(progress_report_id, project_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_sal_entries_sal ON sal_entries(sal_id);
+CREATE INDEX IF NOT EXISTS idx_progress_entries_report ON progress_entries(progress_report_id);
 
 /** Office arrival per local calendar day — Calendar markers only (no time track). */
 CREATE TABLE IF NOT EXISTS office_days (
@@ -208,12 +232,12 @@ CREATE TABLE IF NOT EXISTS office_days (
 );
 
 /**
- * URLs and local filesystem paths on Project / Tema / Item.
+ * URLs and local filesystem paths on Project / Topic / Item.
  * Multiple rows per owner; UI keeps each entry separate (+ Add).
  */
 CREATE TABLE IF NOT EXISTS entity_links (
   id TEXT PRIMARY KEY,
-  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('project', 'tema', 'item')),
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('project', 'topic', 'item')),
   owner_id TEXT NOT NULL,
   link_kind TEXT NOT NULL CHECK (link_kind IN ('url', 'path')),
   value TEXT NOT NULL DEFAULT '',
@@ -254,9 +278,9 @@ CREATE TABLE IF NOT EXISTS people (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
-/** Who works on a Tema or Item. No rows = inherited (see db/people.ts). */
+/** Who works on a Topic or Item. No rows = inherited (see db/people.ts). */
 CREATE TABLE IF NOT EXISTS assignments (
-  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('tema', 'item')),
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('topic', 'item')),
   owner_id TEXT NOT NULL,
   person_id TEXT NOT NULL,
   PRIMARY KEY (owner_kind, owner_id, person_id)
@@ -295,11 +319,27 @@ CREATE INDEX IF NOT EXISTS idx_note_documents_note
   ON note_documents(note_id);
 
 /**
+ * Documents imported into a page of Books — bytes stay in the local vault only.
+ */
+CREATE TABLE IF NOT EXISTS book_page_documents (
+  id TEXT PRIMARY KEY,
+  page_id TEXT NOT NULL REFERENCES book_pages(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+  content_b64 TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_page_documents_page
+  ON book_page_documents(page_id);
+
+/**
  * Documents imported into a Topic or an Item — bytes stay in the local vault only.
  */
 CREATE TABLE IF NOT EXISTS entity_documents (
   id TEXT PRIMARY KEY,
-  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('tema', 'item')),
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('topic', 'item')),
   owner_id TEXT NOT NULL,
   name TEXT NOT NULL,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
@@ -311,8 +351,8 @@ CREATE TABLE IF NOT EXISTS entity_documents (
 CREATE INDEX IF NOT EXISTS idx_entity_documents_owner
   ON entity_documents(owner_kind, owner_id);
 
-/** Knowledge of a project: one row per area (see manual.ts). */
-CREATE TABLE IF NOT EXISTS manual_pages (
+/** Knowledge of a project: one row per area (see knowledge.ts). */
+CREATE TABLE IF NOT EXISTS knowledge_pages (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
@@ -322,18 +362,18 @@ CREATE TABLE IF NOT EXISTS manual_pages (
   updated_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_manual_pages_project
-  ON manual_pages(project_id);
+CREATE INDEX IF NOT EXISTS idx_knowledge_pages_project
+  ON knowledge_pages(project_id);
 
 /** The Topics an area of Knowledge points to. */
-CREATE TABLE IF NOT EXISTS manual_page_topics (
-  page_id TEXT NOT NULL REFERENCES manual_pages(id) ON DELETE CASCADE,
-  tema_id TEXT NOT NULL,
-  PRIMARY KEY (page_id, tema_id)
+CREATE TABLE IF NOT EXISTS knowledge_page_topics (
+  page_id TEXT NOT NULL REFERENCES knowledge_pages(id) ON DELETE CASCADE,
+  topic_id TEXT NOT NULL,
+  PRIMARY KEY (page_id, topic_id)
 );
 
 /** The fields of a Knowledge, named by whoever writes them. */
-CREATE TABLE IF NOT EXISTS manual_fields (
+CREATE TABLE IF NOT EXISTS knowledge_fields (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   name TEXT NOT NULL DEFAULT '',
@@ -342,7 +382,7 @@ CREATE TABLE IF NOT EXISTS manual_fields (
 );
 
 /** Starting points for a Knowledge: property names and areas, as JSON. */
-CREATE TABLE IF NOT EXISTS manual_templates (
+CREATE TABLE IF NOT EXISTS knowledge_templates (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   content TEXT NOT NULL
@@ -359,7 +399,7 @@ CREATE TABLE IF NOT EXISTS loose_documents (
 );
 
 /** The choices of the vault: one row. Only entity_config_json is still used. */
-CREATE TABLE IF NOT EXISTS workspace_settings (
+CREATE TABLE IF NOT EXISTS vault_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   show_time_tracking INTEGER NOT NULL DEFAULT 1,
   accounts_enabled INTEGER NOT NULL DEFAULT 1,
@@ -372,7 +412,7 @@ CREATE TABLE IF NOT EXISTS workspace_settings (
   entity_config_json TEXT NOT NULL DEFAULT ''
 );
 
-INSERT OR IGNORE INTO workspace_settings (id) VALUES (1);
+INSERT OR IGNORE INTO vault_settings (id) VALUES (1);
 
 /** Steps already done by the versions before user_version (see upgrade.ts). */
 CREATE TABLE IF NOT EXISTS schema_flags (
@@ -380,7 +420,7 @@ CREATE TABLE IF NOT EXISTS schema_flags (
   value TEXT NOT NULL
 );
 
-/* Not used any more: an older version still needs them to open the vault. */
+/* Not used any more: read once, to upgrade the vaults of the first versions. */
 
 CREATE TABLE IF NOT EXISTS project_type_defs (
   id TEXT PRIMARY KEY,

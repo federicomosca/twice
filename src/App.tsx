@@ -43,7 +43,7 @@ export default function App() {
         return (
           <PasswordDialog
             mode="unlock"
-            workspaceName={vault.active.name}
+            vaultName={vault.active.name}
             busy={vault.busy}
             error={vault.dialogError}
             onSubmit={(password) => void vault.unlock(password)}

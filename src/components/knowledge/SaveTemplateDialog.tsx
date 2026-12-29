@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { listManualTemplates, saveAsTemplate } from '../../db/manualTemplates'
-import type { ManualField, ManualPage } from '../../db/types'
+import { listKnowledgeTemplates, saveAsTemplate } from '../../db/knowledgeTemplates'
+import type { KnowledgeField, KnowledgePage } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { PromptDialog } from '../dialogs/PromptDialog'
 
 type Props = {
   defaultName: string
-  fields: ManualField[]
-  pages: ManualPage[]
+  fields: KnowledgeField[]
+  pages: KnowledgePage[]
   onSaved: (name: string) => void
   onClose: () => void
 }
@@ -19,7 +19,7 @@ export function SaveTemplateDialog({ defaultName, fields, pages, onSaved, onClos
   const named = fields.filter((f) => f.name.trim())
   const properties = named.filter((f) => !left.has(f.id))
   const areas = pages.filter((p) => !left.has(p.id))
-  const replaces = listManualTemplates().some(
+  const replaces = listKnowledgeTemplates().some(
     (t) => t.name.toLowerCase() === name.trim().toLowerCase(),
   )
   const ready = Boolean(name.trim()) && properties.length + areas.length > 0

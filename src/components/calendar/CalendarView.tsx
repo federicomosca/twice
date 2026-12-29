@@ -99,7 +99,7 @@ export function CalendarView() {
               <button
                 type="button"
                 className="add-inline add-action"
-                onClick={() => create({ type: 'tema', dueAt: selectedDay })}
+                onClick={() => create({ type: 'topic', dueAt: selectedDay })}
               >
                 <IconPlus className="kind-icon" />{tr('New Topic')}</button>
               <button

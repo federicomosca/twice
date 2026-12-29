@@ -2,7 +2,7 @@ import { useState, type DragEvent } from 'react'
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
 import { getTreeProject } from '../../db/projects'
-import { sumTrackedMsForTema } from '../../db/timeAndActivity'
+import { sumTrackedMsForTopic } from '../../db/timeAndActivity'
 import type { Item } from '../../db/types'
 import { usePref } from '../../hooks/usePref'
 import { itemListSortPref } from '../../lib/appPrefs'
@@ -11,31 +11,31 @@ import { formatTrackedDuration } from '../../lib/duration'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { sortListedItems } from '../../lib/itemSort'
-import { isOpenItemStatus, temaStatusRowClass } from '../../lib/itemStatus'
-import type { TreeTema } from '../../lib/tree'
+import { isOpenItemStatus, topicStatusRowClass } from '../../lib/itemStatus'
+import type { TreeTopic } from '../../lib/tree'
 import { Chevron } from '../common/Chevron'
 import { ItemButton } from '../common/ItemButton'
 import { ItemListSortControls } from '../common/ItemListSortControls'
-import { IconPlus, IconQuickItems, IconTema } from '../common/KindIcons'
-import { TemaPriorityMark } from '../common/PriorityMark'
+import { IconPlus, IconQuickItems, IconTopic } from '../common/KindIcons'
+import { TopicPriorityMark } from '../common/PriorityMark'
 
 /** The Topics of a project and its Quick Items; dragging moves an Item among them. */
 export function ProjectItems({ projectId }: { projectId: string }) {
   const { create } = useApp()
   const { move } = useItemActions()
   const [sort] = usePref(itemListSortPref)
-  const { temi, looseItems } = getTreeProject(projectId)!
+  const project = getTreeProject(projectId)!
 
-  const sorted = (items: Item[], tema: TreeTema | null) =>
-    sortListedItems(items, sort.field, sort.dir, tema ? () => tema.stage : undefined)
-  const topics = temi.map((tema) => ({ ...tema, items: sorted(tema.items, tema) }))
-  const quickItems = sorted(looseItems, null)
+  const sorted = (items: Item[], topic: TreeTopic | null) =>
+    sortListedItems(items, sort.field, sort.dir, topic ? () => topic.stage : undefined)
+  const topics = project.topics.map((topic) => ({ ...topic, items: sorted(topic.items, topic) }))
+  const quickItems = sorted(project.looseItems, null)
 
   /** Topic id, or 'quick', under the pointer while one of its Items is dragged. */
   const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const dropZone = (temaId: string | null) => ({
+  const dropZone = (topicId: string | null) => ({
     onDragOver: (e: DragEvent) => {
-      if (acceptInProject(e, projectId)) setDropTarget(temaId ?? 'quick')
+      if (acceptInProject(e, projectId)) setDropTarget(topicId ?? 'quick')
     },
     onDragLeave: (e: DragEvent) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null)
@@ -44,41 +44,43 @@ export function ProjectItems({ projectId }: { projectId: string }) {
       e.preventDefault()
       setDropTarget(null)
       const itemId = draggedItemId(e)
-      if (itemId) move(itemId, projectId, temaId)
+      if (itemId) move(itemId, projectId, topicId)
     },
   })
 
   return (
     <>
-      <div className="item-list-sort-bar">
-        <ItemListSortControls />
-      </div>
-
-      <section className="moc-section">
-        <div className="section-head">
-          <h2>{tr('Topics')}</h2>
-          <button
-            type="button"
-            className="add-action"
-            onClick={() => create({ type: 'tema', projectId })}
-          >
-            <IconPlus className="kind-icon" />{tr('Topic')}</button>
+      <div className="topic-items">
+        <div className="item-list-sort-bar">
+          <ItemListSortControls />
         </div>
-        {topics.length === 0 ? (
-          <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
-        ) : null}
-        <ul className="moc-list">
-          {topics.map((tema) => (
-            <li
-              key={tema.id}
-              className={`moc-tema ${temaStatusRowClass(tema.items)} ${dropTarget === tema.id ? 'drop-target' : ''}`.trim()}
-              {...dropZone(tema.id)}
+
+        <section className="moc-section">
+          <div className="section-head">
+            <h2>{tr('Topics')}</h2>
+            <button
+              type="button"
+              className="add-action"
+              onClick={() => create({ type: 'topic', projectId })}
             >
-              <TopicRow tema={tema} />
-            </li>
-          ))}
-        </ul>
-      </section>
+              <IconPlus className="kind-icon" />{tr('Topic')}</button>
+          </div>
+          {topics.length === 0 ? (
+            <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
+          ) : null}
+          <ul className="moc-list">
+            {topics.map((topic) => (
+              <li
+                key={topic.id}
+                className={`moc-topic ${topicStatusRowClass(topic.items)} ${dropTarget === topic.id ? 'drop-target' : ''}`.trim()}
+                {...dropZone(topic.id)}
+              >
+                <TopicRow topic={topic} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <section
         className={`moc-section ${dropTarget === 'quick' ? 'drop-target' : ''}`.trim()}
@@ -90,7 +92,7 @@ export function ProjectItems({ projectId }: { projectId: string }) {
           <button
             type="button"
             className="ghost add-action"
-            onClick={() => create({ type: 'item', projectId, temaId: null })}
+            onClick={() => create({ type: 'item', projectId, topicId: null })}
           >
             <IconPlus className="kind-icon" />{tr('Quick Item')}</button>
         </div>
@@ -111,14 +113,14 @@ export function ProjectItems({ projectId }: { projectId: string }) {
 }
 
 /** A Topic, closed at first, with its Items inside. */
-function TopicRow({ tema }: { tema: TreeTema }) {
+function TopicRow({ topic }: { topic: TreeTopic }) {
   const { open, create } = useApp()
   const [expanded, setExpanded] = useState(false)
-  const openItems = tema.items.filter((item) => isOpenItemStatus(item.status)).length
-  const tracked = formatTrackedDuration(sumTrackedMsForTema(tema.id))
+  const openItems = topic.items.filter((item) => isOpenItemStatus(item.status)).length
+  const tracked = formatTrackedDuration(sumTrackedMsForTopic(topic.id))
   return (
     <>
-      <div className="moc-tema-row">
+      <div className="moc-topic-row">
         <button
           type="button"
           className="ghost tiny twisty"
@@ -126,8 +128,8 @@ function TopicRow({ tema }: { tema: TreeTema }) {
           aria-expanded={expanded}
           aria-label={
             expanded
-              ? tr('Collapse Items in {0}', tema.title)
-              : tr('Expand Items in {0}', tema.title)
+              ? tr('Collapse Items in {0}', topic.title)
+              : tr('Expand Items in {0}', topic.title)
           }
           onClick={() => setExpanded(!expanded)}
         >
@@ -136,22 +138,22 @@ function TopicRow({ tema }: { tema: TreeTema }) {
         <button
           type="button"
           className="moc-cluster"
-          onClick={() => open({ kind: 'tema', id: tema.id })}
+          onClick={() => open({ kind: 'topic', id: topic.id })}
         >
           <strong>
-            <IconTema className="kind-icon" />
-            <TemaPriorityMark priority={tema.priority} items={tema.items} />
-            {tema.title}
+            <IconTopic className="kind-icon" />
+            <TopicPriorityMark priority={topic.priority} items={topic.items} />
+            {topic.title}
           </strong>
           <span>
-            {plural(tema.items.length, 'item', 'items')} · {openItems}{tr(' open')}
+            {plural(topic.items.length, 'item', 'items')} · {openItems}{tr(' open')}
             {tr(' · tracked {0}', tracked)}
           </span>
         </button>
       </div>
       {expanded ? (
         <ul className="moc-items">
-          {tema.items.map((item) => (
+          {topic.items.map((item) => (
             <li key={item.id}>
               <ItemButton item={item} />
             </li>
@@ -160,7 +162,7 @@ function TopicRow({ tema }: { tema: TreeTema }) {
             <button
               type="button"
               className="add-inline add-action"
-              onClick={() => create({ type: 'item', projectId: tema.project_id, temaId: tema.id })}
+              onClick={() => create({ type: 'item', projectId: topic.project_id, topicId: topic.id })}
             >
               <IconPlus className="kind-icon" />{tr('Item in this topic')}</button>
           </li>

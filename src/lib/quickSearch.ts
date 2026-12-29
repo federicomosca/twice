@@ -1,12 +1,12 @@
 /** Finding accounts, projects, Items, notes… by name. */
-import { listManualFields, listAllManualPages, listProjectsWithManual } from '../db/manual'
-import { listLessons } from '../db/books'
+import { listKnowledgeFields, listAllKnowledgePages, listProjectsWithKnowledge } from '../db/knowledge'
+import { listBookPages, listBooks } from '../db/books'
 import { listPastDailyNotes } from '../db/notes'
-import { listSals } from '../db/progress'
+import { listProgressReports } from '../db/progress'
 import type {
   Item,
   NavSelection,
-  TemaStage,
+  TopicStage,
   TreeAccount,
   TreeProject,
 } from '../db/types'
@@ -16,25 +16,25 @@ import { projectItems } from './tree'
 
 export type SwitcherHit = {
   id: string
-  kind: 'account' | 'project' | 'tema' | 'item' | 'manual' | 'note' | 'lesson' | 'sal'
+  kind: 'account' | 'project' | 'topic' | 'item' | 'knowledge' | 'note' | 'book-page' | 'progress-report'
   /** Text searched too, below any match of name or subtitle. */
   body?: string
   title: string
   subtitle: string
   selection: NavSelection
   /** Present for item hits — keeps search ties on the shared item order. */
-  itemSort?: { item: Item; stage: TemaStage | null }
+  itemSort?: { item: Item; stage: TopicStage | null }
 }
 
 const KIND_ORDER: SwitcherHit['kind'][] = [
   'account',
   'project',
-  'tema',
+  'topic',
   'item',
-  'manual',
+  'knowledge',
   'note',
-  'lesson',
-  'sal',
+  'book-page',
+  'progress-report',
 ]
 
 function normalize(s: string): string {
@@ -70,23 +70,23 @@ function pushProjectHits(
     subtitle: accountLabel || tr('No account'),
     selection: { kind: 'project', id: project.id },
   })
-  for (const tema of project.temi) {
+  for (const topic of project.topics) {
     hits.push({
-      id: `tema:${tema.id}`,
-      kind: 'tema',
-      title: tema.title,
+      id: `topic:${topic.id}`,
+      kind: 'topic',
+      title: topic.title,
       subtitle: accountLabel ? `${accountLabel} · ${project.name}` : project.name,
-      selection: { kind: 'tema', id: tema.id },
+      selection: { kind: 'topic', id: topic.id },
     })
   }
-  for (const { item, tema } of projectItems(project)) {
+  for (const { item, topic } of projectItems(project)) {
     hits.push({
       id: `item:${item.id}`,
       kind: 'item',
       title: item.title,
-      subtitle: tema ? `${project.name} · ${tema.title}` : tr('{0} · Quick Items', project.name),
+      subtitle: topic ? `${project.name} · ${topic.title}` : tr('{0} · Quick Items', project.name),
       selection: { kind: 'item', id: item.id },
-      itemSort: { item, stage: tema?.stage ?? null },
+      itemSort: { item, stage: topic?.stage ?? null },
     })
   }
 }
@@ -112,29 +112,29 @@ export function buildHits(
     pushProjectHits(hits, project, '')
   }
 
-  for (const { projectId, name } of listProjectsWithManual()) {
-    const body = listManualFields(projectId)
+  for (const { projectId, name } of listProjectsWithKnowledge()) {
+    const body = listKnowledgeFields(projectId)
       .map((f) => `${f.name}: ${f.value}`)
       .join('\n')
     if (!body) continue
     hits.push({
-      id: `manual:${projectId}`,
-      kind: 'manual',
+      id: `knowledge:${projectId}`,
+      kind: 'knowledge',
       title: tr('Properties'),
       subtitle: `${tr('Knowledge')} · ${name}`,
       body,
-      selection: { kind: 'manual', id: projectId },
+      selection: { kind: 'knowledge', id: projectId },
     })
   }
 
-  for (const page of listAllManualPages()) {
+  for (const page of listAllKnowledgePages()) {
     hits.push({
-      id: `manual:${page.id}`,
-      kind: 'manual',
+      id: `knowledge:${page.id}`,
+      kind: 'knowledge',
       title: page.title,
       subtitle: `${tr('Knowledge')} · ${page.project_name}`,
       body: page.body,
-      selection: { kind: 'manual', id: page.project_id, pageId: page.id },
+      selection: { kind: 'knowledge', id: page.project_id, pageId: page.id },
     })
   }
 
@@ -148,23 +148,25 @@ export function buildHits(
     })
   }
 
-  for (const lesson of listLessons()) {
+  const books = new Map(listBooks().map((book) => [book.id, book.title]))
+  for (const bookPage of listBookPages()) {
+    const book = bookPage.book_id && books.get(bookPage.book_id)
     hits.push({
-      id: `lesson:${lesson.id}`,
-      kind: 'lesson',
-      title: lesson.title || tr('Untitled page'),
-      subtitle: tr('Books'),
-      selection: { kind: 'lesson', id: lesson.id },
+      id: `book-page:${bookPage.id}`,
+      kind: 'book-page',
+      title: bookPage.title || tr('Untitled page'),
+      subtitle: book ? `${tr('Books')} · ${book}` : tr('Books'),
+      selection: { kind: 'book-page', id: bookPage.id },
     })
   }
 
-  for (const sal of listSals()) {
+  for (const report of listProgressReports()) {
     hits.push({
-      id: `sal:${sal.id}`,
-      kind: 'sal',
-      title: sal.day,
+      id: `progress-report:${report.id}`,
+      kind: 'progress-report',
+      title: report.day,
       subtitle: tr('Progress'),
-      selection: { kind: 'sal', id: sal.id },
+      selection: { kind: 'progress-report', id: report.id },
     })
   }
 

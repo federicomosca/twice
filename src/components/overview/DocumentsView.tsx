@@ -7,21 +7,22 @@ import {
   listDocumentArchive,
 } from '../../db/documents'
 import type { ArchivedDocument } from '../../db/types'
-import { formatSize, importFiles, openDocument } from '../../lib/documents'
+import { formatSize, openDocument } from '../../lib/documents'
+import { useImportFiles } from '../fields/useImportFiles'
 import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { DocumentTargetDialog } from '../dialogs/DocumentTargetDialog'
+import { RecordPickerDialog } from '../dialogs/RecordPickerDialog'
 import {
+  IconBook,
   IconDocument,
   IconItem,
   IconPenLine,
   IconPlus,
   IconProject,
-  IconTema,
-  
+  IconTopic,
 } from '../common/KindIcons'
 import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
@@ -29,9 +30,10 @@ import { PaneBackNav } from '../common/PaneBackNav'
 const ICONS = {
   loose: IconDocument,
   project: IconProject,
-  tema: IconTema,
+  topic: IconTopic,
   item: IconItem,
   note: IconPenLine,
+  'book-page': IconBook,
 }
 
 /**
@@ -45,8 +47,10 @@ export function DocumentsView() {
   const [deleting, setDeleting] = useState<ArchivedDocument | null>(null)
   const [dragging, setDragging] = useState(false)
 
+  const importing = useImportFiles()
+
   const importDocuments = async (files: File[]) => {
-    const imported = await importFiles({ kind: 'loose' }, files, flash)
+    const imported = await importing.run({ kind: 'loose' }, files)
     if (imported === 0) return
     // A search would hide what was just imported.
     setQuery('')
@@ -79,6 +83,7 @@ export function DocumentsView() {
     (a[0].project_name ?? '').localeCompare(b[0].project_name ?? ''),
   )
   const notes = shown.filter((d) => d.source === 'note')
+  const inBooks = shown.filter((d) => d.source === 'book-page')
   const loose = shown.filter((d) => d.source === 'loose')
 
   const rows = (docs: ArchivedDocument[]) => (
@@ -113,7 +118,7 @@ export function DocumentsView() {
                 className="ghost doc-origin"
                 title={tr('Go to {0}', doc.owner_title)}
                 onClick={() =>
-                  open({ kind: doc.source as 'project' | 'tema' | 'item' | 'note', id: doc.owner_id })
+                  open({ kind: doc.source as Exclude<typeof doc.source, 'loose'>, id: doc.owner_id })
                 }
               >
                 <Icon className="kind-icon" />
@@ -152,7 +157,7 @@ export function DocumentsView() {
           <PaneBackNav
             kind={tr('Documents')}
             kindIcon={<IconDocument className="kind-icon" />}
-            fallback={{ kind: 'schematic' }}
+            fallback={{ kind: 'pickup' }}
           />
           <div className="page-title">
             <h1>{tr('Documents')}</h1>
@@ -215,6 +220,12 @@ export function DocumentsView() {
               {rows(notes)}
             </section>
           ) : null}
+          {inBooks.length ? (
+            <section className="moc-section doc-flat">
+              <h2>{tr('Books')}</h2>
+              {rows(inBooks)}
+            </section>
+          ) : null}
           {shown.length === 0 ? (
             <p className="empty-hint">{tr('No documents match.')}</p>
           ) : null}
@@ -222,7 +233,7 @@ export function DocumentsView() {
       )}
 
       {linking ? (
-        <DocumentTargetDialog
+        <RecordPickerDialog
           title={tr('Link “{0}” to…', linking.name)}
           onCancel={() => setLinking(null)}
           onPick={(target) => {
@@ -251,6 +262,7 @@ export function DocumentsView() {
           }}
         />
       ) : null}
+      {importing.dialog}
     </div>
   )
 }

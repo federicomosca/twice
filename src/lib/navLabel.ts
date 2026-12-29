@@ -1,11 +1,11 @@
 import { tr } from './i18n/tr'
 import { getAccount } from '../db/accounts'
-import { getLesson } from '../db/books'
+import { getBook, getBookPage } from '../db/books'
 import { getItem } from '../db/items'
 import { getNote } from '../db/notes'
-import { getSal } from '../db/progress'
+import { getProgressReport } from '../db/progress'
 import { getProject } from '../db/projects'
-import { getTema } from '../db/topics'
+import { getTopic } from '../db/topics'
 import type { NavSelection } from '../db/types'
 
 /** Stable key for equality / history dedupe. */
@@ -24,7 +24,7 @@ export function navTitle(sel: NavSelection): string {
       return tr('Home')
     case 'updates':
       return tr('Updates')
-    case 'schematic':
+    case 'pickup':
       return tr('Pickup')
     case 'pipeline':
       return tr('Pipeline')
@@ -34,27 +34,29 @@ export function navTitle(sel: NavSelection): string {
       return tr('Time')
     case 'settings':
       return tr('Settings')
-    case 'workspace-settings':
+    case 'vault-settings':
       return tr('Vault settings')
     case 'properties-editor':
       return tr('Properties Editor')
-    case 'workspaces':
+    case 'vaults':
       return tr('Vaults')
     case 'notes':
       return tr('Notes')
     case 'note':
       return getNote(sel.id)?.title || tr('Note')
-    case 'lessons':
+    case 'books':
       return tr('Books')
-    case 'lesson':
-      return getLesson(sel.id)?.title || tr('Books')
-    case 'sals':
+    case 'book':
+      return getBook(sel.id)?.title || tr('Book')
+    case 'book-page':
+      return getBookPage(sel.id)?.title || tr('Books')
+    case 'progress':
       return tr('Progress')
-    case 'sal': {
-      const sal = getSal(sel.id)
-      return sal ? `${tr('Progress')} ${sal.day}` : tr('Progress')
+    case 'progress-report': {
+      const report = getProgressReport(sel.id)
+      return report ? `${tr('Progress')} ${report.day}` : tr('Progress')
     }
-    case 'manual':
+    case 'knowledge':
       return tr('Knowledge')
     case 'documents':
       return tr('Documents')
@@ -70,8 +72,8 @@ export function navTitle(sel: NavSelection): string {
       return tr('New project')
     case 'project':
       return getProject(sel.id)?.name || tr('Project')
-    case 'tema':
-      return getTema(sel.id)?.title || tr('Topic')
+    case 'topic':
+      return getTopic(sel.id)?.title || tr('Topic')
     case 'item':
       return getItem(sel.id)?.title || tr('Item')
   }

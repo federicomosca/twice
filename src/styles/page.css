@@ -177,7 +177,7 @@ textarea.title-input {
 
 /* Neon outline: 1px line + faint halo. The margin keeps the halo from being
    clipped by .main; the pane grows with its content so the outline wraps it. */
-.main > .tema-pane,
+.main > .topic-pane,
 .main > .item-pane {
   --neon-line: 55%;
   --neon-halo: 10%;
@@ -187,7 +187,7 @@ textarea.title-input {
   border-radius: var(--radius-lg);
 }
 
-[data-theme='dark'] .main > .tema-pane,
+[data-theme='dark'] .main > .topic-pane,
 [data-theme='dark'] .main > .item-pane {
   --neon-line: 75%;
   --neon-halo: 28%;
@@ -240,7 +240,7 @@ button.pane-crumb:hover {
   font-size: 0.82rem;
 }
 
-/* ProjectView: same outline and badge as Tema / Item, in white. On the light
+/* ProjectView: same outline and badge as Topic / Item, in white. On the light
    theme white would not show, so it takes the neutral grey. */
 .main > .project-pane {
   --neon-line: 55%;
@@ -259,7 +259,7 @@ button.pane-crumb:hover {
 /* Item, Topic and Project pages: the glow lives in two opposite corners only,
    top right and bottom left, and fades out before the middle. Kept after the
    three outlines above, which it overrides. */
-.main > .tema-pane,
+.main > .topic-pane,
 .main > .item-pane,
 .main > .project-pane {
   position: relative;
@@ -267,7 +267,7 @@ button.pane-crumb:hover {
   box-shadow: none;
 }
 
-.main > .tema-pane::before,
+.main > .topic-pane::before,
 .main > .item-pane::before,
 .main > .project-pane::before {
   content: '';

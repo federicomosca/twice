@@ -39,8 +39,8 @@ export type EncryptedVaultBlob = {
 
 const sessionKeys = new Map<string, CryptoKey>()
 
-function cryptoKeyStorage(workspaceId: string): string {
-  return `twice.vault.${workspaceId}.crypto.v1`
+function cryptoKeyStorage(vaultId: string): string {
+  return `twice.vault.${vaultId}.crypto.v1`
 }
 
 function randomBytes(n: number): Uint8Array<ArrayBuffer> {
@@ -50,9 +50,9 @@ function randomBytes(n: number): Uint8Array<ArrayBuffer> {
 }
 
 export function loadVaultCryptoMeta(
-  workspaceId: string,
+  vaultId: string,
 ): VaultCryptoMeta | null {
-  const raw = localStorage.getItem(cryptoKeyStorage(workspaceId))
+  const raw = localStorage.getItem(cryptoKeyStorage(vaultId))
   if (!raw) return null
   try {
     const data = JSON.parse(raw) as VaultCryptoMeta
@@ -73,30 +73,30 @@ export function loadVaultCryptoMeta(
 }
 
 export function saveVaultCryptoMeta(
-  workspaceId: string,
+  vaultId: string,
   meta: VaultCryptoMeta,
 ): void {
-  localStorage.setItem(cryptoKeyStorage(workspaceId), JSON.stringify(meta))
+  localStorage.setItem(cryptoKeyStorage(vaultId), JSON.stringify(meta))
 }
 
-export function clearVaultCryptoMeta(workspaceId: string): void {
-  localStorage.removeItem(cryptoKeyStorage(workspaceId))
+export function clearVaultCryptoMeta(vaultId: string): void {
+  localStorage.removeItem(cryptoKeyStorage(vaultId))
 }
 
-export function isVaultEncryptionEnabled(workspaceId: string): boolean {
-  return loadVaultCryptoMeta(workspaceId) != null
+export function isVaultEncryptionEnabled(vaultId: string): boolean {
+  return loadVaultCryptoMeta(vaultId) != null
 }
 
-export function getSessionKey(workspaceId: string): CryptoKey | null {
-  return sessionKeys.get(workspaceId) ?? null
+export function getSessionKey(vaultId: string): CryptoKey | null {
+  return sessionKeys.get(vaultId) ?? null
 }
 
-export function setSessionKey(workspaceId: string, key: CryptoKey): void {
-  sessionKeys.set(workspaceId, key)
+export function setSessionKey(vaultId: string, key: CryptoKey): void {
+  sessionKeys.set(vaultId, key)
 }
 
-export function clearSessionKey(workspaceId: string): void {
-  sessionKeys.delete(workspaceId)
+export function clearSessionKey(vaultId: string): void {
+  sessionKeys.delete(vaultId)
 }
 
 export function looksLikeEncryptedVault(text: string): boolean {

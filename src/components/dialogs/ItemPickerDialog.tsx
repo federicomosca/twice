@@ -23,9 +23,9 @@ const STATUS_RANK: Record<string, number> = {
 function collect() {
   return treeProjects(listTree(), listUnassignedTreeProjects())
     .flatMap(({ project }) =>
-      projectItems(project).map(({ item, tema }) => ({
+      projectItems(project).map(({ item, topic }) => ({
         item,
-        context: `${project.name} › ${tema?.title ?? tr('Quick Items')}`,
+        context: `${project.name} › ${topic?.title ?? tr('Quick Items')}`,
       })),
     )
     .sort(

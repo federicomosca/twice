@@ -3,7 +3,7 @@ import type { CalendarEntry, OfficeMarker } from '../../lib/calendarMonth'
 import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { IconItem } from '../common/KindIcons'
-import { TemaPriorityMark } from '../common/PriorityMark'
+import { TopicPriorityMark } from '../common/PriorityMark'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -39,7 +39,7 @@ export function CalendarGrid(props: Props) {
             day.startsWith(props.month) ? '' : 'muted-cell',
             day === props.today ? 'is-today' : '',
             day === props.selectedDay ? 'active' : '',
-            entries.length ? 'has-temi' : '',
+            entries.length ? 'has-topics' : '',
             markers.length ? 'has-office' : '',
           ]
           return (
@@ -81,7 +81,7 @@ function dayLabel(day: string, dated: number, markers: OfficeMarker[]): string {
 
 function DayEntries({ entries }: { entries: CalendarEntry[] }) {
   return (
-    <ul className="cal-cell-temi">
+    <ul className="cal-cell-topics">
       {entries.slice(0, SHOWN_PER_DAY).map((entry) => (
         <li
           key={entry.id}
@@ -89,8 +89,8 @@ function DayEntries({ entries }: { entries: CalendarEntry[] }) {
           title={`${entry.title} · ${entry.accountName}`}
         >
           <span className="cal-dot" aria-hidden />
-          {entry.kind === 'tema' ? (
-            <TemaPriorityMark priority={entry.priority} items={entry.items} />
+          {entry.kind === 'topic' ? (
+            <TopicPriorityMark priority={entry.priority} items={entry.items} />
           ) : (
             <IconItem className="kind-icon" status={entry.status} />
           )}

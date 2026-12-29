@@ -13,27 +13,27 @@ g.window = { dispatchEvent: () => true }
 
 const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
-const { createWorkspace } = await import('../lib/workspaces.ts')
+const { createVault } = await import('../lib/vaults.ts')
 
 beforeEach(async () => {
   storage.clear()
-  const meta = createWorkspace('Test')
-  await client.switchDatabaseWorkspace(meta.id, { welcomeIfEmpty: false })
+  const meta = createVault('Test')
+  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
 })
 
 function tree(name: string) {
   const project = q.createProject({ account_id: null, name })
-  const tema = q.createTema(project.id, 'T')
-  const item = q.createItem({ project_id: project.id, tema_id: tema.id, title: 'I' })
-  return { project, tema, item }
+  const topic = q.createTopic(project.id, 'T')
+  const item = q.createItem({ project_id: project.id, topic_id: topic.id, title: 'I' })
+  return { project, topic, item }
 }
 
 const file = { name: 'a.pdf', content_b64: 'aGk=', size_bytes: 2 }
 
 test('a project change leaves the Topics and Items already there alone', () => {
-  const { project, tema, item } = tree('P')
+  const { project, topic, item } = tree('P')
   q.updateProjectSectionFlags(project.id, { project_documents: false })
-  assert.equal(q.documentsOn('tema', tema.id), true)
+  assert.equal(q.documentsOn('topic', topic.id), true)
   assert.equal(q.documentsOn('item', item.id), true)
 
   const later = q.createItem({ project_id: project.id, title: 'new' })
@@ -49,28 +49,28 @@ test('the vault switch and a move leave existing children alone', () => {
   const a = tree('A')
   const b = tree('B')
   q.updateProjectSectionFlags(b.project.id, { project_documents: false })
-  q.moveTema(a.tema.id, b.project.id)
-  assert.equal(q.documentsOn('tema', a.tema.id), true)
+  q.moveTopic(a.topic.id, b.project.id)
+  assert.equal(q.documentsOn('topic', a.topic.id), true)
   assert.equal(q.documentsOn('item', a.item.id), true)
 
   const c = tree('C')
-  q.updateWorkspaceEntityConfig({ project_documents: false })
+  q.updateVaultEntityConfig({ project_documents: false })
   assert.equal(q.documentsOn('item', c.item.id), true)
 })
 
 test('the archive lists every document and deletions take their files along', () => {
-  const { project, tema, item } = tree('P')
+  const { project, topic, item } = tree('P')
   q.addDocument({ kind: 'project', id: project.id }, file)
-  q.addDocument({ kind: 'tema', id: tema.id }, file)
+  q.addDocument({ kind: 'topic', id: topic.id }, file)
   q.addDocument({ kind: 'item', id: item.id }, file)
   const note = q.createNote('N')
   q.addDocument({ kind: 'note', id: note.id }, file)
 
   assert.deepEqual(
     q.listDocumentArchive().map((d) => d.source).sort(),
-    ['item', 'note', 'project', 'tema'],
+    ['item', 'note', 'project', 'topic'],
   )
-  q.deleteTema(tema.id)
+  q.deleteTopic(topic.id)
   assert.deepEqual(
     q.listDocumentArchive().map((d) => d.source).sort(),
     ['note', 'project'],
@@ -80,11 +80,11 @@ test('the archive lists every document and deletions take their files along', ()
 })
 
 test('a loose document moves where it is linked, turning Documents on there', () => {
-  const { project, tema, item } = tree('P')
+  const { project, topic, item } = tree('P')
   q.updateProjectSectionFlags(project.id, { project_documents: false })
   const added = q.createItem({ project_id: project.id, title: 'new' })
 
-  const link = (kind: 'project' | 'tema' | 'item', id: string) => {
+  const link = (kind: 'project' | 'topic' | 'item', id: string) => {
     const doc = q.addDocument({ kind: 'loose' }, file)
     assert.equal(q.listDocumentArchive().filter((d) => d.source === 'loose').length, 1)
     q.linkLooseDocument(doc.id, { kind, id })
@@ -92,27 +92,27 @@ test('a loose document moves where it is linked, turning Documents on there', ()
   }
   link('item', added.id)
   assert.equal(q.documentsOn('item', added.id), true)
-  link('tema', tema.id)
+  link('topic', topic.id)
   link('project', project.id)
   assert.equal(q.getProjectConfig(q.getProject(project.id)!).project_documents, true)
   assert.equal(q.documentsOn('item', item.id), true)
 
   assert.deepEqual(
     q.listDocumentArchive().map((d) => d.source).sort(),
-    ['item', 'project', 'tema'],
+    ['item', 'project', 'topic'],
   )
 })
 
 test('URLs and Local paths follow the project until a Topic or an Item chooses', () => {
-  const { project, tema, item } = tree('P')
+  const { project, topic, item } = tree('P')
   assert.equal(q.linksOn('item', item.id, 'path'), true)
   q.updateProjectSectionFlags(project.id, { project_local_paths: false })
-  assert.equal(q.linksOn('tema', tema.id, 'path'), false)
-  assert.equal(q.linksOn('tema', tema.id, 'url'), true)
+  assert.equal(q.linksOn('topic', topic.id, 'path'), false)
+  assert.equal(q.linksOn('topic', topic.id, 'url'), true)
 
   q.setLinksOn('item', item.id, 'url', false)
   assert.equal(q.linksOn('item', item.id, 'url'), false)
-  assert.equal(q.linksOn('tema', tema.id, 'url'), true)
+  assert.equal(q.linksOn('topic', topic.id, 'url'), true)
 
   // Adding one turns its section back on.
   q.addEntityLink('item', item.id, 'url', 'https://example.com')

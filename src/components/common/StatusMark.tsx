@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * Item status mark — status circle (+ DEV/UAT badge while awaiting release).
- * Priority is a property of the item page only; lists show it on Temi.
+ * Priority is a property of the item page only; lists show it on Topics.
  */
 export function StatusMark({
   status,
@@ -33,7 +33,7 @@ export function StatusMark({
     to_release: toRelease,
     stage,
   })
-  const pendingStage = visual === 'done_pending' ? (stage ?? 'sviluppo') : null
+  const pendingStage = visual === 'done_pending' ? (stage ?? 'development') : null
   const base =
     visual === 'done_pending'
       ? `done, awaiting release (${stageBadgeLabel(pendingStage!)})`

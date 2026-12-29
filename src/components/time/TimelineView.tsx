@@ -32,7 +32,7 @@ const PERIODS: { id: TimePeriod; label: string }[] = [
 const GROUPS: { id: TimeGroup; label: string }[] = [
   { id: 'account', label: 'Account' },
   { id: 'project', label: 'Project' },
-  { id: 'tema', label: 'Topic' },
+  { id: 'topic', label: 'Topic' },
 ]
 
 /** The Time page: where the tracked time of a period went. */
@@ -62,7 +62,7 @@ export function TimelineView() {
   const openGroup = (g: Group) => {
     if (level !== 'item') setPath([...path, { level, id: g.id, name: g.name }])
     else if (g.row.itemId) open({ kind: 'item', id: g.row.itemId })
-    else if (g.row.temaId) open({ kind: 'tema', id: g.row.temaId })
+    else if (g.row.topicId) open({ kind: 'topic', id: g.row.topicId })
     else open({ kind: 'project', id: g.row.projectId })
   }
 

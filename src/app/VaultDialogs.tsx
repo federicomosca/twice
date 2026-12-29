@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { CreateWorkspaceDialog } from '../components/dialogs/CreateWorkspaceDialog'
-import { DeleteWorkspaceDialog } from '../components/dialogs/DeleteWorkspaceDialog'
+import { CreateVaultDialog } from '../components/dialogs/CreateVaultDialog'
+import { DeleteVaultDialog } from '../components/dialogs/DeleteVaultDialog'
 import { ImportExportDialog } from '../components/dialogs/ImportExportDialog'
 import { NameDialog } from '../components/dialogs/NameDialog'
 import { PasswordDialog } from '../components/dialogs/PasswordDialog'
 import { readVaultSettings } from '../db/vaultSettings'
 import { tr } from '../lib/i18n/tr'
-import type { WorkspaceMeta } from '../lib/workspaces'
+import type { VaultMeta } from '../lib/vaults'
 import type { Vault } from './useVault'
 
 /** The dialog about vaults that is open, if any. */
@@ -19,7 +19,7 @@ export function VaultDialogs({ vault }: { vault: Vault }) {
   switch (dialog?.type) {
     case 'create':
       return (
-        <CreateWorkspaceDialog
+        <CreateVaultDialog
           busy={busy}
           vaults={vault.vaults}
           loadSettings={readVaultSettings}
@@ -38,8 +38,8 @@ export function VaultDialogs({ vault }: { vault: Vault }) {
       )
     case 'delete':
       return (
-        <DeleteWorkspaceDialog
-          workspaceName={dialog.vault.name}
+        <DeleteVaultDialog
+          vaultName={dialog.vault.name}
           encrypted={dialog.encrypted}
           busy={busy}
           error={error}
@@ -80,7 +80,7 @@ function RenameVault({
   onRename,
   onCancel,
 }: {
-  vault: WorkspaceMeta
+  vault: VaultMeta
   onRename: (name: string) => void
   onCancel: () => void
 }) {

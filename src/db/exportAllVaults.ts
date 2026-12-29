@@ -5,7 +5,7 @@ import {
   encryptPlainDump,
   looksLikeEncryptedVault,
 } from '../lib/vaultCrypto'
-import { getActiveWorkspace, listWorkspaces, vaultStorageKey } from '../lib/workspaces'
+import { getActiveVault, listVaults, vaultStorageKey } from '../lib/vaults'
 import { exportVaultFileContent } from './client'
 import { loadDesktopDbDump } from './desktopStore'
 
@@ -16,13 +16,13 @@ import { loadDesktopDbDump } from './desktopStore'
 export async function exportAllVaults(
   password?: string,
 ): Promise<{ saved: number; unreadable: string[] }> {
-  const open = getActiveWorkspace().id
+  const open = getActiveVault().id
   const today = new Date().toISOString().slice(0, 10)
   const encryption = password ? await createCryptoFromPassword(password) : null
   let saved = 0
   const unreadable: string[] = []
 
-  for (const vault of listWorkspaces()) {
+  for (const vault of listVaults()) {
     let content: string | null
     if (vault.id === open) {
       content = (await exportVaultFileContent()).content

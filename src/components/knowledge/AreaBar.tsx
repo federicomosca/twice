@@ -37,12 +37,12 @@ export function AreaBar({ areas, current, onGoTo }: Props) {
   }, [])
 
   return (
-    <div className="manual-strip" ref={strip}>
+    <div className="knowledge-strip" ref={strip}>
       {areas.map((area) => (
         <button
           key={area.id}
           type="button"
-          className="manual-area"
+          className="knowledge-area"
           aria-current={current === area.id || undefined}
           onClick={() => onGoTo(area.id)}
         >

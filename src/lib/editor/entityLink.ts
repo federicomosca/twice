@@ -7,11 +7,11 @@ import { Node, type NodeViewRenderer } from '@tiptap/core'
 const ENTITY_KINDS = [
   'account',
   'project',
-  'tema',
+  'topic',
   'item',
   'note',
-  'lesson',
-  'sal',
+  'book-page',
+  'progress-report',
 ] as const
 
 export type EntityKind = (typeof ENTITY_KINDS)[number]

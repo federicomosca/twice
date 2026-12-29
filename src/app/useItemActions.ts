@@ -17,12 +17,12 @@ export function useItemActions() {
       refresh()
     },
 
-    /** Into a Topic of a project, or among its Quick Items (`temaId` null). */
-    move(itemId: string, projectId: string, temaId: string | null) {
-      if (getItem(itemId)?.tema_id === temaId) return
-      moveItem(itemId, projectId, temaId)
+    /** Into a Topic of a project, or among its Quick Items (`topicId` null). */
+    move(itemId: string, projectId: string, topicId: string | null) {
+      if (getItem(itemId)?.topic_id === topicId) return
+      moveItem(itemId, projectId, topicId)
       refresh()
-      flash(temaId ? tr('Item moved') : tr('Item moved to Quick Items'))
+      flash(topicId ? tr('Item moved') : tr('Item moved to Quick Items'))
     },
 
     /** Keep these Items in this order: the lists switch to the manual one. */

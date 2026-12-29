@@ -15,10 +15,10 @@ import {
   timeEntryMs,
   type TimeSubject,
 } from '../db/timeAndActivity'
-import { getTema } from '../db/topics'
+import { getTopic } from '../db/topics'
 import { nowIso, storedTimeMs, toStoredIso } from './formatDate'
 import { jsonPref, pref, withDefaults } from './pref'
-import { getActiveWorkspaceId } from './workspaces'
+import { getActiveVaultId } from './vaults'
 
 export type Timer = { running: boolean; elapsedMs: number } & (
   | { kind: 'free'; itemId: string | null }
@@ -53,7 +53,7 @@ type FreeTimer = {
 const NO_FREE_TIMER: FreeTimer = { startedAt: '', accumulatedMs: 0, runningSince: null, itemId: null }
 
 const freePref = () =>
-  jsonPref<FreeTimer>(`twice.draftTimer.v1.${getActiveWorkspaceId()}`, (stored) =>
+  jsonPref<FreeTimer>(`twice.draftTimer.v1.${getActiveVaultId()}`, (stored) =>
     withDefaults(NO_FREE_TIMER, stored),
   )
 
@@ -90,7 +90,7 @@ export function timerTarget(): TimeSubject | 'free-without-item' | null {
   if (timer.kind === 'free' && !timer.itemId) return 'free-without-item'
   const on: TimeSubject =
     timer.kind === 'free' ? { kind: 'item', id: timer.itemId! } : timer.subject
-  return (on.kind === 'item' ? getItem(on.id) : getTema(on.id)) ? on : null
+  return (on.kind === 'item' ? getItem(on.id) : getTopic(on.id)) ? on : null
 }
 
 /* ---------- Changes ---------- */

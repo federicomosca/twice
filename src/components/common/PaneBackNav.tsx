@@ -9,7 +9,7 @@ import { PageHelp } from './PageHelp'
 type PaneCrumb = { label: string; page: NavSelection }
 
 type Props = {
-  /** Entity kind shown in the header, e.g. Tema / Project / Item. Omit when the title says it. */
+  /** Entity kind shown in the header, e.g. Topic / Project / Item. Omit when the title says it. */
   kind?: string
   kindIcon?: ReactNode
   /** Where Back goes when this is the first page opened. */
@@ -22,7 +22,7 @@ type Props = {
 
 /**
  * Large back control + kind label + optional breadcrumb so nested
- * panes (Tema, Item, Project) are easy to place in the hierarchy.
+ * panes (Topic, Item, Project) are easy to place in the hierarchy.
  */
 export function PaneBackNav({
   kind,

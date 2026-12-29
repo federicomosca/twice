@@ -1,9 +1,8 @@
-import { isWorkspaceEncrypted } from '../../db/client'
+import { isVaultEncrypted } from '../../db/client'
 import { IDLE_MINUTES } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { listWorkspaces } from '../../lib/workspaces'
-import { SettingsChipGroup } from './SettingsChips'
+import { listVaults } from '../../lib/vaults'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
 
@@ -13,9 +12,9 @@ export function SecuritySettings({ draft, patch }: SectionProps) {
     <>
       <SettingBlock title={tr('Status')}>
         <ul className="muted small">
-          {listWorkspaces().map((w) => (
+          {listVaults().map((w) => (
             <li key={w.id}>
-              {w.name}: {isWorkspaceEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
+              {w.name}: {isVaultEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
             </li>
           ))}
         </ul>
@@ -36,18 +35,23 @@ export function SecuritySettings({ draft, patch }: SectionProps) {
             />
             <span>{tr('Lock when Windows locks')}</span>
           </label>
-          <p className="muted small">{tr('Lock after this long without using the PC:')}</p>
-          <SettingsChipGroup
-            label={tr('Lock after inactivity')}
-            value={String(autoLock.idleMinutes)}
-            onChange={(minutes) =>
-              patch({ autoLock: { ...autoLock, idleMinutes: Number(minutes) } })
-            }
-            options={IDLE_MINUTES.map((m) => ({
-              value: String(m),
-              label: m === 0 ? tr('Never') : tr('{0} min', m),
-            }))}
-          />
+          <div className="settings-select-field">
+            <label>
+              <span>{tr('Lock after this long without using the PC:')}</span>
+              <select
+                value={autoLock.idleMinutes}
+                onChange={(e) =>
+                  patch({ autoLock: { ...autoLock, idleMinutes: Number(e.target.value) } })
+                }
+              >
+                {IDLE_MINUTES.map((m) => (
+                  <option key={m} value={m}>
+                    {m === 0 ? tr('Never') : tr('{0} min', m)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </SettingBlock>
       ) : null}
       <ChoiceBlock

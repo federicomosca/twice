@@ -201,7 +201,7 @@ export function AutoBackupSection({
         {inSharedFolder ? (
           <p className="vault-backup-error" role="alert">{tr('Colleagues can open this folder: it holds the team dashboard. A backup here would give them the whole vault.')}</p>
         ) : null}
-        <div className="workspaces-io-actions">
+        <div className="vaults-io-actions">
           <button
             type="button"
             className="ghost"

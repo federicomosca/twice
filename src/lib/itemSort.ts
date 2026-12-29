@@ -5,16 +5,16 @@ import type {
   ItemPriority,
   ItemStatus,
   ItemType,
-  Tema,
-  TemaStage,
+  Topic,
+  TopicStage,
 } from '../db/types'
 import type { ItemListSortPref } from './appPrefs'
 
 /** Pipeline stage order: DEV → UAT → Prod → custom → unset. */
-function stageSortKey(stage: TemaStage | null | undefined): number {
-  if (stage === 'sviluppo') return 0
-  if (stage === 'collaudo') return 1
-  if (stage === 'produzione') return 2
+function stageSortKey(stage: TopicStage | null | undefined): number {
+  if (stage === 'development') return 0
+  if (stage === 'testing') return 1
+  if (stage === 'production') return 2
   if (stage) return 3
   return 4
 }
@@ -55,7 +55,7 @@ export type ItemSortable = Pick<
 > & {
   /** Completion time; Done items sort by it (falls back to updated_at). */
   end_at?: Item['end_at']
-  /** Required for type-field sort on Tema/Project lists. */
+  /** Required for type-field sort on Topic/Project lists. */
   item_type?: Item['item_type']
   /** Position given by dragging (manual sort). */
   sort_order?: Item['sort_order']
@@ -81,8 +81,8 @@ const TYPE_RANK: Record<string, number> = {
 export function compareItems(
   a: ItemSortable,
   b: ItemSortable,
-  stageA: TemaStage | null | undefined = null,
-  stageB: TemaStage | null | undefined = null,
+  stageA: TopicStage | null | undefined = null,
+  stageB: TopicStage | null | undefined = null,
 ): number {
   const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status]
   if (byStatus !== 0) return byStatus
@@ -109,10 +109,10 @@ export function compareItems(
   return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
 }
 
-/** Sort a copy of `items` with optional per-item tema stage. */
+/** Sort a copy of `items` with optional per-item topic stage. */
 export function sortItems<T extends ItemSortable>(
   items: T[],
-  getStage?: (item: T) => TemaStage | null | undefined,
+  getStage?: (item: T) => TopicStage | null | undefined,
 ): T[] {
   return [...items].sort((a, b) =>
     compareItems(a, b, getStage?.(a) ?? null, getStage?.(b) ?? null),
@@ -148,7 +148,7 @@ function fieldCompare(
 }
 
 /**
- * Single-field sort for Tema/Project item lists (user preference).
+ * Single-field sort for Topic/Project item lists (user preference).
  * Direction flips the primary key; name ASC is the stable tie-break
  * (created ASC when sorting by name).
  */
@@ -171,7 +171,7 @@ function compareItemsByField(
   return (a.created_at || '').localeCompare(b.created_at || '')
 }
 
-/** Sort a copy of `items` by one Tema/Project list field + direction. */
+/** Sort a copy of `items` by one Topic/Project list field + direction. */
 function sortItemsByField<T extends ItemSortable>(
   items: T[],
   field: ItemListSortPref['field'],
@@ -187,8 +187,8 @@ function sortItemsByField<T extends ItemSortable>(
 function compareItemsManual(
   a: ItemSortable,
   b: ItemSortable,
-  stageA: TemaStage | null | undefined = null,
-  stageB: TemaStage | null | undefined = null,
+  stageA: TopicStage | null | undefined = null,
+  stageB: TopicStage | null | undefined = null,
 ): number {
   const byStatus = STATUS_RANK[a.status] - STATUS_RANK[b.status]
   if (byStatus !== 0) return byStatus
@@ -207,14 +207,14 @@ export function moveInOrder(ids: string[], id: string, targetId: string): string
 }
 
 /**
- * Tema/Project item lists: status uses the shared Pickup helper (`sortItems`).
+ * Topic/Project item lists: status uses the shared Pickup helper (`sortItems`).
  * Other fields keep the user single-field sort.
  */
 export function sortListedItems<T extends ItemSortable>(
   items: T[],
   field: ItemListSortPref['field'],
   dir: ItemListSortPref['dir'],
-  getStage?: (item: T) => TemaStage | null | undefined,
+  getStage?: (item: T) => TopicStage | null | undefined,
 ): T[] {
   if (field === 'manual') {
     return [...items].sort((a, b) =>
@@ -228,16 +228,16 @@ export function sortListedItems<T extends ItemSortable>(
   return sortItemsByField(items, field, dir)
 }
 
-export type TemaSortable = Pick<
-  Tema,
+export type TopicSortable = Pick<
+  Topic,
   'title' | 'priority' | 'created_at' | 'updated_at' | 'stage'
 >
 
 /**
- * Tema list order matches items (minus status): priority (1→3) → stage →
+ * Topic list order matches items (minus status): priority (1→3) → stage →
  * create/update time → name.
  */
-export function compareTemi(a: TemaSortable, b: TemaSortable): number {
+export function compareTopics(a: TopicSortable, b: TopicSortable): number {
   const byPriority = prioritySortKey(a.priority) - prioritySortKey(b.priority)
   if (byPriority !== 0) return byPriority
 
@@ -251,30 +251,30 @@ export function compareTemi(a: TemaSortable, b: TemaSortable): number {
   return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
 }
 
-export function sortTemi<T extends TemaSortable>(temi: T[]): T[] {
-  return [...temi].sort(compareTemi)
+export function sortTopics<T extends TopicSortable>(topics: T[]): T[] {
+  return [...topics].sort(compareTopics)
 }
 
 /**
- * Project page + sidebar: Temi with ≥1 todo first, then the shared Tema ranking.
+ * Project page + sidebar: Topics with ≥1 todo first, then the shared Topic ranking.
  */
-function compareTemiInProject<
-  T extends TemaSortable & { items: Array<{ status: string }> },
+function compareTopicsInProject<
+  T extends TopicSortable & { items: Array<{ status: string }> },
 >(a: T, b: T): number {
   const aOpen = a.items.some((item) => item.status === 'todo')
   const bOpen = b.items.some((item) => item.status === 'todo')
   if (aOpen !== bOpen) return aOpen ? -1 : 1
-  return compareTemi(a, b)
+  return compareTopics(a, b)
 }
 
-export function sortTemiInProject<
-  T extends TemaSortable & { items: Array<{ status: string }> },
->(temi: T[]): T[] {
-  return [...temi].sort(compareTemiInProject)
+export function sortTopicsInProject<
+  T extends TopicSortable & { items: Array<{ status: string }> },
+>(topics: T[]): T[] {
+  return [...topics].sort(compareTopicsInProject)
 }
 
 /**
- * SQL ORDER BY fragment for item lists (no tema join — stage applied in JS when known).
+ * SQL ORDER BY fragment for item lists (no topic join — stage applied in JS when known).
  * Status (in progress → todo → suspended → done), then inside each status:
  * Done → completion time (end_at) DESC; others → priority ASC → updated_at DESC.
  * Mirrors `compareItems` (stage is applied in JS when known).

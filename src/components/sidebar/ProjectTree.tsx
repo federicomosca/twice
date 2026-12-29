@@ -3,7 +3,7 @@ import { useApp } from '../../app/AppContext'
 import { compareHotProjects } from '../../db/projects'
 import type { TreeProject } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { projectItems, treeProjects } from '../../lib/tree'
+import { projectItems, treeProjects, quickItemsId } from '../../lib/tree'
 import {
   IconAccount,
   IconCollapse,
@@ -47,15 +47,17 @@ export function ProjectTree() {
 
   // Open whatever contains the Topic or Item on screen.
   useEffect(() => {
-    if (page.kind !== 'tema' && page.kind !== 'item') return
+    if (page.kind !== 'topic' && page.kind !== 'item') return
     for (const project of projects) {
-      const tema = project.temi.find(
+      const topic = project.topics.find(
         ({ id, items }) => id === page.id || items.some((item) => item.id === page.id),
       )
-      if (!tema && !project.looseItems.some((item) => item.id === page.id)) continue
+      const quick = project.looseItems.some((item) => item.id === page.id)
+      if (!topic && !quick) continue
       setOpenIds((ids) => {
         const next = new Set(ids).add(project.id)
-        return tema && page.kind === 'item' ? next.add(tema.id) : next
+        if (quick) return next.add(quickItemsId(project.id))
+        return topic && page.kind === 'item' ? next.add(topic.id) : next
       })
       return
     }
@@ -68,7 +70,11 @@ export function ProjectTree() {
       return next
     })
   const openAll = () =>
-    setOpenIds(new Set(projects.flatMap((p) => [p.id, ...p.temi.map((tema) => tema.id)])))
+    setOpenIds(
+      new Set(
+        projects.flatMap((p) => [p.id, quickItemsId(p.id), ...p.topics.map((topic) => topic.id)]),
+      ),
+    )
 
   const branches = (list: TreeProject[]) =>
     list.map((project) => (

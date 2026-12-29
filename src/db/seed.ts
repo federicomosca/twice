@@ -30,25 +30,25 @@ export function seedDatabase(db: Database): void {
       ('prj-tim', 'acc-agri', 'TIM Integration',
         'Customer master sync toward TIM.',
         '2026-06-15', NULL, 'https://gitlab.example.com/agriverde/tim-sync',
-        0, 0, 0, 0, 1, '{"sal_phases":false}', :now),
+        0, 0, 0, 0, 1, '{"progress_phases":false}', :now),
       ('prj-iso', 'acc-int', 'ISO Certification',
         'Internal project: documentation and audit.',
         '2026-01-10', NULL, NULL,
-        0, 0, 0, 0, 0, '{"sal_phases":false}', :now)`,
+        0, 0, 0, 0, 0, '{"progress_phases":false}', :now)`,
     { ':now': now },
   )
 
   db.run(
-    `INSERT INTO temi (id, project_id, title, notes, stage, start_date, end_date, due_at, created_at, updated_at) VALUES
+    `INSERT INTO topics (id, project_id, title, notes, stage, start_date, end_date, due_at, created_at, updated_at) VALUES
       ('tem-sess1', 'prj-crm', 'first session',
-        'Kickoff and first tasks toward demo.', 'sviluppo', '2026-12-08', NULL, '2026-12-12', :c1, :c1),
+        'Kickoff and first tasks toward demo.', 'development', '2026-12-08', NULL, '2026-12-12', :c1, :c1),
       ('tem-uat', 'prj-caa', 'UAT prep',
-        'Environment checklist and UAT scripts.', 'collaudo', '2026-12-15', NULL, '2026-12-18', :c2, :c2),
-      ('tem-mig', 'prj-caa', '365 migration', '', 'produzione', NULL, '2026-11-18', NULL, :c3, :c3),
+        'Environment checklist and UAT scripts.', 'testing', '2026-12-15', NULL, '2026-12-18', :c2, :c2),
+      ('tem-mig', 'prj-caa', '365 migration', '', 'production', NULL, '2026-11-18', NULL, :c3, :c3),
       ('tem-sync', 'prj-tim', 'master-data sync sprint',
-        'Field mapping and API retries.', 'sviluppo', '2026-12-01', NULL, '2026-12-05', :c4, :c4),
+        'Field mapping and API retries.', 'development', '2026-12-01', NULL, '2026-12-05', :c4, :c4),
       ('tem-audit', 'prj-iso', 'audit prep',
-        'Internal audit notes — fictional seed.', 'sviluppo', '2026-12-20', NULL, '2026-12-22', :c5, :c5)`,
+        'Internal audit notes — fictional seed.', 'development', '2026-12-20', NULL, '2026-12-22', :c5, :c5)`,
     {
       ':c1': day('2026-12-03', '16:21:00'),
       ':c2': day('2026-11-20', '11:00:00'),
@@ -61,7 +61,7 @@ export function seedDatabase(db: Database): void {
   type ItemRow = {
     id: string
     project_id: string
-    tema_id: string | null
+    topic_id: string | null
     title: string
     body: string
     status: string
@@ -81,7 +81,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-mail',
       project_id: 'prj-crm',
-      tema_id: 'tem-sess1',
+      topic_id: 'tem-sess1',
       title: 'email server farm for new organization',
       body: 'Request organization creation and demo access.\n\nChecklist:\n- test environment\n- trial users',
       status: 'todo',
@@ -93,7 +93,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-app',
       project_id: 'prj-crm',
-      tema_id: 'tem-sess1',
+      topic_id: 'tem-sess1',
       title: 'build CRM Marketing app shell',
       body: 'First navigable shell: account → project → topic → Item.',
       status: 'todo',
@@ -104,7 +104,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-demo',
       project_id: 'prj-crm',
-      tema_id: 'tem-sess1',
+      topic_id: 'tem-sess1',
       title: 'prepare customer demo',
       body: '',
       status: 'todo',
@@ -116,7 +116,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-uat-script',
       project_id: 'prj-caa',
-      tema_id: 'tem-uat',
+      topic_id: 'tem-uat',
       title: 'write UAT test scripts',
       body: 'Cover login, campaign, and publishing.',
       status: 'done',
@@ -124,14 +124,14 @@ export function seedDatabase(db: Database): void {
       at: day('2026-11-21', '10:00:00'),
       updated: day('2026-11-28', '17:00:00'),
       end_date: '2026-11-28',
-      stage: 'collaudo',
+      stage: 'testing',
       crm_artifact: 'plugin',
       to_release: true,
     },
     {
       id: 'itm-uat-env',
       project_id: 'prj-caa',
-      tema_id: 'tem-uat',
+      topic_id: 'tem-uat',
       title: 'align UAT environment',
       body: '',
       status: 'suspended',
@@ -142,7 +142,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-mig-plan',
       project_id: 'prj-caa',
-      tema_id: 'tem-mig',
+      topic_id: 'tem-mig',
       title: '365 mailbox migration plan',
       body: 'Phases: inventory, pilot, cutover.',
       status: 'done',
@@ -154,7 +154,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-loose',
       project_id: 'prj-caa',
-      tema_id: null,
+      topic_id: null,
       title: 'update campaign MoC summary',
       body: 'Project-root Item (no topic).',
       status: 'todo',
@@ -164,7 +164,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-map',
       project_id: 'prj-tim',
-      tema_id: 'tem-sync',
+      topic_id: 'tem-sync',
       title: 'map TIM master-data fields',
       body: 'Tax ID, VAT, legal address.',
       status: 'done',
@@ -172,14 +172,14 @@ export function seedDatabase(db: Database): void {
       at: day('2026-10-16', '10:00:00'),
       updated: day('2026-10-20', '16:00:00'),
       end_date: '2026-10-20',
-      stage: 'sviluppo',
+      stage: 'development',
       crm_artifact: 'web_resource',
       to_release: true,
     },
     {
       id: 'itm-retry',
       project_id: 'prj-tim',
-      tema_id: 'tem-sync',
+      topic_id: 'tem-sync',
       title: 'handle TIM API retries',
       body: '',
       status: 'todo',
@@ -189,7 +189,7 @@ export function seedDatabase(db: Database): void {
     {
       id: 'itm-policy',
       project_id: 'prj-iso',
-      tema_id: 'tem-audit',
+      topic_id: 'tem-audit',
       title: 'update internal security policy',
       body: 'Internal seed only — no real data.',
       status: 'todo',
@@ -200,11 +200,11 @@ export function seedDatabase(db: Database): void {
 
   const stmt = db.prepare(
     `INSERT INTO items (
-      id, project_id, tema_id, title, body, status,
+      id, project_id, topic_id, title, body, status,
       priority, source_item_id, start_at, end_at, start_date, end_date, due_at, created_at, updated_at,
       stage, crm_artifact, to_release
     ) VALUES (
-      $id, $project_id, $tema_id, $title, $body, $status,
+      $id, $project_id, $topic_id, $title, $body, $status,
       $priority, NULL, $start_at, NULL, $start_date, $end_date, $due_at, $created_at, $updated_at,
       $stage, $crm_artifact, $to_release
     )`,
@@ -214,7 +214,7 @@ export function seedDatabase(db: Database): void {
     stmt.run({
       $id: item.id,
       $project_id: item.project_id,
-      $tema_id: item.tema_id,
+      $topic_id: item.topic_id,
       $title: item.title,
       $body: item.body,
       $status: item.status,

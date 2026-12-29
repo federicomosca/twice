@@ -10,7 +10,7 @@ import {
   type TimeEntry,
   type TimeSubject,
 } from '../../db/timeAndActivity'
-import { getTema } from '../../db/topics'
+import { getTopic } from '../../db/topics'
 import { formatElapsed } from '../../lib/duration'
 import { formatDateTime, fromDatetimeLocalValue, nowIso, toDatetimeLocalValue, toStoredIso } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
@@ -135,7 +135,7 @@ export function TimeLog({ subject, entries, adding, beside, onAdded, onClose }: 
                         <span className="timer-group-title">
                           {group.id
                             ? (getItem(group.id)?.title ?? tr('Item'))
-                            : (getTema(subject.id)?.title ?? tr('Topic'))}
+                            : (getTopic(subject.id)?.title ?? tr('Topic'))}
                         </span>
                         <span className="timer-history-duration">
                           {formatElapsed(group.entries.reduce((ms, e) => ms + timeEntryMs(e), 0))}

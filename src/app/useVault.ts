@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   exportVaultFileContent,
-  isWorkspaceEncrypted,
+  isVaultEncrypted,
   loadDatabaseFromImportText,
   openDatabase,
   type OpenDatabaseResult,
   startFirstVault,
-  switchDatabaseWorkspace,
+  switchDatabaseVault,
   unlockVaultWithPassword,
-  verifyWorkspacePassword,
-  wipeWorkspaceVault,
+  verifyVaultPassword,
+  wipeVault,
 } from '../db/client'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
-import { updateWorkspaceEntityConfig } from '../db/vaultConfig'
+import { updateVaultEntityConfig } from '../db/vaultConfig'
 import { resolveRunningAppVersion } from '../lib/changelogNotes'
 import { appendCrashLog } from '../lib/crashLog'
 import { isDesktopApp } from '../lib/desktop'
@@ -24,18 +24,18 @@ import { saveFile } from '../lib/saveFile'
 import { startPage } from '../lib/startPage'
 import { looksLikeEncryptedVault } from '../lib/vaultCrypto'
 import { saveLastSeenWhatsNewVersion } from '../lib/whatsNewPrefs'
-import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
+import type { VaultEntityConfig } from '../lib/vaultEntityConfig'
 import {
-  createWorkspace,
-  deleteWorkspace,
-  getActiveWorkspace,
-  listWorkspaces,
-  loadWorkspaceRegistry,
-  renameWorkspace,
-  saveWorkspaceRegistry,
-  setActiveWorkspaceId,
-  type WorkspaceMeta,
-} from '../lib/workspaces'
+  createVault,
+  deleteVault,
+  getActiveVault,
+  listVaults,
+  loadVaultRegistry,
+  renameVault,
+  saveVaultRegistry,
+  setActiveVaultId,
+  type VaultMeta,
+} from '../lib/vaults'
 
 type VaultState =
   | { status: 'opening' }
@@ -49,16 +49,16 @@ type VaultState =
 
 export type VaultDialog =
   | { type: 'create' }
-  | { type: 'rename'; vault: WorkspaceMeta }
-  | { type: 'delete'; vault: WorkspaceMeta; encrypted: boolean }
+  | { type: 'rename'; vault: VaultMeta }
+  | { type: 'delete'; vault: VaultMeta; encrypted: boolean }
   | { type: 'importExport' }
   | { type: 'importPassword'; text: string }
 
 export type Vault = ReturnType<typeof useVault>
 
-const VAULT_SETTINGS: NavSelection = { kind: 'workspace-settings' }
+const VAULT_SETTINGS: NavSelection = { kind: 'vault-settings' }
 
-const readRegistry = () => ({ all: listWorkspaces(), active: getActiveWorkspace() })
+const readRegistry = () => ({ all: listVaults(), active: getActiveVault() })
 
 /**
  * Update the vault registry, then open the vault id it returns. If the open
@@ -66,11 +66,11 @@ const readRegistry = () => ({ all: listWorkspaces(), active: getActiveWorkspace(
  * back to match the vault that is still open.
  */
 async function switchVault(updateRegistry: () => string): Promise<OpenDatabaseResult> {
-  const before = loadWorkspaceRegistry()
+  const before = loadVaultRegistry()
   try {
-    return await switchDatabaseWorkspace(updateRegistry(), { welcomeIfEmpty: false })
+    return await switchDatabaseVault(updateRegistry(), { welcomeIfEmpty: false })
   } catch (err) {
-    saveWorkspaceRegistry(before)
+    saveVaultRegistry(before)
     throw err
   }
 }
@@ -85,7 +85,7 @@ export function useVault(flash: (message: string, path?: string) => void) {
   const [busy, setBusy] = useState(false)
   const session = useRef(0)
   /** A vault created to import into it, with the settings chosen for it. */
-  const importInto = useRef<{ settings: WorkspaceEntityConfig | null } | null>(null)
+  const importInto = useRef<{ settings: VaultEntityConfig | null } | null>(null)
 
   const showDialog = (next: VaultDialog | null) => {
     setDialogError(null)
@@ -153,8 +153,8 @@ export function useVault(flash: (message: string, path?: string) => void) {
   const showImported = (name: string, encrypted: boolean) => {
     const target = importInto.current
     importInto.current = null
-    if (target?.settings) updateWorkspaceEntityConfig(target.settings)
-    show(target ? VAULT_SETTINGS : { kind: 'schematic' })
+    if (target?.settings) updateVaultEntityConfig(target.settings)
+    show(target ? VAULT_SETTINGS : { kind: 'pickup' })
     flash(
       [
         isDesktopApp()
@@ -203,19 +203,19 @@ export function useVault(flash: (message: string, path?: string) => void) {
     switchTo: (id: string, page?: NavSelection) =>
       run(async () => {
         if (id === registry.active.id) return
-        const result = await switchVault(() => setActiveWorkspaceId(id).activeId)
+        const result = await switchVault(() => setActiveVaultId(id).activeId)
         showOrAskPassword(result, page)
-        if (!result.locked) flash(tr('Switched to {0}', getActiveWorkspace().name))
+        if (!result.locked) flash(tr('Switched to {0}', getActiveVault().name))
       }),
 
     /** `settings` are copied from another vault. */
-    create: (name: string, settings: WorkspaceEntityConfig | null, thenImport = false) =>
+    create: (name: string, settings: VaultEntityConfig | null, thenImport = false) =>
       run(async () => {
         setDialog(null)
-        await switchVault(() => createWorkspace(name).id)
-        if (settings) updateWorkspaceEntityConfig(settings)
+        await switchVault(() => createVault(name).id)
+        if (settings) updateVaultEntityConfig(settings)
         show(VAULT_SETTINGS)
-        const created = getActiveWorkspace().name
+        const created = getActiveVault().name
         if (!thenImport) return flash(tr('Created vault “{0}”', created))
         flash(tr('Created vault “{0}” — pick a dump to import', created))
         importInto.current = { settings }
@@ -225,36 +225,36 @@ export function useVault(flash: (message: string, path?: string) => void) {
     rename: (id: string, name: string) =>
       run(async () => {
         setDialog(null)
-        const renamed = renameWorkspace(id, name)
+        const renamed = renameVault(id, name)
         setRegistry(readRegistry())
         flash(tr('Renamed vault to “{0}”', renamed.name))
       }),
 
-    askDelete: (vault: WorkspaceMeta) => {
+    askDelete: (vault: VaultMeta) => {
       if (registry.all.length <= 1) {
         return flash(tr('Create another vault before deleting this one'))
       }
-      showDialog({ type: 'delete', vault, encrypted: isWorkspaceEncrypted(vault.id) })
+      showDialog({ type: 'delete', vault, encrypted: isVaultEncrypted(vault.id) })
     },
 
     /** `password` is checked when the vault is encrypted. */
-    remove: (vault: WorkspaceMeta, encrypted: boolean, password: string | null) =>
+    remove: (vault: VaultMeta, encrypted: boolean, password: string | null) =>
       run(async () => {
         if (encrypted) {
           if (!password) return setDialogError(tr('Encryption password is required'))
-          if (!(await verifyWorkspacePassword(vault.id, password))) {
+          if (!(await verifyVaultPassword(vault.id, password))) {
             return setDialogError(tr('Wrong password'))
           }
         }
         setDialog(null)
         if (vault.id === registry.active.id) {
           // The next vault opens before this one is erased.
-          const next = await switchVault(() => deleteWorkspace(vault.id).nextActiveId)
-          await wipeWorkspaceVault(vault.id)
+          const next = await switchVault(() => deleteVault(vault.id).nextActiveId)
+          await wipeVault(vault.id)
           showOrAskPassword(next, VAULT_SETTINGS)
         } else {
-          deleteWorkspace(vault.id)
-          await wipeWorkspaceVault(vault.id)
+          deleteVault(vault.id)
+          await wipeVault(vault.id)
           setRegistry(readRegistry())
         }
         // Its page would stay in the shared folder forever.

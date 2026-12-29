@@ -13,7 +13,7 @@ import {
   openOnCreatePref,
   spellcheckPref,
   themePref,
-  workspaceModePref,
+  vaultModePref,
 } from '../../lib/appPrefs'
 import { autoLockPref } from '../../lib/autoLockPref'
 import { pageHelpPref } from '../../lib/pageHelp'
@@ -31,7 +31,7 @@ const PREFS = {
   officeArrival: officeArrivalPref,
   officeMinutes: officeMinutesPref,
   defaultPage: defaultPagePref,
-  workspaceMode: workspaceModePref,
+  vaultMode: vaultModePref,
   idleTaskbarFlash: idleTaskbarFlashPref,
   idleFlashMinutes: idleFlashMinutesPref,
   autoLock: autoLockPref,

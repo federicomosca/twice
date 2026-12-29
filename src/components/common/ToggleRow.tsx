@@ -16,11 +16,11 @@ export function ToggleRow({
   onChange: (on: boolean) => void
 }) {
   return (
-    <div className="workspaces-nav-toggle-row">
-      <div className="workspaces-nav-toggle-copy">
-        <span className="workspaces-nav-toggle-label">{label}</span>
+    <div className="vaults-nav-toggle-row">
+      <div className="vaults-nav-toggle-copy">
+        <span className="vaults-nav-toggle-label">{label}</span>
         {hint ? (
-          <span className="muted small workspaces-nav-toggle-hint">{hint}</span>
+          <span className="muted small vaults-nav-toggle-hint">{hint}</span>
         ) : null}
       </div>
       <SettingsChipGroup

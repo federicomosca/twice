@@ -1,6 +1,6 @@
 import { useApp } from '../../app/AppContext'
 import { usePref } from '../../hooks/usePref'
-import { workspaceModePref } from '../../lib/appPrefs'
+import { vaultModePref } from '../../lib/appPrefs'
 import { tr } from '../../lib/i18n/tr'
 import { RailVaultPicker } from './RailVaultPicker'
 
@@ -9,7 +9,7 @@ const NEW_VAULT = '__new__'
 /** The open vault and the others to switch to, when there can be more than one. */
 export function SidebarVault({ rail }: { rail: boolean }) {
   const { vault, page } = useApp()
-  const [mode] = usePref(workspaceModePref)
+  const [mode] = usePref(vaultModePref)
   if (mode !== 'multi') return null
 
   const label = tr('Switch vault')

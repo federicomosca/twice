@@ -1,48 +1,48 @@
 /** The Pickup page: what is still open, project by project. */
 import { treeProjects } from '../lib/tree'
-import { compareTemi, sortItems } from '../lib/itemSort'
+import { compareTopics, sortItems } from '../lib/itemSort'
 import { isOpenItemStatus, isPickupSuspendedStatus } from '../lib/itemStatus'
 import { compareHotProjects, listTree, listUnassignedTreeProjects } from './projects'
-import type { Item, ItemPriority, Project, TemaType, TreeProject } from './types'
+import type { Item, ItemPriority, Project, TopicType, TreeProject } from './types'
 
-export type SchematicTemaSection = {
+export type PickupTopicSection = {
   /** null = Quick Items (loose). */
-  temaId: string | null
-  temaTitle: string
-  /** Tema type badge; null for Quick Items. */
-  temaType: TemaType | null
+  topicId: string | null
+  topicTitle: string
+  /** Topic type badge; null for Quick Items. */
+  topicType: TopicType | null
   /** 1 = top; list badge only when 1. Quick Items use default 2. */
-  temaPriority: ItemPriority
+  topicPriority: ItemPriority
   openItems: Item[]
-  /** All child items — Tema list color. Empty for Quick Items. */
+  /** All child items — Topic list color. Empty for Quick Items. */
   itemStatuses: Array<{ status: string }>
 }
 
-export type SchematicGroup = {
+export type PickupGroup = {
   project: Project
   accountName: string
-  /** Open items grouped under Tema headers (then Quick Items). */
-  sections: SchematicTemaSection[]
+  /** Open items grouped under Topic headers (then Quick Items). */
+  sections: PickupTopicSection[]
 }
 
-function schematicSectionsForProject(
+function pickupSectionsForProject(
   project: TreeProject,
   include: (status: string) => boolean,
-): SchematicTemaSection[] {
-  const sections: SchematicTemaSection[] = []
-  for (const tema of project.temi) {
+): PickupTopicSection[] {
+  const sections: PickupTopicSection[] = []
+  for (const topic of project.topics) {
     const openItems = sortItems(
-      tema.items.filter((i) => include(i.status)),
-      () => tema.stage,
+      topic.items.filter((i) => include(i.status)),
+      () => topic.stage,
     )
     if (openItems.length === 0) continue
     sections.push({
-      temaId: tema.id,
-      temaTitle: tema.title,
-      temaType: tema.tema_type,
-      temaPriority: tema.priority,
+      topicId: topic.id,
+      topicTitle: topic.title,
+      topicType: topic.topic_type,
+      topicPriority: topic.priority,
       openItems,
-      itemStatuses: tema.items.map((i) => ({ status: i.status })),
+      itemStatuses: topic.items.map((i) => ({ status: i.status })),
     })
   }
   const looseOpen = sortItems(
@@ -50,29 +50,29 @@ function schematicSectionsForProject(
   )
   if (looseOpen.length > 0) {
     sections.push({
-      temaId: null,
-      temaTitle: 'Quick Items',
-      temaType: null,
-      temaPriority: 2,
+      topicId: null,
+      topicTitle: 'Quick Items',
+      topicType: null,
+      topicPriority: 2,
       openItems: looseOpen,
       itemStatuses: [],
     })
   }
   if (sections.length === 0) return sections
   sections.sort((a, b) => {
-    if (a.temaId == null) return 1
-    if (b.temaId == null) return -1
-    const temaA = project.temi.find((t) => t.id === a.temaId)
-    const temaB = project.temi.find((t) => t.id === b.temaId)
-    if (temaA && temaB) return compareTemi(temaA, temaB)
-    return a.temaTitle.localeCompare(b.temaTitle, undefined, {
+    if (a.topicId == null) return 1
+    if (b.topicId == null) return -1
+    const topicA = project.topics.find((t) => t.id === a.topicId)
+    const topicB = project.topics.find((t) => t.id === b.topicId)
+    if (topicA && topicB) return compareTopics(topicA, topicB)
+    return a.topicTitle.localeCompare(b.topicTitle, undefined, {
       sensitivity: 'base',
     })
   })
   return sections
 }
 
-function compareSchematicGroups(a: SchematicGroup, b: SchematicGroup): number {
+function comparePickupGroups(a: PickupGroup, b: PickupGroup): number {
   if (a.project.hot !== b.project.hot) return a.project.hot ? -1 : 1
   if (a.project.hot && b.project.hot) {
     return compareHotProjects(a.project, b.project)
@@ -83,45 +83,45 @@ function compareSchematicGroups(a: SchematicGroup, b: SchematicGroup): number {
 }
 
 /**
- * Pickup sections for a project that has open work: Temi with to do / in
- * progress items first (open items only), then Temi with only suspended items,
+ * Pickup sections for a project that has open work: Topics with to do / in
+ * progress items first (open items only), then Topics with only suspended items,
  * then Quick Items (open, or suspended when nothing is open there).
  */
 function activePickupSections(
-  open: SchematicTemaSection[],
-  suspended: SchematicTemaSection[],
-): SchematicTemaSection[] {
-  const openTemaIds = new Set(
-    open.filter((s) => s.temaId != null).map((s) => s.temaId),
+  open: PickupTopicSection[],
+  suspended: PickupTopicSection[],
+): PickupTopicSection[] {
+  const openTopicIds = new Set(
+    open.filter((s) => s.topicId != null).map((s) => s.topicId),
   )
-  const openTemi = open.filter((s) => s.temaId != null)
-  const suspendedTemi = suspended.filter(
-    (s) => s.temaId != null && !openTemaIds.has(s.temaId),
+  const openTopics = open.filter((s) => s.topicId != null)
+  const suspendedTopics = suspended.filter(
+    (s) => s.topicId != null && !openTopicIds.has(s.topicId),
   )
   const quick =
-    open.find((s) => s.temaId == null) ??
-    suspended.find((s) => s.temaId == null)
-  return [...openTemi, ...suspendedTemi, ...(quick ? [quick] : [])]
+    open.find((s) => s.topicId == null) ??
+    suspended.find((s) => s.topicId == null)
+  return [...openTopics, ...suspendedTopics, ...(quick ? [quick] : [])]
 }
 
-export type SchematicPickup = {
+export type Pickup = {
   /** Projects with ≥1 to do / in progress item (Hot first). */
-  active: SchematicGroup[]
+  active: PickupGroup[]
   /** Projects with no open item but ≥1 suspended one (Done stays out). */
-  inactive: SchematicGroup[]
+  inactive: PickupGroup[]
 }
 
 /**
  * Pickup: each project appears once. Any to do / in progress item puts it in
  * `active`; otherwise suspended-only projects go to `inactive` (bottom).
  */
-export function listSchematicPickup(): SchematicPickup {
-  const active: SchematicGroup[] = []
-  const inactive: SchematicGroup[] = []
+export function listPickup(): Pickup {
+  const active: PickupGroup[] = []
+  const inactive: PickupGroup[] = []
   for (const { project, account } of treeProjects(listTree(), listUnassignedTreeProjects())) {
     const accountName = account?.name ?? ''
-    const open = schematicSectionsForProject(project, isOpenItemStatus)
-    const suspended = schematicSectionsForProject(
+    const open = pickupSectionsForProject(project, isOpenItemStatus)
+    const suspended = pickupSectionsForProject(
       project,
       isPickupSuspendedStatus,
     )
@@ -135,7 +135,7 @@ export function listSchematicPickup(): SchematicPickup {
       inactive.push({ project, accountName, sections: suspended })
     }
   }
-  active.sort(compareSchematicGroups)
+  active.sort(comparePickupGroups)
   // Hot alone is not enough: suspended-only projects sort by name.
   inactive.sort((a, b) =>
     a.project.name.localeCompare(b.project.name, undefined, {

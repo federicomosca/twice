@@ -21,7 +21,7 @@ export function HomeView() {
     ['time', tr('Time')],
     ['calendar', tr('Calendar')],
     ['notes', tr('Notes')],
-    ['manual', tr('Knowledge')],
+    ['knowledge', tr('Knowledge')],
     ['books', tr('Books')],
   ]
   return (

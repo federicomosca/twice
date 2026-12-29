@@ -23,6 +23,49 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.3.0',
+    date: '2026-12-29',
+    summary: 'Books with chapters and links, and tidier project pages.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Books: a Book has its own page with a description, chapters and its pages in order, moved by dragging.',
+      },
+      {
+        kind: 'feature',
+        text: 'Books: a page can be linked to projects and Topics and can hold documents. Project and Topic pages list their pages in a menu, grouped by Book.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Vaults are converted to the names used in the app when they are opened. Version 3.2.0 and older must not open a converted vault.',
+      },
+      {
+        kind: 'improvement',
+        text: 'A vault saved by a newer version is refused with a message.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Project page laid out like a Topic: properties together, notes at the end, buttons for URLs, Local paths and Documents.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Sidebar: Quick Items open and close; a project without any shows only the button to add one.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Documents: a warning appears only when a file is over 1 MB or too large to be imported.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Settings: the time before the automatic lock is chosen from a list.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Lower people and custom label fields, and tidier spacing.',
+      },
+    ],
+  },
+  {
     version: '3.2.0',
     date: '2026-12-29',
     summary: 'Safer vaults, and the whole app tidied up inside.',

@@ -1,7 +1,7 @@
 /**
- * Files imported into the vault. They sit in four tables, by where they are:
- * on a project, on a Topic or an Item, on a note, or loose (imported from the
- * Documents page and not linked yet).
+ * Files imported into the vault. They sit in five tables, by where they are: on
+ * a project, on a Topic or an Item, on a note, on a page of Books, or loose
+ * (imported from the Documents page and not linked yet).
  */
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
@@ -26,9 +26,10 @@ type Source = DocumentPlace['kind']
 
 const TABLE: Record<Source, string> = {
   project: 'project_documents',
-  tema: 'entity_documents',
+  topic: 'entity_documents',
   item: 'entity_documents',
   note: 'note_documents',
+  'book-page': 'book_page_documents',
   loose: 'loose_documents',
 }
 
@@ -39,7 +40,9 @@ function placeColumns(place: DocumentPlace): Record<string, string> {
       return { project_id: place.id }
     case 'note':
       return { note_id: place.id }
-    case 'tema':
+    case 'book-page':
+      return { page_id: place.id }
+    case 'topic':
     case 'item':
       return { owner_kind: place.kind, owner_id: place.id }
     case 'loose':
@@ -119,10 +122,10 @@ export function deleteEntityDocuments(kind: DocumentOwnerKind, ownerIds: string[
  * shows now, so a later change to the Project (or a move) leaves them alone.
  */
 export function stampDocumentFlags(
-  only: { projectId?: string; temaId?: string; itemId?: string } = {},
+  only: { projectId?: string; topicId?: string; itemId?: string } = {},
 ): void {
   const db = getDatabase()
-  const stamp = (table: 'temi' | 'items', where: string, id: string) => {
+  const stamp = (table: 'topics' | 'items', where: string, id: string) => {
     for (const row of allRows(
       `SELECT DISTINCT project_id FROM ${table} WHERE documents_on IS NULL AND ${where}`,
       { ':id': id },
@@ -138,20 +141,20 @@ export function stampDocumentFlags(
     }
   }
   if (only.itemId) stamp('items', 'id = :id', only.itemId)
-  else if (only.temaId) {
-    stamp('temi', 'id = :id', only.temaId)
-    stamp('items', 'tema_id = :id', only.temaId)
+  else if (only.topicId) {
+    stamp('topics', 'id = :id', only.topicId)
+    stamp('items', 'topic_id = :id', only.topicId)
   } else if (only.projectId) {
-    stamp('temi', 'project_id = :id', only.projectId)
+    stamp('topics', 'project_id = :id', only.projectId)
     stamp('items', 'project_id = :id', only.projectId)
   } else {
-    stamp('temi', ':id = :id', '')
+    stamp('topics', ':id = :id', '')
     stamp('items', ':id = :id', '')
   }
 }
 
 export const ownerTable = (kind: DocumentOwnerKind) =>
-  kind === 'tema' ? 'temi' : 'items'
+  kind === 'topic' ? 'topics' : 'items'
 
 /** Whether a Topic or an Item shows its Documents section. */
 export function documentsOn(kind: DocumentOwnerKind, id: string): boolean {
@@ -185,10 +188,10 @@ export function listDocumentArchive(): ArchivedDocument[] {
             d.name, d.size_bytes, d.created_at
        FROM project_documents d JOIN projects p ON p.id = d.project_id
      UNION ALL
-     SELECT d.id, 'tema', t.id, t.title, p.id, p.name, p.archived,
+     SELECT d.id, 'topic', t.id, t.title, p.id, p.name, p.archived,
             d.name, d.size_bytes, d.created_at
        FROM entity_documents d
-       JOIN temi t ON d.owner_kind = 'tema' AND t.id = d.owner_id
+       JOIN topics t ON d.owner_kind = 'topic' AND t.id = d.owner_id
        JOIN projects p ON p.id = t.project_id
      UNION ALL
      SELECT d.id, 'item', i.id, i.title, p.id, p.name, p.archived,
@@ -200,6 +203,10 @@ export function listDocumentArchive(): ArchivedDocument[] {
      SELECT d.id, 'note', n.id, n.title, NULL, NULL, 0,
             d.name, d.size_bytes, d.created_at
        FROM note_documents d JOIN notes n ON n.id = d.note_id
+     UNION ALL
+     SELECT d.id, 'book-page', b.id, b.title, NULL, NULL, 0,
+            d.name, d.size_bytes, d.created_at
+       FROM book_page_documents d JOIN book_pages b ON b.id = d.page_id
      UNION ALL
      SELECT d.id, 'loose', '', '', NULL, NULL, 0,
             d.name, d.size_bytes, d.created_at
@@ -225,15 +232,18 @@ export function listDocumentTargets(): DocumentTarget[] {
     `SELECT 'project' AS kind, id, name AS title, '' AS context
        FROM projects WHERE archived = 0
      UNION ALL
-     SELECT 'tema', t.id, t.title, p.name
-       FROM temi t JOIN projects p ON p.id = t.project_id AND p.archived = 0
+     SELECT 'topic', t.id, t.title, p.name
+       FROM topics t JOIN projects p ON p.id = t.project_id AND p.archived = 0
      UNION ALL
      SELECT 'item', i.id, i.title,
             p.name || COALESCE(' › ' || t.title, '')
        FROM items i JOIN projects p ON p.id = i.project_id AND p.archived = 0
-       LEFT JOIN temi t ON t.id = i.tema_id
+       LEFT JOIN topics t ON t.id = i.topic_id
      UNION ALL
-     SELECT 'note', id, title, '' FROM notes`,
+     SELECT 'note', id, title, '' FROM notes
+     UNION ALL
+     SELECT 'book-page', b.id, b.title, COALESCE(k.title, '')
+       FROM book_pages b LEFT JOIN books k ON k.id = b.book_id`,
   ).map((r) => ({
     kind: String(r.kind) as DocumentTarget['kind'],
     id: String(r.id),
@@ -243,8 +253,8 @@ export function listDocumentTargets(): DocumentTarget[] {
 }
 
 /**
- * Move a loose document to a project, Topic, Item or note. A Documents section
- * that is off there is turned on, so the file stays in sight.
+ * Move a loose document to a project, Topic, Item, note or page of Books. A
+ * Documents section that is off there is turned on, so the file stays in sight.
  */
 export function linkLooseDocument(
   id: string,
@@ -258,8 +268,8 @@ export function linkLooseDocument(
     if (project && !getProjectConfig(project).project_documents) {
       updateProjectSectionFlags(target.id, { project_documents: true })
     }
-  } else if (target.kind !== 'note' && !documentsOn(target.kind, target.id)) {
-    setDocumentsOn(target.kind, target.id, true)
+  } else if (target.kind === 'topic' || target.kind === 'item') {
+    if (!documentsOn(target.kind, target.id)) setDocumentsOn(target.kind, target.id, true)
   }
   deleteDocument('loose', id)
 }

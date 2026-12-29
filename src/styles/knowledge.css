@@ -1,8 +1,8 @@
-/* Knowledge of a project (“manual” in the code) and its templates. */
+/* Knowledge of a project and its templates. */
 
 /* Knowledge of a project */
 /* The bar stays in view while the areas scroll under it. */
-.manual-areas {
+.knowledge-areas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -16,7 +16,7 @@
   background: var(--paper);
 }
 
-.manual-page {
+.knowledge-page {
   margin-bottom: 1.6rem;
   padding: 0.2rem 0.5rem 0.5rem;
   border-radius: var(--radius-lg);
@@ -24,27 +24,27 @@
   scroll-margin-top: 3.6rem;
 }
 
-.manual-page.flash {
-  animation: manual-flash 1.8s ease-out;
+.knowledge-page.flash {
+  animation: knowledge-flash 1.8s ease-out;
 }
 
-.manual-page,
-.manual-empty {
+.knowledge-page,
+.knowledge-empty {
   max-width: 48rem;
 }
 
-.manual-page-head {
+.knowledge-page-head {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding-bottom: 0.35rem;
 }
 
-.manual-outline {
+.knowledge-outline {
   margin-bottom: 0.5rem;
 }
 
-.manual-open {
+.knowledge-open {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -53,31 +53,31 @@
   font-weight: 600;
 }
 
-.manual-open .kind-icon {
+.knowledge-open .kind-icon {
   width: 1.1rem;
   height: 1.1rem;
   color: var(--accent);
 }
 
-.manual-dialog textarea,
-.manual-dialog input,
-.manual-dialog select {
+.knowledge-dialog textarea,
+.knowledge-dialog input,
+.knowledge-dialog select {
   width: 100%;
   margin-bottom: 0.5rem;
 }
 
-.manual-dialog .manual-skip {
+.knowledge-dialog .knowledge-skip {
   margin-right: auto;
 }
 
 /* The sheet: one line per field until there is more to say. */
-.manual-sheet {
+.knowledge-sheet {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
 }
 
-.manual-field {
+.knowledge-field {
   display: grid;
   grid-template-columns: 10rem minmax(0, 1fr) auto;
   align-items: start;
@@ -85,11 +85,11 @@
   padding: 0.25rem 0.4rem 0.25rem 0.3rem;
 }
 
-.manual-field + .manual-field {
+.knowledge-field + .knowledge-field {
   border-top: 1px solid var(--line);
 }
 
-.manual-field input {
+.knowledge-field input {
   min-width: 0;
   border-color: transparent;
   background: transparent;
@@ -98,7 +98,7 @@
   font-size: 0.82rem;
 }
 
-.manual-sheet textarea {
+.knowledge-sheet textarea {
   width: 100%;
   min-height: 0;
   field-sizing: content;
@@ -110,22 +110,22 @@
 }
 
 /* As tall as its areas, or the bar would stop following after one screen. */
-.main > .manual-pane {
+.main > .knowledge-pane {
   flex: 1 0 auto;
 }
 
-.manual-area[aria-current] {
+.knowledge-area[aria-current] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--panel);
 }
 
 /* One line of areas, however many: it scrolls sideways and “+” stays put. */
-.main .manual-areas {
+.main .knowledge-areas {
   flex-wrap: nowrap;
 }
 
-.manual-strip {
+.knowledge-strip {
   display: flex;
   gap: 0.4rem;
   min-width: 0;
@@ -137,35 +137,35 @@
 }
 
 /* A hair of a scrollbar, barely there. */
-.manual-strip::-webkit-scrollbar {
+.knowledge-strip::-webkit-scrollbar {
   height: 2px;
 }
 
-.manual-strip::-webkit-scrollbar-button {
+.knowledge-strip::-webkit-scrollbar-button {
   display: none;
 }
 
-.manual-strip::-webkit-scrollbar-track {
+.knowledge-strip::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.manual-strip::-webkit-scrollbar-thumb {
+.knowledge-strip::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--muted) 30%, transparent);
   border-radius: 2px;
 }
 
-.manual-strip .manual-area {
+.knowledge-strip .knowledge-area {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
-.manual-new {
+.knowledge-new {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
 /* The Topics of an area: an optional field, above its text. */
-.manual-topics {
+.knowledge-topics {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -177,13 +177,13 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
-.manual-topics-label {
+.knowledge-topics-label {
   margin-right: 0.3rem;
   font-weight: 650;
   font-size: 0.82rem;
 }
 
-.manual-topic {
+.knowledge-topic {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line-strong);
@@ -191,7 +191,7 @@
   background: var(--panel);
 }
 
-.manual-topic button {
+.knowledge-topic button {
   border: 0;
   background: none;
   box-shadow: none;
@@ -199,12 +199,12 @@
   font-size: 0.82rem;
 }
 
-.manual-topic button + button {
+.knowledge-topic button + button {
   color: var(--muted);
   padding-left: 0.2rem;
 }
 
-.manual-topics select {
+.knowledge-topics select {
   max-width: 16rem;
   border-color: transparent;
   background: transparent;
@@ -214,7 +214,7 @@
 }
 
 /* Back to top: stays in the bottom corner of the view while scrolled. */
-.manual-top {
+.knowledge-top {
   position: sticky;
   bottom: 1rem;
   z-index: 2;
@@ -230,57 +230,57 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
-.manual-top:hover {
+.knowledge-top:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
 /* Templates of Knowledge. */
-.manual-from-template {
+.knowledge-from-template {
   display: block;
   margin-bottom: 1rem;
   max-width: 20rem;
 }
 
-.manual-templates {
+.knowledge-templates {
   display: grid;
   gap: 0.6rem;
   justify-items: start;
 }
 
-.manual-template {
+.knowledge-template {
   justify-self: stretch;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.35rem 0.5rem;
 }
 
-.manual-template-head {
+.knowledge-template-head {
   display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
-.manual-template-head input {
+.knowledge-template-head input {
   flex: 1;
   min-width: 0;
 }
 
-.manual-template-body {
+.knowledge-template-body {
   display: grid;
   gap: 0.75rem;
   justify-items: start;
   padding: 0.75rem 0 0.35rem;
 }
 
-.manual-template-body > label,
-.manual-template-area {
+.knowledge-template-body > label,
+.knowledge-template-area {
   justify-self: stretch;
   display: grid;
   gap: 0.35rem;
 }
 
-.manual-template-body > label > span {
+.knowledge-template-body > label > span {
   color: var(--muted);
   font-size: 0.8rem;
 }
@@ -313,7 +313,7 @@
 }
 
 /* Resources of the whole project, inside its Knowledge. */
-.manual-resources {
+.knowledge-resources {
   display: grid;
   gap: 0.6rem;
 }
@@ -367,13 +367,13 @@
   color: var(--muted);
 }
 
-.manual-with-resources input {
+.knowledge-with-resources input {
   width: auto;
   margin: 0;
 }
 
 /* The project's name on its Knowledge leads back to the project. */
-.manual-project {
+.knowledge-project {
   border: 0;
   background: transparent;
   padding: 0;
@@ -383,13 +383,13 @@
   text-align: left;
 }
 
-.manual-project:hover,
-.manual-project:focus-visible {
+.knowledge-project:hover,
+.knowledge-project:focus-visible {
   background: transparent;
   color: var(--accent);
 }
 
-@keyframes manual-flash {
+@keyframes knowledge-flash {
   0%, 35% { background: color-mix(in srgb, var(--accent) 16%, transparent); }
   100% { background: transparent; }
 }

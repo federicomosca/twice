@@ -7,13 +7,12 @@ import {
 } from '../../db/vaultConfig'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
-import type { WorkspaceEntityConfig } from '../../lib/workspaceEntityConfig'
+import type { VaultEntityConfig } from '../../lib/vaultEntityConfig'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { MultiPicklist } from '../fields/MultiPicklist'
 
 type Props = {
   projectId: string
-  config: WorkspaceEntityConfig
+  config: VaultEntityConfig
 }
 
 /** Which sections the page of a project shows. */
@@ -36,22 +35,27 @@ export function ProjectFeatures({ projectId, config }: Props) {
     }
   }
 
+  /** A section with saved data asks before it is hidden. */
+  const toggle = (key: ProjectSectionKey, on: boolean) => {
+    const count = on ? 0 : countProjectSectionData(projectId, key)
+    if (count === 0) return turn(key, on)
+    setHiding({ key, count })
+  }
+
   return (
     <>
-      <MultiPicklist
-        label={tr('Additional features')}
-        options={(Object.keys(labels) as ProjectSectionKey[]).map((key) => ({
-          key,
-          label: labels[key],
-          on: Boolean(config[key]),
-        }))}
-        onToggle={(key, on) => {
-          const count = on ? 0 : countProjectSectionData(projectId, key)
-          if (count === 0) return turn(key, on)
-          setHiding({ key, count })
-          return false
-        }}
-      />
+      <div className="feature-buttons" role="group" aria-label={tr('Additional features')}>
+        {(Object.keys(labels) as ProjectSectionKey[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={Boolean(config[key])}
+            onClick={() => toggle(key, !config[key])}
+          >
+            {labels[key]}
+          </button>
+        ))}
+      </div>
       {hiding ? (
         <ConfirmDialog
           title={tr('Turn off {0}?', labels[hiding.key])}

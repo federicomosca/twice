@@ -35,8 +35,8 @@ pub fn save_export_bytes(app: AppHandle, filename: &str, content: Vec<u8>) -> Re
 }
 
 /// Where the backups of a vault go when no folder was chosen.
-fn own_folder(app: &AppHandle, workspace_id: &str) -> Result<PathBuf, String> {
-    Ok(app_data_dir(app)?.join("backups").join(vault::folder_name(workspace_id)))
+fn own_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join("backups").join(vault::folder_name(vault_id)))
 }
 
 /// Whether a dated backup is encrypted, from its name; `None` when the file is
@@ -74,7 +74,7 @@ fn backups_in(dir: &Path, prefix: &str) -> Vec<(PathBuf, bool)> {
 #[tauri::command]
 pub fn save_backup_file(
     app: AppHandle,
-    workspace_id: &str,
+    vault_id: &str,
     filename: &str,
     content: &str,
     folder: &str,
@@ -82,7 +82,7 @@ pub fn save_backup_file(
     keep: usize,
 ) -> Result<String, String> {
     let dir = if folder.trim().is_empty() {
-        let dir = own_folder(&app, workspace_id)?;
+        let dir = own_folder(&app, vault_id)?;
         fs::create_dir_all(&dir).map_err(|e| format!("create backup folder: {e}"))?;
         dir
     } else {
@@ -106,7 +106,7 @@ pub fn save_backup_file(
 #[tauri::command(async)]
 pub fn vault_backups(
     app: AppHandle,
-    workspace_id: &str,
+    vault_id: &str,
     folder: &str,
     prefix: &str,
     encrypted: bool,
@@ -114,7 +114,7 @@ pub fn vault_backups(
     remove: bool,
 ) -> Result<Vec<String>, String> {
     let prefix = safe_filename(prefix, UNNAMED);
-    let mut dirs = vec![own_folder(&app, workspace_id)?];
+    let mut dirs = vec![own_folder(&app, vault_id)?];
     if !folder.trim().is_empty() && !dirs.contains(&user_path(folder)) {
         dirs.push(user_path(folder));
     }

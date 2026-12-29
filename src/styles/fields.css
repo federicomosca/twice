@@ -50,7 +50,7 @@ button.repo-open-link.entity-link-open:hover {
 .entity-links-section {
   display: grid;
   gap: 1.1rem;
-  /* Space after properties separator (Tema due/stage/type) before URLs. */
+  /* Space after properties separator (Topic due/stage/type) before URLs. */
   margin: 0.85rem 0 1.15rem;
 }
 
@@ -98,10 +98,6 @@ button.repo-open-link.entity-link-open:hover {
 
 .entity-links-empty {
   margin: 0.15rem 0 0;
-}
-
-.project-docs-hint {
-  margin: -0.35rem 0 0.65rem;
 }
 
 .project-docs-list {
@@ -341,31 +337,31 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-.tema-due-row.prop-row {
+.topic-due-row.prop-row {
   margin: 0 0 0.45rem;
   padding: 0.35rem 0;
   border-bottom: 1px solid var(--line);
   min-height: 2rem;
 }
 
-.tema-due-row .prop-key {
+.topic-due-row .prop-key {
   color: var(--muted);
   font-size: 0.78rem;
   text-transform: lowercase;
 }
 
-.tema-due-row .prop-val {
+.topic-due-row .prop-val {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
 }
 
-.tema-due-row .prop-val input[type='date'] {
+.topic-due-row .prop-val input[type='date'] {
   max-width: 11.5rem;
 }
 
-.tema-due-row .prop-val input[type='time'] {
+.topic-due-row .prop-val input[type='time'] {
   max-width: 7.5rem;
 }
 
@@ -384,6 +380,9 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .custom-option-input {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
   margin-left: 0.4rem;
   min-width: 8rem;
   max-width: 14rem;
@@ -393,10 +392,10 @@ button.repo-open-link.entity-link-open:hover {
   opacity: 0.45;
 }
 
-.props .tema-stage-row.prop-row,
-.props .tema-type-row.prop-row,
-.props .tema-priority-row.prop-row,
-.props .tema-due-row.prop-row,
+.props .topic-stage-row.prop-row,
+.props .topic-type-row.prop-row,
+.props .topic-priority-row.prop-row,
+.props .topic-due-row.prop-row,
 .props .item-stage-row.prop-row,
 .props .item-crm-artifact-row.prop-row {
   margin: 0;
@@ -408,25 +407,25 @@ button.repo-open-link.entity-link-open:hover {
   min-height: 2.15rem;
 }
 
-.props .tema-stage-row.prop-row:last-child,
-.props .tema-type-row.prop-row:last-child,
-.props .tema-priority-row.prop-row:last-child,
-.props .tema-due-row.prop-row:last-child,
+.props .topic-stage-row.prop-row:last-child,
+.props .topic-type-row.prop-row:last-child,
+.props .topic-priority-row.prop-row:last-child,
+.props .topic-due-row.prop-row:last-child,
 .props .item-stage-row.prop-row:last-child,
 .props .item-crm-artifact-row.prop-row:last-child {
   border-bottom: 0;
 }
 
-.props .tema-stage-row .prop-key {
+.props .topic-stage-row .prop-key {
   color: var(--prop-label);
   font-weight: 600;
 }
 
-.tema-notes-field {
+.topic-notes-field {
   margin-bottom: 0.85rem;
 }
 
-.tema-notes-toggle {
+.topic-notes-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -442,11 +441,11 @@ button.repo-open-link.entity-link-open:hover {
   cursor: pointer;
 }
 
-.tema-notes-toggle:hover {
+.topic-notes-toggle:hover {
   color: var(--ink);
 }
 
-.tema-notes-toggle .chevron {
+.topic-notes-toggle .chevron {
   color: currentColor;
 }
 
@@ -460,6 +459,19 @@ button.repo-open-link.entity-link-open:hover {
 /* People: picklist, the chosen ones as removable chips */
 .prop-val select.person-picklist {
   width: auto;
+}
+
+/* As low as the other rows: the picklist is compact, like the one of the Topic. */
+.props .people-row {
+  padding-block: 0.2rem;
+}
+
+.props .people-row select.person-picklist {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
+  border-color: transparent;
+  font-size: 0.8rem;
 }
 
 .person-chip {
@@ -500,48 +512,9 @@ button.due-time-toggle.on {
   color: var(--accent);
 }
 
-/* Documents: room between the Import button and the note under it */
-.project-docs-section > .project-docs-hint {
-  margin-top: 0.75rem;
-}
-
 /* “Hide from dashboard”, among the page actions: lit while it is shown. */
 .dashboard-toggle.on {
   color: var(--accent);
-}
-
-.multi-picklist {
-  position: relative;
-}
-
-/* Each option turned on, outlined. */
-.multi-picklist-value {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.multi-picklist-pick {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 0 0.4rem;
-}
-
-.multi-picklist-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 12rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
 }
 
 .inline-field[hidden] {
@@ -564,7 +537,7 @@ button.due-time-toggle.on {
 }
 
 /* Topic: start over end beside the tracked total, in the label style. */
-.tema-dates {
+.topic-dates {
   display: flex;
   flex-direction: column;
   align-self: stretch;
@@ -572,7 +545,7 @@ button.due-time-toggle.on {
   margin-left: 0.8rem;
 }
 
-.tema-dates .prop-row.prop-row {
+.topic-dates .prop-row.prop-row {
   display: flex;
   gap: 0.45rem;
   margin: 0;
@@ -581,8 +554,8 @@ button.due-time-toggle.on {
   min-height: 0;
 }
 
-.tema-dates .prop-row .prop-key,
-.tema-dates .prop-row .prop-val span {
+.topic-dates .prop-row .prop-key,
+.topic-dates .prop-row .prop-val span {
   text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.08em;
@@ -592,16 +565,16 @@ button.due-time-toggle.on {
   color: var(--muted);
 }
 
-.tema-dates .prop-row .prop-key {
+.topic-dates .prop-row .prop-key {
   min-width: 3.2rem;
 }
 
-.tema-dates .prop-row .prop-val span {
+.topic-dates .prop-row .prop-val span {
   color: var(--ink-soft);
 }
 
 /* Topic: the feature switches on the left of created and updated. */
-.tema-foot {
+.topic-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -610,12 +583,12 @@ button.due-time-toggle.on {
   margin: 0 0 0.85rem;
 }
 
-.tema-foot .meta-row {
+.topic-foot .meta-row {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.tema-foot .page-timestamps {
+.topic-foot .page-timestamps {
   margin: 0 0 0 auto;
 }

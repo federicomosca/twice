@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { copyNoteToLesson } from '../../db/books'
+import { copyNoteToBooks } from '../../db/books'
 import {
   deleteNote,
   isCalendarDailyNoteTitle,
@@ -120,10 +120,10 @@ export function NoteEditorView({ note }: { note: Note }) {
   }
 
   const copyToBooks = () => {
-    const page = copyNoteToLesson(note)
+    const page = copyNoteToBooks(note)
     refresh()
     flash(tr('Page created — the note stays in Notes'))
-    openCreated({ kind: 'lesson', id: page.id })
+    openCreated({ kind: 'book-page', id: page.id })
   }
 
   return (
@@ -140,7 +140,7 @@ export function NoteEditorView({ note }: { note: Note }) {
         <div className="pane-actions">
           <button
             type="button"
-            className="ghost notes-lesson-toggle icon-action"
+            className="ghost notes-book-toggle icon-action"
             title={tr('Copy to Books')}
             aria-label={tr('Copy to Books')}
             onClick={copyToBooks}

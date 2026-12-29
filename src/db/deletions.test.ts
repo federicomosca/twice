@@ -5,37 +5,41 @@ import { resetDesktop } from '../test/fakeDesktop.ts'
 
 const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
-const manual = await import('./manual.ts')
+const knowledge = await import('./knowledge.ts')
 const people = await import('./people.ts')
 const time = await import('./timeAndActivity.ts')
-const { createWorkspace } = await import('../lib/workspaces.ts')
+const { createVault } = await import('../lib/vaults.ts')
 
 const count = (table: string): number =>
   Number(client.getDatabase().exec(`SELECT COUNT(*) FROM ${table}`)[0].values[0][0])
 
 /** Each kind of owned row, with the ids its owner can have. */
 const OWNED: [table: string, owner: string, owners: string][] = [
-  ['temi', 'project_id', 'SELECT id FROM projects'],
+  ['topics', 'project_id', 'SELECT id FROM projects'],
   ['items', 'project_id', 'SELECT id FROM projects'],
-  ['items', 'tema_id', 'SELECT id FROM temi'],
+  ['items', 'topic_id', 'SELECT id FROM topics'],
   ['notes', 'project_id', 'SELECT id FROM projects'],
   ['time_entries', 'item_id', 'SELECT id FROM items'],
-  ['time_entries', 'tema_id', 'SELECT id FROM temi'],
-  ['sal_entries', 'sal_id', 'SELECT id FROM sals'],
-  ['sal_entries', 'project_id', 'SELECT id FROM projects'],
-  ['lessons', 'book_id', 'SELECT id FROM books'],
+  ['time_entries', 'topic_id', 'SELECT id FROM topics'],
+  ['progress_entries', 'progress_report_id', 'SELECT id FROM progress_reports'],
+  ['progress_entries', 'project_id', 'SELECT id FROM projects'],
+  ['book_pages', 'book_id', 'SELECT id FROM books'],
+  ['book_pages', 'chapter_id', 'SELECT id FROM book_chapters'],
+  ['book_chapters', 'book_id', 'SELECT id FROM books'],
+  ['book_page_links', 'page_id', 'SELECT id FROM book_pages'],
+  ['book_page_documents', 'page_id', 'SELECT id FROM book_pages'],
   ['project_documents', 'project_id', 'SELECT id FROM projects'],
   ['note_documents', 'note_id', 'SELECT id FROM notes'],
   ['item_relations', 'item_a_id', 'SELECT id FROM items'],
   ['item_relations', 'item_b_id', 'SELECT id FROM items'],
-  ['manual_pages', 'project_id', 'SELECT id FROM projects'],
-  ['manual_fields', 'project_id', 'SELECT id FROM projects'],
-  ['manual_page_topics', 'page_id', 'SELECT id FROM manual_pages'],
-  ...['entity_links', 'entity_documents', 'assignments'].map(
+  ['knowledge_pages', 'project_id', 'SELECT id FROM projects'],
+  ['knowledge_fields', 'project_id', 'SELECT id FROM projects'],
+  ['knowledge_page_topics', 'page_id', 'SELECT id FROM knowledge_pages'],
+  ...['entity_links', 'entity_documents', 'assignments', 'book_page_links'].map(
     (table): [string, string, string] => [
       table,
       `owner_kind || ':' || owner_id`,
-      `SELECT 'project:' || id FROM projects UNION SELECT 'tema:' || id FROM temi
+      `SELECT 'project:' || id FROM projects UNION SELECT 'topic:' || id FROM topics
        UNION SELECT 'item:' || id FROM items`,
     ],
   ),
@@ -59,45 +63,53 @@ function fill() {
   const filled = ['One', 'Two'].map((name) => {
     const account = q.createAccount(name)
     const project = q.createProject({ account_id: account.id, name })
-    const tema = q.createTema(project.id, name)
-    const inTema = q.createItem({ project_id: project.id, tema_id: tema.id, title: 'A' })
+    const topic = q.createTopic(project.id, name)
+    const inTopic = q.createItem({ project_id: project.id, topic_id: topic.id, title: 'A' })
     const quick = q.createItem({ project_id: project.id, title: 'B' })
     const note = q.createNote(name, '', project.id)
     const book = q.createBook(name)
-    const lesson = q.createLesson({ title: name, book_id: book.id, source_item_id: inTema.id })
-    q.addItemRelation(inTema.id, quick.id)
+    const bookPage = q.createBookPage({
+      title: name,
+      book_id: book.id,
+      chapter_id: q.createChapter(book.id, 'Chapter'),
+      source_item_id: inTopic.id,
+    })
+    q.linkBookPage(bookPage.id, { kind: 'project', id: project.id })
+    q.linkBookPage(bookPage.id, { kind: 'topic', id: topic.id })
+    q.addDocument({ kind: 'book-page', id: bookPage.id }, file)
+    q.addItemRelation(inTopic.id, quick.id)
     q.addEntityLink('project', project.id, 'url', 'https://example.com')
-    q.addEntityLink('tema', tema.id, 'url', 'https://example.com')
-    q.addEntityLink('item', inTema.id, 'path', 'C:\\work')
+    q.addEntityLink('topic', topic.id, 'url', 'https://example.com')
+    q.addEntityLink('item', inTopic.id, 'path', 'C:\\work')
     q.addDocument({ kind: 'project', id: project.id }, file)
     q.addDocument({ kind: 'note', id: note.id }, file)
-    q.addDocument({ kind: 'tema', id: tema.id }, file)
-    q.addDocument({ kind: 'item', id: inTema.id }, file)
-    people.setAssignee('tema', tema.id, me.id, true)
-    people.setAssignee('item', inTema.id, me.id, true)
+    q.addDocument({ kind: 'topic', id: topic.id }, file)
+    q.addDocument({ kind: 'item', id: inTopic.id }, file)
+    people.setAssignee('topic', topic.id, me.id, true)
+    people.setAssignee('item', inTopic.id, me.id, true)
     const day = { started_at: '2026-03-02T09:00:00', ended_at: '2026-03-02T10:00:00' }
-    time.createTimeEntry({ kind: 'item', id: inTema.id }, day)
-    time.createTimeEntry({ kind: 'tema', id: tema.id }, day)
-    const page = manual.createManualPage(project.id, 'Area')
-    manual.linkTopic(page.id, tema.id)
-    manual.createManualField(project.id, 'Server', 'x')
-    return { account, project, tema, inTema, quick, note, book, lesson }
+    time.createTimeEntry({ kind: 'item', id: inTopic.id }, day)
+    time.createTimeEntry({ kind: 'topic', id: topic.id }, day)
+    const page = knowledge.createKnowledgePage(project.id, 'Area')
+    knowledge.linkTopic(page.id, topic.id)
+    knowledge.createKnowledgeField(project.id, 'Server', 'x')
+    return { account, project, topic, inTopic, quick, note, book, bookPage }
   })
-  q.syncSalEntries(q.getOrCreateTodaySal().sal.id)
-  assert.equal(count('sal_entries'), 2)
+  q.syncProgressEntries(q.getOrCreateTodayProgress().report.id)
+  assert.equal(count('progress_entries'), 2)
   return filled
 }
 
 beforeEach(async () => {
   resetDesktop()
-  await client.switchDatabaseWorkspace(createWorkspace('Test').id, { welcomeIfEmpty: false })
+  await client.switchDatabaseVault(createVault('Test').id, { welcomeIfEmpty: false })
 })
 
 test('a project goes with all it holds; its notes stay', () => {
   const [one, two] = fill()
   q.deleteProject(one.project.id)
   assertNothingLeftBehind()
-  for (const table of ['projects', 'temi', 'project_documents', 'manual_pages', 'manual_fields', 'sal_entries'])
+  for (const table of ['projects', 'topics', 'project_documents', 'knowledge_pages', 'knowledge_fields', 'progress_entries'])
     assert.equal(count(table), 1, table)
   assert.equal(count('items'), 2)
   assert.equal(count('time_entries'), 2)
@@ -105,14 +117,14 @@ test('a project goes with all it holds; its notes stay', () => {
   assert.equal(q.getNote(one.note.id)?.project_id, null)
   assert.equal(q.getNote(two.note.id)?.project_id, two.project.id)
   assert.ok(q.getAccount(one.account.id))
-  assert.ok(q.getLesson(one.lesson.id))
+  assert.ok(q.getBookPage(one.bookPage.id))
 })
 
 test('a Topic goes with its Items; the rest of the project stays', () => {
   const [one] = fill()
-  q.deleteTema(one.tema.id)
+  q.deleteTopic(one.topic.id)
   assertNothingLeftBehind()
-  assert.equal(q.getItem(one.inTema.id), null)
+  assert.equal(q.getItem(one.inTopic.id), null)
   assert.ok(q.getItem(one.quick.id))
   assert.ok(q.getProject(one.project.id))
   assert.equal(count('time_entries'), 2)
@@ -120,11 +132,11 @@ test('a Topic goes with its Items; the rest of the project stays', () => {
 
 test('an Item goes alone, and leaves its page in Books', () => {
   const [one] = fill()
-  q.deleteItem(one.inTema.id)
+  q.deleteItem(one.inTopic.id)
   assertNothingLeftBehind()
-  assert.ok(q.getTema(one.tema.id))
+  assert.ok(q.getTopic(one.topic.id))
   assert.ok(q.getItem(one.quick.id))
-  assert.ok(q.getLesson(one.lesson.id))
+  assert.ok(q.getBookPage(one.bookPage.id))
 })
 
 test('a note goes with its documents, a book leaves its pages', () => {
@@ -133,7 +145,7 @@ test('a note goes with its documents, a book leaves its pages', () => {
   q.deleteBook(two.book.id)
   assertNothingLeftBehind()
   assert.equal(count('note_documents'), 1)
-  assert.equal(q.getLesson(two.lesson.id)?.book_id, null)
+  assert.equal(q.getBookPage(two.bookPage.id)?.book_id, null)
 })
 
 test('deleting an account keeps its projects', () => {
@@ -141,6 +153,6 @@ test('deleting an account keeps its projects', () => {
   q.deleteAccount(one.account.id)
   assertNothingLeftBehind()
   assert.equal(q.getProject(one.project.id)?.account_id, null)
-  assert.ok(q.getItem(one.inTema.id))
+  assert.ok(q.getItem(one.inTopic.id))
   assert.equal(q.getNote(one.note.id)?.project_id, one.project.id)
 })

@@ -7,10 +7,10 @@ export type ItemPriority = 1 | 2 | 3
  * Built-in Pipeline stages (DEV | UAT | Production).
  * Any other string is a per-entity custom label.
  */
-type BuiltinTemaStage = 'sviluppo' | 'collaudo' | 'produzione'
+type BuiltinTopicStage = 'development' | 'testing' | 'production'
 
-/** Tema/Item lifecycle stage (builtin id or custom label). */
-export type TemaStage = BuiltinTemaStage | (string & {})
+/** Topic/Item lifecycle stage (builtin id or custom label). */
+export type TopicStage = BuiltinTopicStage | (string & {})
 
 /** Built-in work kinds. */
 type BuiltinItemType = 'bug_fix' | 'evo' | 'cr'
@@ -19,10 +19,10 @@ type BuiltinItemType = 'bug_fix' | 'evo' | 'cr'
 export type ItemType = BuiltinItemType | (string & {})
 
 /**
- * Tema work kind — same set as Item.
+ * Topic work kind — same set as Item.
  * Legacy dumps may still contain `mixed`; treated as unset.
  */
-export type TemaType = ItemType | 'mixed'
+export type TopicType = ItemType | 'mixed'
 
 /** Dynamics CRM solution artifact ids (and any template-defined artifact id). */
 export type CrmArtifact =
@@ -46,7 +46,7 @@ export type Account = {
   name: string
   active: boolean
   notes: string
-  /** Accent color (hex) — sidebar projects + SAL tile banners. */
+  /** Accent color (hex) — sidebar projects + Progress tile banners. */
   color: string
   created_at: string
 }
@@ -57,7 +57,7 @@ export type Project = {
   account_id: string | null
   name: string
   summary: string
-  /** Local datetime of first time track on a Tema or Item (set once). */
+  /** Local datetime of first time track on a Topic or Item (set once). */
   start_date: string | null
   end_date: string | null
   /**
@@ -65,11 +65,11 @@ export type Project = {
    * for older dumps.
    */
   gitlab_url: string | null
-  /** “Hot” flag for schematic focus / sidebar Hot group. */
+  /** “Hot” flag for pickup focus / sidebar Hot group. */
   hot: boolean
   /** Manual order among Hot projects (Pickup blocks + sidebar Hot tree). */
   hot_sort_order: number
-  /** Live / in-esercizio (SAL globe): green online, gray offline. */
+  /** Live / in-esercizio (Progress globe): green online, gray offline. */
   online: boolean
   /** Hidden from the active project tree; listed in Archive. */
   archived: boolean
@@ -79,7 +79,7 @@ export type Project = {
 }
 
 /** Owner of a URL or local path entry. */
-export type EntityLinkOwnerKind = 'project' | 'tema' | 'item'
+export type EntityLinkOwnerKind = 'project' | 'topic' | 'item'
 
 /** URL (open in browser) or local filesystem path (open in Explorer). */
 export type EntityLinkKind = 'url' | 'path'
@@ -123,10 +123,10 @@ export type NewDocument = Pick<VaultDocument, 'name' | 'content_b64' | 'size_byt
 
 /** Where a document is; loose = imported from the Documents page, not linked yet. */
 export type DocumentPlace =
-  | { kind: 'project' | 'tema' | 'item' | 'note'; id: string }
+  | { kind: 'project' | 'topic' | 'item' | 'note' | 'book-page'; id: string }
   | { kind: 'loose' }
 
-export type DocumentOwnerKind = 'tema' | 'item'
+export type DocumentOwnerKind = 'topic' | 'item'
 
 /** One row of the Documents page: where a file is, without its content. */
 export type ArchivedDocument = {
@@ -134,7 +134,7 @@ export type ArchivedDocument = {
   source: DocumentPlace['kind']
   owner_id: string
   owner_title: string
-  /** Null for loose documents and those of a note. */
+  /** Null for loose documents and those of a note or a page of Books. */
   project_id: string | null
   project_name: string | null
   archived: boolean
@@ -145,14 +145,14 @@ export type ArchivedDocument = {
 
 /** Where a loose document can be moved. */
 export type DocumentTarget = {
-  kind: 'project' | 'tema' | 'item' | 'note'
+  kind: Exclude<DocumentPlace['kind'], 'loose'>
   id: string
   title: string
-  /** Project (and Topic) it sits in; empty for projects and notes. */
+  /** Project (and Topic) or book it sits in; empty for projects and notes. */
   context: string
 }
 
-export type Sal = {
+export type ProgressReport = {
   id: string
   /** Local calendar day YYYY-MM-DD (unique). */
   day: string
@@ -162,10 +162,10 @@ export type Sal = {
   updated_at: string
 }
 
-/** Per-project block inside a SAL (Obsidian-style tiles). */
-export type SalEntry = {
+/** Per-project block inside a Progress (Obsidian-style tiles). */
+export type ProgressEntry = {
   id: string
-  sal_id: string
+  progress_report_id: string
   project_id: string
   hot: boolean
   /** Think stage (before DEV). */
@@ -179,7 +179,7 @@ export type SalEntry = {
   sort_order: number
 }
 
-/** Shared palette for account accents (also used historically for SAL tile colors). */
+/** Shared palette for account accents (also used historically for Progress tile colors). */
 export const ACCOUNT_COLORS = [
   '#c9a227', // gold / yellow
   '#4f8f6e', // green
@@ -207,22 +207,22 @@ export type OfficeDay = {
   updated_at: string
 }
 
-/** Ex Knowledge/Cluster — UI: Tema */
-export type Tema = {
+/** A goal of a project, reached through its Items. */
+export type Topic = {
   id: string
   project_id: string
   title: string
   notes: string
   /** null = unset; builtin stages map to Pipeline columns; other text → Custom. */
-  stage: TemaStage | null
+  stage: TopicStage | null
   /**
    * null = unset; item type id.
    * Non-mixed types default new child items (no auto-Mixed).
    */
-  tema_type: TemaType | null
+  topic_type: TopicType | null
   /** 1 = top, 2 = default, 3 = lowest — inherited by new items when enabled. */
   priority: ItemPriority
-  /** Local datetime of first time track on this Tema or a child item (set once). */
+  /** Local datetime of first time track on this Topic or a child item (set once). */
   start_date: string | null
   /** Local datetime when every child item is Done (set once). */
   end_date: string | null
@@ -239,21 +239,21 @@ export type Item = {
   sort_order: number | null
   id: string
   project_id: string
-  tema_id: string | null
+  topic_id: string | null
   title: string
   body: string
   status: ItemStatus
   /** Type id or custom label. */
   item_type: ItemType | null
-  /** Stage id or custom label (inherited from Tema on create). */
-  stage: TemaStage | null
+  /** Stage id or custom label (inherited from Topic on create). */
+  stage: TopicStage | null
   /** Free-text artifact tag. */
   crm_artifact: CrmArtifact | null
   /** Component to promote through stages; listed in Pipeline once Done. */
   to_release: boolean
   /** 1 = top, 2 = default, 3 = lowest — diamond icons in UI. */
   priority: ItemPriority
-  /** Lesson / provenance link to another item. */
+  /** BookPage / provenance link to another item. */
   source_item_id: string | null
   start_at: string | null
   end_at: string | null
@@ -261,7 +261,7 @@ export type Item = {
   start_date: string | null
   /** Local datetime when marked Done (set once; not user-editable). */
   end_date: string | null
-  /** Manual due datetime; cannot be later than the parent Tema due. */
+  /** Manual due datetime; cannot be later than the parent Topic due. */
   due_at: string | null
   /** Kept off the team dashboard. */
   dashboard_hidden: boolean
@@ -280,7 +280,7 @@ export type Person = {
   is_me: boolean
 }
 
-export type AssignmentOwnerKind = 'tema' | 'item'
+export type AssignmentOwnerKind = 'topic' | 'item'
 
 /**
  * daily = calendar Daily Notes (YYYY-MM-DD Daily/legacy Quick Note titles);
@@ -301,22 +301,32 @@ export type Note = {
   updated_at: string
 }
 
-/** Thematic group of lessons (Learn). */
+/** A book: pages in order, some of them in chapters. */
 export type Book = {
   id: string
   title: string
+  description: string
   /** Spine colour (hex). */
   color: string
   created_at: string
   updated_at: string
 }
 
-export type Lesson = {
+export type BookChapter = {
+  id: string
+  book_id: string
+  title: string
+}
+
+export type BookPage = {
   id: string
   title: string
   body: string
   source_item_id: string | null
+  /** null = a loose page. */
   book_id: string | null
+  /** null = directly in the book. */
+  chapter_id: string | null
   created_at: string
   updated_at: string
 }
@@ -324,22 +334,23 @@ export type Lesson = {
 export type NavSelection =
   | { kind: 'home' }
   | { kind: 'updates' }
-  | { kind: 'schematic' }
+  | { kind: 'pickup' }
   | { kind: 'pipeline' }
   | { kind: 'calendar' }
   | { kind: 'timeline' }
   | { kind: 'settings' }
-  /** Settings for the active workspace vault (not app Settings). */
-  | { kind: 'workspace-settings' }
+  /** Settings for the active vault (not app Settings). */
+  | { kind: 'vault-settings' }
   /** Entity label tables (stages, types, statuses, artifacts, priorities). */
   | { kind: 'properties-editor' }
-  | { kind: 'workspaces' }
+  | { kind: 'vaults' }
   | { kind: 'notes' }
   | { kind: 'note'; id: string }
-  | { kind: 'lessons' }
-  | { kind: 'lesson'; id: string }
-  | { kind: 'sals' }
-  | { kind: 'sal'; id: string }
+  | { kind: 'books' }
+  | { kind: 'book'; id: string }
+  | { kind: 'book-page'; id: string }
+  | { kind: 'progress' }
+  | { kind: 'progress-report'; id: string }
   | { kind: 'accounts' }
   | { kind: 'documents' }
   | { kind: 'account'; id: string }
@@ -350,14 +361,14 @@ export type NavSelection =
   | { kind: 'new-project'; accountId?: string }
   | { kind: 'project'; id: string }
   /** Knowledge of a project; `id` is the project. */
-  | { kind: 'manual'; id: string; pageId?: string }
-  | { kind: 'tema'; id: string }
+  | { kind: 'knowledge'; id: string; pageId?: string }
+  | { kind: 'topic'; id: string }
   | { kind: 'item'; id: string }
 
 /** One area of the Knowledge of a project. */
-export type ManualField = { id: string; name: string; value: string }
+export type KnowledgeField = { id: string; name: string; value: string }
 
-export type ManualPage = {
+export type KnowledgePage = {
   id: string
   project_id: string
   title: string
@@ -367,7 +378,7 @@ export type ManualPage = {
 
 /** Nested project node in the sidebar / Pipeline tree. */
 export type TreeProject = Project & {
-  temi: Array<Tema & { items: Item[] }>
+  topics: Array<Topic & { items: Item[] }>
   looseItems: Item[]
 }
 

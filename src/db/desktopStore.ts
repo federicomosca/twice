@@ -5,7 +5,7 @@
 import { appendCrashLog } from '../lib/crashLog'
 import { invokeDesktop, isDesktopApp } from '../lib/desktop'
 import { VaultUnreadableError, errorDetail } from '../lib/errors'
-import { workspaceFolderName } from '../lib/workspaces'
+import { vaultFolderName } from '../lib/vaults'
 
 /** Run a command. A failure is written in the log and thrown with its reason. */
 async function run<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -19,9 +19,9 @@ async function run<T = void>(command: string, args?: Record<string, unknown>): P
 }
 
 /** The same input, with the name of the vault folder in place of its id. */
-const inFolder = <T extends { workspaceId: string }>(input: T): T => ({
+const inFolder = <T extends { vaultId: string }>(input: T): T => ({
   ...input,
-  workspaceId: workspaceFolderName(input.workspaceId),
+  vaultId: vaultFolderName(input.vaultId),
 })
 
 /* ---------- Vault files ---------- */
@@ -30,22 +30,22 @@ const inFolder = <T extends { workspaceId: string }>(input: T): T => ({
  * Read a vault file. `null` only when there is no file; a file that exists but
  * cannot be read throws, so callers never mistake it for a missing vault.
  */
-export async function loadDesktopDbDump(workspaceId: string): Promise<string | null> {
+export async function loadDesktopDbDump(vaultId: string): Promise<string | null> {
   try {
-    return await run<string | null>('load_db_dump', inFolder({ workspaceId }))
+    return await run<string | null>('load_db_dump', inFolder({ vaultId }))
   } catch (err) {
     throw new VaultUnreadableError(errorDetail(err))
   }
 }
 
 /** Write a vault file. Throws when it was not saved (the old file stays). */
-export function saveDesktopDbDump(data: string, workspaceId: string): Promise<void> {
-  return run('save_db_dump', inFolder({ data, workspaceId }))
+export function saveDesktopDbDump(data: string, vaultId: string): Promise<void> {
+  return run('save_db_dump', inFolder({ data, vaultId }))
 }
 
 /** Remove the folder of a vault. */
-export function deleteDesktopVault(workspaceId: string): Promise<void> {
-  return run('delete_db_dump', inFolder({ workspaceId }))
+export function deleteDesktopVault(vaultId: string): Promise<void> {
+  return run('delete_db_dump', inFolder({ vaultId }))
 }
 
 export async function getDesktopDataDir(): Promise<string | null> {
@@ -54,11 +54,11 @@ export async function getDesktopDataDir(): Promise<string | null> {
 }
 
 /** Folder holding the file of one vault (see `vault_folder` in Rust). */
-export async function getDesktopVaultDir(workspaceId: string): Promise<string | null> {
+export async function getDesktopVaultDir(vaultId: string): Promise<string | null> {
   const dir = await getDesktopDataDir()
   if (!dir) return null
   const sep = dir.includes('\\') ? '\\' : '/'
-  return [dir, 'workspaces', workspaceFolderName(workspaceId)].join(sep)
+  return [dir, 'workspaces', vaultFolderName(vaultId)].join(sep)
 }
 
 /** Tell the desktop side when to ask for a lock; 0 minutes = never. */
@@ -82,7 +82,7 @@ export function saveExportBytes(filename: string, bytes: Uint8Array): Promise<st
  * whose name starts with `prefix`. No `folder` = the app's own. Returns the path.
  */
 export function saveBackupFile(input: {
-  workspaceId: string
+  vaultId: string
   filename: string
   content: string
   folder: string
@@ -94,7 +94,7 @@ export function saveBackupFile(input: {
 
 /** Dated backups of a vault; with `remove`, delete them. Returns their paths. */
 export function vaultBackups(input: {
-  workspaceId: string
+  vaultId: string
   folder: string
   prefix: string
   encrypted: boolean
@@ -109,7 +109,7 @@ export function vaultBackups(input: {
 }
 
 export type LiveCopyTarget = {
-  workspaceId: string
+  vaultId: string
   folder: string
   /** File name without extension. */
   stem: string
@@ -126,13 +126,13 @@ export function queueLiveCopy(target: LiveCopyTarget): Promise<void> {
 }
 
 /** Forget a queued live copy. The file already written stays. */
-export function cancelLiveCopy(workspaceId: string): Promise<void> {
-  return run('cancel_live_copy', inFolder({ workspaceId })).catch(() => {})
+export function cancelLiveCopy(vaultId: string): Promise<void> {
+  return run('cancel_live_copy', inFolder({ vaultId })).catch(() => {})
 }
 
 /** Hand over the team dashboard page; it is also written if the app quits. */
 export function queueDashboard(page: {
-  workspaceId: string
+  vaultId: string
   folder: string
   filename: string
   content: string
@@ -141,13 +141,13 @@ export function queueDashboard(page: {
 }
 
 /** Write the queued page. Returns its path, or null when nothing is queued. */
-export function writeDashboard(workspaceId: string): Promise<string | null> {
-  return run<string | null>('write_dashboard', inFolder({ workspaceId }))
+export function writeDashboard(vaultId: string): Promise<string | null> {
+  return run<string | null>('write_dashboard', inFolder({ vaultId }))
 }
 
 /** Delete a page written earlier and drop the queued one. */
-export function removeDashboard(workspaceId: string, path: string): Promise<void> {
-  return invokeDesktop('remove_dashboard', inFolder({ workspaceId, path }))
+export function removeDashboard(vaultId: string, path: string): Promise<void> {
+  return invokeDesktop('remove_dashboard', inFolder({ vaultId, path }))
 }
 
 /* ---------- Folders, links and documents ---------- */

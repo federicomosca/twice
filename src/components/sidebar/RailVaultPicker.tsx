@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { IconWorkspace } from '../common/KindIcons'
+import { IconVault } from '../common/KindIcons'
 
 type Props = {
   vaults: { id: string; name: string }[]
@@ -65,7 +65,7 @@ export function RailVaultPicker({
         aria-haspopup="menu"
         aria-expanded={at != null}
       >
-        <IconWorkspace className="kind-icon" />
+        <IconVault className="kind-icon" />
       </button>
       {at
         ? createPortal(

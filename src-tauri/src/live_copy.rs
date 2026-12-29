@@ -64,8 +64,8 @@ fn write(data: &str, target: &Target) -> Result<PathBuf, String> {
 
 /// Copy the vault file as it is on disk, so an encrypted vault stays encrypted.
 /// The caller holds `copying`.
-fn copy_vault(app: &AppHandle, workspace_id: &str, target: &Target) -> Result<LiveCopy, String> {
-    let data = vault::read_for_copy(app, workspace_id)?;
+fn copy_vault(app: &AppHandle, vault_id: &str, target: &Target) -> Result<LiveCopy, String> {
+    let data = vault::read_for_copy(app, vault_id)?;
     let path = write(&data, target)?;
     Ok(LiveCopy { path: text(&path), bytes: data.len() })
 }
@@ -74,31 +74,31 @@ fn copy_vault(app: &AppHandle, workspace_id: &str, target: &Target) -> Result<Li
 #[tauri::command(async)]
 pub fn save_live_copy(
     app: AppHandle,
-    workspace_id: String,
+    vault_id: String,
     folder: String,
     stem: String,
 ) -> Result<LiveCopy, String> {
     let live = app.state::<LiveCopyState>();
     let _copying = lock(&live.copying);
     // Taken before reading: a change saved from now on queues a new copy.
-    lock(&live.pending).remove(&workspace_id);
+    lock(&live.pending).remove(&vault_id);
     let target = Target { folder, stem };
-    let result = copy_vault(&app, &workspace_id, &target);
+    let result = copy_vault(&app, &vault_id, &target);
     if result.is_err() {
-        lock(&live.pending).entry(workspace_id).or_insert(target);
+        lock(&live.pending).entry(vault_id).or_insert(target);
     }
     result
 }
 
 /// Remember that a vault has changes to copy, in case the app quits first.
 #[tauri::command]
-pub fn queue_live_copy(app: AppHandle, workspace_id: String, folder: String, stem: String) {
-    lock(&app.state::<LiveCopyState>().pending).insert(workspace_id, Target { folder, stem });
+pub fn queue_live_copy(app: AppHandle, vault_id: String, folder: String, stem: String) {
+    lock(&app.state::<LiveCopyState>().pending).insert(vault_id, Target { folder, stem });
 }
 
 #[tauri::command]
-pub fn cancel_live_copy(app: AppHandle, workspace_id: &str) {
-    lock(&app.state::<LiveCopyState>().pending).remove(workspace_id);
+pub fn cancel_live_copy(app: AppHandle, vault_id: &str) {
+    lock(&app.state::<LiveCopyState>().pending).remove(vault_id);
 }
 
 /// On quit: wait for a running copy, then write the ones still queued.
@@ -106,8 +106,8 @@ pub fn finish(app: &AppHandle) {
     let live = app.state::<LiveCopyState>();
     let _copying = lock(&live.copying);
     let pending = std::mem::take(&mut *lock(&live.pending));
-    for (workspace_id, target) in pending {
-        if let Err(e) = copy_vault(app, &workspace_id, &target) {
+    for (vault_id, target) in pending {
+        if let Err(e) = copy_vault(app, &vault_id, &target) {
             log::write(app, "ERROR", &format!("live backup on quit: {e}"));
         }
     }

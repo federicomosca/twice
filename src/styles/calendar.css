@@ -12,7 +12,7 @@
   font-weight: 600;
 }
 
-/* Calendar — Tema due dates (Obsidian-light month grid) */
+/* Calendar — Topic due dates (Obsidian-light month grid) */
 .calendar-pane .pane-header {
   align-items: flex-start;
 }
@@ -103,7 +103,7 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-.cal-cell.has-temi {
+.cal-cell.has-topics {
   background: color-mix(in srgb, var(--paper-2) 80%, var(--panel));
 }
 
@@ -180,7 +180,7 @@
   font-size: 0.85rem;
 }
 
-.cal-cell-temi {
+.cal-cell-topics {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -190,7 +190,7 @@
   min-width: 0;
 }
 
-.cal-cell-temi li {
+.cal-cell-topics li {
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -244,7 +244,7 @@
   color: var(--ink-soft);
 }
 
-.cal-tema-list button {
+.cal-topic-list button {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -265,7 +265,7 @@
     padding: 0.2rem;
   }
 
-  .cal-cell-temi {
+  .cal-cell-topics {
     display: none;
   }
 
@@ -273,8 +273,8 @@
     display: none;
   }
 
-  .cal-cell.has-temi::after,
-  .cal-cell.has-office:not(.has-temi)::after {
+  .cal-cell.has-topics::after,
+  .cal-cell.has-office:not(.has-topics)::after {
     content: '';
     width: 0.35rem;
     height: 0.35rem;
@@ -283,7 +283,7 @@
     background: var(--accent);
   }
 
-  .cal-cell.has-office:not(.has-temi)::after {
+  .cal-cell.has-office:not(.has-topics)::after {
     background: color-mix(in srgb, var(--ink-soft) 70%, var(--accent));
   }
 }

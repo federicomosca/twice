@@ -1,11 +1,11 @@
-import { exportVaultFileContent, getStorageKey, isWorkspaceEncrypted } from './client'
+import { exportVaultFileContent, getStorageKey, isVaultEncrypted } from './client'
 import { saveBackupFile, vaultBackups } from './desktopStore'
 import { isDesktopApp } from '../lib/desktop'
 import {
   isBackupDue,
   autoBackupPref,
 } from '../lib/autoBackupPref'
-import { getActiveWorkspaceId } from '../lib/workspaces'
+import { getActiveVaultId } from '../lib/vaults'
 import { tr } from '../lib/i18n/tr'
 import { errorDetail } from '../lib/errors'
 
@@ -32,29 +32,29 @@ export async function runBackupNow(): Promise<string | null> {
   if (!isDesktopApp()) throw new Error(tr('Automatic backup needs the desktop app'))
   if (running) return null
   running = true
-  const workspaceId = getActiveWorkspaceId()
+  const vaultId = getActiveVaultId()
   try {
-    const pref = autoBackupPref.load(workspaceId)
+    const pref = autoBackupPref.load(vaultId)
     const { filename, content } = await exportVaultFileContent()
-    if (isWorkspaceEncrypted(workspaceId) && !filename.endsWith('.twiceenc.json')) {
+    if (isVaultEncrypted(vaultId) && !filename.endsWith('.twiceenc.json')) {
       throw new Error(tr('Vault is locked — unlock it to back up'))
     }
     const path = await saveBackupFile({
-      workspaceId,
+      vaultId,
       filename: stampedName(filename),
       content,
       folder: pref.folder,
-      prefix: `${getStorageKey(workspaceId)}-`,
+      prefix: `${getStorageKey(vaultId)}-`,
       keep: pref.keep,
     })
     autoBackupPref.save(
       { lastRunAt: new Date().toISOString(), lastError: null },
-      workspaceId,
+      vaultId,
     )
     return path
   } catch (err) {
     const message = errorDetail(err)
-    autoBackupPref.save({ lastError: message }, workspaceId)
+    autoBackupPref.save({ lastError: message }, vaultId)
     throw err instanceof Error ? err : new Error(message)
   } finally {
     running = false
@@ -66,11 +66,11 @@ export function activeVaultBackups(
   encrypted: boolean,
   options: { keepPath?: string; remove?: boolean } = {},
 ): Promise<string[]> {
-  const workspaceId = getActiveWorkspaceId()
+  const vaultId = getActiveVaultId()
   return vaultBackups({
-    workspaceId,
-    folder: autoBackupPref.load(workspaceId).folder,
-    prefix: `${getStorageKey(workspaceId)}-`,
+    vaultId,
+    folder: autoBackupPref.load(vaultId).folder,
+    prefix: `${getStorageKey(vaultId)}-`,
     encrypted,
     ...options,
   })

@@ -1,5 +1,25 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Books with chapters and links, and tidier project pages.':
+    'Books con capitoli e collegamenti, e pagine dei progetti più ordinate.',
+  'Books: a Book has its own page with a description, chapters and its pages in order, moved by dragging.':
+    'Books: un Book ha la sua pagina con descrizione, capitoli e pagine in ordine, che si spostano trascinandole.',
+  'Books: a page can be linked to projects and Topics and can hold documents. Project and Topic pages list their pages in a menu, grouped by Book.':
+    'Books: una pagina si può collegare a progetti e Topic e può contenere documenti. Le pagine di progetto e Topic elencano le loro in un menu, raggruppate per Book.',
+  'Vaults are converted to the names used in the app when they are opened. Version 3.2.0 and older must not open a converted vault.':
+    'All’apertura i vault vengono convertiti ai nomi usati nell’app. La versione 3.2.0 e le precedenti non devono aprire un vault convertito.',
+  'A vault saved by a newer version is refused with a message.':
+    'Un vault salvato da una versione più recente viene rifiutato con un messaggio.',
+  'Project page laid out like a Topic: properties together, notes at the end, buttons for URLs, Local paths and Documents.':
+    'La pagina del progetto è disposta come quella di un Topic: proprietà insieme, note in fondo, pulsanti per URL, percorsi locali e Documenti.',
+  'Sidebar: Quick Items open and close; a project without any shows only the button to add one.':
+    'Barra laterale: i Quick Items si aprono e chiudono; un progetto che non ne ha mostra solo il pulsante per aggiungerne uno.',
+  'Documents: a warning appears only when a file is over 1 MB or too large to be imported.':
+    'Documenti: un avviso compare solo quando un file supera 1 MB o è troppo grande per essere importato.',
+  'Settings: the time before the automatic lock is chosen from a list.':
+    'Impostazioni: il tempo prima del blocco automatico si sceglie da un elenco.',
+  'Lower people and custom label fields, and tidier spacing.':
+    'Campi delle persone e dell’etichetta personalizzata più bassi, e spazi più ordinati.',
   'Safer vaults, and the whole app tidied up inside.':
     'Vault più al sicuro, e tutta l’app riordinata all’interno.',
   'Encrypted vaults use a stronger key. Your password stays the same: the vault is updated when you unlock it.':

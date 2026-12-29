@@ -13,16 +13,19 @@ import { sumTrackedMsForProject } from '../../db/timeAndActivity'
 import type { NavSelection, Project } from '../../db/types'
 import { getProjectConfig } from '../../db/vaultConfig'
 import { formatTrackedDuration } from '../../lib/duration'
+import { formatDateTime } from '../../lib/formatDate'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
+import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
 import { DocumentsSection } from '../fields/DocumentsSection'
 import { EntityLinksSection } from '../fields/EntityLinksSection'
-import { IconArchive, IconClock, IconManual, IconProject } from '../common/KindIcons'
-import { NotesEditor } from '../notes/NotesEditor'
+import { IconArchive, IconClock, IconKnowledge, IconProject } from '../common/KindIcons'
+import { NotesField } from '../fields/NotesField'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { ProjectFeatures } from './ProjectFeatures'
 import { ProjectItems } from './ProjectItems'
+import { PropRow } from '../fields/PropRow'
 import { TitleInput } from '../common/TitleInput'
 
 /** The page of a project. */
@@ -45,10 +48,10 @@ export function ProjectView({ project }: { project: Project }) {
     if (archived) replace({ kind: 'archive' })
   }
   const askToDelete = () => {
-    const { temi, items } = countProjectChildren(project.id)
+    const { topics, items } = countProjectChildren(project.id)
     askDelete({
       title: tr('Delete project “{0}”?', project.name),
-      message: tr('This permanently removes the project and {0} and {1}.', plural(temi, 'topic', 'topics'), plural(items, 'Item', 'Items')),
+      message: tr('This permanently removes the project and {0} and {1}.', plural(topics, 'topic', 'topics'), plural(items, 'Item', 'Items')),
       run: () => deleteProject(project.id),
       done: tr('Project deleted'),
       after: parent,
@@ -115,17 +118,20 @@ export function ProjectView({ project }: { project: Project }) {
             {formatTrackedDuration(sumTrackedMsForProject(project.id))}
           </span>
         </div>
+        <BookLinks about={{ kind: 'project', id: project.id }} />
         <button
           type="button"
-          className="manual-open"
-          onClick={() => open({ kind: 'manual', id: project.id })}
+          className="knowledge-open"
+          onClick={() => open({ kind: 'knowledge', id: project.id })}
         >
-          <IconManual className="kind-icon" />{tr('Knowledge')}</button>
+          <IconKnowledge className="kind-icon" />{tr('Knowledge')}</button>
       </div>
 
-      <div className="meta-row meta-row-edit">
-        <label className="inline-field">
-          <span>{tr('Account')}</span>
+      <section className="props" aria-label={tr('Properties')}>
+        <div className="props-head">
+          <span>{tr('Properties')}</span>
+        </div>
+        <PropRow name={tr('account')} label={tr('Account')} className="project-field-row">
           <select
             value={project.account_id ?? ''}
             aria-label={tr('Project account')}
@@ -142,18 +148,30 @@ export function ProjectView({ project }: { project: Project }) {
               </option>
             ))}
           </select>
-        </label>
-        <label className="inline-field">
-          <span>{tr('Start')}</span>
+        </PropRow>
+        <PropRow name={tr('start')} label={tr('Start')} className="project-field-row">
           <input
             type="date"
+            aria-label={tr('Start')}
             value={project.start_date?.slice(0, 10) ?? ''}
             onChange={(e) => update({ start_date: e.target.value || null })}
           />
-        </label>
-        <ProjectFeatures projectId={project.id} config={config} />
-      </div>
+        </PropRow>
+      </section>
 
+      <ProjectItems projectId={project.id} />
+      <NotesField
+        value={project.summary}
+        label={tr('Project notes')}
+        onChange={(summary) => update({ summary })}
+      />
+
+      <div className="topic-foot">
+        <ProjectFeatures projectId={project.id} config={config} />
+        <p className="page-timestamps">
+          <span>{tr('created ')}{formatDateTime(project.created_at)}</span>
+        </p>
+      </div>
       <EntityLinksSection
         owner={{ kind: 'project', id: project.id }}
         kinds={[
@@ -161,22 +179,9 @@ export function ProjectView({ project }: { project: Project }) {
           ...(config.project_local_paths ? ['path' as const] : []),
         ]}
       />
-
-      <label className="summary-field">
-        <span>{tr('Notes')}</span>
-        <NotesEditor
-          value={project.summary}
-          rows={3}
-          aria-label={tr('Project notes')}
-          onChange={(summary) => update({ summary })}
-        />
-      </label>
-
       {config.project_documents ? (
         <DocumentsSection place={{ kind: 'project', id: project.id }} />
       ) : null}
-
-      <ProjectItems projectId={project.id} />
     </div>
   )
 }

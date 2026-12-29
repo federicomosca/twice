@@ -84,7 +84,7 @@
   letter-spacing: -0.02em;
 }
 
-.tema-tracked-tile {
+.topic-tracked-tile {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -98,14 +98,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tema-tracked-tile .tema-tracked-clock {
+.topic-tracked-tile .topic-tracked-clock {
   width: 0.95rem;
   height: 0.95rem;
   flex: 0 0 auto;
   color: currentColor;
 }
 
-.tema-tracked-tile .tracked-total {
+.topic-tracked-tile .tracked-total {
   color: var(--ink);
   font-weight: 550;
 }

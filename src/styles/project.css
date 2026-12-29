@@ -29,16 +29,6 @@
   color: var(--muted);
 }
 
-.meta-row {
-  color: var(--muted);
-  font-size: 0.8rem;
-  display: flex;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.05rem;
-  align-items: center;
-}
-
 .project-list-btn {
   display: flex;
   align-items: center;
@@ -56,10 +46,6 @@
   opacity: 1;
 }
 
-.meta-row-edit {
-  align-items: center;
-}
-
 .moc-list {
   list-style: none;
   margin: 0;
@@ -68,17 +54,17 @@
   gap: 1.1rem;
 }
 
-.moc-tema-row {
+.moc-topic-row {
   display: flex;
   align-items: stretch;
   gap: 0.2rem;
   width: 100%;
 }
 
-.moc-tema-row .twisty {
+.moc-topic-row .twisty {
   flex: 0 0 auto;
   align-self: center;
-  /* Match “Temi” heading contrast on dark/light panes */
+  /* Match “Topics” heading contrast on dark/light panes */
   color: var(--ink);
   opacity: 1;
   min-width: 1.85rem;
@@ -90,7 +76,7 @@
   justify-content: center;
 }
 
-.moc-tema-row .twisty .chevron {
+.moc-topic-row .twisty .chevron {
   width: 1.05rem;
   height: 1.05rem;
 }
@@ -106,7 +92,7 @@
   padding: 0.55rem 0.7rem;
 }
 
-.moc-tema-row .moc-cluster {
+.moc-topic-row .moc-cluster {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -163,14 +149,8 @@
   font-size: 0.8rem;
 }
 
-.project-pane .meta-row-edit {
-  padding: 0.6rem 0.85rem;
-  border-radius: 14px;
-  background: var(--paper-2);
-}
-
 .project-pane .moc-section {
-  margin-top: 1.25rem;
+  margin-top: 0.9rem;
   padding: 0.75rem 0.85rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -192,14 +172,14 @@
   gap: 0.35rem;
 }
 
-.project-pane .moc-tema-row .moc-cluster {
+.project-pane .moc-topic-row .moc-cluster {
   border: 0;
   border-radius: 12px;
   background: transparent;
   padding: 0.55rem 0.7rem;
 }
 
-.project-pane .moc-tema-row .moc-cluster:hover {
+.project-pane .moc-topic-row .moc-cluster:hover {
   background: var(--paper-2);
 }
 
@@ -296,7 +276,7 @@
   min-width: 0;
 }
 
-.row-manual {
+.row-knowledge {
   flex: 0 0 2.2rem;
   display: grid;
   place-items: center;
@@ -304,12 +284,24 @@
   color: var(--muted);
 }
 
-.row-manual:hover {
+.row-knowledge:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.row-manual .kind-icon {
+.row-knowledge .kind-icon {
   width: 1.1rem;
   height: 1.1rem;
+}
+
+/* Room between the Quick Items and the notes under them. */
+.project-pane .topic-notes-field {
+  margin-top: 0.9rem;
+}
+
+/* The Topics sit in the box of the sort header: no second border inside it. */
+.project-pane .topic-items > .moc-section {
+  margin-top: 0;
+  padding: 0.75rem 0.1rem 0;
+  border: 0;
 }

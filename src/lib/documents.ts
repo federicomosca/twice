@@ -38,7 +38,7 @@ export async function importFiles(
     try {
       const content_b64 = toBase64(new Uint8Array(await file.arrayBuffer()))
       const same =
-        place.kind === 'loose' || place.kind === 'note'
+        place.kind === 'loose' || place.kind === 'note' || place.kind === 'book-page'
           ? null
           : findSameDocument(place.kind, place.id, content_b64)
       if (same) {

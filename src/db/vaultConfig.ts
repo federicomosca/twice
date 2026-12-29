@@ -3,9 +3,9 @@ import { tr } from '../lib/i18n/tr'
 import {
   parseJsonObject,
   parseProjectOverrides,
-  parseWorkspaceEntityConfig,
-  type WorkspaceEntityConfig,
-} from '../lib/workspaceEntityConfig'
+  parseVaultEntityConfig,
+  type VaultEntityConfig,
+} from '../lib/vaultEntityConfig'
 import { getDatabase, persistDatabase } from './client'
 import { stampDocumentFlags } from './documents'
 import { getProject, updateProject } from './projects'
@@ -13,15 +13,15 @@ import { allRows, oneRow } from './rows'
 import type { Project } from './types'
 
 /** The choices that apply to a project: its own, then those of the vault. */
-export function getProjectConfig(project: Project): WorkspaceEntityConfig {
-  const vault = getWorkspaceEntityConfig()
+export function getProjectConfig(project: Project): VaultEntityConfig {
+  const vault = getVaultEntityConfig()
   const own = parseProjectOverrides(project.config_json)
   return {
     ...vault,
     project_urls: own.project_urls ?? vault.project_urls,
     project_local_paths: own.project_local_paths ?? vault.project_local_paths,
     project_documents: own.project_documents ?? vault.project_documents,
-    sal_phases: own.sal_phases ?? vault.sal_phases,
+    progress_phases: own.progress_phases ?? vault.progress_phases,
   }
 }
 
@@ -49,7 +49,7 @@ export function countProjectSectionData(
       `SELECT COUNT(*) AS n FROM entity_links
        WHERE link_kind = :lk AND (
          (owner_kind = 'project' AND owner_id = :id)
-         OR (owner_kind = 'tema' AND owner_id IN (SELECT id FROM temi WHERE project_id = :id))
+         OR (owner_kind = 'topic' AND owner_id IN (SELECT id FROM topics WHERE project_id = :id))
          OR (owner_kind = 'item' AND owner_id IN (SELECT id FROM items WHERE project_id = :id))
        )`,
       { ...params, ':lk': key === 'project_urls' ? 'url' : 'path' },
@@ -58,17 +58,17 @@ export function countProjectSectionData(
 }
 
 /** The vault switches that hide data when they are turned off. */
-export type HidingSwitch = ProjectSectionKey | 'tema_due_dates' | 'tema_priority'
+export type HidingSwitch = ProjectSectionKey | 'topic_due_dates' | 'topic_priority'
 
 /** What turning a vault switch off would hide. Projects with their own choice keep it. */
 export function countVaultSwitchData(key: HidingSwitch): number {
-  if (key === 'tema_due_dates' || key === 'tema_priority') {
+  if (key === 'topic_due_dates' || key === 'topic_priority') {
     const where =
-      key === 'tema_due_dates'
+      key === 'topic_due_dates'
         ? `COALESCE(start_date, end_date, due_at) IS NOT NULL`
         : `priority <> 2`
     return Number(
-      oneRow(`SELECT COUNT(*) AS n FROM temi WHERE ${where}`, {})?.n ?? 0,
+      oneRow(`SELECT COUNT(*) AS n FROM topics WHERE ${where}`, {})?.n ?? 0,
     )
   }
   return allRows(`SELECT id, config_json FROM projects`)
@@ -98,28 +98,28 @@ export function updateProjectSectionFlags(
 }
 
 /** The choices of the open vault. */
-export function getWorkspaceEntityConfig(): WorkspaceEntityConfig {
+export function getVaultEntityConfig(): VaultEntityConfig {
   const row = oneRow(
-    `SELECT entity_config_json FROM workspace_settings WHERE id = 1`,
+    `SELECT entity_config_json FROM vault_settings WHERE id = 1`,
     {},
   )
-  return parseWorkspaceEntityConfig(String(row?.entity_config_json ?? ''))
+  return parseVaultEntityConfig(String(row?.entity_config_json ?? ''))
 }
 
-export function updateWorkspaceEntityConfig(
-  patch: Partial<WorkspaceEntityConfig>,
+export function updateVaultEntityConfig(
+  patch: Partial<VaultEntityConfig>,
 ): void {
   stampDocumentFlags()
   getDatabase().run(
-    `INSERT INTO workspace_settings (id, entity_config_json) VALUES (1, :config)
+    `INSERT INTO vault_settings (id, entity_config_json) VALUES (1, :config)
      ON CONFLICT(id) DO UPDATE SET entity_config_json = excluded.entity_config_json`,
-    { ':config': JSON.stringify({ ...getWorkspaceEntityConfig(), ...patch }) },
+    { ':config': JSON.stringify({ ...getVaultEntityConfig(), ...patch }) },
   )
   persistDatabase()
 }
 
 export function listArtifactTags(): string[] {
-  const fromConfig = getWorkspaceEntityConfig().artifact_tags
+  const fromConfig = getVaultEntityConfig().artifact_tags
   const seen = new Set(fromConfig.map((t) => t.toLowerCase()))
   const out = [...fromConfig]
   for (const row of allRows(
@@ -139,11 +139,11 @@ export function listArtifactTags(): string[] {
 export function rememberArtifactTag(tag: string): void {
   const t = tag.trim()
   if (!t) return
-  const current = getWorkspaceEntityConfig()
+  const current = getVaultEntityConfig()
   if (current.artifact_tags.some((x) => x.toLowerCase() === t.toLowerCase())) {
     return
   }
-  updateWorkspaceEntityConfig({
+  updateVaultEntityConfig({
     artifact_tags: [...current.artifact_tags, t],
   })
 }
@@ -188,6 +188,6 @@ export function applyArtifactTagCatalog(rows: ArtifactTagEdit[]): string[] {
     }
   }
   persistDatabase()
-  updateWorkspaceEntityConfig({ artifact_tags: next })
+  updateVaultEntityConfig({ artifact_tags: next })
   return next
 }

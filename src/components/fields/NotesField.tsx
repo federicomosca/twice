@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { usePref } from '../../hooks/usePref'
-import { temaNotesOpenPref } from '../../lib/appPrefs'
+import { topicNotesOpenPref } from '../../lib/appPrefs'
 import { tr } from '../../lib/i18n/tr'
 import { Chevron } from '../common/Chevron'
 import { NotesEditor } from '../notes/NotesEditor'
@@ -13,13 +13,13 @@ type Props = {
 
 /** The notes of a Topic or an Item; open or closed on all of them alike. */
 export function NotesField({ value, label, onChange }: Props) {
-  const [open, setOpen] = usePref(temaNotesOpenPref)
+  const [open, setOpen] = usePref(topicNotesOpenPref)
   const id = useId()
   return (
-    <div className="body-field tema-notes-field">
+    <div className="body-field topic-notes-field">
       <button
         type="button"
-        className="tema-notes-toggle"
+        className="topic-notes-toggle"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}

@@ -1,6 +1,6 @@
 import type { ItemPriority } from '../../db/types'
-import { getWorkspaceEntityConfig } from '../../db/vaultConfig'
-import { isTemaListPriorityActive } from '../../lib/itemStatus'
+import { getVaultEntityConfig } from '../../db/vaultConfig'
+import { isTopicListPriorityActive } from '../../lib/itemStatus'
 import { IconPriority1, IconPriority2, IconPriority3 } from './KindIcons'
 import { tr } from '../../lib/i18n/tr'
 
@@ -38,7 +38,7 @@ export function PriorityMark({
  * The diamond of a Topic in a list: only for priority 1, and (given its Items)
  * not once they are all done or suspended.
  */
-export function TemaPriorityMark({
+export function TopicPriorityMark({
   priority,
   items,
 }: {
@@ -47,8 +47,8 @@ export function TemaPriorityMark({
 }) {
   if (
     priority !== 1 ||
-    !getWorkspaceEntityConfig().tema_priority ||
-    (items && !isTemaListPriorityActive(items))
+    !getVaultEntityConfig().topic_priority ||
+    (items && !isTopicListPriorityActive(items))
   ) {
     return null
   }

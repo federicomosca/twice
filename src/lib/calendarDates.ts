@@ -5,7 +5,7 @@ import {
   parseStoredDate,
 } from './formatDate.ts'
 
-/** Local calendar day YYYY-MM-DD (Tema / Item start + due). */
+/** Local calendar day YYYY-MM-DD (Topic / Item start + due). */
 
 export function normalizeCalendarDay(
   value: string | null | undefined,
@@ -143,7 +143,7 @@ function parentDueMax(parentDue: string | null | undefined): Date | null {
 }
 
 /**
- * Item due cannot be later than the parent Tema due.
+ * Item due cannot be later than the parent Topic due.
  * Empty due stays empty; missing parent due does not constrain.
  * Date-only parent (midnight) allows any time on that local day.
  */

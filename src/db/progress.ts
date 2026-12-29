@@ -1,38 +1,38 @@
-/** The Progress page (tables `sals` and `sal_entries`): one day, one tile per project. */
+/** The Progress page (tables `progress_reports` and `progress_entries`): one day, one tile per project. */
 import { treeProjects } from '../lib/tree'
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { tr } from '../lib/i18n/tr'
-import { mergeSalPhasePatch, resolveSalPhase, salPhaseFlags } from '../lib/salPhase'
+import { mergeProgressPhasePatch, resolveProgressPhase, progressPhaseFlags } from '../lib/progressPhase'
 import { getDatabase, persistDatabase } from './client'
 import { listTree, listUnassignedTreeProjects } from './projects'
 import { allRows, bool, nowIso } from './rows'
-import { ACCOUNT_COLORS, type Sal, type SalEntry } from './types'
+import { ACCOUNT_COLORS, type ProgressReport, type ProgressEntry } from './types'
 
-function mapSal(r: Record<string, SqlValue>): Sal {
+function mapProgressReport(r: Record<string, SqlValue>): ProgressReport {
   return {
     id: String(r.id),
     day: String(r.day),
-    // Stored as “… SAL” or “… Progress”; shown in the UI language.
-    title: String(r.title).replace(/ (SAL|Progress)$/, ` ${tr('Progress')}`),
+    // Stored as “… Progress” or “… Progress”; shown in the UI language.
+    title: String(r.title).replace(/ (Progress|Progress)$/, ` ${tr('Progress')}`),
     body: String(r.body ?? ''),
     created_at: String(r.created_at),
     updated_at: String(r.updated_at),
   }
 }
 
-export function listSals(): Sal[] {
-  return allRows(`SELECT * FROM sals ORDER BY day DESC`).map(mapSal)
+export function listProgressReports(): ProgressReport[] {
+  return allRows(`SELECT * FROM progress_reports ORDER BY day DESC`).map(mapProgressReport)
 }
 
-export function getSal(id: string): Sal | null {
-  const rows = allRows(`SELECT * FROM sals WHERE id = :id`, { ':id': id })
-  return rows[0] ? mapSal(rows[0]) : null
+export function getProgressReport(id: string): ProgressReport | null {
+  const rows = allRows(`SELECT * FROM progress_reports WHERE id = :id`, { ':id': id })
+  return rows[0] ? mapProgressReport(rows[0]) : null
 }
 
-function getSalForDay(day: string): Sal | null {
-  const rows = allRows(`SELECT * FROM sals WHERE day = :day`, { ':day': day })
-  return rows[0] ? mapSal(rows[0]) : null
+function getProgressForDay(day: string): ProgressReport | null {
+  const rows = allRows(`SELECT * FROM progress_reports WHERE day = :day`, { ':day': day })
+  return rows[0] ? mapProgressReport(rows[0]) : null
 }
 
 export function todayLocalDay(): string {
@@ -43,7 +43,7 @@ export function todayLocalDay(): string {
   return `${y}-${m}-${day}`
 }
 
-function salEntryHasContent(entry: SalEntry): boolean {
+function progressEntryHasContent(entry: ProgressEntry): boolean {
   return (
     entry.hot ||
     entry.think ||
@@ -54,31 +54,31 @@ function salEntryHasContent(entry: SalEntry): boolean {
   )
 }
 
-function salHasContent(salId: string, body = ''): boolean {
+function progressHasContent(reportId: string, body = ''): boolean {
   if (body.trim()) return true
-  return listSalEntries(salId).some(salEntryHasContent)
+  return listProgressEntries(reportId).some(progressEntryHasContent)
 }
 
 /**
- * Prefer the latest prior SAL that actually has notes/flags/body.
+ * Prefer the latest prior Progress that actually has notes/flags/body.
  * Skips empty auto-created shells (e.g. Dec 3 empty) so Dec 2 content carries to today.
  */
-function getLatestSalBeforeWithContent(day: string): Sal | null {
+function getLatestProgressBeforeWithContent(day: string): ProgressReport | null {
   const rows = allRows(
-    `SELECT * FROM sals
+    `SELECT * FROM progress_reports
      WHERE substr(day, 1, 10) < :day
      ORDER BY day DESC, created_at DESC`,
     { ':day': day },
-  ).map(mapSal)
-  for (const sal of rows) {
-    if (salHasContent(sal.id, sal.body)) return sal
+  ).map(mapProgressReport)
+  for (const report of rows) {
+    if (progressHasContent(report.id, report.body)) return report
   }
   return rows[0] ?? null
 }
 
-type SalTile = Omit<SalEntry, 'id' | 'sal_id'>
+type ProgressTile = Omit<ProgressEntry, 'id' | 'progress_report_id'>
 
-const tileParams = (tile: SalTile) => ({
+const tileParams = (tile: ProgressTile) => ({
   ':hot': Number(tile.hot),
   ':think': Number(tile.think),
   ':developments': Number(tile.developments),
@@ -89,21 +89,21 @@ const tileParams = (tile: SalTile) => ({
   ':sort_order': tile.sort_order,
 })
 
-function insertSalEntry(salId: string, tile: SalTile): void {
+function insertProgressEntry(reportId: string, tile: ProgressTile): void {
   getDatabase().run(
-    `INSERT INTO sal_entries (
-       id, sal_id, project_id, hot, think, developments, uat, in_production, notes, color, sort_order
+    `INSERT INTO progress_entries (
+       id, progress_report_id, project_id, hot, think, developments, uat, in_production, notes, color, sort_order
      ) VALUES (
-       :id, :sal_id, :project_id,
+       :id, :progress_report_id, :project_id,
        :hot, :think, :developments, :uat, :in_production, :notes, :color, :sort_order
      )`,
-    { ':id': uuid(), ':sal_id': salId, ':project_id': tile.project_id, ...tileParams(tile) },
+    { ':id': uuid(), ':progress_report_id': reportId, ':project_id': tile.project_id, ...tileParams(tile) },
   )
 }
 
-function writeSalEntry(entry: SalEntry): void {
+function writeProgressEntry(entry: ProgressEntry): void {
   getDatabase().run(
-    `UPDATE sal_entries SET
+    `UPDATE progress_entries SET
        hot = :hot, think = :think, developments = :developments, uat = :uat,
        in_production = :in_production, closed = 0,
        notes = :notes, color = :color, sort_order = :sort_order
@@ -113,14 +113,14 @@ function writeSalEntry(entry: SalEntry): void {
 }
 
 /**
- * Copy tiles from a previous SAL onto a new one (statuses, notes, colors, order).
- * Skips projects that no longer exist; syncSalEntries fills any new projects after.
+ * Copy tiles from a previous Progress onto a new one (statuses, notes, colors, order).
+ * Skips projects that no longer exist; syncProgressEntries fills any new projects after.
  */
-function cloneSalEntriesFrom(
-  sourceSalId: string,
-  targetSalId: string,
+function cloneProgressEntriesFrom(
+  sourceReportId: string,
+  targetReportId: string,
 ): number {
-  const source = listSalEntries(sourceSalId)
+  const source = listProgressEntries(sourceReportId)
   if (source.length === 0) return 0
   const liveProjectIds = new Set(
     allRows(`SELECT id FROM projects WHERE archived = 0`).map((r) =>
@@ -128,13 +128,13 @@ function cloneSalEntriesFrom(
     ),
   )
   const existing = new Set(
-    listSalEntries(targetSalId).map((e) => e.project_id),
+    listProgressEntries(targetReportId).map((e) => e.project_id),
   )
   let cloned = 0
   for (const entry of source) {
     if (!liveProjectIds.has(entry.project_id)) continue
     if (existing.has(entry.project_id)) continue
-    insertSalEntry(targetSalId, entry)
+    insertProgressEntry(targetReportId, entry)
     cloned += 1
   }
   return cloned
@@ -145,39 +145,39 @@ function cloneSalEntriesFrom(
  * Field-wise: only copies notes/flags that are empty/false on the target.
  * Returns how many tiles were inserted or updated (+1 if body filled).
  */
-function carryForwardSalContent(
-  sourceSalId: string,
-  targetSalId: string,
+function carryForwardProgress(
+  sourceReportId: string,
+  targetReportId: string,
 ): number {
-  const sourceSal = getSal(sourceSalId)
-  const targetSal = getSal(targetSalId)
-  if (!sourceSal || !targetSal) return 0
+  const sourceReport = getProgressReport(sourceReportId)
+  const targetReport = getProgressReport(targetReportId)
+  if (!sourceReport || !targetReport) return 0
 
   let changed = 0
-  if (!targetSal.body.trim() && sourceSal.body.trim()) {
+  if (!targetReport.body.trim() && sourceReport.body.trim()) {
     const db = getDatabase()
     const updated_at = nowIso()
     db.run(
-      `UPDATE sals SET body = :body, updated_at = :updated_at WHERE id = :id`,
+      `UPDATE progress_reports SET body = :body, updated_at = :updated_at WHERE id = :id`,
       {
-        ':id': targetSalId,
-        ':body': sourceSal.body,
+        ':id': targetReportId,
+        ':body': sourceReport.body,
         ':updated_at': updated_at,
       },
     )
     changed += 1
   }
 
-  changed += cloneSalEntriesFrom(sourceSalId, targetSalId)
+  changed += cloneProgressEntriesFrom(sourceReportId, targetReportId)
 
   const sourceByProject = new Map(
-    listSalEntries(sourceSalId).map((e) => [e.project_id, e]),
+    listProgressEntries(sourceReportId).map((e) => [e.project_id, e]),
   )
-  for (const dest of listSalEntries(targetSalId)) {
+  for (const dest of listProgressEntries(targetReportId)) {
     const src = sourceByProject.get(dest.project_id)
-    if (!src || !salEntryHasContent(src)) continue
+    if (!src || !progressEntryHasContent(src)) continue
 
-    const mergedPhase = resolveSalPhase({
+    const mergedPhase = resolveProgressPhase({
       think: dest.think || src.think,
       developments: dest.developments || src.developments,
       uat: dest.uat || src.uat,
@@ -185,7 +185,7 @@ function carryForwardSalContent(
     })
     const next = {
       ...dest,
-      ...salPhaseFlags(mergedPhase),
+      ...progressPhaseFlags(mergedPhase),
       hot: dest.hot || src.hot,
       notes: dest.notes.trim() ? dest.notes : src.notes,
     }
@@ -198,37 +198,37 @@ function carryForwardSalContent(
       next.notes === dest.notes
     if (same) continue
 
-    writeSalEntry(next)
+    writeProgressEntry(next)
     changed += 1
   }
   return changed
 }
 
-/** Create today's SAL only if missing; otherwise return the existing one. */
-export function getOrCreateTodaySal(): {
-  sal: Sal
+/** Create today's Progress only if missing; otherwise return the existing one. */
+export function getOrCreateTodayProgress(): {
+  report: ProgressReport
   created: boolean
   prefilled: boolean
 } {
   const day = todayLocalDay()
-  const previous = getLatestSalBeforeWithContent(day)
-  const existing = getSalForDay(day)
+  const previous = getLatestProgressBeforeWithContent(day)
+  const existing = getProgressForDay(day)
   if (existing) {
-    // Repair incomplete today shells that skipped a contentful prior SAL.
+    // Repair incomplete today shells that skipped a contentful prior Progress.
     let prefilled = false
     if (previous) {
-      prefilled = carryForwardSalContent(previous.id, existing.id) > 0
+      prefilled = carryForwardProgress(previous.id, existing.id) > 0
     }
-    syncSalEntries(existing.id)
+    syncProgressEntries(existing.id)
     persistDatabase()
-    return { sal: getSal(existing.id)!, created: false, prefilled }
+    return { report: getProgressReport(existing.id)!, created: false, prefilled }
   }
 
   const id = uuid()
   const created_at = nowIso()
   const title = `${day} Progress`
   getDatabase().run(
-    `INSERT INTO sals (id, day, title, body, created_at, updated_at)
+    `INSERT INTO progress_reports (id, day, title, body, created_at, updated_at)
      VALUES (:id, :day, :title, :body, :created_at, :updated_at)`,
     {
       ':id': id,
@@ -239,27 +239,27 @@ export function getOrCreateTodaySal(): {
       ':updated_at': created_at,
     },
   )
-  // Prefill tiles from the latest contentful prior SAL (Obsidian-style).
+  // Prefill tiles from the latest contentful prior Progress (Obsidian-style).
   let prefilled = false
   if (previous) {
-    prefilled = carryForwardSalContent(previous.id, id) > 0 || Boolean(previous.body)
+    prefilled = carryForwardProgress(previous.id, id) > 0 || Boolean(previous.body)
   }
-  // Add any projects that did not exist on the previous SAL.
-  syncSalEntries(id)
+  // Add any projects that did not exist on the previous Progress.
+  syncProgressEntries(id)
   persistDatabase()
-  return { sal: getSal(id)!, created: true, prefilled }
+  return { report: getProgressReport(id)!, created: true, prefilled }
 }
 
-/** Delete a SAL day row (cascades sal_entries). */
-export function deleteSal(id: string): void {
-  if (!getSal(id)) throw new Error(tr('Progress not found'))
-  getDatabase().run(`DELETE FROM sals WHERE id = :id`, { ':id': id })
+/** Delete a Progress day row (cascades progress_entries). */
+export function deleteProgressReport(id: string): void {
+  if (!getProgressReport(id)) throw new Error(tr('Progress not found'))
+  getDatabase().run(`DELETE FROM progress_reports WHERE id = :id`, { ':id': id })
   persistDatabase()
 }
 
-function mapSalEntry(r: Record<string, SqlValue>): SalEntry {
-  const phase = salPhaseFlags(
-    resolveSalPhase({
+function mapProgressEntry(r: Record<string, SqlValue>): ProgressEntry {
+  const phase = progressPhaseFlags(
+    resolveProgressPhase({
       think: bool(Number(r.think ?? 0)),
       developments: bool(Number(r.developments)),
       uat: bool(Number(r.uat)),
@@ -268,7 +268,7 @@ function mapSalEntry(r: Record<string, SqlValue>): SalEntry {
   )
   return {
     id: String(r.id),
-    sal_id: String(r.sal_id),
+    progress_report_id: String(r.progress_report_id),
     project_id: String(r.project_id),
     hot: bool(Number(r.hot)),
     think: phase.think,
@@ -281,25 +281,25 @@ function mapSalEntry(r: Record<string, SqlValue>): SalEntry {
   }
 }
 
-export function listSalEntries(salId: string): SalEntry[] {
+export function listProgressEntries(reportId: string): ProgressEntry[] {
   return allRows(
-    `SELECT e.* FROM sal_entries e
+    `SELECT e.* FROM progress_entries e
      INNER JOIN projects p ON p.id = e.project_id
-     WHERE e.sal_id = :sal_id AND p.archived = 0
+     WHERE e.progress_report_id = :progress_report_id AND p.archived = 0
      ORDER BY e.hot DESC, e.sort_order ASC, e.id ASC`,
-    { ':sal_id': salId },
-  ).map(mapSalEntry)
+    { ':progress_report_id': reportId },
+  ).map(mapProgressEntry)
 }
 
-/** Ensure every project has a SAL tile entry (Obsidian layout). */
-export function syncSalEntries(salId: string): SalEntry[] {
-  const existing = listSalEntries(salId)
+/** Ensure every project has a Progress tile entry (Obsidian layout). */
+export function syncProgressEntries(reportId: string): ProgressEntry[] {
+  const existing = listProgressEntries(reportId)
   const byProject = new Map(existing.map((e) => [e.project_id, e]))
   let order = existing.length
   let i = 0
   for (const { project, account } of treeProjects(listTree(), listUnassignedTreeProjects())) {
     if (byProject.has(project.id)) continue
-    insertSalEntry(salId, {
+    insertProgressEntry(reportId, {
       project_id: project.id,
       hot: project.hot,
       think: false,
@@ -313,14 +313,14 @@ export function syncSalEntries(salId: string): SalEntry[] {
     i += 1
   }
   persistDatabase()
-  return listSalEntries(salId)
+  return listProgressEntries(reportId)
 }
 
-export function updateSalEntry(
+export function updateProgressEntry(
   id: string,
   patch: Partial<
     Pick<
-      SalEntry,
+      ProgressEntry,
       | 'hot'
       | 'think'
       | 'developments'
@@ -331,21 +331,21 @@ export function updateSalEntry(
       | 'sort_order'
     >
   >,
-): SalEntry {
-  const rows = allRows(`SELECT * FROM sal_entries WHERE id = :id`, { ':id': id })
+): ProgressEntry {
+  const rows = allRows(`SELECT * FROM progress_entries WHERE id = :id`, { ':id': id })
   if (!rows[0]) throw new Error(tr('Progress entry not found'))
-  const current = mapSalEntry(rows[0])
+  const current = mapProgressEntry(rows[0])
   const phaseTouched =
     'think' in patch ||
     'developments' in patch ||
     'uat' in patch ||
     'in_production' in patch
   const phaseFlags = phaseTouched
-    ? mergeSalPhasePatch(current, patch)
-    : salPhaseFlags(resolveSalPhase(current))
+    ? mergeProgressPhasePatch(current, patch)
+    : progressPhaseFlags(resolveProgressPhase(current))
   const next = { ...current, ...patch, ...phaseFlags }
-  writeSalEntry(next)
+  writeProgressEntry(next)
   persistDatabase()
-  const updated = allRows(`SELECT * FROM sal_entries WHERE id = :id`, { ':id': id })
-  return mapSalEntry(updated[0]!)
+  const updated = allRows(`SELECT * FROM progress_entries WHERE id = :id`, { ':id': id })
+  return mapProgressEntry(updated[0]!)
 }
