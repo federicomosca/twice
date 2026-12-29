@@ -278,3 +278,10 @@ test('an encrypted vault still locks, unlocks and saves', async () => {
   await again.unlockVaultWithPassword('secret')
   assert.ok(hasAccount(again, 'mine'))
 })
+
+test('a vault id is never the folder above', async () => {
+  const { workspaceFolderName } = await import('../lib/workspaces.ts')
+  assert.equal(workspaceFolderName('..'), '__')
+  assert.equal(workspaceFolderName('../a'), '.._a')
+  assert.equal(workspaceFolderName('3f2a-9c.1'), '3f2a-9c.1')
+})

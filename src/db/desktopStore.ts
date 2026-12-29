@@ -303,13 +303,14 @@ export async function openExternalUrl(url: string): Promise<void> {
 
 /**
  * Write a vault-stored document to AppData cache and open it with the OS
- * default app. Returns the absolute path. Browser: throws.
+ * default app. A file that would run is shown in its folder instead: returns
+ * whether it was opened. Browser: throws.
  */
 export async function openVaultDocument(input: {
   filename: string
   contentB64: string
   docId?: string
-}): Promise<string> {
+}): Promise<boolean> {
   if (!isDesktopApp()) {
     throw new Error(tr('Desktop document open unavailable in browser'))
   }
@@ -319,7 +320,7 @@ export async function openVaultDocument(input: {
     throw new Error(tr('Empty document content'))
   }
   try {
-    return await invokeDesktop<string>('open_vault_document', {
+    return await invokeDesktop<boolean>('open_vault_document', {
       filename,
       contentB64,
       docId: input.docId?.trim() || null,
