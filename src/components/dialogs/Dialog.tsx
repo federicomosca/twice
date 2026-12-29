@@ -10,16 +10,27 @@ type Props = {
   className?: string
   /** A question that stops the work: screen readers announce it at once. */
   alert?: boolean
-  /** Esc and a click outside. Leave it out while the dialog must stay open. */
-  onClose?: () => void
-  /** False when a click outside would lose what was typed: only Esc closes. */
-  closeOnClickOutside?: boolean
   /** Fills the window, before a vault is open: there is no page behind. */
   gate?: boolean
-  /** The submit button of `actions`, or Enter in a field. */
+
+  /** Cancel, Esc and a click outside. Left out when there is no way back. */
+  onClose?: () => void
+  cancelLabel?: string
+  /** False when a click outside would lose what was typed: only Esc closes. */
+  closeOnClickOutside?: boolean
+
+  /** The confirm button, or Enter in a field. */
   onSubmit?: () => void
-  /** The buttons at the bottom. */
-  actions: ReactNode
+  /** Without it the only button is Cancel. */
+  confirmLabel?: string
+  canConfirm?: boolean
+  /** The confirm button deletes something. */
+  danger?: boolean
+  /** While it works: the dialog stays open and its buttons wait. */
+  busy?: boolean
+
+  /** Other buttons, in place of Cancel and confirm. */
+  actions?: ReactNode
   children?: ReactNode
 }
 
@@ -29,29 +40,35 @@ export function Dialog({
   message,
   className,
   alert = false,
-  onClose,
-  closeOnClickOutside = true,
   gate = false,
+  onClose,
+  cancelLabel = tr('Cancel'),
+  closeOnClickOutside = true,
   onSubmit,
+  confirmLabel,
+  canConfirm = true,
+  danger = false,
+  busy = false,
   actions,
   children,
 }: Props) {
   const id = useId()
+  const close = busy ? undefined : onClose
 
   useEffect(() => {
-    if (!onClose) return
+    if (!close) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [close])
 
   const dialog = (
     <div
       className={gate ? 'unlock-boot' : 'modal-backdrop'}
       role="presentation"
-      onClick={closeOnClickOutside ? onClose : undefined}
+      onClick={closeOnClickOutside ? close : undefined}
     >
       <form
         className={className ? `modal ${className}` : 'modal'}
@@ -63,7 +80,7 @@ export function Dialog({
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          onSubmit?.()
+          if (canConfirm && !busy) onSubmit?.()
         }}
       >
         {gate ? <div className="boot-brand">{tr('TWICE')}</div> : null}
@@ -74,7 +91,28 @@ export function Dialog({
           </p>
         ) : null}
         {children}
-        <div className="modal-actions">{actions}</div>
+        <div className="modal-actions">
+          {actions ?? (
+            <>
+              {onClose ? (
+                <button type="button" className="ghost" disabled={busy} onClick={onClose}>
+                  {cancelLabel}
+                </button>
+              ) : null}
+              {confirmLabel ? (
+                <button
+                  type="submit"
+                  // A question with nothing to fill in: Enter confirms.
+                  autoFocus={alert && !children}
+                  className={danger ? 'danger' : undefined}
+                  disabled={!canConfirm || busy}
+                >
+                  {confirmLabel}
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
       </form>
     </div>
   )

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { listKnowledgeTemplates, saveAsTemplate } from '../../db/knowledgeTemplates'
 import type { KnowledgeField, KnowledgePage } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { PromptDialog } from '../dialogs/PromptDialog'
+import { Dialog } from '../dialogs/Dialog'
 
 type Props = {
   defaultName: string
@@ -25,7 +25,6 @@ export function SaveTemplateDialog({ defaultName, fields, pages, onSaved, onClos
   const ready = Boolean(name.trim()) && properties.length + areas.length > 0
 
   const save = () => {
-    if (!ready) return
     saveAsTemplate(name, {
       properties: properties.map((f) => f.name),
       areas: areas.map((p) => p.title),
@@ -55,25 +54,27 @@ export function SaveTemplateDialog({ defaultName, fields, pages, onSaved, onClos
     )
 
   return (
-    <PromptDialog
+    <Dialog
       title={tr('Save as template')}
       message={replaces ? tr('Replaces the template with this name.') : undefined}
       confirmLabel={tr('Save')}
       canConfirm={ready}
-      onConfirm={save}
-      onCancel={onClose}
+      onSubmit={save}
+      onClose={onClose}
     >
-      <input
-        autoFocus
-        value={name}
-        placeholder={tr('Template name')}
-        aria-label={tr('Template name')}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <div className="template-choices">
-        {choices(tr('Properties'), named.map((f) => ({ id: f.id, label: f.name })))}
-        {choices(tr('Areas'), pages.map((p) => ({ id: p.id, label: p.title })))}
+      <div className="prompt-dialog-body">
+        <input
+          autoFocus
+          value={name}
+          placeholder={tr('Template name')}
+          aria-label={tr('Template name')}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <div className="template-choices">
+          {choices(tr('Properties'), named.map((f) => ({ id: f.id, label: f.name })))}
+          {choices(tr('Areas'), pages.map((p) => ({ id: p.id, label: p.title })))}
+        </div>
       </div>
-    </PromptDialog>
+    </Dialog>
   )
 }

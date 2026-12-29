@@ -6,7 +6,7 @@ import {
 import type { ArtifactTagEdit } from '../../db/vaultConfig'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconPlus } from '../common/KindIcons'
+import { AddButton } from '../common/AddButton'
 
 type Option = LabeledOption | PriorityOption
 
@@ -83,15 +83,12 @@ export function ArtifactTagTable({
     <div className="project-config-list entity-config-table-wrap">
       <div className="project-config-list-head">
         <strong>{title}</strong>
-        <button
-          type="button"
-          className="ghost add-action"
+        <AddButton
           disabled={disabled}
           onClick={() => onChange([...rows, { origin: null, label: '' }])}
         >
-          <IconPlus className="kind-icon" />
           {tr('Add tag')}
-        </button>
+        </AddButton>
       </div>
       {rows.length === 0 ? (
         <p className="muted small">{tr('No tags yet.')}</p>

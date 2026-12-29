@@ -16,8 +16,8 @@ import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
 import { DuplicateLink } from '../common/DuplicateLink'
 import { linkHref } from '../fields/EntityLinksSection'
-import { IconPlus } from '../common/KindIcons'
 import { errorDetail } from '../../lib/errors'
+import { AddButton } from '../common/AddButton'
 
 const KINDS: { kind: ResourceKind; label: () => string; add: () => string }[] = [
   { kind: 'url', label: () => tr('URLs'), add: () => tr('URL') },
@@ -71,8 +71,7 @@ export function ResourcesSection({ project }: { project: Project }) {
           <div className="resource-group" key={kind}>
             <div className="resource-head">
               <h3>{label()}</h3>
-              <button type="button" className="ghost add-action" onClick={() => add(kind)}>
-                <IconPlus className="kind-icon" />{addLabel()}</button>
+              <AddButton onClick={() => add(kind)}>{addLabel()}</AddButton>
             </div>
             {rows.map((r) => {
               // The project's own links are edited here; the rest where they live.

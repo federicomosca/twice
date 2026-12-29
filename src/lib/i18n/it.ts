@@ -45,7 +45,6 @@ export const IT: Record<string, string> = {
   'New day — Daily Note rolled over': 'Nuovo giorno: Daily Note archiviata',
   'The timer has no Item yet': 'Il timer non ha ancora un Item',
   'No timer to go to': 'Nessun timer a cui andare',
-  'Could not relate Items': 'Impossibile collegare gli Item',
   'Opening vault…': 'Apertura del vault…',
   'Expand sidebar': 'Espandi la barra laterale',
   'Item moved': 'Item spostato',

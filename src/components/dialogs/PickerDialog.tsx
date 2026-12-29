@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react'
-import { tr } from '../../lib/i18n/tr'
 import { Dialog } from './Dialog'
 
 const MAX_ROWS = 40
@@ -43,14 +42,8 @@ export function PickerDialog<Row extends PickerRow>({
       title={title}
       className="item-picker"
       onClose={onCancel}
-      onSubmit={() => {
-        if (shown[index]) onPick(shown[index])
-      }}
-      actions={
-        <button type="button" className="ghost" onClick={onCancel}>
-          {tr('Cancel')}
-        </button>
-      }
+      canConfirm={index < shown.length}
+      onSubmit={() => onPick(shown[index])}
     >
       {subtitle ? <p className="muted small">{subtitle}</p> : null}
       <input

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useApp } from '../../app/AppContext'
 import { activeVaultBackups, runBackupNow } from '../../db/autoBackup'
 import {
   changeVaultPassword,
@@ -6,120 +7,112 @@ import {
   enableVaultEncryption,
   isActiveVaultEncrypted,
 } from '../../db/client'
-import { isDesktopApp } from '../../lib/desktop'
 import { copyNow } from '../../db/liveCopy'
-import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { PasswordDialog, type PasswordDialogMode } from '../dialogs/PasswordDialog'
-import { SettingsChipGroup } from './SettingsChips'
-import { tr } from '../../lib/i18n/tr'
+import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
+import { tr } from '../../lib/i18n/tr'
+import { ConfirmDialog } from '../dialogs/ConfirmDialog'
+import { PasswordDialog } from '../dialogs/PasswordDialog'
+import { ChoiceBlock, onOff } from './SettingBlock'
 
-type Props = {
-  vaultName: string
-  busy?: boolean
-  onEncryptionChange: () => void
-}
+/** Encrypts the open vault with a password, changes it or takes it away. */
+export function VaultEncryptSection() {
+  const { vault, refresh } = useApp()
+  const encrypted = isActiveVaultEncrypted()
+  const [working, setWorking] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  /** What the password being asked is for. */
+  const [asking, setAsking] = useState<'enable' | 'disable' | 'change' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  /** Old backups that open without the new password. */
+  const [stale, setStale] = useState<{ count: number; encrypted: boolean } | null>(null)
 
-/**
- * Per-vault Encrypt data (PBKDF2 + AES-GCM). Used from Vault settings
- * and the Vaults page.
- */
-export function VaultEncryptSection({
-  vaultName,
-  busy = false,
-  onEncryptionChange,
-}: Props) {
-  const [encrypted, setEncrypted] = useState(() => isActiveVaultEncrypted())
-  const [cryptoBusy, setCryptoBusy] = useState(false)
-  const [passwordMode, setPasswordMode] = useState<PasswordDialogMode | null>(
-    null,
-  )
-  const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [cryptoMsg, setCryptoMsg] = useState<string | null>(null)
+  const ask = (mode: typeof asking) => {
+    setError(null)
+    setAsking(mode)
+  }
 
-  /** Old backups still readable without the new password. */
-  const [stale, setStale] = useState<{ count: number; encrypted: boolean } | null>(
-    null,
-  )
-
-  const askAboutBackups = async (encryptedCopies: boolean) => {
+  const lookForOldBackups = async (withPassword: boolean) => {
     if (!isDesktopApp()) return
     try {
-      const count = (await activeVaultBackups(encryptedCopies)).length
-      if (count > 0) setStale({ count, encrypted: encryptedCopies })
+      const count = (await activeVaultBackups(withPassword)).length
+      if (count > 0) setStale({ count, encrypted: withPassword })
     } catch (err) {
-      setCryptoMsg(tr('Could not check the old backups: {0}', String(err)))
+      setMessage(tr('Could not check the old backups: {0}', String(err)))
     }
   }
 
   // The old files go only after a new backup is on disk.
-  const replaceBackups = async (encryptedCopies: boolean) => {
+  const replaceBackups = async (withPassword: boolean) => {
     setStale(null)
-    setCryptoBusy(true)
+    setWorking(true)
     try {
       const path = await runBackupNow()
       if (!path) throw new Error(tr('a backup is already running'))
-      const removed = await activeVaultBackups(encryptedCopies, {
-        keepPath: path,
-        remove: true,
-      })
-      setCryptoMsg(tr('New backup saved, {0} old one(s) deleted.', removed.length))
+      const removed = await activeVaultBackups(withPassword, { keepPath: path, remove: true })
+      setMessage(tr('New backup saved, {0} old one(s) deleted.', removed.length))
     } catch (err) {
-      setCryptoMsg(
-        tr('Old backups not deleted: {0}', errorDetail(err)),
-      )
+      setMessage(tr('Old backups not deleted: {0}', errorDetail(err)))
     } finally {
-      setCryptoBusy(false)
+      setWorking(false)
     }
   }
 
-  useEffect(() => {
-    setStale(null)
-    setEncrypted(isActiveVaultEncrypted())
-    setCryptoMsg(null)
-    setPasswordMode(null)
-    setPasswordError(null)
-  }, [vaultName])
-
-  const onPasswordSubmit = async (password: string, current: string) => {
-    if (!passwordMode) return
-    setCryptoBusy(true)
-    setPasswordError(null)
+  const apply = async (password: string, current: string) => {
+    setWorking(true)
+    setError(null)
     try {
-      if (passwordMode === 'enable') {
+      if (asking === 'enable') {
         await enableVaultEncryption(password)
-        setEncrypted(true)
-        setCryptoMsg(tr('Vault encrypted at rest. Exports will be ciphertext.'))
-        onEncryptionChange()
-        await askAboutBackups(false)
-      } else if (passwordMode === 'change') {
+        setMessage(tr('Vault encrypted at rest. Exports will be ciphertext.'))
+        refresh()
+        await lookForOldBackups(false)
+      } else if (asking === 'change') {
         await changeVaultPassword(current, password)
-        setCryptoMsg(tr('Password changed.'))
+        setMessage(tr('Password changed.'))
         void copyNow()
-        await askAboutBackups(true)
-      } else if (passwordMode === 'disable') {
+        await lookForOldBackups(true)
+      } else {
         await disableVaultEncryption(password)
-        setEncrypted(false)
-        setCryptoMsg(tr('Encryption turned off. Vault stored as plaintext.'))
-        onEncryptionChange()
+        setMessage(tr('Encryption turned off. Vault stored as plaintext.'))
+        refresh()
       }
-      setPasswordMode(null)
+      setAsking(null)
     } catch (err) {
-      setPasswordError(errorDetail(err))
+      setError(errorDetail(err))
     } finally {
-      setCryptoBusy(false)
+      setWorking(false)
     }
   }
 
+  const busy = working || vault.busy
   return (
-    <>
+    <ChoiceBlock
+      title={tr('Encrypt data')}
+      value={encrypted}
+      disabled={busy}
+      onChange={(on) => ask(on ? 'enable' : 'disable')}
+      options={onOff()}
+    >
+      {encrypted ? (
+        <button type="button" className="ghost" disabled={busy} onClick={() => ask('change')}>
+          {tr('Change password')}
+        </button>
+      ) : null}
+      {message ? <p className="muted small">{message}</p> : null}
+
+      {asking ? (
+        <PasswordDialog
+          mode={asking}
+          busy={working}
+          error={error}
+          onSubmit={(password, current) => void apply(password, current)}
+          onCancel={() => ask(null)}
+        />
+      ) : null}
       {stale ? (
         <ConfirmDialog
-          title={
-            stale.encrypted
-              ? tr('Backups with the old password')
-              : tr('Unencrypted backups')
-          }
+          title={stale.encrypted ? tr('Backups with the old password') : tr('Unencrypted backups')}
           message={
             stale.encrypted
               ? tr('{0} backup(s) still open with the old password. Delete them and make a new backup, or keep them and remember that password.', stale.count)
@@ -131,53 +124,6 @@ export function VaultEncryptSection({
           onConfirm={() => void replaceBackups(stale.encrypted)}
         />
       ) : null}
-      {passwordMode ? (
-        <PasswordDialog
-          mode={passwordMode}
-          busy={cryptoBusy}
-          error={passwordError}
-          onSubmit={(pw, current) => {
-            void onPasswordSubmit(pw, current)
-          }}
-          onCancel={() => {
-            if (cryptoBusy) return
-            setPasswordMode(null)
-            setPasswordError(null)
-          }}
-        />
-      ) : null}
-
-      <h3 className="vaults-settings-sub" id="vault-encrypt-title">
-        {tr('Encrypt data')}
-      </h3>
-      <SettingsChipGroup
-        label={tr('Encrypt data')}
-        value={encrypted}
-        disabled={cryptoBusy || busy}
-        onChange={(on) => {
-          setPasswordError(null)
-          if (on) setPasswordMode('enable')
-          else setPasswordMode('disable')
-        }}
-        options={
-          [
-            { value: true, label: tr('On') },
-            { value: false, label: tr('Off') },
-          ] as const
-        }
-      />
-      {encrypted ? (
-        <button
-          type="button"
-          className="ghost"
-          disabled={cryptoBusy || busy}
-          onClick={() => {
-            setPasswordError(null)
-            setPasswordMode('change')
-          }}
-        >{tr('Change password')}</button>
-      ) : null}
-      {cryptoMsg ? <p className="muted small">{cryptoMsg}</p> : null}
-    </>
+    </ChoiceBlock>
   )
 }

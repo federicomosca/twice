@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import type { ItemPriority } from '../../db/types'
 
 /**
  * Entity + nav + action icons. One style: 24×24 grid, 2 outline stroke,
@@ -127,11 +126,8 @@ export function IconTopic({ className = 'kind-icon', ...props }: IconProps) {
  */
 export function IconItem({
   status = 'todo',
-  /** @deprecated Priority is a separate caret; ignored for rendering. */
-  priority: _priority,
   ...props
-}: IconProps & { status?: string; priority?: ItemPriority }) {
-  void _priority
+}: IconProps & { status?: string }) {
   const filled = status === 'done'
   const pending = status === 'done_pending'
   return (

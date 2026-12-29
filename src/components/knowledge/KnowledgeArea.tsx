@@ -10,8 +10,8 @@ import {
 import type { KnowledgePage, Topic } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { featureOutline } from '../../lib/knowledgeOutline'
-import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { DeleteButton } from '../common/DeleteButton'
+import { LinkChip } from '../common/LinkChip'
 import { NotesEditor } from '../notes/NotesEditor'
 import { TitleInput } from '../common/TitleInput'
 
@@ -23,8 +23,7 @@ type Props = {
 
 /** An area of the Knowledge: its name, the Topics it comes from and its text. */
 export function KnowledgeArea({ page, topics, onOpenTopic }: Props) {
-  const { refresh } = useApp()
-  const [deleting, setDeleting] = useState(false)
+  const { refresh, askDelete } = useApp()
   /** Changes when the outline is written, to reload the editor. */
   const [outlined, setOutlined] = useState(false)
 
@@ -44,26 +43,29 @@ export function KnowledgeArea({ page, topics, onOpenTopic }: Props) {
           aria-label={tr('Area name')}
           onChange={(title) => update({ title })}
         />
-        <DeleteButton onClick={() => setDeleting(true)} />
+        <DeleteButton
+          onClick={() =>
+            askDelete({
+              title: tr('Delete the area “{0}”?', page.title),
+              message: tr('Its text is removed. The Topics it links stay where they are.'),
+              run: () => deleteKnowledgePage(page.id),
+            })
+          }
+        />
       </div>
 
       <div className="knowledge-topics">
         <span className="knowledge-topics-label">{tr('Topic')}</span>
         {linked.map((t) => (
-          <span className="knowledge-topic" key={t.id}>
-            <button type="button" onClick={() => onOpenTopic(t.id)}>{t.title}</button>
-            <button
-              type="button"
-              title={tr('Unlink')}
-              aria-label={`${tr('Unlink')} · ${t.title}`}
-              onClick={() => {
-                unlinkTopic(page.id, t.id)
-                refresh()
-              }}
-            >
-              ×
-            </button>
-          </span>
+          <LinkChip
+            key={t.id}
+            title={t.title}
+            onOpen={() => onOpenTopic(t.id)}
+            onUnlink={() => {
+              unlinkTopic(page.id, t.id)
+              refresh()
+            }}
+          />
         ))}
         {free.length > 0 ? (
           <select
@@ -100,18 +102,6 @@ export function KnowledgeArea({ page, topics, onOpenTopic }: Props) {
         aria-label={tr('Area text')}
         onChange={(body) => update({ body })}
       />
-
-      {deleting ? (
-        <ConfirmDialog
-          title={tr('Delete the area “{0}”?', page.title)}
-          message={tr('Its text is removed. The Topics it links stay where they are.')}
-          onCancel={() => setDeleting(false)}
-          onConfirm={() => {
-            deleteKnowledgePage(page.id)
-            refresh()
-          }}
-        />
-      ) : null}
     </>
   )
 }

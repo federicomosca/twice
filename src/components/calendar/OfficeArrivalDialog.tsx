@@ -35,29 +35,16 @@ export function OfficeArrivalDialog({
     () => initialMinutes ?? officeMinutesPref.load(),
   )
 
-  const canSubmit = Boolean(normalizeOfficeArrivalInput(value)) && minutes > 0
-
-  const submit = () => {
-    const stored = normalizeOfficeArrivalInput(value)
-    if (!stored || minutes <= 0) return
-    onConfirm(stored, minutes)
-  }
+  const arrivedAt = normalizeOfficeArrivalInput(value)
 
   return (
     <Dialog
       title={title ?? tr('Office arrival')}
       onClose={onCancel}
-      onSubmit={submit}
-      actions={
-        <>
-          <button type="button" className="ghost" onClick={onCancel}>
-            {tr('Not now')}
-          </button>
-          <button type="submit" disabled={!canSubmit}>
-            {confirmLabel ?? tr('Save')}
-          </button>
-        </>
-      }
+      cancelLabel={tr('Not now')}
+      confirmLabel={confirmLabel ?? tr('Save')}
+      canConfirm={Boolean(arrivedAt) && minutes > 0}
+      onSubmit={() => onConfirm(arrivedAt, minutes)}
     >
       <label>
         <span>{tr('Arrival')}</span>

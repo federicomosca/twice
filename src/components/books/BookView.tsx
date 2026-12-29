@@ -17,9 +17,9 @@ import { acceptInBook, draggedPageId, dragPageInBook } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
 import { ColorPicker } from '../common/ColorPicker'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconPlus } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { TitleInput } from '../common/TitleInput'
+import { RecordHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** The page of a book: what it is about, and its pages in order. */
 export function BookView({ book }: { book: Book }) {
@@ -34,35 +34,35 @@ export function BookView({ book }: { book: Book }) {
 
   return (
     <div className="pane book-pane" style={{ '--book-color': book.color } as CSSProperties}>
-      <header className="pane-header">
-        <div>
-          <PaneBackNav kind={tr('Book')} help="books" fallback={{ kind: 'books' }} />
-          <TitleInput
-            value={book.title}
-            aria-label={tr('Book name')}
-            onChange={(title) => change({ title })}
-          />
-        </div>
-        <div className="pane-actions">
-          <ColorPicker
-            value={book.color}
-            title={tr('Book colour')}
-            label={tr('{0} color', book.title)}
-            onChange={(color) => change({ color })}
-          />
-          <DeleteButton
-            onClick={() =>
-              askDelete({
-                title: tr('Delete Book “{0}”?', book.title),
-                message: tr('Its pages are kept and move to “Loose pages”.'),
-                run: () => deleteBook(book.id),
-                done: tr('Book deleted'),
-                after: { kind: 'books' },
-              })
-            }
-          />
-        </div>
-      </header>
+      <RecordHeader
+        title={book.title}
+        titleLabel={tr('Book name')}
+        onRename={(title) => change({ title })}
+        kind={tr('Book')}
+        help="books"
+        fallback={{ kind: 'books' }}
+        actions={
+          <>
+            <ColorPicker
+              value={book.color}
+              title={tr('Book colour')}
+              label={tr('{0} color', book.title)}
+              onChange={(color) => change({ color })}
+            />
+            <DeleteButton
+              onClick={() =>
+                askDelete({
+                  title: tr('Delete Book “{0}”?', book.title),
+                  message: tr('Its pages are kept and move to “Loose pages”.'),
+                  run: () => deleteBook(book.id),
+                  done: tr('Book deleted'),
+                  after: { kind: 'books' },
+                })
+              }
+            />
+          </>
+        }
+      />
 
       <label className="summary-field">
         <span>{tr('Description')}</span>
@@ -76,15 +76,14 @@ export function BookView({ book }: { book: Book }) {
 
       <div className="section-head">
         <h2>{tr('Pages')}</h2>
-        <button
-          type="button"
-          className="add-action"
+        <AddButton
           onClick={() => {
             setNewChapterId(createChapter(book.id, tr('New chapter')))
             refresh()
           }}
         >
-          <IconPlus className="kind-icon" />{tr('Chapter')}</button>
+          {tr('Chapter')}
+        </AddButton>
       </div>
       {sections.map((section, index) => (
         <Section
@@ -223,9 +222,7 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
           </li>
         ))}
       </ol>
-      <button
-        type="button"
-        className="add-inline add-action"
+      <AddButton
         onClick={() => {
           const page = createBookPage({
             title: '',
@@ -236,7 +233,8 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
           open({ kind: 'book-page', id: page.id })
         }}
       >
-        <IconPlus className="kind-icon" />{tr('Page')}</button>
+        {tr('Page')}
+      </AddButton>
     </section>
   )
 }

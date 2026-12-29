@@ -2,12 +2,12 @@ import { useApp } from '../../app/AppContext'
 import { updateAccount } from '../../db/accounts'
 import { ColorPicker } from '../common/ColorPicker'
 import { trackedMs } from '../../db/time'
-import { IconAccount, IconPortfolio, IconPlus, IconClock, IconProject } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { IconAccount, IconPortfolio, IconClock, IconProject } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { ViewSwitch } from '../common/ViewSwitch'
-import { PageHelp } from '../common/PageHelp'
 import { formatTrackedDuration } from '../../lib/duration'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 const projectCount = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
 
@@ -15,24 +15,17 @@ export function AccountsListView() {
   const { tree, open, create, refresh } = useApp()
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Portfolio')}
-            kindIcon={<IconPortfolio className="kind-icon" />}
-            fallback={{ kind: 'pickup' }}
-          />
-          <div className="page-title">
-            <h1>{tr('Portfolio')}</h1>
-            <PageHelp page="accounts" />
-            <ViewSwitch view="accounts" />
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title={tr('Portfolio')}
+        help="accounts"
+        beside={<ViewSwitch view="accounts" />}
+        kind={tr('Portfolio')}
+        kindIcon={<IconPortfolio className="kind-icon" />}
+        fallback={{ kind: 'pickup' }}
+      />
 
       <div className="list-actions roomy">
-        <button type="button" className="ghost add-action" onClick={() => create({ type: 'account' })}>
-          <IconPlus className="kind-icon" />{tr('Account')}</button>
+        <AddButton onClick={() => create({ type: 'account' })}>{tr('Account')}</AddButton>
       </div>
 
       {tree.accounts.length === 0 ? (

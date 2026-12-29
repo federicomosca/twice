@@ -2,10 +2,11 @@ import { useApp } from '../../app/AppContext'
 import { isActiveVaultEncrypted, isVaultEncrypted } from '../../db/client'
 import { isDesktopApp } from '../../lib/desktop'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconPlus, IconRename } from '../common/KindIcons'
+import { IconRename } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { usePref } from '../../hooks/usePref'
 import { vaultModePref } from '../../lib/appPrefs'
+import { AddButton } from '../common/AddButton'
 
 /**
  * Vaults — the first section of Vault settings: pick the active one, create,
@@ -25,15 +26,9 @@ export function VaultsView() {
     <>
       {multi ? (
         <div className="vaults-io-actions vaults-new">
-          <button
-            type="button"
-            className="add-action"
-            disabled={busy}
-            onClick={() => vault.showDialog({ type: 'create' })}
-          >
-            <IconPlus className="kind-icon" />
+          <AddButton disabled={busy} onClick={() => vault.showDialog({ type: 'create' })}>
             {tr('Vault')}
-          </button>
+          </AddButton>
         </div>
       ) : null}
 

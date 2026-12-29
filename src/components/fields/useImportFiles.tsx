@@ -53,20 +53,16 @@ export function useImportFiles() {
         onClose={() => question.resolve(false)}
         onSubmit={() => question.resolve(true)}
         actions={
-          heavy.length ? (
-            <>
+          <>
+            {heavy.length ? (
               <button type="button" className="ghost" onClick={() => question.resolve(false)}>
                 {tr('Cancel')}
               </button>
-              <button type="submit" autoFocus>
-                {tr('Import anyway')}
-              </button>
-            </>
-          ) : (
+            ) : null}
             <button type="submit" autoFocus>
-              {tr('Got it')}
+              {heavy.length ? tr('Import anyway') : tr('Got it')}
             </button>
-          )
+          </>
         }
       >
         {tooBig.length ? (

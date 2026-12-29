@@ -8,15 +8,15 @@ import type { Project } from '../../db/types'
 import { useAreas } from '../../hooks/useAreas'
 import { tr } from '../../lib/i18n/tr'
 import { AreaBar } from './AreaBar'
-import { IconKnowledge, IconPlus } from '../common/KindIcons'
+import { IconKnowledge } from '../common/KindIcons'
 import { KnowledgeArea } from './KnowledgeArea'
 import { KnowledgeExport } from './KnowledgeExport'
 import { KnowledgeFields } from './KnowledgeFields'
 import { NewAreaDialog } from './NewAreaDialog'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { ResourcesSection } from './ResourcesSection'
 import { SaveTemplateDialog } from './SaveTemplateDialog'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 type Props = {
   project: Project
@@ -47,35 +47,31 @@ export function KnowledgeView({ project, pageId }: Props) {
   const blank = pages.length === 0 && fields.length === 0
   return (
     <div className="pane knowledge-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Knowledge')}
-            kindIcon={<IconKnowledge className="kind-icon" />}
-            fallback={{ kind: 'project', id: project.id }}
-          />
-          <div className="page-title">
-            <h1>
-              <button
-                type="button"
-                className="knowledge-project"
-                onClick={() => open({ kind: 'project', id: project.id })}
-              >
-                {project.name}
+      <PageHeader
+        title={
+          <button
+            type="button"
+            className="knowledge-project"
+            onClick={() => open({ kind: 'project', id: project.id })}
+          >
+            {project.name}
+          </button>
+        }
+        help="knowledge"
+        kind={tr('Knowledge')}
+        kindIcon={<IconKnowledge className="kind-icon" />}
+        fallback={{ kind: 'project', id: project.id }}
+        actions={
+          !blank || listProjectResources(project.id).length > 0 ? (
+            <>
+              <button type="button" className="ghost" onClick={() => setDialog('template')}>
+                {tr('Save as template')}
               </button>
-            </h1>
-            <PageHelp page="knowledge" />
-          </div>
-        </div>
-        {!blank || listProjectResources(project.id).length > 0 ? (
-          <div className="pane-actions">
-            <button type="button" className="ghost" onClick={() => setDialog('template')}>
-              {tr('Save as template')}
-            </button>
-            <KnowledgeExport project={project} />
-          </div>
-        ) : null}
-      </header>
+              <KnowledgeExport project={project} />
+            </>
+          ) : null
+        }
+      />
 
       {blank && templates.length > 0 ? (
         <select
@@ -96,13 +92,9 @@ export function KnowledgeView({ project, pageId }: Props) {
 
       <div className="knowledge-areas">
         <AreaBar areas={sections} current={current} onGoTo={goTo} />
-        <button
-          type="button"
-          className="ghost add-action knowledge-new"
-          onClick={() => setDialog('area')}
-        >
-          <IconPlus className="kind-icon" />{tr('New area')}
-        </button>
+        <AddButton className="knowledge-new" onClick={() => setDialog('area')}>
+          {tr('New area')}
+        </AddButton>
       </div>
 
       <section className="knowledge-page" ref={area('sheet')}>

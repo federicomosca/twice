@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { tr } from '../../lib/i18n/tr'
+import { ErrorText } from '../common/ErrorText'
 import { Dialog } from './Dialog'
 
 type Props = {
@@ -30,12 +31,6 @@ export function DeleteVaultDialog({
   const nameMatches =
     typedName.toLowerCase() === vaultName.toLowerCase()
   const passwordOk = !encrypted || password.length > 0
-  const canSubmit = nameMatches && passwordOk && !busy
-
-  const submit = () => {
-    if (!canSubmit) return
-    onConfirm(encrypted ? password : null)
-  }
 
   return (
     <Dialog
@@ -47,21 +42,12 @@ export function DeleteVaultDialog({
           : tr('This permanently removes this local vault and all data in it. Type the vault name to confirm. This cannot be undone.')
       }
       className="password-modal"
-      onClose={busy ? undefined : onCancel}
-      onSubmit={submit}
-      actions={
-        <>
-          <button
-            type="button"
-            className="ghost"
-            disabled={busy}
-            onClick={onCancel}
-          >{tr('Cancel')}</button>
-          <button type="submit" className="danger" disabled={!canSubmit}>
-            {busy ? tr('Deleting…') : tr('Delete')}
-          </button>
-        </>
-      }
+      confirmLabel={busy ? tr('Deleting…') : tr('Delete')}
+      danger
+      canConfirm={nameMatches && passwordOk}
+      busy={busy}
+      onClose={onCancel}
+      onSubmit={() => onConfirm(encrypted ? password : null)}
     >
       <label>
         <span>{tr('Type “{0}” to confirm', vaultName)}</span>
@@ -88,11 +74,7 @@ export function DeleteVaultDialog({
           />
         </label>
       ) : null}
-      {error ? (
-        <p className="password-dialog-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText>{error}</ErrorText>
     </Dialog>
   )
 }

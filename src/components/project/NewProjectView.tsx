@@ -3,8 +3,9 @@ import { useApp } from '../../app/AppContext'
 import { createProject } from '../../db/projects'
 import { openOnCreatePref } from '../../lib/appPrefs'
 import { tr } from '../../lib/i18n/tr'
-import { IconPlus, IconProject } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { IconProject } from '../common/KindIcons'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** A new project: its name and, if any, its account. `accountId` is the one it starts from. */
 export function NewProjectView({ accountId: initialAccountId = '' }: { accountId?: string }) {
@@ -28,16 +29,12 @@ export function NewProjectView({ accountId: initialAccountId = '' }: { accountId
 
   return (
     <div className="pane new-project-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('New project')}
-            kindIcon={<IconProject className="kind-icon" />}
-            fallback={{ kind: 'projects' }}
-          />
-          <h1>{tr('New project')}</h1>
-        </div>
-      </header>
+      <PageHeader
+        title={tr('New project')}
+        kind={tr('New project')}
+        kindIcon={<IconProject className="kind-icon" />}
+        fallback={{ kind: 'projects' }}
+      />
 
       <p className="muted small new-project-lead">
         {tr('Create a project. Account is optional — leave empty for solo work.')}
@@ -84,14 +81,7 @@ export function NewProjectView({ accountId: initialAccountId = '' }: { accountId
           <button type="button" className="ghost" onClick={cancel}>
             {tr('Cancel')}
           </button>
-          <button
-            type="submit"
-            className="add-action"
-            disabled={!name.trim()}
-          >
-            <IconPlus className="kind-icon" />
-            {tr('Create project')}
-          </button>
+          <AddButton type="submit" disabled={!name.trim()}>{tr('Create project')}</AddButton>
         </div>
       </form>
     </div>

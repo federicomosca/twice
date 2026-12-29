@@ -13,8 +13,7 @@ import { optionLabel } from '../../lib/vaultEntityConfig'
 import { IconItem, IconTopic } from '../common/KindIcons'
 import { projectItems, treeProjects } from '../../lib/tree'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { PageHeader } from '../common/PageHeader'
 
 /** Where a promoted component goes next (custom stages are changed by hand). */
 const NEXT_STAGE: Record<string, 'testing' | 'production'> = {
@@ -116,15 +115,7 @@ export function PipelineView() {
 
   return (
     <div className="pane pipeline-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Pipeline')}</h1>
-            <PageHelp page="pipeline" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Pipeline')} help="pipeline" />
 
       {total === 0 ? (
         <p className="muted empty-hint">{tr('Nothing to promote. Mark an Item as ')}<strong>{tr('Release')}</strong>{tr(' and set it to Done: it will show up here.')}</p>

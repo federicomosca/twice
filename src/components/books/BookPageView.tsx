@@ -17,12 +17,13 @@ import { getItem } from '../../db/items'
 import type { BookPage, NavSelection } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconItem, IconPlus } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
-import { TitleInput } from '../common/TitleInput'
+import { IconItem } from '../common/KindIcons'
 import { RecordPickerDialog } from '../dialogs/RecordPickerDialog'
 import { DocumentsSection } from '../fields/DocumentsSection'
 import { NotesEditor } from '../notes/NotesEditor'
+import { LinkChip } from '../common/LinkChip'
+import { RecordHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** One page of Books, in a book or loose. */
 export function BookPageView({ page }: { page: BookPage }) {
@@ -46,22 +47,16 @@ export function BookPageView({ page }: { page: BookPage }) {
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Books')}
-            help="books"
-            fallback={parent}
-            crumbs={book ? [{ label: book.title, page: parent }] : []}
-          />
-          <TitleInput
-            value={page.title}
-            aria-label={tr('Page title')}
-            selectOnMount={page.title === UNTITLED_PAGE}
-            onChange={(title) => change({ title })}
-          />
-        </div>
-        <div className="pane-actions">
+      <RecordHeader
+        title={page.title}
+        titleLabel={tr('Page title')}
+        selectTitle={page.title === UNTITLED_PAGE}
+        onRename={(title) => change({ title })}
+        kind={tr('Books')}
+        help="books"
+        fallback={parent}
+        crumbs={[book && { label: book.title, page: parent }]}
+        actions={
           <DeleteButton
             onClick={() =>
               askDelete({
@@ -73,8 +68,8 @@ export function BookPageView({ page }: { page: BookPage }) {
               })
             }
           />
-        </div>
-      </header>
+        }
+      />
 
       <div className="book-row">
         <label className="book-pick">
@@ -171,25 +166,17 @@ function PageLinks({ pageId }: { pageId: string }) {
     <div className="knowledge-topics">
       <span className="knowledge-topics-label">{tr('Linked to:')}</span>
       {listBookPageLinks(pageId).map((link) => (
-        <span className="knowledge-topic" key={`${link.kind}:${link.id}`}>
-          <button type="button" onClick={() => open({ kind: link.kind, id: link.id })}>
-            {link.title}
-          </button>
-          <button
-            type="button"
-            title={tr('Unlink')}
-            aria-label={`${tr('Unlink')} · ${link.title}`}
-            onClick={() => {
-              unlinkBookPage(pageId, link)
-              refresh()
-            }}
-          >
-            ×
-          </button>
-        </span>
+        <LinkChip
+          key={`${link.kind}:${link.id}`}
+          title={link.title}
+          onOpen={() => open({ kind: link.kind, id: link.id })}
+          onUnlink={() => {
+            unlinkBookPage(pageId, link)
+            refresh()
+          }}
+        />
       ))}
-      <button type="button" className="add-inline add-action" onClick={() => setPicking(true)}>
-        <IconPlus className="kind-icon" />{tr('Project or Topic')}</button>
+      <AddButton onClick={() => setPicking(true)}>{tr('Project or Topic')}</AddButton>
       {picking ? (
         <RecordPickerDialog
           title={tr('Link this page to…')}

@@ -1,78 +1,35 @@
-import { useEffect, useId, useRef, useState } from 'react'
 import { ACCOUNT_COLORS } from '../../db/types'
+import { PopupMenu } from './PopupMenu'
 
-/** Round swatch opening the shared palette. */
-export function ColorPicker({
-  value,
-  label,
-  title,
-  onChange,
-}: {
+type Props = {
   value: string
   label: string
   title: string
   onChange: (color: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const menuId = useId()
+}
 
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('mousedown', onPointer)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('mousedown', onPointer)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
+/** Round swatch opening the shared palette. */
+export function ColorPicker({ value, label, title, onChange }: Props) {
   return (
-    <div className="progress-color-picker account-color-picker" ref={rootRef}>
-      <button
-        type="button"
-        className="progress-color-swatch-btn"
-        title={title}
-        aria-label={label}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={(e) => {
-          e.stopPropagation()
-          setOpen((v) => !v)
-        }}
-        style={{ background: value }}
-      />
-      {open ? (
-        <div
-          id={menuId}
-          className="progress-color-menu"
-          role="listbox"
-          aria-label={label}
-        >
-          {ACCOUNT_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`progress-color-option ${c === value ? 'on' : ''}`}
-              style={{ background: c }}
-              aria-label={c}
-              aria-selected={c === value}
-              onClick={(e) => {
-                e.stopPropagation()
-                onChange(c)
-                setOpen(false)
-              }}
-            />
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <PopupMenu
+      label={label}
+      buttonLabel={label}
+      buttonClass="color-swatch"
+      buttonStyle={{ background: value }}
+      title={title}
+      menuClass="color-menu"
+    >
+      {ACCOUNT_COLORS.map((color) => (
+        <button
+          key={color}
+          type="button"
+          role="menuitemradio"
+          aria-checked={color === value}
+          aria-label={color}
+          style={{ background: color }}
+          onClick={() => onChange(color)}
+        />
+      ))}
+    </PopupMenu>
   )
 }

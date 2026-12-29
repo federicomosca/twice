@@ -4,9 +4,9 @@ import type { DocumentPlace } from '../../db/types'
 import { formatSize, openDocument } from '../../lib/documents'
 import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconPlus } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { useImportFiles } from './useImportFiles'
+import { AddButton } from '../common/AddButton'
 
 /** The documents of a project, a Topic, an Item, a note or a page of Books. */
 export function DocumentsSection({ place }: { place: DocumentPlace & { id: string } }) {
@@ -27,12 +27,7 @@ export function DocumentsSection({ place }: { place: DocumentPlace & { id: strin
     <section className="moc-section project-docs-section" aria-label={tr('Documents')}>
       <div className="section-head">
         <h2>{tr('Documents')}</h2>
-        <button
-          type="button"
-          className="add-action"
-          onClick={importInto}
-        >
-          <IconPlus className="kind-icon" />{tr('Import')}</button>
+        <AddButton onClick={importInto}>{tr('Import')}</AddButton>
       </div>
       {docs.length === 0 ? (
         <p className="empty-hint">{tr('No documents imported yet.')}</p>

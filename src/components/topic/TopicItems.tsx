@@ -11,7 +11,7 @@ import { moveInOrder, sortListedItems } from '../../lib/sort'
 import { optionLabel, type LabeledOption } from '../../lib/vaultEntityConfig'
 import { ItemButton } from '../common/ItemButton'
 import { ItemListSortControls } from '../common/ItemListSortControls'
-import { IconPlus } from '../common/KindIcons'
+import { AddButton } from '../common/AddButton'
 
 /** The list grows up to this many Items, then it scrolls. */
 const ROWS_SHOWN = 6
@@ -137,12 +137,11 @@ export function TopicItems({ topic, items, statuses }: Props) {
       {/* Outside the scrolling list, so it is always at hand. */}
       <ul className="moc-items flat topic-item-add">
         <li>
-          <button
-            type="button"
-            className="add-inline add-action"
+          <AddButton
             onClick={() => create({ type: 'item', projectId: topic.project_id, topicId: topic.id })}
           >
-            <IconPlus className="kind-icon" />{tr('Item')}</button>
+            {tr('Item')}
+          </AddButton>
         </li>
       </ul>
     </div>

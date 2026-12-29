@@ -4,17 +4,18 @@ import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
 import { pageHelpPref } from '../../lib/pageHelp'
 import { defaultShortcuts } from '../../lib/shortcutPref'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { usePref } from '../../hooks/usePref'
 import { AppearanceSettings } from './AppearanceSettings'
 import { BehaviourSettings } from './BehaviourSettings'
 import { DataSettings } from './DataSettings'
 import { GeneralSettings } from './GeneralSettings'
-import { loadPrefs, savePrefs, type Prefs } from './prefsDraft'
+import { loadPrefs, savePrefs } from './prefsDraft'
 import { SecuritySettings } from './SecuritySettings'
 import { UpdateSettings } from './UpdateSettings'
-import { SettingsPageActions, SettingsSections, sameJson, useSectionDraft } from './settingsSection'
+import { SettingsPageActions, SettingsSections } from './SettingsSections'
 import { ShortcutSettings } from './ShortcutSettings'
+import { sameJson, useDraft } from './useDraft'
+import { PageHeader } from '../common/PageHeader'
 
 type Props = {
   /** The sidebar shows a badge when there is a new version. */
@@ -23,19 +24,10 @@ type Props = {
 
 /** The preferences of the app on this PC. Nothing applies until Save. */
 export function SettingsView({ onUpdateCheck }: Props) {
-  const [saved, setSaved] = useState(loadPrefs)
-  const prefs = useSectionDraft(saved)
-  const { draft } = prefs
-  const patch = (next: Partial<Prefs>) => prefs.setDraft((d) => ({ ...d, ...next }))
-  // The “?” can be turned off from the notice while this page has a draft.
-  useEffect(
-    () =>
-      pageHelpPref.subscribe(() => {
-        setSaved(loadPrefs())
-        patch({ pageHelp: pageHelpPref.load() })
-      }),
-    [],
-  )
+  // The “?” can also be turned off from its own notice, while this page is open.
+  usePref(pageHelpPref)
+  const saved = loadPrefs()
+  const { draft, dirty, patch, save, cancel } = useDraft(saved)
   const [section, setSection] = useState('')
   const [version, setVersion] = useState('…')
   useEffect(() => {
@@ -45,15 +37,7 @@ export function SettingsView({ onUpdateCheck }: Props) {
   const forSection = { draft, patch }
   return (
     <div className="pane settings-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Settings')}</h1>
-            <PageHelp page="settings" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Settings')} help="settings" />
 
       <div className="settings-one-col">
         <SettingsSections
@@ -106,14 +90,9 @@ export function SettingsView({ onUpdateCheck }: Props) {
         />
       </div>
       <SettingsPageActions
-        dirty={prefs.dirty}
-        onSave={() =>
-          prefs.save((next) => {
-            savePrefs(next)
-            setSaved(loadPrefs())
-          })
-        }
-        onCancel={prefs.cancel}
+        dirty={dirty}
+        onSave={() => save(savePrefs)}
+        onCancel={cancel}
         start={
           section === 'shortcuts' ? (
             <button type="button" onClick={() => patch({ shortcuts: defaultShortcuts() })}>

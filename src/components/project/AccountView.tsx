@@ -6,15 +6,14 @@ import { trackedMs } from '../../db/time'
 import { DeleteButton } from '../common/DeleteButton'
 import {
   IconAccount,
-  IconPlus,
   IconProject,
   
 } from '../common/KindIcons'
 import { NotesEditor } from '../notes/NotesEditor'
-import { PaneBackNav } from '../common/PaneBackNav'
-import { TitleInput } from '../common/TitleInput'
 import { tr } from '../../lib/i18n/tr'
 import { formatTrackedDuration } from '../../lib/duration'
+import { RecordHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 export function AccountView({ account }: { account: Account }) {
   const { tree, open, refresh, askDelete } = useApp()
@@ -33,21 +32,15 @@ export function AccountView({ account }: { account: Account }) {
         } as CSSProperties
       }
     >
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Account')}
-            help="account"
-            kindIcon={<IconAccount className="kind-icon" />}
-            fallback={{ kind: 'accounts' }}
-          />
-          <TitleInput
-            value={account.name}
-            aria-label={tr('Account name')}
-            onChange={(name) => change({ name })}
-          />
-        </div>
-        <div className="pane-actions">
+      <RecordHeader
+        title={account.name}
+        titleLabel={tr('Account name')}
+        onRename={(name) => change({ name })}
+        kind={tr('Account')}
+        help="account"
+        kindIcon={<IconAccount className="kind-icon" />}
+        fallback={{ kind: 'accounts' }}
+        actions={
           <DeleteButton
             onClick={() =>
               askDelete({
@@ -59,8 +52,8 @@ export function AccountView({ account }: { account: Account }) {
               })
             }
           />
-        </div>
-      </header>
+        }
+      />
 
       <label className="summary-field">
         <span>{tr('NOTES')}</span>
@@ -79,12 +72,9 @@ export function AccountView({ account }: { account: Account }) {
       <section className="moc-section">
         <div className="section-head">
           <h2>{tr('Projects')}</h2>
-          <button
-            type="button"
-            className="ghost add-action"
-            onClick={() => open({ kind: 'new-project', accountId: account.id })}
-          >
-            <IconPlus className="kind-icon" />{tr('Project')}</button>
+          <AddButton onClick={() => open({ kind: 'new-project', accountId: account.id })}>
+            {tr('Project')}
+          </AddButton>
         </div>
         {projects.length === 0 ? (
           <p className="empty-hint">{tr('No projects linked yet.')}</p>

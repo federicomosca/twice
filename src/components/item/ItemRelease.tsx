@@ -4,7 +4,7 @@ import type { Item } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { IconPipeline } from '../common/KindIcons'
-import { PromptDialog } from '../dialogs/PromptDialog'
+import { Dialog } from '../dialogs/Dialog'
 import { ToggleButton } from '../common/ToggleButton'
 
 type Props = {
@@ -44,23 +44,25 @@ export function ItemRelease({ item, onChange }: Props) {
       </span>
 
       {asking ? (
-        <PromptDialog
+        <Dialog
           title={tr('Component to release')}
           message={tr('Which component are you releasing (e.g. “script”)? It becomes the Item\'s artifact and is the name shown in Pipeline.')}
           confirmLabel={tr('Flag to release')}
           canConfirm={Boolean(draft?.trim())}
-          onCancel={() => setAsking(false)}
-          onConfirm={() => release(draft)}
+          onClose={() => setAsking(false)}
+          onSubmit={() => release(draft)}
         >
-          <ArtifactTagInput
-            id={`item-release-artifact-${item.id}`}
-            value={draft}
-            tags={listArtifactTags()}
-            onChange={setDraft}
-            onRemember={rememberArtifactTag}
-            onEnter={release}
-          />
-        </PromptDialog>
+          <div className="prompt-dialog-body">
+            <ArtifactTagInput
+              id={`item-release-artifact-${item.id}`}
+              value={draft}
+              tags={listArtifactTags()}
+              onChange={setDraft}
+              onRemember={rememberArtifactTag}
+              onEnter={release}
+            />
+          </div>
+        </Dialog>
       ) : null}
     </>
   )

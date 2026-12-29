@@ -12,13 +12,13 @@ import {
 import type { Note } from '../../db/types'
 import { formatDateTime } from '../../lib/formatDate'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconBook, IconPlus } from '../common/KindIcons'
+import { IconBook } from '../common/KindIcons'
 import { DocumentsSection } from '../fields/DocumentsSection'
 import { NotesEditor } from './NotesEditor'
-import { PaneBackNav } from '../common/PaneBackNav'
-import { TitleInput } from '../common/TitleInput'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
+import { NumberedList } from '../common/NumberedList'
+import { PageHeader, RecordHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** Notes page: today’s note to write in at once, and one list of the others. */
 export function DailyNotesView() {
@@ -39,15 +39,7 @@ export function DailyNotesView() {
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Notes')}</h1>
-            <PageHelp page="notes" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Notes')} help="notes" />
 
       <div className="daily-note-title">{tr('Quick note')}</div>
       <div className="body-field daily-note-field">
@@ -65,12 +57,9 @@ export function DailyNotesView() {
       </div>
 
       <div className="notes-list-top">
-        <button
-          type="button"
-          className="ghost add-action notes-new-btn"
-          onClick={() => create({ type: 'note' })}
-        >
-          <IconPlus className="kind-icon" />{tr('New note')}</button>
+        <AddButton className="notes-new-btn" onClick={() => create({ type: 'note' })}>
+          {tr('New note')}
+        </AddButton>
         {others.length ? (
           <input
             type="search"
@@ -87,18 +76,7 @@ export function DailyNotesView() {
           {needle ? tr('No notes match.') : tr('No other Notes yet.')}
         </p>
       ) : (
-        <ol className="notes-numbered-list" start={1}>
-          {listed.map((n, index) => (
-            <li key={n.id}>
-              <button type="button" onClick={() => open({ kind: 'note', id: n.id })}>
-                <span className="notes-list-index" aria-hidden>
-                  {index + 1}.
-                </span>
-                <span className="notes-list-title">{n.title}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <NumberedList rows={listed} onOpen={(id) => open({ kind: 'note', id })} />
       )}
     </div>
   )
@@ -127,38 +105,37 @@ export function NoteEditorView({ note }: { note: Note }) {
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav help="notes" fallback={{ kind: 'notes' }} />
-          <TitleInput
-            value={note.title}
-            aria-label={tr('Note title')}
-            onChange={(title) => change({ title })}
-          />
-        </div>
-        <div className="pane-actions">
-          <button
-            type="button"
-            className="ghost notes-book-toggle icon-action"
-            title={tr('Copy to Books')}
-            aria-label={tr('Copy to Books')}
-            onClick={copyToBooks}
-          >
-            <IconBook className="kind-icon" />
-          </button>
-          <DeleteButton
-            onClick={() =>
-              askDelete({
-                title: tr('Delete note “{0}”?', note.title),
-                message: tr('This permanently removes the note.'),
-                run: () => deleteNote(note.id),
-                done: tr('Note deleted'),
-                after: { kind: 'notes' },
-              })
-            }
-          />
-        </div>
-      </header>
+      <RecordHeader
+        title={note.title}
+        titleLabel={tr('Note title')}
+        onRename={(title) => change({ title })}
+        help="notes"
+        fallback={{ kind: 'notes' }}
+        actions={
+          <>
+            <button
+              type="button"
+              className="ghost notes-book-toggle icon-action"
+              title={tr('Copy to Books')}
+              aria-label={tr('Copy to Books')}
+              onClick={copyToBooks}
+            >
+              <IconBook className="kind-icon" />
+            </button>
+            <DeleteButton
+              onClick={() =>
+                askDelete({
+                  title: tr('Delete note “{0}”?', note.title),
+                  message: tr('This permanently removes the note.'),
+                  run: () => deleteNote(note.id),
+                  done: tr('Note deleted'),
+                  after: { kind: 'notes' },
+                })
+              }
+            />
+          </>
+        }
+      />
       <p className="muted small">{tr('created ')}{formatDateTime(note.created_at)}{tr(' · updated')}{' '}
         {formatDateTime(note.updated_at)}
       </p>

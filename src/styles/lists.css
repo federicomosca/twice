@@ -42,7 +42,7 @@
   background: var(--paper-2);
 }
 
-.moc-items .add-inline {
+.moc-items .add-action {
   color: var(--muted);
   font-size: 0.8rem;
 }

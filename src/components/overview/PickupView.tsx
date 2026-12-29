@@ -2,14 +2,14 @@ import { useMemo } from 'react'
 import { useApp } from '../../app/AppContext'
 import { listPickup, type PickupGroup, type PickupSection } from '../../lib/pickup'
 import { moveHotProject, setProjectHot } from '../../db/projects'
-import { IconPlus, IconTopic } from '../common/KindIcons'
+import { IconTopic } from '../common/KindIcons'
 import { topicStatusRowClass } from '../../lib/itemStatus'
 import { treeProjects } from '../../lib/tree'
 import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 export function PickupView() {
   const { tree, open, refresh } = useApp()
@@ -20,24 +20,15 @@ export function PickupView() {
 
   return (
     <div className="pane pickup-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Pickup')}</h1>
-            <PageHelp page="pickup" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Pickup')} help="pickup" />
 
       {groups.length === 0 && suspended.length === 0 ? (
         <>
           <p className="empty-hint">{tr('No open tasks.')}</p>
           {empty ? (
-            <button type="button" className="add-action" onClick={() => open({ kind: 'new-project' })}>
-              <IconPlus className="kind-icon" />
+            <AddButton onClick={() => open({ kind: 'new-project' })}>
               {tr('Create my first project')}
-            </button>
+            </AddButton>
           ) : null}
         </>
       ) : (
@@ -172,12 +163,12 @@ function PickupProject({
         </div>
       )}
       {createActions ? (
-        <button
-          type="button"
-          className="add-inline add-action pickup-new-topic"
+        <AddButton
+          className="pickup-new-topic"
           onClick={() => create({ type: 'topic', projectId: group.project.id })}
         >
-          <IconPlus className="kind-icon" />{tr('New Topic')}</button>
+          {tr('New Topic')}
+        </AddButton>
       ) : null}
     </article>
   )
@@ -223,12 +214,9 @@ function PickupTopicBlock({
         ))}
         {topic && createActions ? (
           <li>
-            <button
-              type="button"
-              className="add-inline add-action"
-              onClick={() => create({ type: 'item', projectId, topicId: topic.id })}
-            >
-              <IconPlus className="kind-icon" />{tr('New Item')}</button>
+            <AddButton onClick={() => create({ type: 'item', projectId, topicId: topic.id })}>
+              {tr('New Item')}
+            </AddButton>
           </li>
         ) : null}
       </ul>

@@ -1,85 +1,44 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useApp } from '../../app/AppContext'
+import { tr } from '../../lib/i18n/tr'
 import { buildHits, rankHits, type SwitcherHit } from '../../lib/quickSearch'
 import { shortcutLabel } from '../../lib/shortcutPref'
 import {
   IconAccount,
   IconBook,
   IconItem,
-  IconPage,
-  IconProject,
-  IconProgress,
-  IconTopic,
   IconKnowledge,
+  IconPage,
+  IconProgress,
+  IconProject,
+  IconTopic,
 } from '../common/KindIcons'
-import { tr } from '../../lib/i18n/tr'
 
-const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
-  account: 'Account',
-  project: 'Project',
-  topic: 'Topic',
-  item: 'Item',
-  knowledge: 'Knowledge',
-  note: 'Notes',
-  'book-page': 'Books',
-  'progress-report': 'Progress',
+const MAX_ROWS = 50
+
+const KINDS = {
+  account: { label: 'Account', Icon: IconAccount },
+  project: { label: 'Project', Icon: IconProject },
+  topic: { label: 'Topic', Icon: IconTopic },
+  item: { label: 'Item', Icon: IconItem },
+  knowledge: { label: 'Knowledge', Icon: IconKnowledge },
+  note: { label: 'Notes', Icon: IconPage },
+  'book-page': { label: 'Books', Icon: IconBook },
+  'progress-report': { label: 'Progress', Icon: IconProgress },
 }
 
-function KindIcon({ kind }: { kind: SwitcherHit['kind'] }) {
-  const className = 'quick-switcher-kind-icon'
-  switch (kind) {
-    case 'knowledge':
-      return <IconKnowledge className={className} />
-    case 'account':
-      return <IconAccount className={className} />
-    case 'project':
-      return <IconProject className={className} />
-    case 'topic':
-      return <IconTopic className={className} />
-    case 'item':
-      return <IconItem className={className} status="todo" />
-    case 'note':
-      return <IconPage className={className} />
-    case 'book-page':
-      return <IconBook className={className} />
-    case 'progress-report':
-      return <IconProgress className={className} />
-  }
-}
-
+/** Search every record by name and open one, from the keyboard. */
 export function QuickSwitcher({ onClose }: { onClose: () => void }) {
   const { tree, open } = useApp()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
+  const list = useRef<HTMLUListElement>(null)
 
-  const catalog = useMemo(() => buildHits(tree), [tree])
-
-  const results = useMemo(
-    () => rankHits(catalog, query, 50),
-    [catalog, query],
-  )
+  const all = useMemo(() => buildHits(tree), [tree])
+  const results = useMemo(() => rankHits(all, query, MAX_ROWS), [all, query])
 
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
-
-  useEffect(() => {
-    setActive(0)
-  }, [query])
-
-  useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(
-      `[data-index="${active}"]`,
-    )
-    el?.scrollIntoView({ block: 'nearest' })
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
   }, [active, results])
 
   const choose = (hit: SwitcherHit) => {
@@ -87,29 +46,19 @@ export function QuickSwitcher({ onClose }: { onClose: () => void }) {
     onClose()
   }
 
-  const onKeyDown = (e: ReactKeyboardEvent) => {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!['Escape', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) return
+    e.preventDefault()
     if (e.key === 'Escape') {
-      e.preventDefault()
       e.stopPropagation()
       onClose()
+    } else if (results.length === 0) {
       return
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      if (results.length === 0) return
-      setActive((i) => (i + 1) % results.length)
-      return
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      if (results.length === 0) return
-      setActive((i) => (i - 1 + results.length) % results.length)
-      return
-    }
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      const hit = results[active]
-      if (hit) choose(hit)
+    } else if (e.key === 'Enter') {
+      choose(results[active])
+    } else {
+      const step = e.key === 'ArrowDown' ? 1 : results.length - 1
+      setActive((active + step) % results.length)
     }
   }
 
@@ -129,57 +78,50 @@ export function QuickSwitcher({ onClose }: { onClose: () => void }) {
         onKeyDown={onKeyDown}
       >
         <input
-          ref={inputRef}
+          autoFocus
           className="quick-switcher-input"
           type="search"
           placeholder={tr('Find account, project, topic, Item, note…')}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setActive(0)
+          }}
           aria-autocomplete="list"
           aria-controls="quick-switcher-list"
           autoComplete="off"
           spellCheck={false}
         />
-        <ul
-          id="quick-switcher-list"
-          className="quick-switcher-list"
-          role="listbox"
-          ref={listRef}
-        >
+        <ul id="quick-switcher-list" className="quick-switcher-list" role="listbox" ref={list}>
           {results.length === 0 ? (
             <li className="quick-switcher-empty muted">{tr('No matches')}</li>
-          ) : (
-            results.map((hit, index) => (
+          ) : null}
+          {results.map((hit, index) => {
+            const { label, Icon } = KINDS[hit.kind]
+            return (
               <li key={hit.id} role="option" aria-selected={index === active}>
                 <button
                   type="button"
-                  data-index={index}
-                  className={
-                    index === active
-                      ? 'quick-switcher-row active'
-                      : 'quick-switcher-row'
-                  }
+                  className={`quick-switcher-row${index === active ? ' active' : ''}`}
                   onMouseEnter={() => setActive(index)}
                   onClick={() => choose(hit)}
                 >
-                  <span className="quick-switcher-kind" title={tr(KIND_LABEL[hit.kind])}>
-                    <KindIcon kind={hit.kind} />
-                    <span className="quick-switcher-kind-label">
-                      {tr(KIND_LABEL[hit.kind])}
-                    </span>
+                  <span className="quick-switcher-kind" title={tr(label)}>
+                    <Icon className="quick-switcher-kind-icon" />
+                    <span className="quick-switcher-kind-label">{tr(label)}</span>
                   </span>
                   <span className="quick-switcher-text">
                     <span className="quick-switcher-title">{hit.title}</span>
-                    <span className="quick-switcher-sub muted small">
-                      {hit.subtitle}
-                    </span>
+                    <span className="quick-switcher-sub muted small">{hit.subtitle}</span>
                   </span>
                 </button>
               </li>
-            ))
-          )}
+            )
+          })}
         </ul>
-        <p className="quick-switcher-hint muted small">{tr('↑↓ navigate · Enter open · Esc close · ')}{shortcutLabel('quickSwitcher')}
+        <p className="quick-switcher-hint muted small">
+          {tr('↑↓ navigate · Enter open · Esc close · ')}
+          {shortcutLabel('quickSwitcher')}
         </p>
       </div>
     </div>

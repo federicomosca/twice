@@ -14,7 +14,8 @@ import { pickFiles } from '../../lib/pickFiles'
 import { saveFile } from '../../lib/saveFile'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { IconExport, IconImport } from '../common/KindIcons'
-import { SettingsSectionCard } from './settingsSection'
+import { ErrorText } from '../common/ErrorText'
+import { SettingBlock } from './SettingBlock'
 
 /** The settings of the vault, without its data, to a file and back. */
 export function SettingsFileSection() {
@@ -52,7 +53,7 @@ export function SettingsFileSection() {
   }
 
   return (
-    <SettingsSectionCard title={tr('Vault settings backup')}>
+    <SettingBlock title={tr('Vault settings backup')}>
       <div className="vaults-io-actions">
         <button
           type="button"
@@ -64,11 +65,7 @@ export function SettingsFileSection() {
         <button type="button" className="ghost" disabled={vault.busy} onClick={chooseFile}>
           <IconImport className="kind-icon" />{tr('Import settings')}</button>
       </div>
-      {error ? (
-        <p className="vault-backup-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText>{error}</ErrorText>
       {pending ? (
         <ConfirmDialog
           title={tr('Restore settings?')}
@@ -82,6 +79,6 @@ export function SettingsFileSection() {
           onConfirm={() => restore(pending)}
         />
       ) : null}
-    </SettingsSectionCard>
+    </SettingBlock>
   )
 }

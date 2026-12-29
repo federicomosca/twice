@@ -2,7 +2,7 @@ import { useApp } from '../../app/AppContext'
 import { listPeople, readAssignees, setAssignees } from '../../db/people'
 import type { Item, Topic } from '../../db/types'
 import { IconDashboard } from '../common/KindIcons'
-import { useDashboardPref } from '../settings/TeamSection'
+import { useDashboardPref } from '../../hooks/useDashboardPref'
 import { tr } from '../../lib/i18n/tr'
 
 /** On / off the dashboard, among the page actions. Shows with its Team setting. */

@@ -12,9 +12,10 @@ import { tr } from '../../lib/i18n/tr'
 import type { LabeledOption } from '../../lib/vaultEntityConfig'
 import { IconPropertiesEditor } from '../common/KindIcons'
 import { ArtifactTagTable, OptionTable } from './OptionTables'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
-import { SettingsPageActions, SettingsSectionCard, useSectionDraft } from './settingsSection'
+import { SettingBlock } from './SettingBlock'
+import { SettingsPageActions } from './SettingsSections'
+import { useDraft } from './useDraft'
+import { PageHeader } from '../common/PageHeader'
 
 const TABS = [
   { id: 'stages', label: 'Stages' },
@@ -31,7 +32,7 @@ export function PropertiesEditorView() {
   const { vault, refresh, flash } = useApp()
   const { stages, item_types, statuses, priorities } = getVaultEntityConfig()
   const [tab, setTab] = useState<Tab>(TABS[0])
-  const { draft, setDraft, dirty, save, cancel } = useSectionDraft({
+  const { draft, patch, dirty, save, cancel } = useDraft({
     stages,
     item_types,
     statuses,
@@ -41,21 +42,15 @@ export function PropertiesEditorView() {
 
   return (
     <div className="pane vaults-pane vault-settings-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Properties Editor')}
-            kindIcon={<IconPropertiesEditor className="kind-icon" />}
-            fallback={{ kind: 'vault-settings' }}
-          />
-          <div className="page-title">
-            <h1>{tr('Properties Editor')}</h1>
-            <PageHelp page="properties" />
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title={tr('Properties Editor')}
+        help="properties"
+        kind={tr('Properties Editor')}
+        kindIcon={<IconPropertiesEditor className="kind-icon" />}
+        fallback={{ kind: 'vault-settings' }}
+      />
 
-      <SettingsSectionCard title={tr('Properties Editor')} hideHeading>
+      <SettingBlock title={tr('Properties Editor')} hideTitle>
         <div className="properties-tabs" role="tablist">
           {TABS.map((t) => (
             <button
@@ -75,17 +70,17 @@ export function PropertiesEditorView() {
             title={tr(tab.label)}
             rows={draft.tags}
             disabled={vault.busy}
-            onChange={(tags) => setDraft({ ...draft, tags })}
+            onChange={(tags) => patch({ tags })}
           />
         ) : (
           <OptionTable
             title={tr(tab.label)}
             options={draft[tab.id] as LabeledOption[]}
             disabled={vault.busy}
-            onChange={(options) => setDraft({ ...draft, [tab.id]: options })}
+            onChange={(options) => patch({ [tab.id]: options })}
           />
         )}
-      </SettingsSectionCard>
+      </SettingBlock>
 
       <SettingsPageActions
         dirty={dirty}

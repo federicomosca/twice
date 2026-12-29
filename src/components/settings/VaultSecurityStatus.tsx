@@ -1,6 +1,6 @@
 import { useVaultSecurity } from '../../hooks/useVaultSecurity'
-import { SettingsSectionCard } from './settingsSection'
 import { tr } from '../../lib/i18n/tr'
+import { SettingBlock } from './SettingBlock'
 
 /** What protects this vault. */
 export function VaultSecurityStatus() {
@@ -10,7 +10,7 @@ export function VaultSecurityStatus() {
     idleMinutes ? `after ${idleMinutes} min of inactivity` : null,
   ].filter(Boolean)
   return (
-    <SettingsSectionCard title={tr('Status')}>
+    <SettingBlock title={tr('Status')}>
       <ul className="muted small">
         <li>{tr('Encryption:')}{' '}
           {encrypted ? tr('on') : tr('off, the vault can be read without a password')}
@@ -20,6 +20,6 @@ export function VaultSecurityStatus() {
         </li>
       </ul>
       <p className="muted small">{tr('Set for the whole app, in Settings under Security.')}</p>
-    </SettingsSectionCard>
+    </SettingBlock>
   )
 }

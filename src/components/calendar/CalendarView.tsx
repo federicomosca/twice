@@ -14,10 +14,9 @@ import { tr } from '../../lib/i18n/tr'
 import { CalendarEntryList } from './CalendarEntryList'
 import { CalendarGrid } from './CalendarGrid'
 import { CalendarOffice } from './CalendarOffice'
-import { IconPlus } from '../common/KindIcons'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { PeriodNav } from '../time/PeriodNav'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** The dated Topics and Items and the office hours of a month. */
 export function CalendarView() {
@@ -46,15 +45,7 @@ export function CalendarView() {
 
   return (
     <div className="pane calendar-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Calendar')}</h1>
-            <PageHelp page="calendar" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Calendar')} help="calendar" />
 
       <div className="cal-period-row">
         <div className="time-period-nav">
@@ -96,18 +87,12 @@ export function CalendarView() {
           <strong>{selectedDay ? formatDate(selectedDay) : monthLabel(month)}</strong>
           {selectedDay ? (
             <div className="cal-day-head-actions">
-              <button
-                type="button"
-                className="add-inline add-action"
-                onClick={() => create({ type: 'topic', dueAt: selectedDay })}
-              >
-                <IconPlus className="kind-icon" />{tr('New Topic')}</button>
-              <button
-                type="button"
-                className="add-inline add-action"
-                onClick={() => create({ type: 'item', dueAt: selectedDay })}
-              >
-                <IconPlus className="kind-icon" />{tr('New Item')}</button>
+              <AddButton onClick={() => create({ type: 'topic', dueAt: selectedDay })}>
+                {tr('New Topic')}
+              </AddButton>
+              <AddButton onClick={() => create({ type: 'item', dueAt: selectedDay })}>
+                {tr('New Item')}
+              </AddButton>
               <button type="button" className="linkish" onClick={() => setSelectedDay(null)}>
                 {tr('Clear')}
               </button>

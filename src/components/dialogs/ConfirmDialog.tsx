@@ -13,31 +13,20 @@ type Props = {
 
 /** Asks before doing something; by default a deletion. */
 export function ConfirmDialog({
-  title,
-  message,
   confirmLabel = tr('Delete'),
-  cancelLabel = tr('Cancel'),
   danger = true,
   onConfirm,
   onCancel,
+  ...rest
 }: Props) {
   return (
     <Dialog
       alert
-      title={title}
-      message={message}
-      onClose={onCancel}
+      {...rest}
+      confirmLabel={confirmLabel}
+      danger={danger}
       onSubmit={onConfirm}
-      actions={
-        <>
-          <button type="button" className="ghost" onClick={onCancel}>
-            {cancelLabel}
-          </button>
-          <button type="submit" autoFocus className={danger ? 'danger' : undefined}>
-            {confirmLabel}
-          </button>
-        </>
-      }
+      onClose={onCancel}
     />
   )
 }

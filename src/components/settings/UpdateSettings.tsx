@@ -7,9 +7,8 @@ import {
 } from '../../lib/appUpdater'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { SettingsChipGroup } from './SettingsChips'
 import type { SectionProps } from './prefsDraft'
-import { onOff, SettingBlock } from './SettingBlock'
+import { ChoiceChips, onOff, SettingBlock } from './SettingBlock'
 
 type Props = SectionProps & {
   version: string
@@ -74,7 +73,7 @@ export function UpdateSettings({ draft, patch, version, onCheck }: Props) {
       </div>
       {message ? <p className="muted small">{message}</p> : null}
       <p className="muted small" style={{ marginTop: '0.75rem' }}>{tr('Check on startup')}</p>
-      <SettingsChipGroup
+      <ChoiceChips
         label={tr('Check on startup')}
         value={draft.checkOnStartup}
         onChange={(checkOnStartup) => patch({ checkOnStartup })}

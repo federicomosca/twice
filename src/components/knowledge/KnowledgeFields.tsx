@@ -3,9 +3,8 @@ import { useApp } from '../../app/AppContext'
 import { createKnowledgeField, deleteKnowledgeField, updateKnowledgeField } from '../../db/knowledge'
 import type { KnowledgeField } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconPlus } from '../common/KindIcons'
+import { AddButton } from '../common/AddButton'
 
 type Props = {
   projectId: string
@@ -14,18 +13,24 @@ type Props = {
 
 /** The properties of a project in its Knowledge: a name and a value each. */
 export function KnowledgeFields({ projectId, fields }: Props) {
-  const { refresh } = useApp()
+  const { refresh, askDelete } = useApp()
   /** The field just added, to start typing its name. */
   const [added, setAdded] = useState('')
-  const [deleting, setDeleting] = useState<KnowledgeField | null>(null)
 
   const update = (id: string, patch: { name?: string; value?: string }) => {
     updateKnowledgeField(id, patch)
     refresh()
   }
-  const remove = (id: string) => {
-    deleteKnowledgeField(id)
-    setDeleting(null)
+  const remove = (field: KnowledgeField) => {
+    const run = () => deleteKnowledgeField(field.id)
+    if (field.value.trim()) {
+      return askDelete({
+        title: tr('Delete the property “{0}”?', field.name),
+        message: tr('Its text is lost.'),
+        run,
+      })
+    }
+    run()
     refresh()
   }
 
@@ -52,31 +57,20 @@ export function KnowledgeFields({ projectId, fields }: Props) {
               />
               <DeleteButton
                 label={`${tr('Delete')} · ${f.name}`}
-                onClick={() => (f.value.trim() ? setDeleting(f) : remove(f.id))}
+                onClick={() => remove(f)}
               />
             </div>
           ))}
         </div>
       ) : null}
-      <button
-        type="button"
-        className="ghost add-action"
+      <AddButton
         onClick={() => {
           setAdded(createKnowledgeField(projectId))
           refresh()
         }}
       >
-        <IconPlus className="kind-icon" />{tr('Property')}</button>
-
-      {deleting ? (
-        <ConfirmDialog
-          title={tr('Delete the property “{0}”?', deleting.name)}
-          message={tr('Its text is lost.')}
-          confirmLabel={tr('Delete')}
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => remove(deleting.id)}
-        />
-      ) : null}
+        {tr('Property')}
+      </AddButton>
     </>
   )
 }

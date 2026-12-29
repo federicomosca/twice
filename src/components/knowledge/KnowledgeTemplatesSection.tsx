@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useApp } from '../../app/AppContext'
 import {
   createKnowledgeTemplate,
   deleteKnowledgeTemplate,
@@ -9,25 +10,22 @@ import {
 } from '../../db/knowledgeTemplates'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
-import { ConfirmDialog } from '../dialogs/ConfirmDialog'
-import { IconPlus } from '../common/KindIcons'
 import { NotesEditor } from '../notes/NotesEditor'
+import { AddButton } from '../common/AddButton'
 
 /** The templates of Knowledge of this vault: saved as they are typed. */
 export function KnowledgeTemplatesSection() {
-  const [, setVersion] = useState(0)
+  const { refresh, askDelete } = useApp()
   const [open, setOpen] = useState('')
-  const [deleting, setDeleting] = useState<KnowledgeTemplate | null>(null)
   const templates = listKnowledgeTemplates()
-  const changed = () => setVersion((v) => v + 1)
 
   const change = (template: KnowledgeTemplate, content: Partial<TemplateContent>) => {
     updateKnowledgeTemplate(template.id, { content: { ...template.content, ...content } })
-    changed()
+    refresh()
   }
 
   return (
-    <section className="vaults-settings-card knowledge-templates">
+    <section className="setting-block knowledge-templates">
       <p className="muted small">
         {tr('A template gives a new Knowledge its property names and areas. Save one from the Knowledge of a project, or make it here.')}
       </p>
@@ -53,12 +51,18 @@ export function KnowledgeTemplatesSection() {
                 placeholder={tr('Template name')}
                 onChange={(e) => {
                   updateKnowledgeTemplate(template.id, { name: e.target.value })
-                  changed()
+                  refresh()
                 }}
               />
               <DeleteButton
                 label={`${tr('Delete')} · ${template.name}`}
-                onClick={() => setDeleting(template)}
+                onClick={() =>
+                  askDelete({
+                    title: tr('Delete the template “{0}”?', template.name),
+                    message: tr('The Knowledge of your projects does not change.'),
+                    run: () => deleteKnowledgeTemplate(template.id),
+                  })
+                }
               />
             </div>
             {open === template.id ? (
@@ -98,39 +102,24 @@ export function KnowledgeTemplatesSection() {
                     />
                   </div>
                 ))}
-                <button
-                  type="button"
-                  className="ghost add-action"
+                <AddButton
                   onClick={() => change(template, { areas: [...areas, { title: '', body: '' }] })}
                 >
-                  <IconPlus className="kind-icon" />{tr('Area')}</button>
+                  {tr('Area')}
+                </AddButton>
               </div>
             ) : null}
           </div>
         )
       })}
-      <button
-        type="button"
-        className="ghost add-action"
+      <AddButton
         onClick={() => {
           setOpen(createKnowledgeTemplate(tr('New template')))
-          changed()
+          refresh()
         }}
       >
-        <IconPlus className="kind-icon" />{tr('Template')}</button>
-      {deleting ? (
-        <ConfirmDialog
-          title={tr('Delete the template “{0}”?', deleting.name)}
-          message={tr('The Knowledge of your projects does not change.')}
-          confirmLabel={tr('Delete')}
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => {
-            deleteKnowledgeTemplate(deleting.id)
-            setDeleting(null)
-            changed()
-          }}
-        />
-      ) : null}
+        {tr('Template')}
+      </AddButton>
     </section>
   )
 }
