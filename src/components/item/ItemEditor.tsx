@@ -1,7 +1,6 @@
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
 import { getAccount } from '../../db/accounts'
-import { copyItemToBooks } from '../../db/books'
 import { deleteItem } from '../../db/deletions'
 import { getItem, type ItemPatch } from '../../db/items'
 import { getProject } from '../../db/projects'
@@ -22,7 +21,7 @@ import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelations } from './ItemRelations'
 import { ItemRelease } from './ItemRelease'
-import { IconBook } from '../common/KindIcons'
+import { ReferenceButton } from './ReferenceButton'
 import { MoveItemButton } from './MoveItemButton'
 import { ItemIcon } from '../common/StatusMark'
 import { NotesField } from '../fields/NotesField'
@@ -41,7 +40,7 @@ const STATUS_ORDER: ItemStatus[] = ['todo', 'in_progress', 'done', 'suspended']
 
 /** The page of an Item. */
 export function ItemEditor({ item }: { item: Item }) {
-  const { open, openCreated, askDelete, refresh, flash } = useApp()
+  const { open, askDelete } = useApp()
   const { change } = useItemActions()
   const onChange = (patch: ItemPatch) => change(item, patch)
 
@@ -55,13 +54,6 @@ export function ItemEditor({ item }: { item: Item }) {
   const parent: NavSelection = topic
     ? { kind: 'topic', id: topic.id }
     : { kind: 'project', id: project.id }
-
-  const learntSomething = () => {
-    const bookPage = copyItemToBooks(item)
-    refresh()
-    flash(tr('Page created'))
-    openCreated({ kind: 'book-page', id: bookPage.id })
-  }
 
   const type = {
     id: item.id,
@@ -101,15 +93,7 @@ export function ItemEditor({ item }: { item: Item }) {
               hidden={Boolean(item.dashboard_hidden)}
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
-            <button
-              type="button"
-              className="ghost icon-action"
-              title={tr('Learnt something — copy this Item to Books as a page')}
-              aria-label={tr('Learnt something')}
-              onClick={learntSomething}
-            >
-              <IconBook className="kind-icon" />
-            </button>
+            <ReferenceButton item={item} />
             <MoveItemButton item={item} />
             <DeleteButton
               onClick={() =>

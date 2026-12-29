@@ -8,11 +8,14 @@ import {
   saveTodayNote,
   updateNote,
 } from '../../db/notes'
+import { listDocuments } from '../../db/documents'
+import { moveNote } from '../../db/moveNote'
+import type { Destination } from '../../db/placeText'
 import type { Note } from '../../db/types'
 import { formatDateTime } from '../../lib/formatDate'
 import { DeleteButton } from '../common/DeleteButton'
 import { DocumentsSection } from '../fields/DocumentsSection'
-import { MoveNoteDialog } from './MoveNoteDialog'
+import { DestinationDialog } from '../dialogs/DestinationDialog'
 import { NotesEditor } from './NotesEditor'
 import { tr } from '../../lib/i18n/tr'
 import { NumberedList } from '../common/NumberedList'
@@ -82,8 +85,14 @@ export function DailyNotesView() {
 }
 
 export function NoteEditorView({ note }: { note: Note }) {
-  const { replace, refresh, askDelete } = useApp()
+  const { replace, refresh, flash, askDelete } = useApp()
   const [moving, setMoving] = useState(false)
+
+  const move = (to: Destination) => {
+    replace(moveNote(note, to))
+    refresh()
+    flash(tr('Note moved'))
+  }
 
   const change = (patch: Partial<Pick<Note, 'title' | 'body'>>) => {
     // An empty note of a past day is not kept.
@@ -139,7 +148,20 @@ export function NoteEditorView({ note }: { note: Note }) {
 
       <DocumentsSection place={{ kind: 'note', id: note.id }} />
 
-      {moving ? <MoveNoteDialog note={note} onClose={() => setMoving(false)} /> : null}
+      {moving ? (
+        <DestinationDialog
+          title={tr('Move “{0}”', note.title)}
+          confirmLabel={tr('Move')}
+          area={note.title}
+          hint={(toBook) =>
+            !toBook &&
+            listDocuments({ kind: 'note', id: note.id }).length > 0 &&
+            tr('Its documents go to the project.')
+          }
+          onPick={move}
+          onClose={() => setMoving(false)}
+        />
+      ) : null}
     </div>
   )
 }

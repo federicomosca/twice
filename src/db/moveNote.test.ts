@@ -81,3 +81,24 @@ test('a note becomes a new area, after the others', () => {
     [['Network', ''], ['Machines', 'How to reach it']],
   )
 })
+
+test('a reference to an Item has its title and notes, and leads back to it', () => {
+  const project = q.createProject({ account_id: null, name: 'P' })
+  const { id } = q.createItem({ project_id: project.id, title: 'Fix [urgent]' })
+  q.updateItem(id, { body: 'Renew them in May' })
+  const { title, body } = q.getItem(id)!
+  const text = { title, body, source_item_id: id }
+
+  const page = q.placeText(text, { kind: 'book', book_id: null, chapter_id: null })
+  const copy = q.getBookPage(page.id)
+  assert.deepEqual([copy?.title, copy?.body, copy?.source_item_id], [title, body, id])
+
+  const link = `[Fix \\[urgent\\]](twice://item/${id})`
+  const area = q.placeText(text, { kind: 'new-area', projectId: project.id, title: 'Servers' })
+  const pageId = 'pageId' in area ? area.pageId! : ''
+  assert.equal(q.getKnowledgePage(pageId)?.body, `${link}\n\n${body}`)
+  q.updateKnowledgePage(pageId, { body: 'Before' })
+  q.placeText(text, { kind: 'area', pageId })
+  assert.equal(q.getKnowledgePage(pageId)?.body, `Before\n\n## ${link}\n\n${body}`)
+  assert.equal(q.getItem(id)?.body, body)
+})
