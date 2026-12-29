@@ -24,10 +24,10 @@ import { NotesField } from '../fields/NotesField'
 import { PriorityButton } from '../fields/PriorityButton'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
-import { DashboardToggle, TeamRows } from '../fields/TeamRows'
+import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
 import { TopicItems } from './TopicItems'
-import { DueRow, StartEndDates } from '../fields/WorkDates'
-import { TypeButton, TypeRow } from '../fields/TypeField'
+import { DueStrip, StartEndDates } from '../fields/WorkDates'
+import { TypeButton, TypeStrip } from '../fields/TypeField'
 import { TimeTracker } from '../time/TimeTracker'
 import { TrackedTile } from '../time/TrackedTile'
 import { RecordHeader } from '../common/PageHeader'
@@ -92,6 +92,7 @@ export function TopicView({ topic }: { topic: Topic }) {
               hidden={Boolean(topic.dashboard_hidden)}
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
+            <TeamButton kind="topic" owner={topic} />
             <DeleteButton
               onClick={() =>
                 askDelete({
@@ -157,17 +158,11 @@ export function TopicView({ topic }: { topic: Topic }) {
         </section>
       </div>
 
-      <div className="props-split">
-        <section className="props" aria-label={tr('Properties')}>
-          <div className="props-head">
-            <span>{tr('Properties')}</span>
-          </div>
-          <TypeRow {...type} />
-          <TeamRows kind="topic" owner={topic} />
-          {vaultConfig.topic_due_dates ? (
-            <DueRow due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
-          ) : null}
-        </section>
+      <TypeStrip {...type} />
+      <div className="state-row">
+        {vaultConfig.topic_due_dates ? (
+          <DueStrip due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
+        ) : null}
         <TimeTracker subject={{ kind: 'topic', id: topic.id }} />
       </div>
 

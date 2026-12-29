@@ -95,53 +95,6 @@
   gap: 0.4rem;
 }
 
-/* Topic: Start and Add entry read as buttons, Start first. */
-:is(.topic-pane, .item-pane) .props-split .timer-controls button {
-  /* All the same size, however long the word. */
-  flex: 1 1 0;
-  justify-content: center;
-  max-width: 6.75rem;
-  padding: 0.4rem 0.3rem;
-  border: 1px solid var(--line-strong);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-
-:is(.topic-pane, .item-pane) .props-split .timer-row {
-  padding: 0.4rem;
-  row-gap: 0.35rem;
-}
-
-/* Topic: the due pickers are no taller than the other property rows. */
-:is(.topic-pane, .item-pane) .props .topic-due-row.prop-row {
-  padding-block: 0.2rem;
-}
-
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'] {
-  height: 1.6rem;
-  padding: 0 0.45rem;
-  font-size: 0.8rem;
-}
-
-:is(.topic-pane, .item-pane) .props .due-time-toggle {
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  padding: 0;
-}
-
-/* Topic: the due pickers have no frame; focus still shows. */
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'],
-:is(.topic-pane, .item-pane) .props .due-time-toggle {
-  border-color: transparent;
-}
-
 /* Topic: Documents has the same frame as URLs and Local paths. */
 :is(.topic-pane, .item-pane) .project-docs-section {
   margin: 0 0 1.1rem;

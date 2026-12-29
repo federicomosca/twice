@@ -22,9 +22,9 @@ import { NotesField } from '../fields/NotesField'
 import { PriorityButton } from '../fields/PriorityButton'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
-import { DashboardToggle, TeamRows } from '../fields/TeamRows'
-import { DueRow, StartEndDates } from '../fields/WorkDates'
-import { TypeButton, TypeRow } from '../fields/TypeField'
+import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
+import { DueStrip, StartEndDates } from '../fields/WorkDates'
+import { TypeButton, TypeStrip } from '../fields/TypeField'
 import { TimeTracker } from '../time/TimeTracker'
 import { TrackedTile } from '../time/TrackedTile'
 import { RecordHeader } from '../common/PageHeader'
@@ -88,6 +88,7 @@ export function ItemEditor({ item }: { item: Item }) {
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
             <ReferenceButton item={item} />
+            <TeamButton kind="item" owner={item} />
             <MoveItemButton item={item} />
             <DeleteButton
               onClick={() =>
@@ -156,16 +157,9 @@ export function ItemEditor({ item }: { item: Item }) {
         </section>
       </div>
 
-      <div className="props-split">
-        <section className="props" aria-label={tr('Properties')}>
-          <div className="props-head">
-            <span>{tr('Properties')}</span>
-          </div>
-
-          <TypeRow {...type} />
-          <TeamRows kind="item" owner={item} />
-          <DueRow due={item.due_at} max={topic?.due_at} onChange={(due_at) => onChange({ due_at })} />
-        </section>
+      <TypeStrip {...type} />
+      <div className="state-row">
+        <DueStrip due={item.due_at} max={topic?.due_at} onChange={(due_at) => onChange({ due_at })} />
         <TimeTracker subject={{ kind: 'item', id: item.id }} />
       </div>
 

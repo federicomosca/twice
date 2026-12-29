@@ -14,7 +14,7 @@ type Props = {
   onChange: (type: string | null) => void
 }
 
-/** A type named by the user has to be written: it is chosen among the Properties. */
+/** A type named by the user has to be written: the button gives way to the strip. */
 const isWritten = ({ value, options, allowCustom }: Props) =>
   allowCustom || (value !== null && !options.some((option) => option.id === value))
 
@@ -39,17 +39,19 @@ export function TypeButton(props: Props) {
   )
 }
 
-/** The type with a field for its name, in the vaults that allow it. */
-export function TypeRow(props: Props) {
+/** The types in a row, with a field for a name, in the vaults that allow it. */
+export function TypeStrip(props: Props) {
   if (!isWritten(props)) return null
   const { id, ...radios } = props
   return (
-    <PropRow name={tr('type')} label={tr('Type')}>
-      <CustomOptionRadios
-        {...radios}
-        name={`type-${id}`}
-        iconFor={(type) => <ItemTypeIcon type={type} />}
-      />
-    </PropRow>
+    <section className="state-strip type-strip">
+      <PropRow name={tr('type')} label={tr('Type')}>
+        <CustomOptionRadios
+          {...radios}
+          name={`type-${id}`}
+          iconFor={(type) => <ItemTypeIcon type={type} />}
+        />
+      </PropRow>
+    </section>
   )
 }

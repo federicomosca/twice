@@ -33,82 +33,71 @@ export function TimeTracker({ subject }: { subject: TimeSubject }) {
     refresh()
   }
 
-  const Glyph = paused ? IconPause : IconTracking
   return (
     <section ref={section} className="timer-section" aria-label={tr('Time tracker')}>
-      <div className="props-head">
-        <span>{tr('Time tracker')}</span>
-        {entries.length > 0 ? (
+      <span className="prop-key">{tr('time tracker')}</span>
+      <span
+        className={`timer-elapsed${timer?.running ? ' live' : ''}${paused ? ' paused' : ''}`}
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {formatElapsed(timer?.elapsedMs ?? 0)}
+      </span>
+      {paused ? <span className="timer-status-label">{tr('Paused')}</span> : null}
+      <div className="timer-controls">
+        {!timer ? (
           <button
             type="button"
-            className="timer-log-toggle"
-            onClick={() => setLog(log === 'open' ? 'closed' : 'open')}
-            aria-expanded={log === 'open'}
+            className="ghost timer-toggle"
+            onClick={() => withoutFreeTimer(act(() => startOn(subject)))}
+            title={tr('Start timer')}
           >
-            {log === 'open' ? tr('Hide') : tr('Show')}{tr(' log')}
-          </button>
-        ) : null}
+            <IconTracking className="kind-icon" />{tr('Start')}</button>
+        ) : timer.running ? (
+          <button
+            type="button"
+            className="ghost timer-toggle timer-on"
+            onClick={act(pauseTimer)}
+            title={tr('Pause timer')}
+          >
+            <IconPause className="kind-icon" />{tr('Pause')}</button>
+        ) : (
+          <button
+            type="button"
+            className="ghost timer-toggle timer-paused"
+            onClick={act(resumeTimer)}
+            title={tr('Resume timer')}
+          >
+            <IconTracking className="kind-icon" />{tr('Resume')}</button>
+        )}
+        {timer ? (
+          <button
+            type="button"
+            className="ghost"
+            onClick={act(stopLinked)}
+            title={tr('Stop timer')}
+          >{tr('Stop')}</button>
+        ) : (
+          // A past entry is added only while no timer is on.
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => setLog('adding')}
+            disabled={log === 'adding'}
+            title={tr('Add a past time entry')}
+          >{tr('Add entry')}</button>
+        )}
       </div>
-      <div className={`timer-row${timer?.running ? ' running' : ''}${paused ? ' paused' : ''}`}>
-        <span
-          className={`timer-glyph${timer?.running ? ' on' : ''}${paused ? ' paused' : ''}`}
-          aria-hidden
+      {entries.length > 0 ? (
+        <button
+          type="button"
+          className="timer-log-toggle"
+          onClick={() => setLog(log === 'open' ? 'closed' : 'open')}
+          aria-expanded={log === 'open'}
         >
-          <Glyph />
-        </span>
-        <span
-          className={`timer-elapsed${timer?.running ? ' live' : ''}${paused ? ' paused' : ''}`}
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {formatElapsed(timer?.elapsedMs ?? 0)}
-        </span>
-        {paused ? <span className="timer-status-label">{tr('Paused')}</span> : null}
-        <div className="timer-controls">
-          {!timer ? (
-            <button
-              type="button"
-              className="ghost timer-toggle"
-              onClick={() => withoutFreeTimer(act(() => startOn(subject)))}
-              title={tr('Start timer')}
-            >
-              <IconTracking className="kind-icon" />{tr('Start')}</button>
-          ) : timer.running ? (
-            <button
-              type="button"
-              className="ghost timer-toggle timer-on"
-              onClick={act(pauseTimer)}
-              title={tr('Pause timer')}
-            >
-              <IconPause className="kind-icon" />{tr('Pause')}</button>
-          ) : (
-            <button
-              type="button"
-              className="ghost timer-toggle timer-paused"
-              onClick={act(resumeTimer)}
-              title={tr('Resume timer')}
-            >
-              <IconTracking className="kind-icon" />{tr('Resume')}</button>
-          )}
-          {timer ? (
-            <button
-              type="button"
-              className="ghost"
-              onClick={act(stopLinked)}
-              title={tr('Stop timer')}
-            >{tr('Stop')}</button>
-          ) : (
-            // A past entry is added only while no timer is on.
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => setLog('adding')}
-              disabled={log === 'adding'}
-              title={tr('Add a past time entry')}
-            >{tr('Add entry')}</button>
-          )}
-        </div>
-      </div>
+          {log === 'open' ? tr('Hide') : tr('Show')}{tr(' log')}
+        </button>
+      ) : null}
       {log !== 'closed' && (entries.length > 0 || log === 'adding') ? (
         <TimeLog
           subject={subject}

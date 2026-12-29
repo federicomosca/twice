@@ -123,62 +123,6 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-/* Properties, with the time tracker in a small box beside them. */
-.props-split {
-  container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.75rem;
-  margin: 0.85rem 0 0.6rem;
-}
-
-.props-split > .props {
-  flex: 1 1 26rem;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-}
-
-/* Few rows share the height of the tracker beside them. */
-.props-split > .props > .prop-row {
-  flex: 1 0 auto;
-}
-
-/* As tall as the Properties: its own content, a long log too, does not count.
-   With few Properties it keeps the room for its buttons. */
-.props-split > .timer-section {
-  flex: 0 1 17rem;
-  min-height: 8.6rem;
-  display: flex;
-  flex-direction: column;
-  contain: size;
-}
-
-@container (max-width: 43.75rem) {
-  .props-split > .timer-section {
-    flex-basis: 100%;
-    contain: none;
-  }
-}
-
-.props-split .timer-row {
-  flex: 1;
-  align-content: center;
-  justify-content: center;
-}
-
-/* In the small box the button already carries the record sign. */
-.props-split .timer-glyph {
-  display: none;
-}
-
-.props-split .timer-controls {
-  width: 100%;
-  justify-content: center;
-}
-
 .priority-mark {
   vertical-align: -0.15em;
   flex: 0 0 auto;
@@ -190,8 +134,10 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 /* The type, then status and stage: over the other properties, they change the most. */
+/* Two boxes on one line: they share what is left, and wrap in a narrow window. */
 .state-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 0.6rem;
   margin: 0 0 0.8rem;
@@ -230,6 +176,10 @@ button.repo-open-link.entity-link-open:hover {
   max-width: 100%;
   font-size: 0.68rem;
   line-height: 1.2;
+}
+
+.type-strip {
+  margin: 0 0 0.8rem;
 }
 
 .state-strip {
@@ -409,30 +359,26 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-.topic-due-row .prop-key {
-  color: var(--muted);
-  text-transform: lowercase;
-}
-
-.topic-due-row .prop-val {
-  gap: 0.55rem;
-}
-
-.topic-due-row .prop-val input[type='date'] {
-  max-width: 11.5rem;
-}
-
-.topic-due-row .prop-val input[type='time'] {
-  max-width: 7.5rem;
-}
-
-.due-time-toggle {
-  display: inline-flex;
+/* The due date shares its row with the tracker. */
+/* Sized by the row, not by what is in it: the time comes and goes. */
+.state-strip.due-strip {
+  flex: 0 1 21.5rem;
+  flex-wrap: nowrap;
+  gap: 0.6rem;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-  text-transform: lowercase;
+  justify-content: flex-start;
+}
+
+.due-strip .prop-val {
+  flex-wrap: nowrap;
+}
+
+.due-strip .prop-val input {
+  width: auto;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  border-color: transparent;
+  font-size: 0.82rem;
 }
 
 .custom-option {
@@ -479,44 +425,17 @@ button.repo-open-link.entity-link-open:hover {
   }
 }
 
-/* People: picklist, the chosen ones as removable chips */
-.prop-val select.person-picklist {
-  width: auto;
-}
-
-/* As low as the other rows: the picklist is compact, like the one of the Topic. */
-.props .people-row {
-  padding-block: 0.2rem;
-}
-
-.props .people-row select.person-picklist {
-  height: 1.6rem;
-  padding-block: 0;
-  border-color: transparent;
-  font-size: 0.8rem;
-}
-
-.person-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.1rem 0.35rem 0.1rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  font-size: 0.82rem;
-}
-
-.person-chip button {
-  padding: 0 0.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
 /* Due time: the clock is the switch */
 button.due-time-toggle {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border-color: transparent;
   border-radius: 50%;
   background: transparent;
+  color: var(--muted);
 }
 
 button.due-time-toggle .kind-icon {
@@ -526,6 +445,53 @@ button.due-time-toggle .kind-icon {
 
 button.due-time-toggle.on {
   background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Who works on it: a tile for each person, lit when chosen. */
+.team-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.team-tiles button {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 5.75rem;
+  padding: 0.6rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.team-tiles .one-line {
+  max-width: 100%;
+}
+
+.team-initials {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.team-tiles button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.team-tiles button[aria-pressed='true'] .team-initials {
+  border-color: var(--accent);
   color: var(--accent);
 }
 
