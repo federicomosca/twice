@@ -1,0 +1,250 @@
+/* Time page. */
+
+.timeline-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+}
+
+.timeline-mode-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.timeline-mode-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong, var(--line));
+  background: var(--paper-2);
+}
+
+.timeline-mode-btn.active {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 600;
+}
+
+.time-pane .pane-header {
+  align-items: flex-start;
+}
+
+.time-period-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.45rem;
+}
+
+.time-period-row .timeline-mode-bar {
+  margin: 0;
+}
+
+.time-period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.time-period-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  min-width: 8rem;
+}
+
+.time-nav-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.time-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+}
+
+.time-total strong {
+  font-size: 1.65rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tema-tracked-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.65rem;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tema-tracked-tile .tema-tracked-clock {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.tema-tracked-tile .tracked-total {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+/* Calendar: the month name opens the month picker. */
+.cal-month-pick {
+  position: relative;
+  display: inline-flex;
+}
+
+.cal-month-pick input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+/* Time page: a donut with its legend. */
+.time-pane {
+  --slice-1: #24674a;
+  --slice-2: #1d5fc4;
+  --slice-3: #c2571a;
+  --slice-4: #7b3f98;
+  --slice-5: #b4232f;
+  --slice-6: #0f7f86;
+  --slice-7: #6b746f;
+}
+
+[data-theme='dark'] .time-pane {
+  --slice-1: #5fc196;
+  --slice-2: #5aa9ff;
+  --slice-3: #f0975a;
+  --slice-4: #c08be0;
+  --slice-5: #ff6252;
+  --slice-6: #46c6cf;
+  --slice-7: #a3ada8;
+}
+
+.time-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.time-group-row .timeline-mode-bar {
+  margin: 0;
+}
+
+.time-chart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.time-donut {
+  flex: 0 0 15rem;
+  width: 15rem;
+  height: 15rem;
+}
+
+.time-donut circle {
+  fill: none;
+  stroke-width: 7;
+  cursor: pointer;
+}
+
+.time-donut circle:hover {
+  stroke-width: 8.4;
+}
+
+.time-donut text {
+  fill: var(--ink);
+  font-size: 3.4px;
+  font-weight: 650;
+}
+
+.time-legend {
+  list-style: none;
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.time-legend-rest {
+  padding-left: 1.2rem;
+}
+
+.time-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.time-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.time-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-legend-time,
+.time-legend-percent {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time-legend-percent {
+  min-width: 2.8rem;
+  text-align: right;
+  font-weight: 650;
+}
+
+.time-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}

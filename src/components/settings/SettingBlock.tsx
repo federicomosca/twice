@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { tr } from '../../lib/i18n/tr'
-import { SettingsChipGroup, type ChipOption } from '../SettingsChips'
+import { SettingsChipGroup, type ChipOption } from './SettingsChips'
 
 /** A titled box of Settings. */
 export function SettingBlock({

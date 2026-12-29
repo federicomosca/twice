@@ -1,0 +1,70 @@
+/* Colours, fonts and measures, light and dark. Everything else uses these names. */
+
+:root,
+[data-theme='light'] {
+  --mark-from: #24c486;
+  --mark-to: #0b6e4f;
+  --ink: #1b2420;
+  --ink-soft: #3d4a43;
+  --muted: #4f5d56;
+  --paper: #d9e3dd;
+  --paper-2: #e5ede8;
+  --panel: #f4f8f5;
+  --line: #9dafa4;
+  --line-strong: #7b9184;
+  --accent: #24674a;
+  --accent-soft: #d0e6da;
+  --shadow-card: 0 1px 2px rgba(20, 40, 30, 0.1), 0 8px 24px rgba(20, 40, 30, 0.07);
+  --todo: #2f7d5b;
+  --done: #8a8f8c;
+  --suspended: #b07a3a;
+  --sidebar: #e9f0ec;
+  --sidebar-text: #1b2420;
+  --sidebar-muted: #4f5d56;
+  --sidebar-active: #cfe4d8;
+  --sidebar-hover: #dee8e2;
+  --sidebar-guide: #aebcb3;
+  --danger: #a94442;
+  --priority: #c0392b;
+  --in-progress: #3d6ea8;
+  --prop-label: #6e6e6e;
+  --tema-chrome: #c46a3a;
+  --font-ui: 'Inter Variable', 'Segoe UI', sans-serif;
+  --radius: 8px;
+  --radius-lg: 16px;
+  color-scheme: light;
+}
+
+/* Dark theme: thin "neon" accents, only where attention goes */
+[data-theme='dark'] {
+  --mark-from: #8fffd0;
+  --mark-to: #14a06a;
+  --ink: #e2e7e4;
+  --ink-soft: #bcc5c0;
+  --muted: #98a39d;
+  --paper: #121614;
+  --paper-2: #1d231f;
+  --panel: #1a1f1c;
+  --line: #2a312d;
+  --line-strong: #3a433d;
+  --accent: #5fc196;
+  --accent-soft: #1f3329;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --todo: #5fc196;
+  --done: #8a8a8a;
+  --suspended: #c49a5a;
+  --sidebar: #181d1a;
+  --sidebar-text: #dfe5e1;
+  --sidebar-muted: #98a39d;
+  --sidebar-active: #1f3329;
+  --sidebar-hover: #222a25;
+  --sidebar-guide: #3a433d;
+  --danger: #d07070;
+  --priority: #e26a5c;
+  --in-progress: #6a9bd1;
+  --prop-label: #9a9a9a;
+  --tema-chrome: #d4895c;
+  color-scheme: dark;
+  --neon: #5fc196;
+  --neon-hot: #e26a5c;
+}

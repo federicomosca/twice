@@ -1,0 +1,166 @@
+/* Colours of the status of Items and Topics, wherever they appear. */
+
+.tree-btn.cluster.tema-status-todo,
+.tree-btn.cluster.tema-status-todo .kind-icon,
+.tree-btn.cluster.tema-status-todo .tree-label,
+.moc-tema.tema-status-todo .moc-cluster,
+.moc-tema.tema-status-todo .moc-cluster strong,
+.moc-tema.tema-status-todo .moc-cluster span,
+.moc-tema.tema-status-todo .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-todo,
+.schematic-tema-heading.tema-status-todo .kind-icon {
+  color: var(--priority);
+}
+
+.tree-btn.cluster.tema-status-in_progress,
+.tree-btn.cluster.tema-status-in_progress .kind-icon,
+.tree-btn.cluster.tema-status-in_progress .tree-label,
+.moc-tema.tema-status-in_progress .moc-cluster,
+.moc-tema.tema-status-in_progress .moc-cluster strong,
+.moc-tema.tema-status-in_progress .moc-cluster span,
+.moc-tema.tema-status-in_progress .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-in_progress,
+.schematic-tema-heading.tema-status-in_progress .kind-icon {
+  color: var(--in-progress);
+}
+
+.tree-btn.cluster.tema-status-suspended,
+.tree-btn.cluster.tema-status-suspended .kind-icon,
+.tree-btn.cluster.tema-status-suspended .tree-label,
+.moc-tema.tema-status-suspended .moc-cluster,
+.moc-tema.tema-status-suspended .moc-cluster strong,
+.moc-tema.tema-status-suspended .moc-cluster span,
+.moc-tema.tema-status-suspended .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-suspended,
+.schematic-tema-heading.tema-status-suspended .kind-icon {
+  color: var(--suspended);
+}
+
+.tree-btn.cluster.tema-status-done,
+.tree-btn.cluster.tema-status-done .kind-icon,
+.tree-btn.cluster.tema-status-done .tree-label,
+.moc-tema.tema-status-done .moc-cluster,
+.moc-tema.tema-status-done .moc-cluster strong,
+.moc-tema.tema-status-done .moc-cluster span,
+.moc-tema.tema-status-done .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-done,
+.schematic-tema-heading.tema-status-done .kind-icon,
+.tree-btn.cluster.tema-status-empty,
+.tree-btn.cluster.tema-status-empty .kind-icon,
+.tree-btn.cluster.tema-status-empty .tree-label,
+.moc-tema.tema-status-empty .moc-cluster,
+.moc-tema.tema-status-empty .moc-cluster strong,
+.moc-tema.tema-status-empty .moc-cluster span,
+.moc-tema.tema-status-empty .moc-cluster .kind-icon,
+.schematic-tema-heading.tema-status-empty,
+.schematic-tema-heading.tema-status-empty .kind-icon {
+  color: var(--done);
+}
+
+.kind-icon.item-icon.todo {
+  color: #c81e12;
+}
+
+.kind-icon.item-icon.in_progress {
+  color: #1459c7;
+}
+
+.kind-icon.item-icon.suspended {
+  color: #a85f00;
+}
+
+.kind-icon.item-icon.done,
+.kind-icon.item-icon.done_pending {
+  color: #56625c;
+}
+
+[data-theme='dark'] .kind-icon.item-icon.todo {
+  color: #ff6252;
+}
+
+[data-theme='dark'] .kind-icon.item-icon.in_progress {
+  color: #5aa9ff;
+}
+
+[data-theme='dark'] .kind-icon.item-icon.suspended {
+  color: #ffb53d;
+}
+
+[data-theme='dark'] .kind-icon.item-icon.done,
+[data-theme='dark'] .kind-icon.item-icon.done_pending {
+  color: #aab4ae;
+}
+
+.tema-status-todo.tema-status-todo .kind-icon.tema-icon {
+  color: #c81e12;
+}
+
+.tema-status-in_progress.tema-status-in_progress .kind-icon.tema-icon {
+  color: #1459c7;
+}
+
+.tema-status-suspended.tema-status-suspended .kind-icon.tema-icon {
+  color: #a85f00;
+}
+
+.tema-status-done.tema-status-done .kind-icon.tema-icon {
+  color: #56625c;
+}
+
+.tema-status-empty.tema-status-empty .kind-icon.tema-icon {
+  color: #56625c;
+}
+
+[data-theme='dark'] .tema-status-todo.tema-status-todo .kind-icon.tema-icon {
+  color: #ff6252;
+}
+
+[data-theme='dark'] .tema-status-in_progress.tema-status-in_progress .kind-icon.tema-icon {
+  color: #5aa9ff;
+}
+
+[data-theme='dark'] .tema-status-suspended.tema-status-suspended .kind-icon.tema-icon {
+  color: #ffb53d;
+}
+
+[data-theme='dark'] .tema-status-done.tema-status-done .kind-icon.tema-icon {
+  color: #aab4ae;
+}
+
+[data-theme='dark'] .tema-status-empty.tema-status-empty .kind-icon.tema-icon {
+  color: #aab4ae;
+}
+
+.schematic-tema-heading.tema-status-todo.tema-status-todo {
+  color: #c81e12;
+}
+
+.schematic-tema-heading.tema-status-in_progress.tema-status-in_progress {
+  color: #1459c7;
+}
+
+.schematic-tema-heading.tema-status-suspended.tema-status-suspended {
+  color: #a85f00;
+}
+
+.schematic-tema-heading.tema-status-done.tema-status-done,
+.schematic-tema-heading.tema-status-empty.tema-status-empty {
+  color: #3f4a45;
+}
+
+[data-theme='dark'] .schematic-tema-heading.tema-status-todo.tema-status-todo {
+  color: #ff6252;
+}
+
+[data-theme='dark'] .schematic-tema-heading.tema-status-in_progress.tema-status-in_progress {
+  color: #5aa9ff;
+}
+
+[data-theme='dark'] .schematic-tema-heading.tema-status-suspended.tema-status-suspended {
+  color: #ffb53d;
+}
+
+[data-theme='dark'] .schematic-tema-heading.tema-status-done.tema-status-done,
+[data-theme='dark'] .schematic-tema-heading.tema-status-empty.tema-status-empty {
+  color: #c3ccc7;
+}

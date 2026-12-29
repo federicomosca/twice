@@ -1,5 +1,5 @@
 import { tr } from '../../lib/i18n/tr'
-import { IconMoon, IconSun } from '../KindIcons'
+import { IconMoon, IconSun } from '../common/KindIcons'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, SettingBlock } from './SettingBlock'
 

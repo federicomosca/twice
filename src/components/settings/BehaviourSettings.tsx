@@ -1,7 +1,7 @@
 import { IDLE_FLASH_MINUTES, type CloseBehavior } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { tr } from '../../lib/i18n/tr'
-import { DurationFields } from '../DurationFields'
+import { DurationFields } from '../time/DurationFields'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock, onOff } from './SettingBlock'
 

@@ -1,0 +1,148 @@
+/* Lists of records. */
+
+.list-row .archive-restore-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.moc-section {
+  margin-top: 1.6rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+.moc-items {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0 0 0 3.6rem;
+}
+
+.moc-items.flat {
+  padding: 0 0 0 2.4rem;
+}
+
+.moc-items li + li {
+  margin-top: 0.2rem;
+}
+
+.moc-items button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius);
+  padding: 0.4rem 0.45rem;
+  overflow: visible;
+}
+
+.moc-items button:hover {
+  background: var(--paper-2);
+}
+
+.moc-items .add-inline {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.item-list-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin: 0.85rem 0 0;
+  flex-wrap: wrap;
+}
+
+/* Accounts and Projects lists: one bordered row each */
+.list-rows {
+  list-style: none;
+  max-width: 48rem;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.list-groups {
+  display: grid;
+  gap: 1.9rem;
+}
+
+.list-group-title {
+  margin: 0 0 0.35rem 0.1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Projects sit under their client, indented */
+.list-rows.indented {
+  padding-left: 1.6rem;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 0.75rem 0 0;
+}
+
+.list-row:hover {
+  background: var(--paper-2);
+}
+
+.list-row-open {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.55rem 0 0.55rem 0.75rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.list-row-open:hover {
+  background: none;
+}
+
+.list-row-open .kind-icon {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--muted);
+}
+
+.list-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.list-row-open .hot-tag {
+  margin-left: auto;
+}
+
+.moc-items li.drop-before {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+
+.moc-items li.drop-after {
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+/* Projects: beside each row, outside its border, the way to its Knowledge.
+   The list is wider by that much, so the rows keep their width. */
+.list-rows.with-side {
+  max-width: 50.6rem;
+}

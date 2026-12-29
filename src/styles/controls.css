@@ -1,0 +1,429 @@
+/* Small pieces used everywhere: kinds of button, icons, menus, switches, colour picker. */
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+button.ghost:hover {
+  background: var(--sidebar-hover);
+}
+
+button.danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line-strong));
+  background: color-mix(in srgb, var(--danger) 12%, var(--paper-2));
+  color: var(--danger);
+}
+
+button.danger:hover {
+  background: color-mix(in srgb, var(--danger) 22%, var(--paper-2));
+  border-color: var(--danger);
+}
+
+button.ghost.danger {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+button.ghost.danger:hover {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+button.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.35rem 0.45rem;
+}
+
+button.icon-action .kind-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+button.add-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Anything that adds or creates a record has no border. A form’s confirm
+   button (type=submit) is not one of these and keeps it. */
+button.add-action:not([type='submit']) {
+  border-color: transparent;
+  background: transparent;
+}
+
+button.add-action:not([type='submit']):not(:disabled):hover {
+  background: var(--sidebar-hover);
+}
+
+button.add-action .kind-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+}
+
+.ghost.tiny .kind-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  display: block;
+}
+
+.pane-actions .hot-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pane-actions .hot-toggle.on {
+  color: var(--priority);
+}
+
+.workspaces-nav-toggle-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+}
+
+.workspaces-nav-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 28rem;
+}
+
+.workspaces-nav-toggle-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.workspaces-nav-toggle-hint {
+  line-height: 1.35;
+}
+
+.nav-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--sidebar-muted);
+}
+
+.nav-icon-btn .kind-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.nav-icon-btn:hover {
+  color: var(--sidebar-text);
+  background: var(--sidebar-hover);
+}
+
+.nav-icon-btn.active {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--paper);
+}
+
+/* Discreet “update available” badge — accent, next to Settings */
+.nav-icon-btn.update-available-btn {
+  color: var(--accent);
+}
+
+.nav-icon-btn.update-available-btn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+.hot-toggle.on {
+  color: var(--priority);
+  border-color: color-mix(in srgb, var(--priority) 45%, var(--line));
+}
+
+.sal-color-picker {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.sal-color-swatch-btn {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 0;
+  cursor: pointer;
+}
+
+.sal-color-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.3rem);
+  display: grid;
+  grid-template-columns: repeat(4, 1.2rem);
+  gap: 0.3rem;
+  padding: 0.4rem;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  z-index: 5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.sal-color-option {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 0;
+}
+
+.sal-color-option.on {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.ghost.tiny-label {
+  opacity: 1;
+  font-size: 0.68rem;
+  color: var(--sidebar-muted);
+  padding: 0.05rem 0.28rem;
+  min-width: 0;
+  border: 0;
+}
+
+.ghost.tiny-label:hover {
+  color: var(--sidebar-text);
+}
+
+.ghost.tiny-icon {
+  opacity: 1;
+  min-width: 1.35rem;
+  padding: 0.1rem;
+  border: 0;
+  color: var(--sidebar-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ghost.tiny-icon:hover {
+  color: var(--sidebar-text);
+  background: var(--sidebar-hover);
+}
+
+.sidebar .ghost {
+  color: var(--sidebar-text);
+  min-width: 1.4rem;
+  padding: 0.05rem 0.3rem;
+}
+
+.kind-icon {
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.kind-icon.item-icon {
+  width: 0.88rem;
+  height: 0.88rem;
+  opacity: 1;
+}
+
+.account-color-picker {
+  align-self: center;
+  flex: 0 0 auto;
+}
+
+.account-color-picker .sal-color-swatch-btn {
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.account-color-picker .sal-color-menu {
+  right: 0;
+  left: auto;
+  z-index: 8;
+}
+
+.ghost.tiny {
+  opacity: 0;
+  min-width: 1.15rem;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.ghost.tiny.twisty {
+  border: 0;
+  min-width: 1rem;
+  color: currentColor;
+}
+
+.chevron {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.chevron.kind-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.muted.small {
+  font-size: 0.78rem;
+}
+
+.linkish {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.linkish:hover {
+  color: var(--accent);
+  background: transparent;
+}
+
+.toggle-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.toggle-btn:hover {
+  background: var(--paper-2);
+}
+
+/* Two classes so the pressed fill survives the hover rules above. */
+.toggle-btn.toggle-btn-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.vault-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.vault-menu {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  max-width: 18rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.vault-menu button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.vault-menu button:hover {
+  background: var(--paper-2);
+}
+
+.vault-menu-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The lit HOT button keeps its outline, only stronger. */
+.schematic-pane .hot-toggle.on {
+  border-color: var(--priority);
+  background: color-mix(in srgb, var(--priority) 14%, transparent);
+  font-weight: 700;
+}
+
+/* Item status dots: a thicker ring. Their colours are in status.css. */
+.kind-icon.item-icon circle {
+  stroke-width: 2;
+}
+
+.kind-icon.tema-icon g {
+  stroke-width: 2.1;
+}
+
+.view-switch {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.view-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--panel);
+  cursor: default;
+}
+
+.view-switch .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}

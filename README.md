@@ -46,6 +46,8 @@ npm run dev
 
 Open `http://127.0.0.1:5173`.
 
+New to the code? Start from the [guide](./docs/guida.md) (in Italian): how it is organised, what to read first, how to change it.
+
 ## Desktop (Windows)
 
 ```bash

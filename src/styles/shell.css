@@ -1,0 +1,311 @@
+/* The frame of the app: window bar, layout, start-up, lock, messages. */
+
+.boot,
+.boot-error {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Vault that cannot be read at start-up */
+.vault-error {
+  max-width: 34rem;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.vault-error h1 {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.vault-error ul {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+}
+
+.vault-error li {
+  margin-bottom: 0.35rem;
+}
+
+.vault-error-detail {
+  margin: 0.2rem 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.vault-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.boot-brand {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+/* The page scrollbar sits at the window edge; to its left an empty band,
+   inside the scrolling area, holds the lock button */
+.app-shell {
+  --sidebar-w: 272px;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  height: 100%;
+  background: var(--paper);
+  padding: 14px;
+  gap: 14px;
+  box-sizing: border-box;
+  position: relative;
+  transition: grid-template-columns 0.18s ease;
+  padding-right: 4px;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  padding-right: 60px;
+}
+
+/* Latest changes not on disk: stays until a save succeeds */
+.save-error {
+  position: fixed;
+  top: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(720px, 92vw);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--priority);
+  border-left-width: 5px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.85rem;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+}
+
+.save-error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.save-error-detail {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.save-error button {
+  flex: none;
+}
+
+.flash-toast {
+  position: fixed;
+  bottom: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  z-index: 30;
+  max-width: min(520px, 92vw);
+  text-align: center;
+}
+
+.flash-toast-message {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flash-toast-open {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  opacity: 0.92;
+}
+
+.flash-toast-open:hover {
+  opacity: 1;
+}
+
+/* Custom window chrome (desktop) */
+body.has-titlebar #root {
+  display: flex;
+  flex-direction: column;
+}
+
+body.has-titlebar #root > :not(.titlebar) {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.titlebar {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--paper);
+  color: var(--muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.titlebar-title {
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  flex: 1;
+}
+
+.titlebar-controls {
+  display: flex;
+}
+
+.titlebar-controls button {
+  width: 46px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.titlebar-controls button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.titlebar-controls button:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.titlebar-controls button.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+body.has-titlebar .app-shell {
+  padding-top: 4px;
+}
+
+/* Lock vault: round button in the bottom right corner */
+.vault-lock-btn {
+  position: fixed;
+  right: 30px; /* left of the scrollbar */
+  bottom: 0.85rem;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* Sidebar reduced to icons */
+.app-shell.sidebar-rail {
+  --sidebar-w: 60px;
+}
+
+.shell-timer-pill-wrap {
+  position: absolute;
+  z-index: 20;
+  top: 12px;
+  left: 128px;
+}
+
+/* Expand button: floating beside the rail, level with the timer pill */
+.sidebar-reopen {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  left: 90px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+.app-shell.sidebar-rail .main {
+  /* Margin, not padding: scrolled content never passes under the floating
+     buttons */
+  margin-top: 60px;
+}
+
+/* Narrow window: the full sidebar opens over the page */
+.app-shell.sidebar-flyout {
+  --sidebar-w: 60px;
+}
+
+.app-shell.sidebar-flyout .main {
+  grid-column: 2;
+}
+
+.app-shell.sidebar-flyout .sidebar {
+  position: absolute;
+  z-index: 31;
+  top: 14px;
+  bottom: 14px;
+  left: 14px;
+  width: 272px;
+}
+
+body.has-titlebar .app-shell.sidebar-flyout .sidebar {
+  top: 4px;
+}
+
+.sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.18);
+}

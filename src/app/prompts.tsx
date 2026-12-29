@@ -1,8 +1,8 @@
 /** Questions the app asks on its own. Each one decides when to show. */
 import { useEffect, useState } from 'react'
-import { CloseBehaviorDialog } from '../components/CloseBehaviorDialog'
-import { ConfirmDialog } from '../components/ConfirmDialog'
-import { OfficeArrivalDialog } from '../components/OfficeArrivalDialog'
+import { CloseBehaviorDialog } from '../components/dialogs/CloseBehaviorDialog'
+import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
+import { OfficeArrivalDialog } from '../components/calendar/OfficeArrivalDialog'
 import { getTodayOfficeDay, upsertOfficeArrival } from '../db/officeDays'
 import { usePref } from '../hooks/usePref'
 import type { useUpdateAvailable } from '../hooks/useUpdateAvailable'

@@ -6,7 +6,7 @@ import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import { getActiveWorkspace, workspaceFolderName } from '../../lib/workspaces'
-import { PasswordDialog } from '../PasswordDialog'
+import { PasswordDialog } from '../dialogs/PasswordDialog'
 import { SettingBlock } from './SettingBlock'
 
 /** Where the data is, and the export of every vault, with a password if `encrypt`. */

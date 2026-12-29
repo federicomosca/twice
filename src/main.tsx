@@ -2,7 +2,7 @@ import './lib/migrateLegacyStorage'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
-import { DesktopTitleBar } from './components/TitleBar'
+import { DesktopTitleBar } from './components/shell/TitleBar'
 import { flushPersist } from './db/client'
 import { isDesktopApp } from './lib/desktop'
 import { applyCloseBehavior, QUIT_REQUESTED_EVENT, quitDesktopApp } from './lib/closeToTray'
@@ -11,7 +11,7 @@ import { applyOpenAtLogin } from './lib/openAtLogin'
 import { closeBehaviorPref, languagePref, openAtLoginPref, themePref } from './lib/appPrefs'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/inter/wght-italic.css'
-import './index.css'
+import './styles/index.css'
 
 installCrashLogging()
 

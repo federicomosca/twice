@@ -1,0 +1,289 @@
+/* Calendar. */
+
+.timeline-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.timeline-bucket strong {
+  font-weight: 600;
+}
+
+/* Calendar — Tema due dates (Obsidian-light month grid) */
+.calendar-pane .pane-header {
+  align-items: flex-start;
+}
+
+.cal-period-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.65rem;
+}
+
+.cal-quick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cal-quick .ghost.small {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+
+.cal-quick .ghost.small:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.cal-grid-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.cal-grid-head-cell {
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.15rem 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  min-height: 4.6rem;
+  padding: 0.28rem 0.3rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-cell:hover {
+  background: var(--paper-2);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+}
+
+.cal-cell.muted-cell {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper-2) 55%, transparent);
+}
+
+.cal-cell.is-today {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.cal-cell.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.cal-cell.has-temi {
+  background: color-mix(in srgb, var(--paper-2) 80%, var(--panel));
+}
+
+.cal-cell-day {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cal-cell.is-today .cal-cell-day {
+  color: var(--accent);
+}
+
+.cal-cell-office {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cal-office-tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  line-height: 1.25;
+}
+
+.cal-office-tag.leave {
+  border-bottom-color: color-mix(in srgb, var(--muted) 55%, var(--line));
+  color: var(--muted);
+}
+
+.cal-office-panel {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cal-office-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.cal-office-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cal-office-detail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.cal-office-detail li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.cal-cell-temi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.cal-cell-temi li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.cal-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--account-color, var(--accent));
+}
+
+.cal-cell-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-more {
+  padding-left: 0.55rem;
+}
+
+.cal-day-list {
+  margin-top: 0.25rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.cal-day-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.cal-day-head-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+}
+
+.cal-day-head-actions .add-action {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.cal-tema-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  text-align: left;
+}
+
+.cal-account-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .cal-cell {
+    min-height: 3.4rem;
+    padding: 0.2rem;
+  }
+
+  .cal-cell-temi {
+    display: none;
+  }
+
+  .cal-cell-office {
+    display: none;
+  }
+
+  .cal-cell.has-temi::after,
+  .cal-cell.has-office:not(.has-temi)::after {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    margin-top: auto;
+    background: var(--accent);
+  }
+
+  .cal-cell.has-office:not(.has-temi)::after {
+    background: color-mix(in srgb, var(--ink-soft) 70%, var(--accent));
+  }
+}

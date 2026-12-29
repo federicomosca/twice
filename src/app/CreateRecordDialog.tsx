@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NameDialog } from '../components/NameDialog'
+import { NameDialog } from '../components/dialogs/NameDialog'
 import { createAccount } from '../db/accounts'
 import { createItem, getItem } from '../db/items'
 import { createNote } from '../db/notes'

@@ -1,0 +1,400 @@
+/* What every page has: title, way back, actions, help. */
+
+.main > .pane {
+  flex: 1;
+  min-height: 0;
+}
+
+.pane {
+  padding: 1.35rem 1.85rem 2.75rem;
+  max-width: 920px;
+}
+
+.pane-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+}
+
+.pane-header > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pane-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pane > .muted {
+  margin: 0 0 1rem;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.title-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 0.15rem 0;
+  border-radius: 0;
+  border-bottom: 1px solid transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: hidden;
+  resize: none;
+  field-sizing: content;
+  min-height: 0;
+}
+
+textarea.title-input {
+  /* Override global textarea min-height */
+  min-height: 0;
+}
+
+.title-input:focus {
+  outline: none;
+  border-bottom-color: var(--line);
+}
+
+.pane-back-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin-bottom: 0.75rem;
+  width: 100%;
+}
+
+.pane-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  padding: 0.45rem 0.75rem 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  max-width: 100%;
+  text-align: left;
+}
+
+.pane-back:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper-2));
+  color: var(--accent);
+}
+
+.pane-back-arrow {
+  flex: 0 0 auto;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.pane-back-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.pane-back-hint {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pane-back:hover .pane-back-hint {
+  color: color-mix(in srgb, var(--accent) 70%, var(--muted));
+}
+
+.pane-back-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(28rem, 70vw);
+}
+
+.pane-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+}
+
+.pane-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.12rem 0.4rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pane-kind .kind-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Neon outline: 1px line + faint halo. The margin keeps the halo from being
+   clipped by .main; the pane grows with its content so the outline wraps it. */
+.main > .tema-pane,
+.main > .item-pane {
+  --neon-line: 55%;
+  --neon-halo: 10%;
+  flex: 1 0 auto;
+  margin: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: var(--radius-lg);
+}
+
+[data-theme='dark'] .main > .tema-pane,
+[data-theme='dark'] .main > .item-pane {
+  --neon-line: 75%;
+  --neon-halo: 28%;
+}
+
+.pane-crumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.pane-crumb-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.pane-crumb-sep {
+  opacity: 0.55;
+  padding: 0 0.1rem;
+}
+
+.pane-crumb {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  font-size: inherit;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.pane-crumb:hover {
+  color: var(--accent);
+  background: transparent;
+}
+
+.pane-crumb.current {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.empty-hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* ProjectView: same outline and badge as Tema / Item, in white. On the light
+   theme white would not show, so it takes the neutral grey. */
+.main > .project-pane {
+  --neon-line: 55%;
+  --neon-halo: 10%;
+  flex: 1 0 auto;
+  margin: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: var(--radius-lg);
+}
+
+[data-theme='dark'] .main > .project-pane {
+  --neon-line: 75%;
+  --neon-halo: 28%;
+}
+
+/* Item, Topic and Project pages: the glow lives in two opposite corners only,
+   top right and bottom left, and fades out before the middle. Kept after the
+   three outlines above, which it overrides. */
+.main > .tema-pane,
+.main > .item-pane,
+.main > .project-pane {
+  position: relative;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.main > .tema-pane::before,
+.main > .item-pane::before,
+.main > .project-pane::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid color-mix(in srgb, var(--pane-rail) var(--neon-line), var(--line));
+  border-radius: inherit;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pane-rail) var(--neon-halo), transparent);
+  pointer-events: none;
+  /* The mask reaches past the box, or it would cut the halo off. */
+  mask-image: radial-gradient(ellipse 45% 45% at 100% 0, #000 10%, transparent 100%),
+    radial-gradient(ellipse 45% 45% at 0 100%, #000 10%, transparent 100%);
+  mask-repeat: no-repeat;
+  mask-clip: no-clip;
+  mask-position: -16px -16px;
+  mask-size: calc(100% + 32px) calc(100% + 32px);
+}
+
+/* “?” next to a page title (PageHelp) */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.page-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.page-help-btn {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.page-help-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.page-help-btn.unseen::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.page-help-panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  z-index: 40;
+  display: block;
+  width: 21.5rem;
+  max-width: calc(100vw - 24px);
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.45;
+  text-transform: none;
+}
+
+.page-help-question {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.page-help-text {
+  display: block;
+}
+
+.page-help-text + .page-help-text {
+  margin-top: 0.7rem;
+}
+
+.page-help-text b {
+  color: var(--ink);
+}
+
+.page-help-keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.page-help-keys kbd {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Projects | Accounts: the title row is as wide as the list, so the switch
+   ends where the rows end. */
+.page-title:has(.view-switch) {
+  max-width: 48rem;
+}

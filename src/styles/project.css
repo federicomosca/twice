@@ -1,0 +1,315 @@
+/* Project and account pages. */
+
+.new-project-lead {
+  margin: 0 0 1.25rem;
+}
+
+.new-project-form {
+  max-width: 28rem;
+}
+
+.new-project-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.section-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.section-head-title .kind-icon {
+  color: var(--muted);
+}
+
+.meta-row {
+  color: var(--muted);
+  font-size: 0.8rem;
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.05rem;
+  align-items: center;
+}
+
+.project-list-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 650;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 8%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent) !important;
+  padding: 0.5rem 0.65rem !important;
+}
+
+.project-list-btn .kind-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.meta-row-edit {
+  align-items: center;
+}
+
+.moc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.moc-tema-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+  width: 100%;
+}
+
+.moc-tema-row .twisty {
+  flex: 0 0 auto;
+  align-self: center;
+  /* Match “Temi” heading contrast on dark/light panes */
+  color: var(--ink);
+  opacity: 1;
+  min-width: 1.85rem;
+  min-height: 1.85rem;
+  padding: 0.2rem;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.moc-tema-row .twisty .chevron {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.moc-cluster {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  background: var(--paper-2);
+  border-color: var(--line);
+  padding: 0.55rem 0.7rem;
+}
+
+.moc-tema-row .moc-cluster {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.moc-cluster span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.moc-cluster strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.account-pane {
+  --account-color: var(--accent);
+}
+
+.account-pane .pane-kind {
+  background: color-mix(in srgb, var(--account-color) 16%, transparent);
+  color: var(--account-color);
+}
+
+/* Project tiles on Account detail: transparent chrome; account color stays on Account only */
+.account-pane .project-list-btn {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+}
+
+.account-pane .project-list-btn .kind-icon {
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.project-list-btn span:last-child {
+  margin-left: auto;
+}
+
+/* “Keep core features only”: the four core tiles share the whole console */
+/* ProjectView */
+.project-pane {
+  --c: var(--accent);
+  --pane-rail: var(--muted);
+}
+
+.project-tracked {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.2rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.project-pane .meta-row-edit {
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.project-pane .moc-section {
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.project-pane .moc-section > .section-head {
+  padding-bottom: 0;
+  margin-bottom: 0.75rem;
+  border-bottom: 0;
+}
+
+.project-pane .moc-section > .section-head h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.project-pane .moc-list {
+  gap: 0.35rem;
+}
+
+.project-pane .moc-tema-row .moc-cluster {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0.55rem 0.7rem;
+}
+
+.project-pane .moc-tema-row .moc-cluster:hover {
+  background: var(--paper-2);
+}
+
+.project-pane .moc-items {
+  margin-top: 0.15rem;
+  margin-bottom: 0.4rem;
+}
+
+[data-theme='dark'] .project-pane {
+  --pane-rail: #ffffff;
+}
+
+.project-pane .pane-kind {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.65rem;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, var(--line));
+  background: color-mix(in srgb, var(--pane-rail) 14%, transparent);
+  color: var(--pane-rail);
+}
+
+.project-pane .pane-kind .kind-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* HOT is written out, never drawn */
+.hot-tag {
+  flex: 0 0 auto;
+  color: var(--priority);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border: 1px solid color-mix(in srgb, var(--priority) 70%, transparent);
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+}
+
+/* Same-width right columns, so nothing is staggered from row to row.
+   Minimum widths: a longer text widens its column instead of overflowing. */
+.list-row-time {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 8rem;
+  white-space: nowrap;
+}
+
+.list-row-time .kind-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.list-row-count {
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accounts: project count followed by the box icon */
+.list-row-count .kind-icon {
+  margin-left: 0.25rem;
+  vertical-align: -0.15em;
+}
+
+/* The add button of a list page: above the rows, at their right edge. */
+.list-actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 48rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Accounts left the sidebar: on Projects it has to be easy to find. */
+.list-actions.roomy {
+  padding-bottom: 1.25rem;
+}
+
+.project-line {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.project-line .list-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row-manual {
+  flex: 0 0 2.2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+}
+
+.row-manual:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.row-manual .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}

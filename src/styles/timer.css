@@ -1,0 +1,522 @@
+/* Time tracker, its log, the timer of the sidebar. */
+
+fieldset.duration-fields {
+  display: flex;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.duration-fields legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 0.82rem;
+}
+
+fieldset.duration-fields label {
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+fieldset.duration-fields input {
+  width: 4.5rem;
+}
+
+/* Keep the arrows visible, not only on hover. */
+fieldset.duration-fields input::-webkit-inner-spin-button {
+  opacity: 1;
+}
+
+.timer-on {
+  border-color: color-mix(in srgb, #c9443a 55%, var(--line)) !important;
+  color: #c9443a;
+}
+
+.timer-paused {
+  border-color: color-mix(in srgb, #c4892a 55%, var(--line)) !important;
+  color: #c4892a;
+}
+
+.timer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0;
+}
+
+.timer-toggle .kind-icon,
+.timer-toggle .timer-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.timer-section {
+  margin: 0 0 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.timer-section .props-head {
+  border-bottom: 1px solid var(--line);
+}
+
+.timer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.timer-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--paper-2);
+  flex: 0 0 auto;
+}
+
+.timer-glyph.on {
+  color: #c9443a;
+  border-color: color-mix(in srgb, #c9443a 45%, var(--line));
+  background: color-mix(in srgb, #c9443a 12%, transparent);
+}
+
+.timer-glyph.paused {
+  color: #c4892a;
+  border-color: color-mix(in srgb, #c4892a 45%, var(--line));
+  background: color-mix(in srgb, #c4892a 12%, transparent);
+}
+
+.timer-elapsed {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  min-width: 4.5rem;
+}
+
+.timer-elapsed.live {
+  color: #c9443a;
+  font-weight: 600;
+}
+
+.timer-elapsed.paused {
+  color: #c4892a;
+  font-weight: 600;
+}
+
+.timer-status-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c4892a;
+}
+
+.timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.timer-history {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.85rem 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.timer-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.4rem 0;
+  font-size: 0.78rem;
+}
+
+.timer-history li + li {
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.timer-history-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.timer-history li.timer-group {
+  display: block;
+  padding: 0;
+}
+
+.timer-group-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timer-group-caret {
+  width: 0.8rem;
+  color: var(--muted);
+}
+
+.timer-group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-group-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.3rem 1.3rem;
+}
+
+.timer-history-duration {
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-history-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.timer-history-actions .ghost.tiny-label {
+  opacity: 1;
+  min-width: 0;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.72rem;
+}
+
+.timer-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.timer-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.timer-edit input[type='datetime-local'] {
+  width: 100%;
+  max-width: 280px;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.4rem;
+}
+
+.timer-edit-error {
+  margin: 0;
+  color: var(--danger, #b33);
+  font-size: 0.72rem;
+}
+
+.timer-edit-actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+/* The log of that box, in a panel on the right of the window. */
+.timer-popup {
+  position: fixed;
+  top: 5rem;
+  z-index: 15; /* under the dialogs */
+  width: min(24rem, calc(100vw - 3rem));
+  max-height: calc(100vh - 10rem);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.timer-popup .timer-history {
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 0;
+}
+
+.tracked-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-log-toggle {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.timer-log-toggle:hover {
+  color: var(--ink);
+}
+
+.shell-timer {
+  --shell-timer-ctl: 28px;
+}
+
+.shell-timer.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+
+.shell-timer-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.shell-timer-sub {
+  padding-left: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-timer-time {
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shell-timer-time.muted {
+  font-weight: 500;
+}
+
+.shell-timer-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Not that of `.linkish`: in line with the time and the buttons. */
+  margin-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.shell-timer-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.shell-timer-dot.live {
+  background: var(--priority);
+}
+
+.shell-timer-dot.paused {
+  background: var(--suspended);
+}
+
+.shell-timer-btn {
+  flex: 0 0 auto;
+  width: var(--shell-timer-ctl);
+  height: var(--shell-timer-ctl);
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shell-timer-btn.primary {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.shell-timer-btn.primary.record {
+  background: color-mix(in srgb, var(--priority) 16%, transparent);
+}
+
+.shell-timer-btn.danger {
+  color: var(--priority);
+}
+
+.shell-timer-btn .kind-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.shell-timer.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 44px;
+  box-sizing: border-box;
+  max-width: min(32rem, calc(100vw - 120px));
+  padding: 0 9px 0 18px;
+  gap: 0.6rem;
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.shell-timer.pill .shell-timer-btn:first-child.primary {
+  margin-left: -7px;
+}
+
+.shell-timer-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.05rem 0.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.shell-timer-assign {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.shell-timer-assign:hover {
+  color: var(--ink);
+}
+
+button.shell-timer-chip {
+  background: none;
+  cursor: pointer;
+}
+
+.shell-timer-idle-label {
+  flex: 1 1 auto;
+}
+
+/* Collapsed pill, idle: the time is the last element, give it room on the right */
+.shell-timer.pill .shell-timer-time.muted:last-child {
+  margin-right: 0.6rem;
+}
+
+/* Sidebar timer: proposal to resume the last “In progress” Item */
+.shell-timer-resume {
+  flex: 0 0 auto;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+/* Tracked time on the left, Knowledge at the end of the same row. */
+.tracked-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+}
+
+.tracked-row .project-tracked,
+.tracked-row .tema-tracked-tile {
+  margin: 0;
+}
+
+.tracked-row > .manual-open,
+.tracked-row .tema-manual {
+  margin-left: auto;
+}
+
+/* Add to Knowledge and Release artifact: one look, at the end of the dates line. */
+.tracked-row .add-knowledge,
+.tracked-row .item-release .toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-color: var(--accent);
+  border-radius: var(--radius);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tracked-row .item-release {
+  margin-left: auto;
+}
+
+.tracked-row .item-release .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}

@@ -1,0 +1,279 @@
+/* Books and Notes pages (“lessons” in the code). */
+
+.lesson-source {
+  margin: 0.15rem 0 0.85rem;
+}
+
+/* A page of Books: the way back to the Item it comes from. */
+/* The book on the left, the source Item at the end of the same row. */
+.book-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.85rem;
+}
+
+.book-row > .book-pick,
+.book-row > .lesson-source {
+  margin: 0;
+}
+
+.book-row > .lesson-source {
+  margin-left: auto;
+}
+
+.lesson-source-open {
+  text-align: left;
+}
+
+.lesson-source-label {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.daily-note-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notes-list-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.75rem;
+}
+
+.notes-list-top input {
+  flex: 1 1 auto;
+  max-width: 20rem;
+}
+
+.notes-new-btn {
+  order: 1;
+  margin-left: auto;
+  padding: 0.35rem 0.55rem;
+}
+
+.notes-numbered-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: none;
+}
+
+.notes-numbered-list li + li {
+  margin-top: 0.15rem;
+}
+
+.notes-numbered-list button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius);
+  padding: 0.4rem 0.45rem;
+  color: var(--ink);
+}
+
+.notes-numbered-list button:hover {
+  background: var(--paper-2);
+}
+
+.notes-list-index {
+  flex: 0 0 1.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+
+.notes-list-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-lesson-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.notes-lesson-toggle .kind-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Learn: Books */
+.book-new {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  max-width: 36rem;
+}
+
+.book-new input {
+  flex: 1;
+}
+
+.book-section {
+  margin: 0 0 0.9rem;
+  padding: 0.4rem 0.8rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.book-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.2rem 0;
+}
+
+.book-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.book-section > summary::before {
+  content: '▸';
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.book-section[open] > summary::before {
+  content: '▾';
+}
+
+.book-title,
+.book-title-static {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0.15rem 0.3rem;
+}
+
+.book-title:focus {
+  background: var(--paper-2);
+}
+
+.book-section > summary .icon-action {
+  opacity: 0.5;
+}
+
+.book-section > summary:hover .icon-action {
+  opacity: 1;
+}
+
+.book-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+}
+
+/* Books: two columns of squarish cards. A longer list makes its card taller. */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.9rem;
+}
+
+.book-grid .book-section {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Always square: a long list scrolls inside, under a title that stays put. */
+.book-grid .book-section[open] {
+  aspect-ratio: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 0;
+}
+
+/* The title field and the page names shrink instead of pushing the card. */
+.book-grid .book-title,
+.book-grid .notes-list-title {
+  min-width: 0;
+}
+
+.book-grid .book-section > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding: 0.6rem 0 0.35rem;
+}
+
+@media (max-width: 800px) {
+  .book-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The book's colour: a spine on the left and a matching tint of the title. */
+.book-grid .book-section.has-color {
+  border-left: 3px solid var(--book-color);
+}
+
+.book-grid .book-section.has-color > summary {
+  border-bottom: 2px solid color-mix(in srgb, var(--book-color) 45%, transparent);
+}
+
+.book-grid .sal-color-menu {
+  right: 0;
+  left: auto;
+}
+
+.book-new > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.book-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+}
+
+.book-sort select {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.45rem;
+}
+
+.book-grid .book-section::-webkit-scrollbar-track {
+  margin-block: 10px;
+}
+
+/* The book the app makes: one entry per project with some Knowledge. */
+.book-grid .book-section.manuals-book {
+  --book-color: var(--accent);
+}
