@@ -2,7 +2,7 @@ import { useApp } from '../../app/AppContext'
 import { updateAccount } from '../../db/accounts'
 import { ColorPicker } from '../common/ColorPicker'
 import { trackedMs } from '../../db/time'
-import { IconAccount, IconPortfolio, IconClock, IconProject } from '../common/KindIcons'
+import { IconAccount, IconClock, IconProject } from '../common/KindIcons'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { ViewSwitch } from '../common/ViewSwitch'
@@ -20,8 +20,6 @@ export function AccountsListView() {
         title={tr('Portfolio')}
         help="accounts"
         beside={<ViewSwitch view="accounts" />}
-        kind={tr('Portfolio')}
-        kindIcon={<IconPortfolio className="kind-icon" />}
         fallback={{ kind: 'pickup' }}
       />
 

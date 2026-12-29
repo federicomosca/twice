@@ -7,7 +7,7 @@ import { ReleaseNotes } from './ReleaseNotes'
 export function UpdatesView() {
   return (
     <div className="pane">
-      <PageHeader title={tr('Updates')} kind={tr('Updates')}>
+      <PageHeader title={tr('Updates')}>
         <p className="muted small">{tr('Version history for TWICE — newest first.')}</p>
       </PageHeader>
       <ReleaseNotes releases={useReleases()} />

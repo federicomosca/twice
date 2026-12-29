@@ -162,8 +162,6 @@ export function DocumentsView() {
       <PageHeader
         title={tr('Documents')}
         help="documents"
-        kind={tr('Documents')}
-        kindIcon={<IconDocument className="kind-icon" />}
         fallback={{ kind: 'pickup' }}
         actions={
           <AddButton

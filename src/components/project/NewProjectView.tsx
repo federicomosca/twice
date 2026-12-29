@@ -3,7 +3,6 @@ import { useApp } from '../../app/AppContext'
 import { createProject } from '../../db/projects'
 import { openOnCreatePref } from '../../lib/appPrefs'
 import { tr } from '../../lib/i18n/tr'
-import { IconProject } from '../common/KindIcons'
 import { PageHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
@@ -31,8 +30,6 @@ export function NewProjectView({ accountId: initialAccountId = '' }: { accountId
     <div className="pane">
       <PageHeader
         title={tr('New project')}
-        kind={tr('New project')}
-        kindIcon={<IconProject className="kind-icon" />}
         fallback={{ kind: 'projects' }}
       />
 

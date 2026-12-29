@@ -5,7 +5,6 @@ import { getVaultEntityConfig, updateVaultEntityConfig } from '../../db/vaultCon
 import {
   IconExport,
   IconImport,
-  IconVaultSettings,
 } from '../common/KindIcons'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { KnowledgeTemplatesSection } from '../knowledge/KnowledgeTemplatesSection'
@@ -119,8 +118,6 @@ export function VaultSettingsView() {
       <PageHeader
         title={tr('Vault settings')}
         help="vaultSettings"
-        kind={tr('Vault settings')}
-        kindIcon={<IconVaultSettings className="kind-icon" />}
       />
 
       <SettingsSections

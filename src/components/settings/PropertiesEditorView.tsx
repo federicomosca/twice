@@ -10,7 +10,6 @@ import {
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import type { LabeledOption } from '../../lib/vaultEntityConfig'
-import { IconPropertiesEditor } from '../common/KindIcons'
 import { ArtifactTagTable, OptionTable } from './OptionTables'
 import { SettingBlock } from './SettingBlock'
 import { SettingsPageActions } from './SettingsSections'
@@ -45,8 +44,6 @@ export function PropertiesEditorView() {
       <PageHeader
         title={tr('Properties Editor')}
         help="properties"
-        kind={tr('Properties Editor')}
-        kindIcon={<IconPropertiesEditor className="kind-icon" />}
         fallback={{ kind: 'vault-settings' }}
       />
 
