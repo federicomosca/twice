@@ -53,7 +53,7 @@ export async function getDesktopDataDir(): Promise<string | null> {
   return run<string>('get_data_dir').catch(() => null)
 }
 
-/** Folder holding the file of one vault (see `workspace_dump_path` in Rust). */
+/** Folder holding the file of one vault (see `vault_folder` in Rust). */
 export async function getDesktopVaultDir(workspaceId: string): Promise<string | null> {
   const dir = await getDesktopDataDir()
   if (!dir) return null
@@ -162,34 +162,9 @@ export function createFolder(path: string): Promise<void> {
   return invokeDesktop('create_folder', { path })
 }
 
-/** Normalize a pasted local path before shell/Explorer open. */
-function normalizeLocalPath(raw: string): string {
-  let s = raw.trim()
-  if (
-    (s.startsWith('"') && s.endsWith('"')) ||
-    (s.startsWith("'") && s.endsWith("'"))
-  ) {
-    s = s.slice(1, -1).trim()
-  }
-  if (s.toLowerCase().startsWith('file:')) {
-    try {
-      const url = new URL(s)
-      // URL.pathname is percent-decoded; on Windows leading /C:/ → C:/
-      s = decodeURIComponent(url.pathname)
-      if (/^\/[A-Za-z]:\//.test(s)) s = s.slice(1)
-      if (url.hostname) s = `\\\\${url.hostname}${s.replace(/\//g, '\\')}`
-    } catch {
-      // keep trimmed input
-    }
-  }
-  return s
-}
-
 /** Show a file or folder in Explorer. Nothing in a browser. */
 export async function revealInFolder(path: string): Promise<void> {
-  const normalized = normalizeLocalPath(path)
-  if (!isDesktopApp() || !normalized) return
-  await run('reveal_path', { path: normalized })
+  if (isDesktopApp() && path.trim()) await run('reveal_path', { path })
 }
 
 /** Open an address in the user's browser. */
