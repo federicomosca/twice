@@ -82,16 +82,20 @@ test('a note becomes a new area, after the others', () => {
   )
 })
 
-test('a reference to an Item has its title and notes, and leads back to it', () => {
+test('what is kept from an Item is a copy, and leads back to it', () => {
   const project = q.createProject({ account_id: null, name: 'P' })
   const { id } = q.createItem({ project_id: project.id, title: 'Fix [urgent]' })
   q.updateItem(id, { body: 'Renew them in May' })
   const { title, body } = q.getItem(id)!
-  const text = { title, body, source_item_id: id }
+  const source = { kind: 'item', id } as const
+  const text = { title, body, source }
 
-  const page = q.placeText(text, { kind: 'book', book_id: null, chapter_id: null })
+  const page = q.placeText(text, { kind: 'new-book', title: 'Certificates' })
   const copy = q.getBookPage(page.id)
+  assert.equal(q.getBook(copy!.book_id!)?.title, 'Certificates')
   assert.deepEqual([copy?.title, copy?.body, copy?.source_item_id], [title, body, id])
+
+  assert.deepEqual(q.bookPagesAbout(source).map((p) => p.id), [page.id])
 
   const link = `[Fix \\[urgent\\]](twice://item/${id})`
   const area = q.placeText(text, { kind: 'new-area', projectId: project.id, title: 'Servers' })
@@ -101,4 +105,21 @@ test('a reference to an Item has its title and notes, and leads back to it', () 
   q.placeText(text, { kind: 'area', pageId })
   assert.equal(q.getKnowledgePage(pageId)?.body, `Before\n\n## ${link}\n\n${body}`)
   assert.equal(q.getItem(id)?.body, body)
+  assert.deepEqual(q.knowledgePagesCiting(source).map((p) => p.id), [pageId])
+})
+
+test('what is kept from a Topic is linked to it', () => {
+  const project = q.createProject({ account_id: null, name: 'P' })
+  const { id } = q.createTopic(project.id, 'Network')
+  const source = { kind: 'topic', id } as const
+  const text = { title: 'Network', body: 'Two switches', source }
+
+  const page = q.placeText(text, { kind: 'new-book', title: 'Servers' })
+  assert.deepEqual(q.bookPagesAbout(source).map((p) => p.id), [page.id])
+
+  q.placeText(text, { kind: 'new-area', projectId: project.id, title: 'Machines' })
+  const [area] = q.listKnowledgePages(project.id)
+  assert.equal(area.body, 'Two switches')
+  assert.deepEqual(q.listPageTopics(area.id).map((t) => t.id), [id])
+  assert.equal(q.shouldAskForKnowledge(id), false)
 })

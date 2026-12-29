@@ -13,7 +13,7 @@ export function useItemActions() {
     change(item: Item, patch: ItemPatch) {
       const endedTopic = updateItem(item.id, patch)
       refresh()
-      if (endedTopic && shouldAskForKnowledge(endedTopic)) askForKnowledge(endedTopic, true)
+      if (endedTopic && shouldAskForKnowledge(endedTopic)) askForKnowledge(endedTopic)
     },
 
     /** Into another Topic of its project, or among the Quick Items (null). */

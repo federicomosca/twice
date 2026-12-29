@@ -78,7 +78,8 @@ export function BookPageView({ page }: { page: BookPage }) {
             value={book?.id ?? ''}
             onChange={(e) => place(e.target.value || null, null)}
           >
-            <option value="">{tr('Loose pages')}</option>
+            {/* Only for a page that is still without a book. */}
+            {book ? null : <option value="">{tr('Loose pages')}</option>}
             {listBooks().map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}

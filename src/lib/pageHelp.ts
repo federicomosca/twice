@@ -59,8 +59,8 @@ export const PAGE_HELP = {
   },
   books: {
     question: 'Haven’t I solved this before?',
-    about: 'What you learnt, one page per problem, collected in Books.',
-    start: 'press **New page**, or the book button on an Item you have solved.',
+    about: 'What you learnt and want to find again, by subject: each Book gathers its pages, in chapters if you like.',
+    start: 'add a Book and press **+** for a page. **Move to…** on a note and the book button on an Item or a Topic bring their text here.',
     shortcut: 'learn',
   },
   knowledge: {

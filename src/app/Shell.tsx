@@ -68,9 +68,9 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
   const [deleting, setDeleting] = useState<Deletion | null>(null)
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [updateOpen, setUpdateOpen] = useState(false)
-  /** The Topic whose piece of Knowledge is being asked for. */
-  const [knowledgeAsk, setKnowledgeAsk] = useState<{ topicId: string; closing: boolean } | null>(null)
-  const knowledgeTopic = knowledgeAsk && getTopic(knowledgeAsk.topicId)
+  /** The closed Topic whose piece of Knowledge is being asked for. */
+  const [knowledgeAsk, setKnowledgeAsk] = useState<string | null>(null)
+  const knowledgeTopic = knowledgeAsk && getTopic(knowledgeAsk)
 
   const app: AppContextValue = {
     page,
@@ -107,7 +107,7 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
     flash,
     create: setCreating,
     askDelete: setDeleting,
-    askForKnowledge: (topicId, closing = false) => setKnowledgeAsk({ topicId, closing }),
+    askForKnowledge: setKnowledgeAsk,
   }
 
   /** For what is outside the page: a page opened there was not opened from the current one. */
@@ -210,7 +210,6 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
           <KnowledgeAddDialog
             key={knowledgeTopic.id}
             topic={knowledgeTopic}
-            closing={knowledgeAsk.closing}
             onClose={() => setKnowledgeAsk(null)}
             onAdded={refresh}
           />
