@@ -39,7 +39,7 @@ export async function exportAllVaults(
     }
     if (!content) continue
     if (encryption && !looksLikeEncryptedVault(content)) {
-      content = await encryptPlainDump(content, encryption.key, encryption.meta)
+      content = await encryptPlainDump(content, encryption)
     }
     await saveFile(`twice-${vault.id}-${today}${vaultFileExtension(content)}`, content)
     saved += 1

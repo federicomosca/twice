@@ -39,22 +39,26 @@ type EncryptedVaultBlob = {
   ciphertext: string
 }
 
-/* ---------- The keys in memory, the rest in the storage ---------- */
+/* ---------- What encrypts each vault ---------- */
 
-const sessionKeys = new Map<string, CryptoKey>()
+/** With the key, so in memory only; the rest is also in the storage. */
+const unlocked = new Map<string, VaultCrypto>()
 
 const storageKey = (vaultId: string) => `twice.vault.${vaultId}.crypto.v1`
 
-export function getSessionKey(vaultId: string): CryptoKey | null {
-  return sessionKeys.get(vaultId) ?? null
+/** What encrypts the vault; null when it has no password, or it was not given yet. */
+export function getVaultCrypto(vaultId: string): VaultCrypto | null {
+  return unlocked.get(vaultId) ?? null
 }
 
-export function forgetSessionKey(vaultId: string): void {
-  sessionKeys.delete(vaultId)
+export function forgetKey(vaultId: string): void {
+  unlocked.delete(vaultId)
 }
 
 /** Null when the vault is not encrypted. */
 export function loadVaultCryptoMeta(vaultId: string): VaultCryptoMeta | null {
+  const open = unlocked.get(vaultId)
+  if (open) return open.meta
   try {
     const data = JSON.parse(localStorage.getItem(storageKey(vaultId)) ?? 'null') as VaultCryptoMeta | null
     const valid =
@@ -72,10 +76,10 @@ export function loadVaultCryptoMeta(vaultId: string): VaultCryptoMeta | null {
 export function setVaultCrypto(vaultId: string, next: VaultCrypto | null): void {
   if (next) {
     localStorage.setItem(storageKey(vaultId), JSON.stringify(next.meta))
-    sessionKeys.set(vaultId, next.key)
+    unlocked.set(vaultId, next)
   } else {
     localStorage.removeItem(storageKey(vaultId))
-    sessionKeys.delete(vaultId)
+    unlocked.delete(vaultId)
   }
 }
 
@@ -128,11 +132,7 @@ const metaOf = (blob: EncryptedVaultBlob): VaultCryptoMeta => ({
   verifierCtB64: blob.verifierCt,
 })
 
-export async function encryptPlainDump(
-  plain: string,
-  key: CryptoKey,
-  meta: VaultCryptoMeta,
-): Promise<string> {
+export async function encryptPlainDump(plain: string, { key, meta }: VaultCrypto): Promise<string> {
   const { iv, ct } = await encrypt(key, plain)
   const blob: EncryptedVaultBlob = {
     magic: VAULT_ENC_MAGIC,

@@ -675,7 +675,7 @@ export const IT: Record<string, string> = {
   'Cannot delete the last vault': 'Non si può eliminare l’ultimo vault',
   'Delete vault {0}': 'Elimina il vault {0}',
   'Automatic backup needs the desktop app': 'Il backup automatico richiede l’app desktop',
-  'Vault is locked — unlock it to back up': 'Il vault è bloccato: sbloccalo per il backup',
+  'Vault is locked — unlock it to save': 'Il vault è bloccato: sbloccalo per salvarlo',
   'the file is empty': 'il file è vuoto',
   'The open vault is not saved yet: {0}': 'Il vault aperto non è ancora salvato: {0}',
   'Cannot wipe the open vault; switch away first': 'Non si può cancellare il vault aperto: prima cambia vault',

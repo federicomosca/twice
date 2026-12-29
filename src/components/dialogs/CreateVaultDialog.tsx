@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { VaultEntityConfig } from '../../lib/vaultEntityConfig'
 import { isVaultEncrypted } from '../../vault/password'
-import { getSessionKey } from '../../vault/crypto'
+import { getVaultCrypto } from '../../vault/crypto'
 import type { VaultMeta } from '../../vault/registry'
 import { IconImport } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
@@ -52,7 +52,7 @@ export function CreateVaultDialog({
     Boolean(sourceId) &&
     !copy &&
     isVaultEncrypted(sourceId) &&
-    !getSessionKey(sourceId)
+    !getVaultCrypto(sourceId)
 
   const chooseSource = (id: string) => {
     wanted.current = id
@@ -60,7 +60,7 @@ export function CreateVaultDialog({
     setCopy(null)
     setPassword('')
     setCopyError('')
-    if (id && (!isVaultEncrypted(id) || getSessionKey(id))) void read(id)
+    if (id && (!isVaultEncrypted(id) || getVaultCrypto(id))) void read(id)
   }
 
   const nameOk = Boolean(value.trim())
