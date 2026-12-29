@@ -120,9 +120,7 @@ export function IconTopic({ className = 'kind-icon', ...props }: IconProps) {
 }
 
 /**
- * Item status icon — always a circle (no priority rings).
- * todo: red ring; in_progress: blue ring; done: grey filled; suspended: amber ring.
- * Priority uses IconPriority1/2/3 carets instead.
+ * An Item: a ring, filled once it is done. Its colours are in `status.css`.
  */
 export function IconItem({
   status = 'todo',

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Item, Tree } from '../db/types.ts'
 import { languagePref } from './appPrefs.ts'
-import { listDue, longDay, nearDay } from './today.ts'
+import { formatLocalDay } from './formatDate.ts'
+import { daysAfter, isLate, listDue, longDay, nearDay } from './today.ts'
 
 const storage = new Map<string, string>()
 Object.assign(globalThis, {
@@ -41,12 +42,23 @@ const tree = {
   unassigned: [],
 } as unknown as Tree
 
+test('late: open work, from the day after it was due', () => {
+  const today = formatLocalDay()
+  const yesterday = `${daysAfter(today, -1)}T18:00:00`
+  assert.equal(isLate(item('a', yesterday)), true)
+  assert.equal(isLate(item('b', yesterday, 'in_progress')), true)
+  assert.equal(isLate(item('c', yesterday, 'suspended')), false)
+  assert.equal(isLate(item('d', yesterday, 'done')), false)
+  assert.equal(isLate(item('e', `${today}T00:00:00`)), false)
+  assert.equal(isLate(item('f', null)), false)
+})
+
 test('what is due: only open work, the late first', () => {
   const ids = (withTopics: boolean) => listDue(tree, '2027-01-05', withTopics).map(({ id }) => id)
   assert.deepEqual(ids(true), ['late', 'open topic', 'tomorrow'])
   assert.deepEqual(ids(false), ['late', 'tomorrow'])
   assert.deepEqual(listDue(tree, '2026-12-05', true), [
-    { kind: 'item', id: 'late', title: 'late', day: '2026-12-01', place: 'Acme · Site', accountColor: '#123456' },
+    { id: 'late', title: 'late', item: item('late', '2026-12-01', 'in_progress'), day: '2026-12-01', place: 'Acme · Site', accountColor: '#123456' },
   ])
 })
 

@@ -17,7 +17,8 @@ import { currentTimer, pauseTimer, resumeTimer, sameSubject, startOn, withoutFre
 import { daysAfter, listDue, longDay, nearDay } from '../../lib/today'
 import { treeProjects } from '../../lib/tree'
 import { AddButton } from '../common/AddButton'
-import { IconItem, IconPause, IconTopic, IconTracking } from '../common/KindIcons'
+import { IconPause, IconTopic, IconTracking } from '../common/KindIcons'
+import { ItemIcon } from '../common/StatusMark'
 import { PageHelp } from '../common/PageHelp'
 
 /** The days ahead, the rows and the Items of each project that Home shows. */
@@ -189,14 +190,14 @@ function DueSoon() {
     <Card title={tr('Due dates')}>
       {due.length === 0 ? <p className="empty-hint">{tr('Nothing due in the next seven days.')}</p> : null}
       <ul className="home-rows lined">
-        {due.slice(0, DUE_ROWS).map(({ kind, id, title, day, place, accountColor }) => (
+        {due.slice(0, DUE_ROWS).map(({ id, title, item, day, place, accountColor }) => (
           <li key={id}>
-            <button type="button" title={place} onClick={() => open({ kind, id })}>
+            <button type="button" title={place} onClick={() => open({ kind: item ? 'item' : 'topic', id })}>
               <span className={`home-day${day < today ? ' late' : day === today ? ' today' : ''}`}>
                 {nearDay(day, today)}
               </span>
               <AccountDot color={accountColor} />
-              {kind === 'topic' ? <IconTopic className="kind-icon" /> : <IconItem className="kind-icon" />}
+              {item ? <ItemIcon item={item} /> : <IconTopic className="kind-icon" />}
               <span className="one-line">{title}</span>
             </button>
           </li>

@@ -131,11 +131,7 @@ export function ItemRelations({ item }: { item: Item }) {
                   className="linkish item-relation-open"
                   onClick={() => open({ kind: 'item', id: relation.other.id })}
                 >
-                  <StatusMark
-                    status={relation.other.status}
-                    toRelease={relation.other.to_release}
-                    stage={relation.other.stage}
-                  />
+                  <StatusMark item={relation.other} />
                   <span className="one-line">{relation.other.title}</span>
                 </button>
                 <RelationModeMenu

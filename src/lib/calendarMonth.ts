@@ -18,7 +18,7 @@ export type CalendarEntry = {
   projectName: string
   accountName: string
   accountColor: string
-} & ({ kind: 'topic'; items: Item[] } | { kind: 'item'; status: Item['status'] })
+} & ({ kind: 'topic'; items: Item[] } | { kind: 'item'; item: Item })
 
 export type OfficeMarker = {
   kind: 'arrival' | 'leave'
@@ -63,7 +63,7 @@ export function datedEntries(tree: Tree, withTopics: boolean): CalendarEntry[] {
       out.push({ kind: 'topic', items: topic.items, ...common(topic) })
     }
     for (const { item } of projectItems(project)) {
-      out.push({ kind: 'item', status: item.status, ...common(item) })
+      out.push({ kind: 'item', item, ...common(item) })
     }
   }
   return out

@@ -287,6 +287,7 @@ export const IT: Record<string, string> = {
   'Import vault (.b64)': 'Importa vault (.b64)',
   'Close': 'Chiudi',
   'To do': 'Da fare',
+  'Late': 'In ritardo',
   'In progress': 'In corso',
   'Suspended': 'Sospeso',
   'Done': 'Fatto',

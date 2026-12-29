@@ -59,7 +59,7 @@ export function RelationPicker({ item, taken, mode, onMode, onPick, onClose }: P
           {found.map((i) => (
             <li key={i.id}>
               <button type="button" onClick={() => onPick(i.id)}>
-                <StatusMark status={i.status} toRelease={i.to_release} stage={i.stage} />
+                <StatusMark item={i} />
                 {i.title}
               </button>
             </li>

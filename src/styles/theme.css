@@ -31,7 +31,7 @@
   --topic-chrome: #c46a3a;
 
   /* Icons of Items and Topics, by status */
-  --dot-todo: #c81e12;
+  --dot-late: #c81e12;
   --dot-in-progress: #1459c7;
   --dot-suspended: #a85f00;
   --dot-done: #56625c;
@@ -111,7 +111,7 @@
   --topic-chrome: #d4895c;
   color-scheme: dark;
 
-  --dot-todo: #ff6252;
+  --dot-late: #ff6252;
   --dot-in-progress: #5aa9ff;
   --dot-suspended: #ffb53d;
   --dot-done: #aab4ae;

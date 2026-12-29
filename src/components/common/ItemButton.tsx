@@ -23,7 +23,7 @@ export function ItemButton({ item, onDragStart, onDragEnd }: Props) {
       onDragEnd={onDragEnd}
       onClick={() => open({ kind: 'item', id: item.id })}
     >
-      <StatusMark status={item.status} toRelease={item.to_release} stage={item.stage} />
+      <StatusMark item={item} />
       {item.title}
     </button>
   )

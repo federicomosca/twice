@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import type { CalendarEntry } from '../../lib/calendarMonth'
 import { formatDate } from '../../lib/formatDate'
-import { IconItem, IconTopic } from '../common/KindIcons'
+import { IconTopic } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
 import { StatusMark } from '../common/StatusMark'
 
@@ -29,10 +29,7 @@ export function CalendarEntryList({ entries }: { entries: CalendarEntry[] }) {
                 <TopicPriorityMark priority={entry.priority} items={entry.items} />
               </>
             ) : (
-              <>
-                <IconItem className="kind-icon" status={entry.status} />
-                <StatusMark status={entry.status} />
-              </>
+              <StatusMark item={entry.item} />
             )}
             <span className="timeline-bucket">
               <strong>{entry.title}</strong>

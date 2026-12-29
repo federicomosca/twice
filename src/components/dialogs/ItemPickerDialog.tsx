@@ -26,7 +26,7 @@ function collect(tree: Tree) {
     .sort((a, b) => compareStatus(a.item, b.item) || compareText(a.item.title, b.item.title))
     .map(({ item, context }) => ({
       key: item.id,
-      icon: <StatusMark status={item.status} toRelease={item.to_release} stage={item.stage} />,
+      icon: <StatusMark item={item} />,
       title: item.title,
       context,
     }))

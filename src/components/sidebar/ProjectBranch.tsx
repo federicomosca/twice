@@ -5,10 +5,11 @@ import type { Item, TreeProject } from '../../db/types'
 import { acceptInProject, dragItemInProject, draggedItemId } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
 import { quickItemsId } from '../../lib/tree'
-import { isTopicComplete, itemVisualStatus, topicStatusRowClass } from '../../lib/itemStatus'
+import { isTopicComplete, topicStatusRowClass } from '../../lib/itemStatus'
 import { Chevron } from '../common/Chevron'
-import { IconItem, IconPlus, IconProject, IconQuickItems, IconTopic } from '../common/KindIcons'
+import { IconPlus, IconProject, IconQuickItems, IconTopic } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
+import { ItemIcon } from '../common/StatusMark'
 
 type Props = {
   project: TreeProject
@@ -69,10 +70,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
         onDragStart={(e) => dragItemInProject(e, item.id, project.id)}
         onClick={() => open({ kind: 'item', id: item.id })}
       >
-        <IconItem
-          className={`kind-icon item-icon ${itemVisualStatus(item)}`}
-          status={itemVisualStatus(item)}
-        />
+        <ItemIcon item={item} />
         <span className="item-title one-line">{item.title}</span>
       </button>
     ))

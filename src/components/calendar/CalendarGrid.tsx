@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react'
 import { WEEKDAYS, type CalendarEntry, type OfficeMarker } from '../../lib/calendarMonth'
 import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
-import { IconItem } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
+import { ItemIcon } from '../common/StatusMark'
 
 /** More than these in a day become “+3”. */
 const SHOWN_PER_DAY = 3
@@ -90,7 +90,7 @@ function DayEntries({ entries }: { entries: CalendarEntry[] }) {
           {entry.kind === 'topic' ? (
             <TopicPriorityMark priority={entry.priority} items={entry.items} />
           ) : (
-            <IconItem className="kind-icon" status={entry.status} />
+            <ItemIcon item={entry.item} />
           )}
           <span className="one-line">{entry.title}</span>
         </li>
