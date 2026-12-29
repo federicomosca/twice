@@ -1,51 +1,46 @@
 import { useMemo } from 'react'
-import { listSalEntries, listSals, syncSalEntries, updateSalEntry } from '../db/progress'
+import { type Deletion, useApp } from '../app/AppContext'
+import { deleteSal, listSalEntries, listSals, syncSalEntries, updateSalEntry } from '../db/progress'
 import { getProject, setProjectHot, setProjectOnline } from '../db/projects'
 import { getLatestTemaForProject } from '../db/topics'
-import type { Sal, SalEntry, TreeAccount } from '../db/types'
+import type { Sal, SalEntry } from '../db/types'
 import { salTitle } from '../lib/salTitle'
-import { getWorkspaceEntityConfig } from '../db/vaultConfig'
-import { getProjectConfig } from '../db/vaultConfig'
+import { getProjectConfig, getWorkspaceEntityConfig } from '../db/vaultConfig'
 import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
+import { DeleteButton } from './DeleteButton'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { shortcutLabel } from '../lib/shortcutPref'
 import {
   IconTimeline,
-  IconTrash,
+  
 } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 
-type ListProps = {
-  onOpen: (id: string) => void
-  onOpenToday: () => void
-  onBack: () => void
-  backLabel?: string
-  onDelete: (sal: Sal) => void
-  tick: number
-}
+/** What to ask before deleting a Progress. */
+const deletionOf = (sal: Sal): Deletion => ({
+  title: tr('Delete Progress'),
+  message: tr('Delete “{0}”? Project tiles and notes for that day will be removed.', salTitle(sal)),
+  run: () => deleteSal(sal.id),
+  done: tr('Progress deleted'),
+  after: { kind: 'sals' },
+})
 
-export function SalListView({
-  onOpen,
-  onOpenToday,
-  onBack,
-  backLabel = tr('Home'),
-  onDelete,
-  tick,
-}: ListProps) {
-  const sals = useMemo(() => listSals(), [tick])
+export function SalListView() {
+  const { open, openTodaySal, askDelete } = useApp()
+  const sals = listSals()
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Progress history')}</h1>
             <PageHelp page="progress" />
           </div>
         </div>
-        <button type="button" onClick={onOpenToday}>{tr('Today’s Progress')}</button>
+        <button type="button" onClick={openTodaySal}>{tr('Today’s Progress')}</button>
       </header>
       {sals.length === 0 ? (
         <p className="empty-hint">{tr('No Progress yet. Press ')}{shortcutLabel('sal')}{tr(' or Today’s Progress.')}</p>
@@ -56,19 +51,16 @@ export function SalListView({
               <button
                 type="button"
                 className="sal-history-open"
-                onClick={() => onOpen(s.id)}
+                onClick={() => open({ kind: 'sal', id: s.id })}
               >
                 {salTitle(s)}
               </button>
-              <button
-                type="button"
-                className="ghost danger icon-action sal-history-delete"
+              <DeleteButton
+                className="sal-history-delete"
                 title={tr('Delete Progress')}
-                aria-label={tr('Delete {0}', salTitle(s))}
-                onClick={() => onDelete(s)}
-              >
-                <IconTrash className="kind-icon" />
-              </button>
+                label={tr('Delete {0}', salTitle(s))}
+                onClick={() => askDelete(deletionOf(s))}
+              />
             </li>
           ))}
         </ul>
@@ -77,63 +69,29 @@ export function SalListView({
   )
 }
 
-const PHASE_FLAGS: Array<{
-  key: SalPhase
-}> = [
-  { key: 'think' },
-  { key: 'developments' },
-  { key: 'uat' },
-  { key: 'in_production' },
-]
+const PHASES: SalPhase[] = ['think', 'developments', 'uat', 'in_production']
 
-type EditorProps = {
-  sal: Sal
-  tree: TreeAccount[]
-  tick: number
-  onBack: () => void
-  backLabel?: string
-  onOpenHistory?: () => void
-  onDelete?: () => void
-  onOpenTema: (id: string) => void
-  onOpenProject: (id: string) => void
-  onChanged: () => void
-}
-
-export function SalEditorView({
-  sal,
-  tree,
-  tick,
-  onBack,
-  backLabel = 'Home',
-  onOpenHistory,
-  onDelete,
-  onOpenTema,
-  onOpenProject,
-  onChanged,
-}: EditorProps) {
+export function SalEditorView({ sal }: { sal: Sal }) {
+  const { tree, tick, open, refresh, askDelete } = useApp()
   const entries = useMemo(() => {
     syncSalEntries(sal.id)
     return listSalEntries(sal.id)
-  }, [sal.id, tick, tree])
-
-  const hotEntries = useMemo(
-    () => entries.filter((entry) => entry.hot),
-    [entries],
-  )
-  const otherEntries = useMemo(
-    () => entries.filter((entry) => !entry.hot),
-    [entries],
+  }, [sal.id, tick])
+  const hotEntries = entries.filter((entry) => entry.hot)
+  const otherEntries = entries.filter((entry) => !entry.hot)
+  const accountByProject = new Map(
+    tree.flatMap((account) => account.projects.map((project) => [project.id, account] as const)),
   )
 
-  const accountByProject = useMemo(() => {
-    const map = new Map<string, { name: string; color: string }>()
-    for (const a of tree) {
-      for (const p of a.projects) {
-        map.set(p.id, { name: a.name, color: a.color })
-      }
-    }
-    return map
-  }, [tree])
+  const setPhase = (entry: SalEntry, chosen: SalPhase | null) => {
+    updateSalEntry(entry.id, {
+      think: chosen === 'think',
+      developments: chosen === 'developments',
+      uat: chosen === 'uat',
+      in_production: chosen === 'in_production',
+    })
+    refresh()
+  }
 
   const renderTile = (entry: SalEntry) => {
     const project = getProject(entry.project_id)
@@ -156,7 +114,7 @@ export function SalEditorView({
           <button
             type="button"
             className="sal-tile-title"
-            onClick={() => onOpenProject(entry.project_id)}
+            onClick={() => open({ kind: 'project', id: entry.project_id })}
           >
             {title}
           </button>
@@ -169,7 +127,7 @@ export function SalEditorView({
               aria-pressed={Boolean(project?.online)}
               onClick={() => {
                 setProjectOnline(entry.project_id, !project?.online)
-                onChanged()
+                refresh()
               }}
             >
               {project?.online ? tr('ONLINE') : tr('OFFLINE')}
@@ -182,7 +140,7 @@ export function SalEditorView({
               aria-pressed={entry.hot}
               onClick={() => {
                 setProjectHot(entry.project_id, !entry.hot)
-                onChanged()
+                refresh()
               }}
             >{tr('HOT')}</button>
           </div>
@@ -191,38 +149,23 @@ export function SalEditorView({
         {project &&
         getProjectConfig(project).sal_phases ? (
           <div className="sal-tile-flags" role="group" aria-label={tr('Phase')}>
-            {PHASE_FLAGS.filter((f) =>
-              salPhaseAvailable(f.key, stageLabels, entry[f.key]),
-            ).map((f) => (
-              <label key={f.key} className="check sal-flag">
+            {PHASES.filter((phase) =>
+              salPhaseAvailable(phase, stageLabels, entry[phase]),
+            ).map((phase) => (
+              <label key={phase} className="check sal-flag">
                 <input
                   type="radio"
                   name={`sal-phase-${entry.id}`}
-                  checked={entry[f.key]}
-                  onChange={() => {
-                    updateSalEntry(entry.id, {
-                      think: f.key === 'think',
-                      developments: f.key === 'developments',
-                      uat: f.key === 'uat',
-                      in_production: f.key === 'in_production',
-                    })
-                    onChanged()
-                  }}
+                  checked={entry[phase]}
+                  onChange={() => setPhase(entry, phase)}
                   onClick={(e) => {
-                    // Allow clearing the phase by clicking the active radio again.
-                    if (entry[f.key]) {
-                      e.preventDefault()
-                      updateSalEntry(entry.id, {
-                        think: false,
-                        developments: false,
-                        uat: false,
-                        in_production: false,
-                      })
-                      onChanged()
-                    }
+                    // Clicking the current phase again clears it.
+                    if (!entry[phase]) return
+                    e.preventDefault()
+                    setPhase(entry, null)
                   }}
                 />
-                <strong>{salPhaseLabel(f.key, stageLabels)}</strong>
+                <strong>{salPhaseLabel(phase, stageLabels)}</strong>
               </label>
             ))}
           </div>
@@ -237,7 +180,7 @@ export function SalEditorView({
             aria-label={tr('{0} notes', title)}
             onChange={(notes) => {
               updateSalEntry(entry.id, { notes })
-              onChanged()
+              refresh()
             }}
           />
         </label>
@@ -247,7 +190,7 @@ export function SalEditorView({
             <button
               type="button"
               className="ghost tiny-label"
-              onClick={() => onOpenTema(latest.id)}
+              onClick={() => open({ kind: 'tema', id: latest.id })}
             >{tr('Latest Topic: ')}{latest.title}
             </button>
           ) : (
@@ -261,30 +204,18 @@ export function SalEditorView({
   return (
     <div className="pane sal-pane">
       <div className="sal-editor-top">
-        <PaneBackNav backLabel={backLabel} onBack={onBack} />
+        <PaneBackNav fallback={{ kind: 'schematic' }} />
         <div className="pane-actions sal-editor-actions">
-          {onOpenHistory ? (
-            <button
-              type="button"
-              className="ghost sal-history-btn"
-              title={tr('Progress history')}
-              aria-label={tr('Progress history')}
-              onClick={onOpenHistory}
-            >
-              <IconTimeline className="kind-icon" />
-            </button>
-          ) : null}
-          {onDelete ? (
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete Progress')}
-              aria-label={tr('Delete Progress')}
-              onClick={onDelete}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="ghost sal-history-btn"
+            title={tr('Progress history')}
+            aria-label={tr('Progress history')}
+            onClick={() => open({ kind: 'sals' })}
+          >
+            <IconTimeline className="kind-icon" />
+          </button>
+          <DeleteButton title={tr('Delete Progress')} onClick={() => askDelete(deletionOf(sal))} />
         </div>
       </div>
       <div className="page-title sal-day-title">

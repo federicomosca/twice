@@ -1,0 +1,148 @@
+import { useState } from 'react'
+import { NameDialog } from '../components/NameDialog'
+import { createAccount } from '../db/accounts'
+import { createItem, getItem } from '../db/items'
+import { createNote } from '../db/notes'
+import { addItemRelation } from '../db/relations'
+import { createTema } from '../db/topics'
+import type { NavSelection } from '../db/types'
+import { errorDetail } from '../lib/errors'
+import { formatLocalDateTime } from '../lib/formatDate'
+import { treeProjects } from '../lib/tree'
+import { tr } from '../lib/i18n/tr'
+import { type NewRecord, useApp } from './AppContext'
+
+const TEXT = {
+  account: { title: 'New account', label: 'Account name' },
+  tema: { title: 'New topic', label: 'Topic title' },
+  item: { title: 'New Item', label: 'Item title' },
+  note: { title: 'New note', label: 'Note title' },
+}
+
+/** Asks for the name of a new account, Topic, Item or note, then creates it. */
+export function CreateRecordDialog({
+  record,
+  onClose,
+}: {
+  record: NewRecord
+  onClose: () => void
+}) {
+  const { tree, unassignedProjects, open, openCreated, refresh, flash } = useApp()
+  // A note is named after the moment it is written, unless told otherwise.
+  const [suggested] = useState(() => (record.type === 'note' ? formatLocalDateTime() : ''))
+  const [typed, setTyped] = useState(suggested)
+  const inProject = record.type === 'tema' || record.type === 'item' ? record : null
+  const askWhere = inProject !== null && !inProject.projectId
+  const [projectId, setProjectId] = useState(inProject?.projectId ?? '')
+  const [temaId, setTemaId] = useState(record.type === 'item' ? (record.temaId ?? '') : '')
+  const relateTo = record.type === 'item' && record.relateToItemId ? getItem(record.relateToItemId) : null
+  const [related, setRelated] = useState(relateTo !== null)
+
+  const name = typed.trim() || suggested
+  const projects = askWhere
+    ? treeProjects(tree, unassignedProjects).map(({ project }) => project)
+    : []
+  const temi = projects.find((p) => p.id === projectId)?.temi ?? []
+
+  const save = (): NavSelection => {
+    switch (record.type) {
+      case 'account':
+        return { kind: 'account', id: createAccount(name).id }
+      case 'note':
+        return { kind: 'note', id: createNote(name, '', null, record.noteKind).id }
+      case 'tema':
+        return { kind: 'tema', id: createTema(projectId, name, '', record.dueAt).id }
+      case 'item': {
+        const item = createItem({
+          project_id: projectId,
+          tema_id: temaId || null,
+          title: name,
+          due_at: record.dueAt,
+        })
+        if (relateTo && related) {
+          try {
+            addItemRelation(relateTo.id, item.id, 'related')
+          } catch (err) {
+            flash(errorDetail(err))
+          }
+        }
+        return { kind: 'item', id: item.id }
+      }
+    }
+  }
+
+  const create = () => {
+    const page = save()
+    refresh()
+    onClose()
+    // A related Item always opens: it was started from another one.
+    if (relateTo && related) open(page)
+    else openCreated(page)
+  }
+
+  return (
+    <NameDialog
+      title={tr(TEXT[record.type].title)}
+      label={tr(TEXT[record.type].label)}
+      placeholder={record.type === 'item' ? tr('e.g. prepare customer demo') : undefined}
+      value={typed}
+      onChange={setTyped}
+      canConfirm={Boolean(name) && (!askWhere || Boolean(projectId))}
+      onConfirm={create}
+      onCancel={onClose}
+      before={
+        askWhere ? (
+          <>
+            <label>
+              <span>{tr('Project')}</span>
+              <select
+                value={projectId}
+                aria-label={tr('Project')}
+                onChange={(e) => {
+                  setProjectId(e.target.value)
+                  setTemaId('')
+                }}
+              >
+                <option value="">{tr('— Select project —')}</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {record.type === 'item' ? (
+              <label>
+                <span>{tr('Topic')}</span>
+                <select
+                  value={temaId}
+                  aria-label={tr('Topic')}
+                  disabled={!projectId}
+                  onChange={(e) => setTemaId(e.target.value)}
+                >
+                  <option value="">{tr('— Quick Item —')}</option>
+                  {temi.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </>
+        ) : null
+      }
+    >
+      {relateTo ? (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={related}
+            onChange={(e) => setRelated(e.target.checked)}
+          />
+          <span>{tr('Related to “')}{relateTo.title}”</span>
+        </label>
+      ) : null}
+    </NameDialog>
+  )
+}

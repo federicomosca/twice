@@ -4,19 +4,19 @@ import { IconWorkspace } from './KindIcons'
 
 type Props = {
   vaults: { id: string; name: string }[]
-  activeId?: string
-  busy?: boolean
+  active: { id: string; name: string }
+  busy: boolean
   label: string
   createLabel: string
-  onSwitch?: (id: string) => void
-  onCreate?: () => void
+  onSwitch: (id: string) => void
+  onCreate: () => void
 }
 
 /** Vault picker of the narrow sidebar: an icon button, the list at its side. */
 export function RailVaultPicker({
   vaults,
-  activeId,
-  busy = false,
+  active,
+  busy,
   label,
   createLabel,
   onSwitch,
@@ -24,7 +24,6 @@ export function RailVaultPicker({
 }: Props) {
   const button = useRef<HTMLButtonElement>(null)
   const [at, setAt] = useState<{ top: number; left: number } | null>(null)
-  const active = vaults.find((v) => v.id === activeId)?.name ?? ''
 
   useEffect(() => {
     if (!at) return
@@ -61,8 +60,8 @@ export function RailVaultPicker({
         className="side-icon-btn sidebar-vault-rail"
         onClick={toggle}
         disabled={busy}
-        title={`${label} (${active})`}
-        aria-label={`${label}, ${active}`}
+        title={`${label} (${active.name})`}
+        aria-label={`${label}, ${active.name}`}
         aria-haspopup="menu"
         aria-expanded={at != null}
       >
@@ -82,14 +81,14 @@ export function RailVaultPicker({
                     key={v.id}
                     type="button"
                     role="menuitemradio"
-                    aria-checked={v.id === activeId}
-                    autoFocus={v.id === activeId}
+                    aria-checked={v.id === active.id}
+                    autoFocus={v.id === active.id}
                     onClick={() =>
-                      choose(v.id === activeId ? undefined : () => onSwitch?.(v.id))
+                      choose(v.id === active.id ? undefined : () => onSwitch(v.id))
                     }
                   >
                     <span className="vault-menu-name">{v.name}</span>
-                    {v.id === activeId ? <span aria-hidden>✓</span> : null}
+                    {v.id === active.id ? <span aria-hidden>✓</span> : null}
                   </button>
                 ))}
                 <button type="button" role="menuitem" onClick={() => choose(onCreate)}>

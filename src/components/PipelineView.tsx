@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useApp } from '../app/AppContext'
 import type { Item, TreeAccount, TreeProject } from '../db/types'
 import { updateItem } from '../db/items'
 import { getWorkspaceEntityConfig } from '../db/vaultConfig'
@@ -10,20 +11,10 @@ import {
 } from '../lib/pipelineColumns'
 import { optionLabel } from '../lib/workspaceEntityConfig'
 import { IconItem, IconTema } from './KindIcons'
+import { projectItems, treeProjects } from '../lib/tree'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
-
-type Props = {
-  tree: TreeAccount[]
-  unassignedProjects?: TreeProject[]
-  onOpenTema: (id: string) => void
-  onOpenItem: (id: string) => void
-  /** Called after a component is promoted so the tree reloads. */
-  onChanged: () => void
-  onBack: () => void
-  backLabel?: string
-}
 
 /** Where a promoted component goes next (custom stages are changed by hand). */
 const NEXT_STAGE: Record<string, 'collaudo' | 'produzione'> = {
@@ -41,10 +32,6 @@ type Group = {
   items: Item[]
 }
 
-type Collected = {
-  columns: Record<PipelineColumn, Group[]>
-}
-
 function columnOf(item: Item): PipelineColumn {
   if (!item.stage || item.stage === 'sviluppo') return 'sviluppo'
   if (item.stage === 'collaudo') return 'collaudo'
@@ -59,7 +46,7 @@ function columnOf(item: Item): PipelineColumn {
 function collect(
   tree: TreeAccount[],
   unassigned: TreeProject[],
-): Collected {
+): Record<PipelineColumn, Group[]> {
   const columns: Record<PipelineColumn, Group[]> = {
     sviluppo: [],
     collaudo: [],
@@ -84,51 +71,29 @@ function collect(
     group.items.push(item)
   }
 
-  const visit = (project: TreeProject, accountName: string) => {
-    const context = accountName ? `${accountName} · ${project.name}` : project.name
-    const take = (item: Item, tema: TreeProject['temi'][number] | null) => {
-      if (item.status !== 'done' || !item.to_release) return
+  for (const { project, account } of treeProjects(tree, unassigned)) {
+    const context = account ? `${account.name} · ${project.name}` : project.name
+    for (const { item, tema } of projectItems(project)) {
+      if (item.status !== 'done' || !item.to_release) continue
       const toGo = tema ? topicItemsToGo(tema.items) : 0
       // Closed (or no Topic): nothing left to wait for.
-      if (item.stage === 'produzione' && toGo === 0) return
-      add(
-        columnOf(item),
-        tema?.id ?? null,
-        tema?.title ?? tr('Quick Items'),
-        context,
-        item,
-        toGo,
-      )
+      if (item.stage === 'produzione' && toGo === 0) continue
+      const title = tema?.title ?? tr('Quick Items')
+      add(columnOf(item), tema?.id ?? null, title, context, item, toGo)
     }
-    for (const tema of project.temi) {
-      for (const item of tema.items) take(item, tema)
-    }
-    for (const item of project.looseItems) take(item, null)
   }
-
-  for (const account of tree) {
-    for (const project of account.projects) visit(project, account.name)
-  }
-  for (const project of unassigned) visit(project, '')
-  return { columns }
+  return columns
 }
 
-export function PipelineView({
-  tree,
-  unassignedProjects = [],
-  onOpenTema,
-  onOpenItem,
-  onChanged,
-  onBack,
-  backLabel = tr('Home'),
-}: Props) {
+export function PipelineView() {
+  const { tree, unassignedProjects, open, refresh } = useApp()
   const { stages, item_custom_stage: customStageAllowed } =
     getWorkspaceEntityConfig()
   const stageLabel = (stage: string) => {
     const opt = stages.find((s) => s.id === stage)
     return opt ? optionLabel(opt, stage) : stage
   }
-  const { columns } = collect(tree, unassignedProjects)
+  const columns = collect(tree, unassignedProjects)
   const countIn = (col: PipelineColumn) =>
     columns[col].reduce((n, g) => n + g.items.length, 0)
   const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))
@@ -141,7 +106,7 @@ export function PipelineView({
     if (stage !== 'collaudo' && stage !== 'produzione') return
     // Status stays Done: only the stage moves.
     updateItem(itemId, { stage })
-    onChanged()
+    refresh()
   }
 
   const promote = (item: Item) => {
@@ -149,14 +114,14 @@ export function PipelineView({
     if (!next) return
     // Status stays Done: only the stage moves.
     updateItem(item.id, { stage: next })
-    onChanged()
+    refresh()
   }
 
   return (
     <div className="pane pipeline-pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Pipeline')}</h1>
             <PageHelp page="pipeline" />
@@ -210,7 +175,7 @@ export function PipelineView({
                           <button
                             type="button"
                             className="linkish"
-                            onClick={() => onOpenTema(group.temaId!)}
+                            onClick={() => open({ kind: 'tema', id: group.temaId! })}
                           >
                             <IconTema className="kind-icon" /> {group.title}
                           </button>
@@ -238,7 +203,7 @@ export function PipelineView({
                             <button
                               type="button"
                               className="linkish pipeline-comp-open"
-                              onClick={() => onOpenItem(item.id)}
+                              onClick={() => open({ kind: 'item', id: item.id })}
                             >
                               <IconItem className="kind-icon" />
                               <span className="pipeline-comp-text">

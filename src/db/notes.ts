@@ -100,6 +100,11 @@ function dailyTitlesForDay(day: string): string[] {
   return [`${day} Daily Note`, `${day} Quick Note`]
 }
 
+/** Today's note is written on the Notes page, not on one of its own. */
+export function isTodayDailyNote(note: Note): boolean {
+  return note.kind === 'daily' && note.title.startsWith(todayLocalDay())
+}
+
 /** True for calendar Daily Note titles (incl. legacy Quick Note). */
 export function isCalendarDailyNoteTitle(title: string): boolean {
   return CALENDAR_DAILY_TITLE_RE.test(title)

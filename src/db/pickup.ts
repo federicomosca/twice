@@ -1,4 +1,5 @@
 /** The Pickup page: what is still open, project by project. */
+import { treeProjects } from '../lib/tree'
 import { compareTemi, sortItems } from '../lib/itemSort'
 import { isOpenItemStatus, isPickupSuspendedStatus } from '../lib/itemStatus'
 import { compareHotProjects, listTree, listUnassignedTreeProjects } from './projects'
@@ -117,7 +118,8 @@ export type SchematicPickup = {
 export function listSchematicPickup(): SchematicPickup {
   const active: SchematicGroup[] = []
   const inactive: SchematicGroup[] = []
-  const visit = (project: TreeProject, accountName: string) => {
+  for (const { project, account } of treeProjects(listTree(), listUnassignedTreeProjects())) {
+    const accountName = account?.name ?? ''
     const open = schematicSectionsForProject(project, isOpenItemStatus)
     const suspended = schematicSectionsForProject(
       project,
@@ -133,10 +135,6 @@ export function listSchematicPickup(): SchematicPickup {
       inactive.push({ project, accountName, sections: suspended })
     }
   }
-  for (const account of listTree()) {
-    for (const project of account.projects) visit(project, account.name)
-  }
-  for (const project of listUnassignedTreeProjects()) visit(project, '')
   active.sort(compareSchematicGroups)
   // Hot alone is not enough: suspended-only projects sort by name.
   inactive.sort((a, b) =>

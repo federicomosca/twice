@@ -1,14 +1,17 @@
 import type { CSSProperties } from 'react'
-import type { Account, TreeProject } from '../db/types'
+import { useApp } from '../app/AppContext'
+import { deleteAccount, updateAccount } from '../db/accounts'
+import type { Account } from '../db/types'
 import {
   sumTrackedMsForAccount,
   sumTrackedMsForProject,
 } from '../db/timeAndActivity'
+import { DeleteButton } from './DeleteButton'
 import {
   IconAccount,
   IconPlus,
   IconProject,
-  IconTrash,
+  
 } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
@@ -16,29 +19,14 @@ import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
 import { formatTrackedDuration } from '../lib/duration'
 
-type Props = {
-  account: Account
-  projects: TreeProject[]
-  onBack: () => void
-  backLabel?: string
-  onNameChange: (name: string) => void
-  onNotesChange: (notes: string) => void
-  onDelete?: () => void
-  onOpenProject: (id: string) => void
-  onCreateProject: () => void
-}
+export function AccountView({ account }: { account: Account }) {
+  const { tree, open, refresh, askDelete } = useApp()
+  const projects = tree.find((a) => a.id === account.id)?.projects ?? []
+  const change = (patch: Partial<Pick<Account, 'name' | 'notes'>>) => {
+    updateAccount(account.id, patch)
+    refresh()
+  }
 
-export function AccountView({
-  account,
-  projects,
-  onBack,
-  backLabel = tr('Accounts'),
-  onNameChange,
-  onNotesChange,
-  onDelete,
-  onOpenProject,
-  onCreateProject,
-}: Props) {
   return (
     <div
       className="pane account-pane"
@@ -54,27 +42,26 @@ export function AccountView({
             kind={tr('Account')}
             help="account"
             kindIcon={<IconAccount className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'accounts' }}
           />
           <TitleInput
             value={account.name}
             aria-label={tr('Account name')}
-            onChange={onNameChange}
+            onChange={(name) => change({ name })}
           />
         </div>
         <div className="pane-actions">
-          {onDelete ? (
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete')}
-              aria-label={tr('Delete')}
-              onClick={onDelete}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
-          ) : null}
+          <DeleteButton
+            onClick={() =>
+              askDelete({
+                title: tr('Delete account “{0}”?', account.name),
+                message: tr('This permanently removes the account. Its projects stay, without an account.'),
+                run: () => deleteAccount(account.id),
+                done: tr('Account deleted'),
+                after: { kind: 'accounts' },
+              })
+            }
+          />
         </div>
       </header>
 
@@ -85,7 +72,7 @@ export function AccountView({
           value={account.notes}
           rows={5}
           aria-label={tr('Account notes')}
-          onChange={onNotesChange}
+          onChange={(notes) => change({ notes })}
         />
       </label>
 
@@ -98,7 +85,7 @@ export function AccountView({
           <button
             type="button"
             className="ghost add-action"
-            onClick={onCreateProject}
+            onClick={() => open({ kind: 'new-project', accountId: account.id })}
           >
             <IconPlus className="kind-icon" />{tr('Project')}</button>
         </div>
@@ -111,7 +98,7 @@ export function AccountView({
                 <button
                   type="button"
                   className="project-list-btn"
-                  onClick={() => onOpenProject(p.id)}
+                  onClick={() => open({ kind: 'project', id: p.id })}
                 >
                   <IconProject className="kind-icon" />
                   {p.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}

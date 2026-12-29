@@ -1,20 +1,16 @@
+import { useApp } from '../app/AppContext'
 import { formatDate } from '../lib/formatDate'
 import { CHANGELOG } from '../lib/changelogData'
 import { PAGE_HELP, type PageHelpId } from '../lib/pageHelp'
 import { tr } from '../lib/i18n/tr'
-
-type Props = {
-  onOpenUpdates?: () => void
-}
 
 /**
  * Home — logo destination: feature overview and link to Updates.
  * Primary tools live in the sidebar 3×3 Home shortcuts grid (not duplicated here).
  * Full updates history lives on the dedicated Updates page.
  */
-export function HomeView({
-  onOpenUpdates,
-}: Props) {
+export function HomeView() {
+  const { open } = useApp()
   const latest = CHANGELOG[0]
   // The same help as the “?” of each page.
   const pages: [PageHelpId, string][] = [
@@ -55,15 +51,13 @@ export function HomeView({
             {latest.summary ? ` — ${tr(latest.summary)}` : ''}
           </p>
         ) : null}
-        {onOpenUpdates ? (
-          <button
-            type="button"
-            className="home-updates-open"
-            onClick={onOpenUpdates}
-          >
-            {tr('Open updates history')}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="home-updates-open"
+          onClick={() => open({ kind: 'updates' })}
+        >
+          {tr('Open updates history')}
+        </button>
       </section>
     </div>
   )

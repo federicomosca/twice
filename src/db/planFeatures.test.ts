@@ -15,9 +15,7 @@ const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
 const time = await import('./timeAndActivity.ts')
 const { createWorkspace } = await import('../lib/workspaces.ts')
-const { timerTarget } = await import('../lib/timerTarget.ts')
-const session = await import('../lib/timerSession.ts')
-const draft = await import('../lib/draftTimer.ts')
+const timer = await import('../lib/timer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
 const { autoLockPref } = await import('../lib/autoLockPref.ts')
@@ -48,28 +46,52 @@ beforeEach(async () => {
 test('go to timer: running, then free timer, then paused', () => {
   const a = item('A')
   const b = item('B')
-  assert.equal(timerTarget(), null)
+  assert.equal(timer.timerTarget(), null)
 
-  session.markSessionPaused({ kind: 'item', id: a.id }, 1000)
-  assert.deepEqual(timerTarget(), { kind: 'item', id: a.id })
+  timer.startOn({ kind: 'item', id: a.id })
+  timer.pauseTimer()
+  assert.deepEqual(timer.timerTarget(), { kind: 'item', id: a.id })
 
-  draft.startDraft()
-  assert.equal(timerTarget(), 'free-without-item')
-  draft.setDraftItem(b.id)
-  assert.deepEqual(timerTarget(), { kind: 'item', id: b.id })
+  timer.startFree()
+  assert.equal(timer.timerTarget(), 'free-without-item')
+  timer.assignFree(b.id)
+  assert.deepEqual(timer.timerTarget(), { kind: 'item', id: b.id })
 
-  const entry = time.startTimer({ kind: 'item', id: a.id })
-  assert.deepEqual(timerTarget(), { kind: 'item', id: a.id })
+  timer.startOn({ kind: 'item', id: a.id })
+  assert.deepEqual(timer.timerTarget(), { kind: 'item', id: a.id })
 
-  time.stopTimer(entry.id)
-  draft.clearDraft()
-  session.clearTimerSession()
-  assert.equal(timerTarget(), null)
+  timer.stopLinked()
+  assert.deepEqual(timer.timerTarget(), { kind: 'item', id: b.id })
+  timer.discardTimer()
+  assert.equal(timer.timerTarget(), null)
 })
 
 test('go to timer: a deleted Item leads nowhere', () => {
-  session.markSessionPaused({ kind: 'item', id: 'gone' }, 1000)
-  assert.equal(timerTarget(), null)
+  const gone = item('Gone')
+  timer.startOn({ kind: 'item', id: gone.id })
+  timer.pauseTimer()
+  q.deleteItem(gone.id)
+  assert.equal(timer.timerTarget(), null)
+})
+
+test('a paused timer goes on from the time it had; a saved free one becomes a record', () => {
+  const a = item('A')
+  timer.startOn({ kind: 'item', id: a.id })
+  timer.pauseTimer()
+  const paused = timer.currentTimer()!
+  assert.equal(paused.running, false)
+  timer.resumeTimer()
+  const resumed = timer.currentTimer()!
+  assert.equal(resumed.running, true)
+  assert.ok(resumed.elapsedMs >= paused.elapsedMs)
+  timer.stopLinked()
+  assert.equal(timer.currentTimer(), null)
+
+  const before = time.listTimeEntriesFor({ kind: 'item', id: a.id }).length
+  timer.startFree()
+  assert.equal(timer.saveFreeOn(a.id), true)
+  assert.equal(timer.currentTimer(), null)
+  assert.equal(time.listTimeEntriesFor({ kind: 'item', id: a.id }).length, before + 1)
 })
 
 test('resume proposes the In progress Item worked on last', () => {

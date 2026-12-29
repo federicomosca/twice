@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { listTree, listUnassignedTreeProjects } from '../db/projects'
-import type { Item, TreeProject } from '../db/types'
+import { projectItems, treeProjects } from '../lib/tree'
 import { StatusMark } from './StatusMark'
 import { PickerDialog } from './PickerDialog'
 import { tr } from '../lib/i18n/tr'
@@ -21,18 +21,13 @@ const STATUS_RANK: Record<string, number> = {
 }
 
 function collect() {
-  const rows: { item: Item; context: string }[] = []
-  const visit = (project: TreeProject) => {
-    for (const tema of project.temi) {
-      for (const item of tema.items) rows.push({ item, context: `${project.name} › ${tema.title}` })
-    }
-    for (const item of project.looseItems) {
-      rows.push({ item, context: `${project.name} › ${tr('Quick Items')}` })
-    }
-  }
-  for (const account of listTree()) account.projects.forEach(visit)
-  listUnassignedTreeProjects().forEach(visit)
-  return rows
+  return treeProjects(listTree(), listUnassignedTreeProjects())
+    .flatMap(({ project }) =>
+      projectItems(project).map(({ item, tema }) => ({
+        item,
+        context: `${project.name} › ${tema?.title ?? tr('Quick Items')}`,
+      })),
+    )
     .sort(
       (a, b) =>
         (STATUS_RANK[a.item.status] ?? 9) - (STATUS_RANK[b.item.status] ?? 9) ||

@@ -258,7 +258,7 @@ export function sortTemi<T extends TemaSortable>(temi: T[]): T[] {
 /**
  * Project page + sidebar: Temi with ≥1 todo first, then the shared Tema ranking.
  */
-export function compareTemiInProject<
+function compareTemiInProject<
   T extends TemaSortable & { items: Array<{ status: string }> },
 >(a: T, b: T): number {
   const aOpen = a.items.some((item) => item.status === 'todo')

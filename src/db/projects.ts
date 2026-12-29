@@ -109,6 +109,19 @@ export function getProject(id: string): Project | null {
   return row ? mapProject(row) : null
 }
 
+/** A project, archived or not, with its Topics and Items. */
+export function getTreeProject(id: string): TreeProject | null {
+  const project = getProject(id)
+  if (!project) return null
+  const by = { ':id': id }
+  const temi = allRows(`SELECT * FROM temi WHERE project_id = :id ORDER BY created_at DESC`, by)
+  const items = allRows(
+    `SELECT * FROM items WHERE project_id = :id ORDER BY ${ITEM_LIST_ORDER_SQL}`,
+    by,
+  )
+  return nestProject(project, temi.map(mapTema), items.map(mapItem))
+}
+
 /** Counts used in delete confirmations. */
 export function countProjectChildren(projectId: string): {
   temi: number

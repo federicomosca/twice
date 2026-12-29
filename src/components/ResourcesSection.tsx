@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useApp } from '../app/AppContext'
 import { deleteDocument, getDocument } from '../db/documents'
 import { addEntityLink, deleteEntityLink, updateEntityLink } from '../db/links'
 import { getProjectConfig, updateProjectSectionFlags } from '../db/vaultConfig'
@@ -11,18 +11,12 @@ import { openExternalUrl, revealInFolder } from '../db/desktopStore'
 import type { Project } from '../db/types'
 import { importFiles, openDocument } from '../lib/documents'
 import { tr } from '../lib/i18n/tr'
+import { pickFiles } from '../lib/pickFiles'
+import { DeleteButton } from './DeleteButton'
 import { DuplicateLink } from './DuplicateLink'
 import { linkHref } from './EntityLinksSection'
-import { IconPlus, IconTrash } from './KindIcons'
+import { IconPlus } from './KindIcons'
 import { errorDetail } from '../lib/errors'
-
-type Props = {
-  project: Project
-  onChanged: () => void
-  onFlash: (message: string) => void
-  onOpenTema: (temaId: string) => void
-  onOpenItem: (itemId: string) => void
-}
 
 const KINDS: { kind: ResourceKind; label: () => string; add: () => string }[] = [
   { kind: 'url', label: () => tr('URLs'), add: () => tr('URL') },
@@ -31,8 +25,8 @@ const KINDS: { kind: ResourceKind; label: () => string; add: () => string }[] = 
 ]
 
 /** Everything the project has to open. What is added here belongs to the project. */
-export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOpenItem }: Props) {
-  const files = useRef<HTMLInputElement>(null)
+export function ResourcesSection({ project }: { project: Project }) {
+  const { open: openPage, refresh, flash } = useApp()
   const all = listProjectResources(project.id)
 
   // What is added must also show on the project page.
@@ -42,31 +36,33 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
   }
 
   const add = (kind: ResourceKind) => {
-    if (kind === 'doc') return files.current?.click()
-    turnOn(kind)
-    addEntityLink('project', project.id, kind, '')
-    onChanged()
-  }
-
-  const pickFiles = async (list: FileList | null) => {
-    const imported = await importFiles({ kind: 'project', id: project.id }, list, onFlash)
-    if (files.current) files.current.value = ''
-    if (imported > 0) turnOn('doc')
-    onChanged()
+    if (kind !== 'doc') {
+      turnOn(kind)
+      addEntityLink('project', project.id, kind, '')
+      return refresh()
+    }
+    pickFiles(
+      async (files) => {
+        const imported = await importFiles({ kind: 'project', id: project.id }, files, flash)
+        if (imported > 0) turnOn('doc')
+        refresh()
+      },
+      { multiple: true },
+    )
   }
 
   const open = (r: ProjectResource) => {
-    const failed = (err: unknown) => onFlash(errorDetail(err))
+    const failed = (err: unknown) => flash(errorDetail(err))
     if (r.kind === 'url') return void openExternalUrl(linkHref(r.value)).catch(failed)
     if (r.kind === 'path') return void revealInFolder(r.value.trim()).catch(failed)
     const doc = getDocument(r.owner, r.id)
-    if (doc) void openDocument(doc, onFlash)
+    if (doc) void openDocument(doc, flash)
   }
 
   const remove = (r: ProjectResource) => {
     if (r.kind === 'doc') deleteDocument('project', r.id)
     else deleteEntityLink(r.id)
-    onChanged()
+    refresh()
   }
 
   return (
@@ -95,7 +91,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
                           aria-label={tr('Name')}
                           onChange={(e) => {
                             updateEntityLink(r.id, { title: e.target.value })
-                            onChanged()
+                            refresh()
                           }}
                         />
                         <input
@@ -104,7 +100,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
                           aria-label={addLabel()}
                           onChange={(e) => {
                             updateEntityLink(r.id, { value: e.target.value })
-                            onChanged()
+                            refresh()
                           }}
                         />
                       </>
@@ -117,7 +113,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
                       <button
                         type="button"
                         className="ghost resource-owner"
-                        onClick={() => (r.owner === 'tema' ? onOpenTema : onOpenItem)(r.owner_id)}
+                        onClick={() => openPage({ kind: r.owner as 'tema' | 'item', id: r.owner_id })}
                       >
                         {r.owner_title}
                       </button>
@@ -126,15 +122,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
                       <button type="button" className="ghost" onClick={() => open(r)}>{tr('Open')}</button>
                     ) : null}
                     {r.owner === 'project' ? (
-                      <button
-                        type="button"
-                        className="ghost danger icon-action"
-                        title={tr('Remove')}
-                        aria-label={tr('Remove')}
-                        onClick={() => remove(r)}
-                      >
-                        <IconTrash className="kind-icon" />
-                      </button>
+                      <DeleteButton title={tr('Remove')} onClick={() => remove(r)} />
                     ) : null}
                   </div>
                   {r.kind === 'doc' ? null : (
@@ -142,7 +130,7 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
                       linkId={r.id}
                       onUseThat={() => {
                         deleteEntityLink(r.id)
-                        onChanged()
+                        refresh()
                       }}
                     />
                   )}
@@ -152,7 +140,6 @@ export function ResourcesSection({ project, onChanged, onFlash, onOpenTema, onOp
           </div>
         )
       })}
-      <input ref={files} type="file" multiple hidden onChange={(e) => void pickFiles(e.target.files)} />
     </div>
   )
 }

@@ -1,52 +1,23 @@
 import { useMemo } from 'react'
+import { useApp } from '../app/AppContext'
 import {
   listSchematicPickup,
   type SchematicGroup,
   type SchematicTemaSection,
 } from '../db/pickup'
 import { moveHotProject, setProjectHot } from '../db/projects'
-import { getWorkspaceEntityConfig } from '../db/vaultConfig'
 import { IconPlus, IconTema } from './KindIcons'
 import { temaStatusRowClass } from '../lib/itemStatus'
-import { ListPriorityMark } from './PriorityMark'
+import { TemaPriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
 
-type Props = {
-  /** Bump to refresh after mutations. */
-  tick: number
-  onBack: () => void
-  backLabel?: string
-  onOpenProject: (id: string) => void
-  onOpenTema: (id: string) => void
-  onOpenItem: (id: string) => void
-  /** Create item already bound to project + Tema (temaId null = Quick Items). */
-  onCreateItem: (projectId: string, temaId: string | null) => void
-  /** Create Tema already bound to this project. */
-  onCreateTema: (projectId: string) => void
-  onChanged: () => void
-  /** Set while the vault has no projects: the empty page offers to create one. */
-  onCreateFirstProject?: () => void
-}
-
-export function SchematicView({
-  tick,
-  onBack,
-  backLabel = tr('Home'),
-  onOpenProject,
-  onOpenTema,
-  onOpenItem,
-  onCreateItem,
-  onCreateTema,
-  onChanged,
-  onCreateFirstProject,
-}: Props) {
-  const { active: groups, inactive: suspended } = useMemo(
-    () => listSchematicPickup(),
-    [tick],
-  )
+export function SchematicView() {
+  const { tree, unassignedProjects, open, refresh, tick } = useApp()
+  const { active: groups, inactive: suspended } = useMemo(() => listSchematicPickup(), [tick])
+  const empty = unassignedProjects.length === 0 && tree.every((a) => a.projects.length === 0)
   const hot = groups.filter((g) => g.project.hot)
   const rest = groups.filter((g) => !g.project.hot)
 
@@ -54,7 +25,7 @@ export function SchematicView({
     <div className="pane schematic-pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Pickup')}</h1>
             <PageHelp page="pickup" />
@@ -65,8 +36,8 @@ export function SchematicView({
       {groups.length === 0 && suspended.length === 0 ? (
         <>
           <p className="empty-hint">{tr('No open tasks.')}</p>
-          {onCreateFirstProject ? (
-            <button type="button" className="add-action" onClick={onCreateFirstProject}>
+          {empty ? (
+            <button type="button" className="add-action" onClick={() => open({ kind: 'new-project' })}>
               <IconPlus className="kind-icon" />
               {tr('Create my first project')}
             </button>
@@ -81,20 +52,11 @@ export function SchematicView({
                 <SchematicProject
                   key={g.project.id}
                   group={g}
-                  onOpenProject={onOpenProject}
-                  onOpenTema={onOpenTema}
-                  onOpenItem={onOpenItem}
-                  onCreateItem={onCreateItem}
-                  onCreateTema={onCreateTema}
-                  onToggleHot={() => {
-                    setProjectHot(g.project.id, false)
-                    onChanged()
-                  }}
                   reorder={{
                     canUp: index > 0,
                     canDown: index < hot.length - 1,
                     onMove: (direction) => {
-                      if (moveHotProject(g.project.id, direction)) onChanged()
+                      if (moveHotProject(g.project.id, direction)) refresh()
                     },
                   }}
                 />
@@ -107,15 +69,6 @@ export function SchematicView({
                 <SchematicProject
                   key={g.project.id}
                   group={g}
-                  onOpenProject={onOpenProject}
-                  onOpenTema={onOpenTema}
-                  onOpenItem={onOpenItem}
-                  onCreateItem={onCreateItem}
-                  onCreateTema={onCreateTema}
-                  onToggleHot={() => {
-                    setProjectHot(g.project.id, !g.project.hot)
-                    onChanged()
-                  }}
                 />
               ))}
               {rest.length === 0 && hot.length > 0 ? (
@@ -129,15 +82,6 @@ export function SchematicView({
                 <SchematicProject
                   key={`suspended:${g.project.id}`}
                   group={g}
-                  onOpenProject={onOpenProject}
-                  onOpenTema={onOpenTema}
-                  onOpenItem={onOpenItem}
-                  onCreateItem={onCreateItem}
-                  onCreateTema={onCreateTema}
-                  onToggleHot={() => {
-                    setProjectHot(g.project.id, !g.project.hot)
-                    onChanged()
-                  }}
                   createActions={false}
                 />
               ))}
@@ -151,22 +95,10 @@ export function SchematicView({
 
 function SchematicProject({
   group,
-  onOpenProject,
-  onOpenTema,
-  onOpenItem,
-  onCreateItem,
-  onCreateTema,
-  onToggleHot,
   reorder,
   createActions = true,
 }: {
   group: SchematicGroup
-  onOpenProject: (id: string) => void
-  onOpenTema: (id: string) => void
-  onOpenItem: (id: string) => void
-  onCreateItem: (projectId: string, temaId: string | null) => void
-  onCreateTema: (projectId: string) => void
-  onToggleHot: () => void
   reorder?: {
     canUp: boolean
     canDown: boolean
@@ -174,6 +106,7 @@ function SchematicProject({
   }
   createActions?: boolean
 }) {
+  const { open, create, refresh } = useApp()
   return (
     <article className={`schematic-project ${group.project.hot ? 'is-hot' : ''}`}>
       <header className="schematic-project-head">
@@ -184,7 +117,7 @@ function SchematicProject({
           <button
             type="button"
             className="schematic-project-name"
-            onClick={() => onOpenProject(group.project.id)}
+            onClick={() => open({ kind: 'project', id: group.project.id })}
           >
             {group.project.name}
           </button>
@@ -217,7 +150,10 @@ function SchematicProject({
           <button
             type="button"
             className={`ghost hot-toggle ${group.project.hot ? 'on' : ''}`}
-            onClick={onToggleHot}
+            onClick={() => {
+              setProjectHot(group.project.id, !group.project.hot)
+              refresh()
+            }}
             title={group.project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
             aria-pressed={group.project.hot}
           >{tr('HOT')}</button>
@@ -232,9 +168,6 @@ function SchematicProject({
               key={section.temaId ?? 'quick-items'}
               projectId={group.project.id}
               section={section}
-              onOpenTema={onOpenTema}
-              onOpenItem={onOpenItem}
-              onCreateItem={onCreateItem}
               createActions={createActions}
             />
           ))}
@@ -244,7 +177,7 @@ function SchematicProject({
         <button
           type="button"
           className="add-inline add-action schematic-new-tema"
-          onClick={() => onCreateTema(group.project.id)}
+          onClick={() => create({ type: 'tema', projectId: group.project.id })}
         >
           <IconPlus className="kind-icon" />{tr('New Topic')}</button>
       ) : null}
@@ -255,18 +188,13 @@ function SchematicProject({
 function SchematicTemaBlock({
   projectId,
   section,
-  onOpenTema,
-  onOpenItem,
-  onCreateItem,
   createActions = true,
 }: {
   projectId: string
   section: SchematicTemaSection
-  onOpenTema: (id: string) => void
-  onOpenItem: (id: string) => void
-  onCreateItem: (projectId: string, temaId: string | null) => void
   createActions?: boolean
 }) {
+  const { open, create } = useApp()
   const isTema = section.temaId != null
   return (
     <div className="schematic-tema">
@@ -274,13 +202,10 @@ function SchematicTemaBlock({
         <button
           type="button"
           className={`schematic-tema-heading schematic-tema-link ${temaStatusRowClass(section.itemStatuses)}`.trim()}
-          onClick={() => onOpenTema(section.temaId!)}
+          onClick={() => open({ kind: 'tema', id: section.temaId! })}
         >
           <IconTema className="kind-icon" />
-          <ListPriorityMark
-            priority={section.temaPriority}
-            enabled={getWorkspaceEntityConfig().tema_priority}
-          />
+          <TemaPriorityMark priority={section.temaPriority} />
           {section.temaTitle}
         </button>
       ) : (
@@ -291,7 +216,7 @@ function SchematicTemaBlock({
       <ul className="moc-items flat schematic-items">
         {section.openItems.map((item) => (
           <li key={item.id}>
-            <button type="button" onClick={() => onOpenItem(item.id)}>
+            <button type="button" onClick={() => open({ kind: 'item', id: item.id })}>
               <StatusMark
                 status={item.status}
                 toRelease={item.to_release}
@@ -306,7 +231,7 @@ function SchematicTemaBlock({
             <button
               type="button"
               className="add-inline add-action"
-              onClick={() => onCreateItem(projectId, section.temaId)}
+              onClick={() => create({ type: 'item', projectId, temaId: section.temaId })}
             >
               <IconPlus className="kind-icon" />{tr('New Item')}</button>
           </li>

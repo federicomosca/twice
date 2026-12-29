@@ -54,50 +54,19 @@ export function useSectionDraft<T>(saved: T): {
 export function SettingsSectionCard({
   title,
   hint,
-  dirty,
-  busy,
-  onSave,
-  onCancel,
-  showActions = true,
   hideHeading = false,
   children,
 }: {
   title: string
   hint?: string
-  dirty?: boolean
-  busy?: boolean
-  onSave?: () => void
-  onCancel?: () => void
-  showActions?: boolean
   hideHeading?: boolean
-  children: ReactNode
+  children?: ReactNode
 }) {
   return (
     <section className="workspaces-settings-card" aria-label={title}>
-      {hideHeading ? null : (
-        <h3 className="workspaces-settings-sub">{title}</h3>
-      )}
+      {hideHeading ? null : <h3 className="workspaces-settings-sub">{title}</h3>}
       {hint ? <p className="muted small">{hint}</p> : null}
       {children}
-      {showActions ? (
-        <div className="settings-section-actions">
-          <button
-            type="button"
-            className="ghost"
-            disabled={!dirty || busy}
-            onClick={onCancel}
-          >
-            {tr('Cancel')}
-          </button>
-          <button
-            type="button"
-            disabled={!dirty || busy}
-            onClick={onSave}
-          >
-            {tr('Save')}
-          </button>
-        </div>
-      ) : null}
     </section>
   )
 }

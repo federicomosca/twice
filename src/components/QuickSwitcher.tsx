@@ -5,7 +5,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
-import type { NavSelection, TreeAccount, TreeProject } from '../db/types'
+import { useApp } from '../app/AppContext'
 import { buildHits, rankHits, type SwitcherHit } from '../lib/quickSearch'
 import { shortcutLabel } from '../lib/shortcutPref'
 import {
@@ -19,14 +19,6 @@ import {
   IconManual,
 } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
-
-type Props = {
-  tree: TreeAccount[]
-  unassignedProjects?: TreeProject[]
-  tick: number
-  onOpen: (selection: NavSelection) => void
-  onClose: () => void
-}
 
 const KIND_LABEL: Record<SwitcherHit['kind'], string> = {
   account: 'Account',
@@ -61,13 +53,8 @@ function KindIcon({ kind }: { kind: SwitcherHit['kind'] }) {
   }
 }
 
-export function QuickSwitcher({
-  tree,
-  unassignedProjects = [],
-  tick,
-  onOpen,
-  onClose,
-}: Props) {
+export function QuickSwitcher({ onClose }: { onClose: () => void }) {
+  const { tree, unassignedProjects, open } = useApp()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -75,7 +62,7 @@ export function QuickSwitcher({
 
   const catalog = useMemo(
     () => buildHits(tree, unassignedProjects),
-    [tree, unassignedProjects, tick],
+    [tree, unassignedProjects],
   )
 
   const results = useMemo(
@@ -99,7 +86,7 @@ export function QuickSwitcher({
   }, [active, results])
 
   const choose = (hit: SwitcherHit) => {
-    onOpen(hit.selection)
+    open(hit.selection)
     onClose()
   }
 

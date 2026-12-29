@@ -12,6 +12,7 @@ import type {
 } from '../db/types'
 import { tr } from './i18n/tr'
 import { compareItems } from './itemSort'
+import { projectItems } from './tree'
 
 export type SwitcherHit = {
   id: string
@@ -74,30 +75,18 @@ function pushProjectHits(
       id: `tema:${tema.id}`,
       kind: 'tema',
       title: tema.title,
-      subtitle: accountLabel
-        ? `${accountLabel} · ${project.name}`
-        : project.name,
+      subtitle: accountLabel ? `${accountLabel} · ${project.name}` : project.name,
       selection: { kind: 'tema', id: tema.id },
     })
-    for (const item of tema.items) {
-      hits.push({
-        id: `item:${item.id}`,
-        kind: 'item',
-        title: item.title,
-        subtitle: `${project.name} · ${tema.title}`,
-        selection: { kind: 'item', id: item.id },
-        itemSort: { item, stage: tema.stage },
-      })
-    }
   }
-  for (const item of project.looseItems) {
+  for (const { item, tema } of projectItems(project)) {
     hits.push({
       id: `item:${item.id}`,
       kind: 'item',
       title: item.title,
-      subtitle: tr('{0} · Quick Items', project.name),
+      subtitle: tema ? `${project.name} · ${tema.title}` : tr('{0} · Quick Items', project.name),
       selection: { kind: 'item', id: item.id },
-      itemSort: { item, stage: null },
+      itemSort: { item, stage: tema?.stage ?? null },
     })
   }
 }
@@ -109,18 +98,14 @@ export function buildHits(
   const hits: SwitcherHit[] = []
   for (const account of tree) {
     hits.push({
-        id: `account:${account.id}`,
-        kind: 'account',
-        title: account.name,
-        subtitle: tr('Account'),
-        selection: { kind: 'account', id: account.id },
-      })
+      id: `account:${account.id}`,
+      kind: 'account',
+      title: account.name,
+      subtitle: tr('Account'),
+      selection: { kind: 'account', id: account.id },
+    })
     for (const project of account.projects) {
-      pushProjectHits(
-        hits,
-        project,
-        account.name,
-      )
+      pushProjectHits(hits, project, account.name)
     }
   }
   for (const project of unassigned) {

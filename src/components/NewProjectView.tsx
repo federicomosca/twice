@@ -1,51 +1,29 @@
-import { tr } from '../lib/i18n/tr'
 import { useEffect, useRef, useState } from 'react'
-import type { Account } from '../db/types'
+import { useApp } from '../app/AppContext'
+import { createProject } from '../db/projects'
+import { openOnCreatePref } from '../lib/appPrefs'
+import { tr } from '../lib/i18n/tr'
 import { IconPlus, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 
-type Props = {
-  accounts: Account[]
-  /** Prefill when opened from an Account page. */
-  initialAccountId?: string
-  onBack: () => void
-  backLabel?: string
-  onCreate: (input: {
-    name: string
-    accountId: string | null
-  }) => void
-}
-
-/**
- * Dedicated create-project page — name, optional Account, Create.
- * No Type / Templates (workspace entity config owns stages/types/statuses).
- */
-export function NewProjectView({
-  accounts,
-  initialAccountId = '',
-  onBack,
-  backLabel = 'Home',
-  onCreate,
-}: Props) {
+/** A new project: its name and, if any, its account. `accountId` is the one it starts from. */
+export function NewProjectView({ accountId: initialAccountId = '' }: { accountId?: string }) {
+  const { tree, replace, back, refresh } = useApp()
   const [name, setName] = useState('')
-  const [accountId, setAccountId] = useState(
-    initialAccountId,
-  )
+  const [accountId, setAccountId] = useState(initialAccountId)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
 
-  const canSubmit = Boolean(name.trim())
-
-  const submit = () => {
-    if (!canSubmit) return
-    onCreate({
-      name: name.trim(),
-      accountId:
-        accountId.trim() || null,
-    })
+  const cancel = () => back({ kind: 'projects' })
+  const create = () => {
+    if (!name.trim()) return
+    const project = createProject({ account_id: accountId || null, name: name.trim() })
+    refresh()
+    if (openOnCreatePref.load()) replace({ kind: 'project', id: project.id })
+    else cancel()
   }
 
   return (
@@ -55,8 +33,7 @@ export function NewProjectView({
           <PaneBackNav
             kind={tr('New project')}
             kindIcon={<IconProject className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'projects' }}
           />
           <h1>{tr('New project')}</h1>
         </div>
@@ -70,7 +47,7 @@ export function NewProjectView({
         className="new-project-form"
         onSubmit={(e) => {
           e.preventDefault()
-          submit()
+          create()
         }}
       >
         <label className="summary-field">
@@ -81,7 +58,7 @@ export function NewProjectView({
             onChange={(e) => setAccountId(e.target.value)}
           >
             <option value="">{tr('— None —')}</option>
-            {accounts.map((a) => (
+            {tree.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
@@ -98,19 +75,19 @@ export function NewProjectView({
             aria-label={tr('Project name')}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') onBack()
+              if (e.key === 'Escape') cancel()
             }}
           />
         </label>
 
         <div className="new-project-actions">
-          <button type="button" className="ghost" onClick={onBack}>
+          <button type="button" className="ghost" onClick={cancel}>
             {tr('Cancel')}
           </button>
           <button
             type="submit"
             className="add-action"
-            disabled={!canSubmit}
+            disabled={!name.trim()}
           >
             <IconPlus className="kind-icon" />
             {tr('Create project')}

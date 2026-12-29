@@ -14,7 +14,7 @@ import { deleteAssignments } from './people'
 import { getProject } from './projects'
 import { deleteRelationsForItems } from './relations'
 import { allRows, nowIso, oneRow } from './rows'
-import type { ItemPriority, Tema, TemaStage, TemaType } from './types'
+import type { Tema, TemaStage } from './types'
 
 export function mapStage(v: SqlValue): TemaStage | null {
   if (v == null || v === '') return null
@@ -74,27 +74,21 @@ export function createTema(
   project_id: string,
   title: string,
   notes = '',
-  stage: TemaStage | null = 'sviluppo',
   due_at: string | null = null,
-  tema_type: TemaType | null = null,
-  priority: ItemPriority = 2,
-  start_date: string | null = null,
 ): Tema {
   const db = getDatabase()
   const id = uuid()
   const created_at = nowIso()
   db.run(
-    `INSERT INTO temi (id, project_id, title, notes, stage, tema_type, priority, start_date, end_date, due_at, created_at, updated_at)
-     VALUES (:id, :project_id, :title, :notes, :stage, :tema_type, :priority, :start_date, NULL, :due_at, :created_at, :updated_at)`,
+    `INSERT INTO temi (id, project_id, title, notes, stage, priority, due_at, created_at, updated_at)
+     VALUES (:id, :project_id, :title, :notes, :stage, :priority, :due_at, :created_at, :updated_at)`,
     {
       ':id': id,
       ':project_id': project_id,
       ':title': title.trim(),
       ':notes': notes,
-      ':stage': stage,
-      ':tema_type': tema_type === 'mixed' ? null : tema_type,
-      ':priority': priorityToInt(priority),
-      ':start_date': normalizeCalendarDateTime(start_date),
+      ':stage': 'sviluppo',
+      ':priority': priorityToInt(2),
       ':due_at': normalizeCalendarDateTime(due_at),
       ':created_at': created_at,
       ':updated_at': created_at,

@@ -1,0 +1,72 @@
+import { createContext, useContext } from 'react'
+import type { NavSelection, NoteKind, TreeAccount, TreeProject } from '../db/types'
+import type { Vault } from './useVault'
+
+/** What the “new …” dialog is asked to create, and where. */
+export type NewRecord =
+  | { type: 'account' }
+  | { type: 'note'; noteKind: NoteKind }
+  /** Without a `projectId` the dialog asks for it. */
+  | { type: 'tema'; projectId?: string; dueAt?: string }
+  | {
+      type: 'item'
+      projectId?: string
+      temaId?: string | null
+      dueAt?: string
+      /** Offers to relate the new Item to this one. */
+      relateToItemId?: string
+    }
+
+export type Deletion = {
+  title: string
+  message: string
+  run: () => void
+  /** Shown once deleted. */
+  done: string
+  /** The page that opens then. */
+  after: NavSelection
+}
+
+/** What every page can ask of the app, instead of receiving it as props. */
+export type AppContextValue = {
+  /** The page on screen. */
+  page: NavSelection
+  /** Open a page; Back returns to the current one. */
+  open: (page: NavSelection) => void
+  /** Open a page in place of the current one. */
+  replace: (page: NavSelection) => void
+  /** Go to the previous page, or to `fallback` when there is none. */
+  back: (fallback?: NavSelection) => void
+  /** The page Back goes to; null when there is none. */
+  previous: NavSelection | null
+  /** Open a record just created, if the user wants so (Settings, “Open on create”). */
+  openCreated: (page: NavSelection) => void
+  openNotes: () => void
+  openTodaySal: () => void
+
+  /** Every account with its projects, Topics and Items; archived projects are left out. */
+  tree: TreeAccount[]
+  /** The projects without an account. */
+  unassignedProjects: TreeProject[]
+  /** Show the vault as it is now: call it after each change. */
+  refresh: () => void
+  /** Changes at each `refresh`. */
+  tick: number
+  vault: Vault
+
+  /** A short message at the bottom; `path` adds a button that shows the file. */
+  flash: (message: string, path?: string) => void
+  create: (record: NewRecord) => void
+  /** Ask, then delete. */
+  askDelete: (deletion: Deletion) => void
+  /** Propose to write about this Topic in the Knowledge of its project. */
+  askForManual: (temaId: string) => void
+}
+
+export const AppContext = createContext<AppContextValue | null>(null)
+
+export function useApp(): AppContextValue {
+  const app = useContext(AppContext)
+  if (!app) throw new Error('useApp needs AppContext around it')
+  return app
+}

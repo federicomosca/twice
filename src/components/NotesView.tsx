@@ -1,7 +1,18 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useApp } from '../app/AppContext'
+import { copyNoteToLesson } from '../db/books'
+import {
+  deleteNote,
+  isCalendarDailyNoteTitle,
+  listPastDailyNotes,
+  rollDailyNoteIfNeeded,
+  saveTodayDailyNoteBody,
+  updateNote,
+} from '../db/notes'
 import type { Note } from '../db/types'
 import { formatDateTime } from '../lib/formatDate'
-import { IconBook, IconPlus, IconTrash } from './KindIcons'
+import { DeleteButton } from './DeleteButton'
+import { IconBook, IconPlus } from './KindIcons'
 import { DocumentsSection } from './DocumentsSection'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
@@ -9,42 +20,28 @@ import { TitleInput } from './TitleInput'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 
-type DailyProps = {
-  note: Note
-  pastDailyNotes: Note[]
-  onChangeBody: (body: string) => void
-  onOpenPast: (id: string) => void
-  onCreateNote: () => void
-  onBack: () => void
-}
-
 /** Notes page: today’s note to write in at once, and one list of the others. */
-export function DailyNotesView({
-  note,
-  pastDailyNotes,
-  onChangeBody,
-  onOpenPast,
-  onCreateNote,
-  onBack,
-}: DailyProps) {
+export function DailyNotesView() {
+  const { open, create, refresh, tick } = useApp()
+  const { note, others } = useMemo(
+    () => ({ note: rollDailyNoteIfNeeded().note, others: listPastDailyNotes() }),
+    [tick],
+  )
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
   const listed = needle
-    ? pastDailyNotes.filter((n) =>
+    ? others.filter((n) =>
         [n.title, n.body].some((text) =>
           text.toLocaleLowerCase().includes(needle),
         ),
       )
-    : pastDailyNotes
+    : others
 
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav
-            backLabel={tr('Home')}
-            onBack={onBack}
-          />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Notes')}</h1>
             <PageHelp page="notes" />
@@ -55,12 +52,16 @@ export function DailyNotesView({
       <div className="daily-note-title">{tr('Quick note')}</div>
       <div className="body-field daily-note-field">
         <NotesEditor
-          key={note.id}
+          // Not the id: the note gets one only when it is no longer empty.
+          key={note.title.slice(0, 10)}
           value={note.body}
           rows={12}
           aria-label={tr('Today’s Daily Note')}
           autoFocus
-          onChange={onChangeBody}
+          onChange={(body) => {
+            saveTodayDailyNoteBody(body)
+            refresh()
+          }}
         />
       </div>
 
@@ -68,10 +69,10 @@ export function DailyNotesView({
         <button
           type="button"
           className="ghost add-action notes-new-btn"
-          onClick={onCreateNote}
+          onClick={() => create({ type: 'note', noteKind: 'quick' })}
         >
           <IconPlus className="kind-icon" />{tr('New note')}</button>
-        {pastDailyNotes.length ? (
+        {others.length ? (
           <input
             type="search"
             value={query}
@@ -90,7 +91,7 @@ export function DailyNotesView({
         <ol className="notes-numbered-list" start={1}>
           {listed.map((n, index) => (
             <li key={n.id}>
-              <button type="button" onClick={() => onOpenPast(n.id)}>
+              <button type="button" onClick={() => open({ kind: 'note', id: n.id })}>
                 <span className="notes-list-index" aria-hidden>
                   {index + 1}.
                 </span>
@@ -104,66 +105,59 @@ export function DailyNotesView({
   )
 }
 
-type EditorProps = {
-  note: Note
-  onChange: (patch: Partial<Pick<Note, 'title' | 'body'>>) => void
-  onBack: () => void
-  backLabel?: string
-  onDelete?: () => void
-  /** Copy into Books; absent when the vault has no Books. */
-  onMarkAsLesson?: () => void
-  focusBody?: boolean
-  tick?: number
-  onDocsChanged?: () => void
-  onFlash?: (message: string) => void
-}
+export function NoteEditorView({ note }: { note: Note }) {
+  const { replace, openCreated, refresh, flash, askDelete } = useApp()
 
-export function NoteEditorView({
-  note,
-  onChange,
-  onBack,
-  backLabel = tr('Notes'),
-  onDelete,
-  onMarkAsLesson,
-  focusBody = false,
-  tick,
-  onDocsChanged,
-  onFlash,
-}: EditorProps) {
+  const change = (patch: Partial<Pick<Note, 'title' | 'body'>>) => {
+    // An empty note of a past day is not kept.
+    if (isCalendarDailyNoteTitle(note.title) && !(patch.body ?? note.body).trim()) {
+      deleteNote(note.id)
+      replace({ kind: 'notes' })
+    } else {
+      updateNote(note.id, patch)
+    }
+    refresh()
+  }
+
+  const copyToBooks = () => {
+    const page = copyNoteToLesson(note)
+    refresh()
+    flash(tr('Page created — the note stays in Notes'))
+    openCreated({ kind: 'lesson', id: page.id })
+  }
+
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav help="notes" backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav help="notes" fallback={{ kind: 'notes' }} />
           <TitleInput
             value={note.title}
             aria-label={tr('Note title')}
-            onChange={(title) => onChange({ title })}
+            onChange={(title) => change({ title })}
           />
         </div>
         <div className="pane-actions">
-          {onMarkAsLesson ? (
-            <button
-              type="button"
-              className="ghost notes-lesson-toggle icon-action"
-              title={tr('Copy to Books')}
-              aria-label={tr('Copy to Books')}
-              onClick={onMarkAsLesson}
-            >
-              <IconBook className="kind-icon" />
-            </button>
-          ) : null}
-          {onDelete ? (
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete')}
-              aria-label={tr('Delete')}
-              onClick={onDelete}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="ghost notes-lesson-toggle icon-action"
+            title={tr('Copy to Books')}
+            aria-label={tr('Copy to Books')}
+            onClick={copyToBooks}
+          >
+            <IconBook className="kind-icon" />
+          </button>
+          <DeleteButton
+            onClick={() =>
+              askDelete({
+                title: tr('Delete note “{0}”?', note.title),
+                message: tr('This permanently removes the note.'),
+                run: () => deleteNote(note.id),
+                done: tr('Note deleted'),
+                after: { kind: 'notes' },
+              })
+            }
+          />
         </div>
       </header>
       <p className="muted small">{tr('created ')}{formatDateTime(note.created_at)}{tr(' · updated')}{' '}
@@ -176,17 +170,11 @@ export function NoteEditorView({
           value={note.body}
           rows={16}
           aria-label={tr('Note body')}
-          autoFocus={focusBody}
-          onChange={(body) => onChange({ body })}
+          onChange={(body) => change({ body })}
         />
       </div>
 
-      <DocumentsSection
-        place={{ kind: 'note', id: note.id }}
-        tick={tick}
-        onChanged={onDocsChanged}
-        onFlash={onFlash}
-      />
+      <DocumentsSection place={{ kind: 'note', id: note.id }} />
     </div>
   )
 }

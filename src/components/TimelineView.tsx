@@ -1,49 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Item, Tema, TreeAccount, TreeProject } from '../db/types'
-import {
-  listTimeEntriesInRange,
-  timeEntryMs,
-} from '../db/timeAndActivity'
+import { useMemo, useState } from 'react'
+import { useApp } from '../app/AppContext'
+import { usePref } from '../hooks/usePref'
+import { useTimerChanges } from '../hooks/useTimer'
+import { timeDashPref, type TimeGroup, type TimePeriod } from '../lib/appPrefs'
+import { formatTrackedDuration } from '../lib/duration'
+import { formatLocalDay } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
+import { periodAround, periodLabel } from '../lib/timePeriod'
 import {
   groupRows,
   nextLevel,
   rowsInPath,
-  toCsv,
   toSlices,
   type Group,
   type ReportLevel,
-  type ReportRow,
   type Step,
 } from '../lib/timeReport'
-import { timePdf } from '../lib/timePdf'
-import { tr } from '../lib/i18n/tr'
+import { trackedRows } from '../lib/timeRows'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
-import { languagePref, timeDashPref, type TimeGroup, type TimePeriod } from '../lib/appPrefs'
-import { usePref } from '../hooks/usePref'
-import { errorDetail } from '../lib/errors'
-import { saveFile } from '../lib/saveFile'
-import { formatTrackedDuration } from '../lib/duration'
-import {
-  formatLocalDate,
-  formatLocalDay,
-  monthAbbr,
-  parseStoredDate,
-  toStoredIso,
-} from '../lib/formatDate'
-
-type Props = {
-  tree: TreeAccount[]
-  unassignedProjects?: TreeProject[]
-  onOpenProject: (projectId: string) => void
-  onOpenItem?: (itemId: string) => void
-  onOpenTema?: (temaId: string) => void
-  onBack: () => void
-  backLabel?: string
-}
-
-/** The slice colours of the light theme, for paper. */
-const PDF_COLORS = ['#24674a', '#1d5fc4', '#c2571a', '#7b3f98', '#b4232f', '#0f7f86', '#6b746f']
+import { PeriodNav } from './PeriodNav'
+import { TimeChart } from './TimeChart'
+import { TimeExport } from './TimeExport'
 
 const PERIODS: { id: TimePeriod; label: string }[] = [
   { id: 'week', label: 'Week' },
@@ -57,220 +35,42 @@ const GROUPS: { id: TimeGroup; label: string }[] = [
   { id: 'tema', label: 'Topic' },
 ]
 
-/** First day of the period holding `day`, and of the one after it. */
-function periodBounds(period: TimePeriod, day: Date): { start: Date; end: Date } {
-  const y = day.getFullYear()
-  const m = day.getMonth()
-  if (period === 'year') return { start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1) }
-  if (period === 'month') return { start: new Date(y, m, 1), end: new Date(y, m + 1, 1) }
-  const monday = day.getDate() - ((day.getDay() + 6) % 7)
-  return { start: new Date(y, m, monday), end: new Date(y, m, monday + 7) }
-}
-
-function shiftPeriod(period: TimePeriod, day: Date, delta: number): Date {
-  const { start } = periodBounds(period, day)
-  const y = start.getFullYear()
-  const m = start.getMonth()
-  if (period === 'year') return new Date(y + delta, 0, 1)
-  if (period === 'month') return new Date(y, m + delta, 1)
-  return new Date(y, m, start.getDate() + 7 * delta)
-}
-
-function periodLabel(period: TimePeriod, start: Date, end: Date): string {
-  if (period === 'year') return String(start.getFullYear())
-  if (period === 'month') return `${start.getFullYear()} ${monthAbbr(start.getMonth())}`
-  const last = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1)
-  return `${formatLocalDate(start)} – ${formatLocalDate(last)}`
-}
-
-/** Every Item and Topic of the tree, with the names around it. */
-function indexTree(tree: TreeAccount[], unassigned: TreeProject[]) {
-  type Place = Omit<ReportRow, 'day' | 'ms'>
-  const byItem = new Map<string, Place>()
-  const byTema = new Map<string, Place>()
-  const visit = (project: TreeProject, accountId: string, accountName: string) => {
-    const base = { accountId, accountName, projectId: project.id, projectName: project.name }
-    const item = (it: Item, tema: Tema | null) =>
-      byItem.set(it.id, {
-        ...base,
-        temaId: tema?.id ?? '',
-        temaTitle: tema?.title ?? tr('Quick Items'),
-        itemId: it.id,
-        itemTitle: it.title,
-      })
-    for (const tema of project.temi) {
-      byTema.set(tema.id, { ...base, temaId: tema.id, temaTitle: tema.title, itemId: '', itemTitle: '' })
-      for (const it of tema.items) item(it, tema)
-    }
-    for (const it of project.looseItems) item(it, null)
-  }
-  for (const account of tree) {
-    for (const project of account.projects) visit(project, account.id, account.name)
-  }
-  for (const project of unassigned) visit(project, '', tr('No account'))
-  return { byItem, byTema }
-}
-
-export function TimelineView({
-  tree,
-  unassignedProjects = [],
-  onOpenProject,
-  onOpenItem,
-  onOpenTema,
-  onBack,
-  backLabel = tr('Home'),
-}: Props) {
-  const [pref, setPref] = usePref(timeDashPref)
+/** The Time page: where the tracked time of a period went. */
+export function TimelineView() {
+  const { tree, unassignedProjects, open } = useApp()
+  const [{ period, group }, setPref] = usePref(timeDashPref)
   const [anchor, setAnchor] = useState(() => new Date())
   const [path, setPath] = useState<Step[]>([])
-  const [otherOpen, setOtherOpen] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [timerTick, setTimerTick] = useState(0)
-  const picker = useRef<HTMLInputElement>(null)
 
-
-  // The timer is driven from the sidebar: reread the entries when it changes.
-  useEffect(() => {
-    const reload = () => setTimerTick((n) => n + 1)
-    window.addEventListener('twice:timer-activity', reload)
-    return () => window.removeEventListener('twice:timer-activity', reload)
-  }, [])
-
-  const { group } = pref
-  const { start, end } = periodBounds(pref.period, anchor)
-  const startMs = start.getTime()
-  const endMs = end.getTime()
-
-  const places = useMemo(() => indexTree(tree, unassignedProjects), [tree, unassignedProjects])
-
+  const range = periodAround(period, anchor)
+  const start = range.start.getTime()
+  const timerChanges = useTimerChanges()
   const rows = useMemo(() => {
-    void timerTick
-    const now = Date.now()
-    const out: ReportRow[] = []
-    for (const entry of listTimeEntriesInRange(
-      toStoredIso(new Date(startMs)),
-      toStoredIso(new Date(endMs)),
-    )) {
-      const place = entry.item_id
-        ? places.byItem.get(entry.item_id)
-        : places.byTema.get(entry.tema_id ?? '')
-      if (!place) continue
-      const at = parseStoredDate(entry.started_at)
-      out.push({
-        ...place,
-        day: at ? formatLocalDay(at) : entry.started_at.slice(0, 10),
-        ms: timeEntryMs(entry, now),
-      })
-    }
-    return out
-  }, [places, startMs, endMs, timerTick])
+    void timerChanges
+    return trackedRows(tree, unassignedProjects, periodAround(period, new Date(start)))
+  }, [tree, unassignedProjects, period, start, timerChanges])
 
   const level: ReportLevel = path.length ? (nextLevel(path[path.length - 1].level) ?? 'item') : group
   const shown = rowsInPath(rows, path)
   const total = shown.reduce((n, r) => n + r.ms, 0)
   const slices = toSlices(groupRows(shown, level), tr('Other'))
-  const label = periodLabel(pref.period, start, end)
-
-  const reset = () => {
-    setOtherOpen(false)
-    setNotice('')
-  }
-  const moveTo = (day: Date) => {
-    setAnchor(day)
-    reset()
-  }
-  const goTo = (next: Step[]) => {
-    setPath(next)
-    reset()
-  }
+  const label = periodLabel(period, range)
+  // What the chart says changed: “Other” closes and the last notice goes.
+  const view = [period, start, group, ...path.map((step) => step.id)].join()
 
   /** Down one level; an Item (or a Topic timer) opens its page. */
   const openGroup = (g: Group) => {
-    if (level !== 'item') {
-      goTo([...path, { level, id: g.id, name: g.name }])
-      return
-    }
-    if (g.row.itemId) onOpenItem?.(g.row.itemId)
-    else if (g.row.temaId) onOpenTema?.(g.row.temaId)
-    else onOpenProject(g.row.projectId)
+    if (level !== 'item') setPath([...path, { level, id: g.id, name: g.name }])
+    else if (g.row.itemId) open({ kind: 'item', id: g.row.itemId })
+    else if (g.row.temaId) open({ kind: 'tema', id: g.row.temaId })
+    else open({ kind: 'project', id: g.row.projectId })
   }
-
-  const copyReport = async () => {
-    const lines = [
-      `${tr('Time')} · ${label}${path.length ? ` · ${path.map((s) => s.name).join(' › ')}` : ''}`,
-      `${tr('Total')}: ${formatTrackedDuration(total)}`,
-      '',
-      ...groupRows(shown, level).map(
-        (g) =>
-          `- ${g.name}: ${formatTrackedDuration(g.ms)} (${Math.round((g.ms * 100) / total)}%)`,
-      ),
-    ]
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'))
-      setNotice(tr('Copied'))
-    } catch {
-      setNotice(tr('Could not copy'))
-    }
-  }
-
-  const fileName = (extension: string) => {
-    const last = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1)
-    return `twice-${tr('time')}-${formatLocalDay(start)}_${formatLocalDay(last)}.${extension}`
-  }
-
-  /** Into Downloads on the desktop, as a browser download otherwise. */
-  const save = async (name: string, content: string) => {
-    try {
-      const path = await saveFile(name, content)
-      if (path) setNotice(tr('Saved to {0}', path))
-    } catch (err) {
-      setNotice(errorDetail(err))
-    }
-  }
-
-  /** What is on screen, with every group listed (not gathered in “Other”). */
-  const exportPdf = () => {
-    const color = (i: number) => PDF_COLORS[Math.min(i, slices.length - 1)]
-    const content = timePdf({
-      title: `${tr('Time')} · ${label}`,
-      subtitle: [tr('All'), ...path.map((s) => s.name)].join(' › ') +
-        ` · ${tr(GROUPS.find((g) => g.id === level)?.label ?? 'Item')}`,
-      total: `${tr('Total')}: ${formatTrackedDuration(total)}`,
-      slices: slices.map((s, i) => ({ share: s.share, color: color(i) })),
-      headers: [tr('Name'), tr('Duration'), '%'],
-      rows: groupRows(shown, level).map((g, i) => ({
-        name: g.name,
-        time: formatTrackedDuration(g.ms),
-        percent: Math.round((g.ms * 100) / total),
-        color: color(i),
-      })),
-    })
-    void save(fileName('pdf'), content)
-  }
-
-  const exportCsv = async () => {
-    const content = toCsv(
-      rows,
-      [tr('Date'), tr('Account'), tr('Project'), tr('Topic'), tr('Item'), tr('Duration')],
-      languagePref.load() === 'it' ? ';' : ',',
-    )
-    await save(fileName('csv'), content)
-  }
-
-  const legendRow = (g: Group, color: string, percent: number) => (
-    <button type="button" className="time-legend-row" onClick={() => openGroup(g)}>
-      <span className="time-swatch" style={{ background: color }} aria-hidden />
-      <span className="time-legend-name">{g.name}</span>
-      <span className="time-legend-time">{formatTrackedDuration(g.ms)}</span>
-      <span className="time-legend-percent">{percent}%</span>
-    </button>
-  )
 
   return (
     <div className="pane time-pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Time')}</h1>
             <PageHelp page="time" />
@@ -279,66 +79,32 @@ export function TimelineView({
       </header>
 
       <div className="time-period-row">
-        <div className="timeline-mode-bar" role="tablist" aria-label={tr('Period')}>
-          {PERIODS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              role="tab"
-              aria-selected={pref.period === p.id}
-              className={pref.period === p.id ? 'timeline-mode-btn active' : 'timeline-mode-btn'}
-              onClick={() => {
-                // Keep “today” in view when the range being left holds it.
-                const now = new Date()
-                if (now.getTime() >= startMs && now.getTime() < endMs) setAnchor(now)
-                setPref({ ...pref, period: p.id })
-                reset()
-              }}
-            >
-              {tr(p.label)}
-            </button>
-          ))}
-        </div>
+        <ModeBar
+          label={tr('Period')}
+          modes={PERIODS}
+          current={period}
+          onPick={(id) => {
+            // Keep “today” in view when the range being left holds it.
+            const now = new Date()
+            if (now >= range.start && now < range.end) setAnchor(now)
+            setPref({ period: id, group })
+          }}
+        />
         <div className="time-period-nav">
-          <button
-            type="button"
-            className="ghost time-nav-btn"
-            aria-label={tr('Previous')}
-            onClick={() => moveTo(shiftPeriod(pref.period, anchor, -1))}
-          >
-            ‹
-          </button>
-          <span className="cal-month-pick">
-            <button
-              type="button"
-              className="ghost time-period-label"
-              title={tr('Choose a date')}
-              onClick={() => picker.current?.showPicker()}
-            >
-              {label}
-            </button>
-            {/* Invisible: it only anchors the native picker under the label. */}
-            <input
-              ref={picker}
-              type={pref.period === 'week' ? 'date' : 'month'}
-              tabIndex={-1}
-              aria-hidden
-              value={formatLocalDay(start).slice(0, pref.period === 'week' ? 10 : 7)}
-              onChange={(e) => {
-                const [y, m, d] = e.target.value.split('-').map(Number)
-                if (y && m) moveTo(new Date(y, m - 1, d || 1))
-              }}
-            />
-          </span>
-          <button
-            type="button"
-            className="ghost time-nav-btn"
-            aria-label={tr('Next')}
-            onClick={() => moveTo(shiftPeriod(pref.period, anchor, 1))}
-          >
-            ›
-          </button>
-          <button type="button" className="ghost small" onClick={() => moveTo(new Date())}>
+          <PeriodNav
+            label={label}
+            pickTitle={tr('Choose a date')}
+            previousLabel={tr('Previous')}
+            nextLabel={tr('Next')}
+            pick={period === 'week' ? 'date' : 'month'}
+            value={formatLocalDay(range.start).slice(0, period === 'week' ? 10 : 7)}
+            onPick={(value) => {
+              const [y, m, d = 1] = value.split('-').map(Number)
+              setAnchor(new Date(y, m - 1, d))
+            }}
+            onMove={(delta) => setAnchor(periodAround(period, anchor, delta).start)}
+          />
+          <button type="button" className="ghost small" onClick={() => setAnchor(new Date())}>
             {tr('Today')}
           </button>
         </div>
@@ -349,26 +115,18 @@ export function TimelineView({
       </div>
 
       <div className="time-group-row">
-        <div className="timeline-mode-bar" role="tablist" aria-label={tr('Group by')}>
-          {GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="tab"
-              aria-selected={group === g.id}
-              className={group === g.id ? 'timeline-mode-btn active' : 'timeline-mode-btn'}
-              onClick={() => {
-                setPref({ ...pref, group: g.id })
-                goTo([])
-              }}
-            >
-              {tr(g.label)}
-            </button>
-          ))}
-        </div>
+        <ModeBar
+          label={tr('Group by')}
+          modes={GROUPS}
+          current={group}
+          onPick={(id) => {
+            setPref({ period, group: id })
+            setPath([])
+          }}
+        />
         {path.length ? (
           <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
-            <button type="button" className="pane-crumb" onClick={() => goTo([])}>
+            <button type="button" className="pane-crumb" onClick={() => setPath([])}>
               {tr('All')}
             </button>
             {path.map((step, i) => (
@@ -379,7 +137,11 @@ export function TimelineView({
                 {i === path.length - 1 ? (
                   <span className="pane-crumb current">{step.name}</span>
                 ) : (
-                  <button type="button" className="pane-crumb" onClick={() => goTo(path.slice(0, i + 1))}>
+                  <button
+                    type="button"
+                    className="pane-crumb"
+                    onClick={() => setPath(path.slice(0, i + 1))}
+                  >
                     {step.name}
                   </button>
                 )}
@@ -392,85 +154,44 @@ export function TimelineView({
       {slices.length === 0 ? (
         <p className="empty-hint">{tr('No tracked time in this period.')}</p>
       ) : (
-        <div className="time-chart">
-          <svg className="time-donut" viewBox="0 0 42 42" role="img" aria-label={tr('Time by share')}>
-            {slices.map((s, i) => {
-              const offset = slices.slice(0, i).reduce((n, before) => n + before.share, 0)
-              return (
-                <circle
-                  key={s.id}
-                  cx="21"
-                  cy="21"
-                  r="15.9155"
-                  pathLength={100}
-                  style={{ stroke: `var(--slice-${i + 1})` }}
-                  strokeDasharray={`${s.share} ${100 - s.share}`}
-                  strokeDashoffset={-offset}
-                  transform="rotate(-90 21 21)"
-                  onClick={() => (s.group ? openGroup(s.group) : setOtherOpen(true))}
-                >
-                  <title>{`${s.name}: ${formatTrackedDuration(s.ms)} (${s.percent}%)`}</title>
-                </circle>
-              )
-            })}
-            <text x="21" y="22" textAnchor="middle">
-              {formatTrackedDuration(total)}
-            </text>
-          </svg>
-
-          <ul className="time-legend">
-            {slices.map((s, i) => (
-              <li key={s.id}>
-                {s.group ? (
-                  legendRow(s.group, `var(--slice-${i + 1})`, s.percent)
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="time-legend-row"
-                      aria-expanded={otherOpen}
-                      onClick={() => setOtherOpen((v) => !v)}
-                    >
-                      <span className="time-swatch" style={{ background: `var(--slice-${i + 1})` }} aria-hidden />
-                      <span className="time-legend-name">
-                        {s.name} ({s.rest.length})
-                      </span>
-                      <span className="time-legend-time">{formatTrackedDuration(s.ms)}</span>
-                      <span className="time-legend-percent">{s.percent}%</span>
-                    </button>
-                    {otherOpen ? (
-                      <ul className="time-legend time-legend-rest">
-                        {s.rest.map((g) => (
-                          <li key={g.id}>
-                            {legendRow(g, `var(--slice-${i + 1})`, Math.round((g.ms * 100) / total))}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <TimeChart key={view} slices={slices} total={total} onOpen={openGroup} />
       )}
 
-      <div className="time-export">
-        <button type="button" disabled={!shown.length} onClick={() => void copyReport()}>
-          {tr('Copy report')}
+      <TimeExport
+        key={`export ${view}`}
+        range={range}
+        label={label}
+        rows={rows}
+        shown={shown}
+        slices={slices}
+        level={level}
+        levelName={tr(GROUPS.find((g) => g.id === level)?.label ?? 'Item')}
+        path={path.map((step) => step.name)}
+      />
+    </div>
+  )
+}
+
+function ModeBar<Id extends string>(props: {
+  label: string
+  modes: { id: Id; label: string }[]
+  current: Id
+  onPick: (id: Id) => void
+}) {
+  return (
+    <div className="timeline-mode-bar" role="tablist" aria-label={props.label}>
+      {props.modes.map((mode) => (
+        <button
+          key={mode.id}
+          type="button"
+          role="tab"
+          aria-selected={props.current === mode.id}
+          className={props.current === mode.id ? 'timeline-mode-btn active' : 'timeline-mode-btn'}
+          onClick={() => props.onPick(mode.id)}
+        >
+          {tr(mode.label)}
         </button>
-        <button type="button" disabled={!rows.length} onClick={() => void exportCsv()}>
-          {tr('Export CSV')}
-        </button>
-        <button type="button" disabled={!shown.length} onClick={exportPdf}>
-          {tr('Export PDF')}
-        </button>
-        {notice ? (
-          <span className="muted small" role="status">
-            {notice}
-          </span>
-        ) : null}
-      </div>
+      ))}
     </div>
   )
 }

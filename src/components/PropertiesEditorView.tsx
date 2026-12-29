@@ -1,250 +1,43 @@
-import { tr } from '../lib/i18n/tr'
 import { useState } from 'react'
-import {
-  optionLabel,
-  type LabeledOption,
-  type PriorityOption,
-  type WorkspaceEntityConfig,
-} from '../lib/workspaceEntityConfig'
+import { useApp } from '../app/AppContext'
 import {
   applyArtifactTagCatalog,
+  getWorkspaceEntityConfig,
   listArtifactTags,
+  updateWorkspaceEntityConfig,
   type ArtifactTagEdit,
 } from '../db/vaultConfig'
-import { IconPlus, IconPropertiesEditor, IconTrash } from './KindIcons'
-import { PaneBackNav } from './PaneBackNav'
-import {
-  SettingsPageActions,
-  SettingsSectionCard,
-  useSectionDraft,
-} from './settingsSection'
+import { errorDetail } from '../lib/errors'
+import { tr } from '../lib/i18n/tr'
+import type { LabeledOption } from '../lib/workspaceEntityConfig'
+import { IconPropertiesEditor } from './KindIcons'
+import { ArtifactTagTable, OptionTable } from './OptionTables'
 import { PageHelp } from './PageHelp'
+import { PaneBackNav } from './PaneBackNav'
+import { SettingsPageActions, SettingsSectionCard, useSectionDraft } from './settingsSection'
 
-type EntityRow = {
-  logicalName: string
-  label: string
-}
+const TABS = [
+  { id: 'stages', label: 'Stages' },
+  { id: 'item_types', label: 'Types' },
+  { id: 'statuses', label: 'Statuses' },
+  { id: 'priorities', label: 'Priority' },
+  { id: 'tags', label: 'Artifact tags' },
+] as const
 
-/**
- * Vault settings table: logical name (read-only) + label (editable).
- * Column ids are fixed — no add/remove.
- */
-function EntityOptionTable({
-  title,
-  rows,
-  onChange,
-  disabled,
-}: {
-  title: string
-  rows: EntityRow[]
-  onChange: (next: EntityRow[]) => void
-  disabled?: boolean
-}) {
-  return (
-    <div className="project-config-list entity-config-table-wrap">
-      <div className="project-config-list-head">
-        <strong>{title}</strong>
-      </div>
-      <table className="entity-config-table">
-        <thead>
-          <tr>
-            <th>{tr('Logical name')}</th>
-            <th>{tr('Label')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={`${row.logicalName}-${index}`}>
-              <td>
-                <code className="project-config-id">{row.logicalName}</code>
-              </td>
-              <td>
-                <input
-                  value={row.label}
-                  disabled={disabled}
-                  aria-label={`${title} ${tr('Label')}`}
-                  onChange={(e) => {
-                    const label = e.target.value
-                    onChange(
-                      rows.map((r, i) =>
-                        i === index ? { ...r, label } : r,
-                      ),
-                    )
-                  }}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
+type Tab = (typeof TABS)[number]
 
-function labeledToRows(options: LabeledOption[]): EntityRow[] {
-  return options.map((o) => ({
-    logicalName: o.id,
-    label: optionLabel(o, o.id),
-  }))
-}
-
-function rowsToLabeled(
-  rows: EntityRow[],
-  previous: LabeledOption[],
-): LabeledOption[] {
-  return rows.map((row) => {
-    const prev = previous.find((o) => o.id === row.logicalName)
-    // An untouched row keeps both languages: what is shown may be a translation.
-    const same = prev && row.label === optionLabel(prev, prev.id)
-    return {
-      id: row.logicalName,
-      label_en: same ? prev.label_en : row.label,
-      label_it: same ? prev.label_it : row.label,
-    }
+/** What the stages, types, statuses and priorities of the vault are called. */
+export function PropertiesEditorView() {
+  const { vault, refresh, flash } = useApp()
+  const { stages, item_types, statuses, priorities } = getWorkspaceEntityConfig()
+  const [tab, setTab] = useState<Tab>(TABS[0])
+  const { draft, setDraft, dirty, save, cancel } = useSectionDraft({
+    stages,
+    item_types,
+    statuses,
+    priorities,
+    tags: listArtifactTags().map((t): ArtifactTagEdit => ({ origin: t, label: t })),
   })
-}
-
-function ArtifactTagTable({
-  title,
-  rows,
-  onChange,
-  disabled,
-}: {
-  title: string
-  rows: ArtifactTagEdit[]
-  onChange: (next: ArtifactTagEdit[]) => void
-  disabled?: boolean
-}) {
-  return (
-    <div className="project-config-list entity-config-table-wrap">
-      <div className="project-config-list-head">
-        <strong>{title}</strong>
-        <button
-          type="button"
-          className="ghost add-action"
-          disabled={disabled}
-          onClick={() => onChange([...rows, { origin: null, label: '' }])}
-        >
-          <IconPlus className="kind-icon" />
-          {tr('Add tag')}
-        </button>
-      </div>
-      {rows.length === 0 ? (
-        <p className="muted small">{tr('No tags yet.')}</p>
-      ) : (
-        <ul className="artifact-tag-grid">
-          {rows.map((row, index) => (
-            <li
-              key={`${row.origin ?? 'new'}-${index}`}
-              className="artifact-tag-cell"
-            >
-              <input
-                value={row.label}
-                disabled={disabled}
-                aria-label={`${title} ${index + 1}`}
-                placeholder={tr('Tag')}
-                onChange={(e) => {
-                  const label = e.target.value
-                  onChange(
-                    rows.map((r, i) =>
-                      i === index ? { ...r, label } : r,
-                    ),
-                  )
-                }}
-              />
-              <button
-                type="button"
-                className="ghost danger icon-action"
-                disabled={disabled}
-                title={tr('Delete')}
-                aria-label={tr('Delete')}
-                onClick={() =>
-                  onChange(rows.filter((_, i) => i !== index))
-                }
-              >
-                <IconTrash className="kind-icon" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-function prioritiesToRows(options: PriorityOption[]): EntityRow[] {
-  return options.map((o) => ({
-    logicalName: String(o.value),
-    label: optionLabel(o, String(o.value)),
-  }))
-}
-
-function rowsToPriorities(
-  rows: EntityRow[],
-  previous: PriorityOption[],
-): PriorityOption[] {
-  const out: PriorityOption[] = []
-  for (const row of rows) {
-    const value = Number(row.logicalName)
-    if (value !== 1 && value !== 2 && value !== 3) continue
-    const prev = previous.find((p) => p.value === value)
-    if (prev && row.label === optionLabel(prev, String(value))) {
-      out.push(prev)
-      continue
-    }
-    out.push({
-      value,
-      label_en: row.label || prev?.label_en || String(value),
-      label_it: row.label || prev?.label_it || row.label || String(value),
-    })
-  }
-  return out
-}
-
-type PropsDraft = {
-  stages: LabeledOption[]
-  item_types: LabeledOption[]
-  statuses: LabeledOption[]
-  priorities: PriorityOption[]
-  artifact_tags: ArtifactTagEdit[]
-}
-
-type EntityConfigPatch = {
-  stages: LabeledOption[]
-  item_types: LabeledOption[]
-  statuses: LabeledOption[]
-  priorities: PriorityOption[]
-}
-
-type Props = {
-  entity: WorkspaceEntityConfig
-  busy?: boolean
-  onChangeEntityConfig: (patch: EntityConfigPatch) => void
-  onBack: () => void
-  backLabel?: string
-}
-
-/**
- * Dedicated page for vault entity labels (stages, types, statuses,
- * priorities). Opened from Vault settings.
- */
-export function PropertiesEditorView({
-  entity,
-  busy = false,
-  onChangeEntityConfig,
-  onBack,
-  backLabel = tr('Vault settings'),
-}: Props) {
-
-  const saved: PropsDraft = {
-    stages: entity.stages,
-    item_types: entity.item_types,
-    statuses: entity.statuses,
-    priorities: entity.priorities,
-    artifact_tags: listArtifactTags().map((t) => ({ origin: t, label: t })),
-  }
-  const [tab, setTab] = useState<'stages' | 'types' | 'statuses' | 'priority' | 'tags'>('stages')
-  const props = useSectionDraft(saved)
 
   return (
     <div className="pane workspaces-pane workspace-settings-pane">
@@ -253,8 +46,7 @@ export function PropertiesEditorView({
           <PaneBackNav
             kind={tr('Properties Editor')}
             kindIcon={<IconPropertiesEditor className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'workspace-settings' }}
           />
           <div className="page-title">
             <h1>{tr('Properties Editor')}</h1>
@@ -263,137 +55,53 @@ export function PropertiesEditorView({
         </div>
       </header>
 
-      <SettingsSectionCard
-        title={tr('Properties Editor')}
-        hideHeading
-        showActions={false}
-      >
+      <SettingsSectionCard title={tr('Properties Editor')} hideHeading>
         <div className="properties-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'stages'}
-            className={tab === 'stages' ? 'on' : ''}
-            onClick={() => setTab('stages')}
-          >
-            {tr('Stages')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'types'}
-            className={tab === 'types' ? 'on' : ''}
-            onClick={() => setTab('types')}
-          >
-            {tr('Types')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'statuses'}
-            className={tab === 'statuses' ? 'on' : ''}
-            onClick={() => setTab('statuses')}
-          >
-            {tr('Statuses')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'priority'}
-            className={tab === 'priority' ? 'on' : ''}
-            onClick={() => setTab('priority')}
-          >
-            {tr('Priority')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'tags'}
-            className={tab === 'tags' ? 'on' : ''}
-            onClick={() => setTab('tags')}
-          >
-            {tr('Artifact tags')}
-          </button>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className={tab === t ? 'on' : ''}
+              onClick={() => setTab(t)}
+            >
+              {tr(t.label)}
+            </button>
+          ))}
         </div>
-        {tab === 'stages' ? (
-          <EntityOptionTable
-            title={tr('Stages')}
-            rows={labeledToRows(props.draft.stages)}
-            disabled={busy}
-            onChange={(rows) =>
-              props.setDraft({
-                ...props.draft,
-                stages: rowsToLabeled(rows, props.draft.stages),
-              })
-            }
-          />
-        ) : null}
-        {tab === 'types' ? (
-          <EntityOptionTable
-            title={tr('Types')}
-            rows={labeledToRows(props.draft.item_types)}
-            disabled={busy}
-            onChange={(rows) =>
-              props.setDraft({
-                ...props.draft,
-                item_types: rowsToLabeled(rows, props.draft.item_types),
-              })
-            }
-          />
-        ) : null}
-        {tab === 'statuses' ? (
-          <EntityOptionTable
-            title={tr('Statuses')}
-            rows={labeledToRows(props.draft.statuses)}
-            disabled={busy}
-            onChange={(rows) =>
-              props.setDraft({
-                ...props.draft,
-                statuses: rowsToLabeled(rows, props.draft.statuses),
-              })
-            }
-          />
-        ) : null}
-        {tab === 'priority' ? (
-          <EntityOptionTable
-            title={tr('Priority')}
-            rows={prioritiesToRows(props.draft.priorities)}
-            disabled={busy}
-            onChange={(rows) =>
-              props.setDraft({
-                ...props.draft,
-                priorities: rowsToPriorities(rows, props.draft.priorities),
-              })
-            }
-          />
-        ) : null}
-        {tab === 'tags' ? (
+        {tab.id === 'tags' ? (
           <ArtifactTagTable
-            title={tr('Artifact tags')}
-            rows={props.draft.artifact_tags}
-            disabled={busy}
-            onChange={(artifact_tags) =>
-              props.setDraft({ ...props.draft, artifact_tags })
-            }
+            title={tr(tab.label)}
+            rows={draft.tags}
+            disabled={vault.busy}
+            onChange={(tags) => setDraft({ ...draft, tags })}
           />
-        ) : null}
+        ) : (
+          <OptionTable
+            title={tr(tab.label)}
+            options={draft[tab.id] as LabeledOption[]}
+            disabled={vault.busy}
+            onChange={(options) => setDraft({ ...draft, [tab.id]: options })}
+          />
+        )}
       </SettingsSectionCard>
 
       <SettingsPageActions
-        dirty={props.dirty}
-        busy={busy}
+        dirty={dirty}
+        busy={vault.busy}
         onSave={() =>
-          props.save((d) => {
-            applyArtifactTagCatalog(d.artifact_tags)
-            onChangeEntityConfig({
-              stages: d.stages,
-              item_types: d.item_types,
-              statuses: d.statuses,
-              priorities: d.priorities,
-            })
+          save(({ tags, ...labels }) => {
+            try {
+              applyArtifactTagCatalog(tags)
+              updateWorkspaceEntityConfig(labels)
+            } catch (err) {
+              flash(errorDetail(err))
+            }
+            refresh()
           })
         }
-        onCancel={props.cancel}
+        onCancel={cancel}
       />
     </div>
   )
