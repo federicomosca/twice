@@ -4,6 +4,7 @@ import {
   applyArtifactTagCatalog,
   getVaultEntityConfig,
   listArtifactTags,
+  renameCustom,
   updateVaultEntityConfig,
   type ArtifactTagEdit,
 } from '../../db/vaultConfig'
@@ -17,8 +18,8 @@ import { useDraft } from './useDraft'
 import { PageHeader } from '../common/PageHeader'
 
 const TABS = [
-  { id: 'stages', label: 'Stages' },
-  { id: 'item_types', label: 'Types' },
+  { id: 'stages', label: 'Stages', custom: 'custom_stage' },
+  { id: 'item_types', label: 'Types', custom: 'custom_type' },
   { id: 'statuses', label: 'Statuses' },
   { id: 'priorities', label: 'Priority' },
   { id: 'tags', label: 'Artifact tags' },
@@ -29,13 +30,15 @@ type Tab = (typeof TABS)[number]
 /** What the stages, types, statuses and priorities of the vault are called. */
 export function PropertiesEditorView() {
   const { vault, refresh, flash } = useApp()
-  const { stages, item_types, statuses, priorities } = getVaultEntityConfig()
+  const config = getVaultEntityConfig()
   const [tab, setTab] = useState<Tab>(TABS[0])
   const { draft, patch, dirty, save, cancel } = useDraft({
-    stages,
-    item_types,
-    statuses,
-    priorities,
+    stages: config.stages,
+    item_types: config.item_types,
+    statuses: config.statuses,
+    priorities: config.priorities,
+    custom_stage: config.custom_stage ?? '',
+    custom_type: config.custom_type ?? '',
     tags: listArtifactTags().map((t): ArtifactTagEdit => ({ origin: t, label: t })),
   })
 
@@ -75,6 +78,11 @@ export function PropertiesEditorView() {
             options={draft[tab.id] as LabeledOption[]}
             disabled={vault.busy}
             onChange={(options) => patch({ [tab.id]: options })}
+            custom={
+              'custom' in tab
+                ? { name: draft[tab.custom], onRename: (name) => patch({ [tab.custom]: name }) }
+                : undefined
+            }
           />
         )}
       </SettingBlock>
@@ -83,9 +91,11 @@ export function PropertiesEditorView() {
         dirty={dirty}
         busy={vault.busy}
         onSave={() =>
-          save(({ tags, ...labels }) => {
+          save(({ tags, custom_stage, custom_type, ...labels }) => {
             try {
               applyArtifactTagCatalog(tags)
+              renameCustom('stage', custom_stage)
+              renameCustom('type', custom_type)
               updateVaultEntityConfig(labels)
             } catch (err) {
               flash(errorDetail(err))

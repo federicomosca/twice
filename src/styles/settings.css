@@ -145,6 +145,11 @@
   padding: 0.15rem 0.3rem;
 }
 
+/* The custom one is on when it has a label: until then its name is dim. */
+.custom-option:not(:has(input:focus, input:not(:placeholder-shown))) code {
+  opacity: 0.4;
+}
+
 .artifact-tag-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

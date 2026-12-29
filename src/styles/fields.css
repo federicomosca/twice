@@ -178,10 +178,6 @@ button.repo-open-link.entity-link-open:hover {
   line-height: 1.2;
 }
 
-.type-strip {
-  margin: 0 0 0.8rem;
-}
-
 .state-strip {
   flex: 1;
   display: flex;
@@ -277,10 +273,6 @@ button.repo-open-link.entity-link-open:hover {
   .state-strip .check {
     padding-inline: 0.45rem;
   }
-}
-
-.state-strip .custom-option-input {
-  position: relative;
 }
 
 /* Obsidian-like property rows */
@@ -379,22 +371,6 @@ button.repo-open-link.entity-link-open:hover {
   padding: 0 0.4rem;
   border-color: transparent;
   font-size: 0.82rem;
-}
-
-.custom-option {
-  flex-wrap: wrap;
-}
-
-.custom-option-input {
-  height: 1.6rem;
-  padding-block: 0;
-  margin-left: 0.4rem;
-  min-width: 8rem;
-  max-width: 14rem;
-}
-
-.custom-option-input:disabled {
-  opacity: 0.45;
 }
 
 .topic-notes-field {

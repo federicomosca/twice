@@ -498,6 +498,21 @@ export function IconCr(props: IconProps) {
   )
 }
 
+/** A type given by the user — label */
+function IconOwnType(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M4.5 5.5a1 1 0 0 1 1-1h6l8 8a1.5 1.5 0 0 1 0 2.1l-4.9 4.9a1.5 1.5 0 0 1-2.1 0l-8-8Z" />
+      <circle cx="8.5" cy="8.5" r="1" />
+    </Line>
+  )
+}
+
+export function ItemTypeIcon({ type }: { type: string }) {
+  const Icon = { bug_fix: IconBugFix, evo: IconEvo, cr: IconCr }[type] ?? IconOwnType
+  return <Icon className="kind-icon" />
+}
+
 /** Export — arrow out of a tray */
 export function IconExport(props: IconProps) {
   return (

@@ -20,7 +20,7 @@ test('a saved config comes back as it was', () => {
   config.stages[0].label_it = 'Costruzione'
   config.artifact_tags = ['API', 'Report']
   config.topic_priority = false
-  config.item_custom_type = true
+  config.custom_type = 'Riunione'
   assert.deepEqual(parseVaultEntityConfig(JSON.stringify(config)), config)
 })
 
@@ -32,9 +32,7 @@ test('a config of an older version keeps its choices', () => {
       priorities: [{ value: 1, label_en: 'Urgent' }],
     }),
   )
-  assert.equal(config.topic_custom_stage, true)
-  assert.equal(config.item_custom_stage, true)
-  assert.equal(config.item_custom_type, false)
+  assert.equal(config.custom_stage, null)
   assert.deepEqual(config.artifact_tags, ['API'])
   assert.deepEqual(config.priorities.map((p) => p.label_en), ['Low', 'Normal', 'Urgent'])
 })

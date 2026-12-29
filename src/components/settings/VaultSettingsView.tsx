@@ -29,10 +29,6 @@ type VaultSwitch =
   | 'project_urls'
   | 'project_local_paths'
   | 'project_documents'
-  | 'topic_custom_stage'
-  | 'topic_custom_type'
-  | 'item_custom_stage'
-  | 'item_custom_type'
 type Switch<Key = VaultSwitch> = { key: Key; label: string; hint: string }
 
 const PROJECT_SWITCHES: Switch[] = [
@@ -46,18 +42,7 @@ const TOPIC_SWITCHES: Switch<HidingSwitch>[] = [
   { key: 'topic_priority', label: 'Priority', hint: 'Priority on Topics, inherited by new Items.' },
 ]
 
-const CUSTOM_SWITCHES: Switch[] = [
-  { key: 'topic_custom_stage', label: 'Topic · custom stage', hint: 'Free-text stage on Topics.' },
-  { key: 'topic_custom_type', label: 'Topic · custom type', hint: 'Free-text type on Topics.' },
-  {
-    key: 'item_custom_stage',
-    label: 'Item · custom stage',
-    hint: 'Free-text stage on Items, and the Custom column on the Pipeline.',
-  },
-  { key: 'item_custom_type', label: 'Item · custom type', hint: 'Free-text type on Items.' },
-]
-
-const SWITCHES = [...PROJECT_SWITCHES, ...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]
+const SWITCHES = [...PROJECT_SWITCHES, ...TOPIC_SWITCHES]
 
 /** Settings of the open vault. What its properties are called is in the Properties Editor. */
 export function VaultSettingsView() {
@@ -145,16 +130,11 @@ export function VaultSettingsView() {
           {
             id: 'topic',
             label: tr('Topic & Item'),
-            dirty: changed([...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]),
+            dirty: changed(TOPIC_SWITCHES),
             content: (
-              <>
-                <SettingBlock title={tr('Topic Settings')} hideTitle>
-                  {switchRows(TOPIC_SWITCHES)}
-                </SettingBlock>
-                <SettingBlock title={tr('Custom stage & type')}>
-                  {switchRows(CUSTOM_SWITCHES)}
-                </SettingBlock>
-              </>
+              <SettingBlock title={tr('Topic Settings')} hideTitle>
+                {switchRows(TOPIC_SWITCHES)}
+              </SettingBlock>
             ),
           },
           {

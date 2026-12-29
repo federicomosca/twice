@@ -118,7 +118,7 @@ export const PAGE_HELP = {
   properties: {
     question: 'Do the words fit my work?',
     about: 'The stages, types, statuses and priorities you find on Topics and Items.',
-    start: 'rename a label to match the words you use.',
+    start: 'rename a label to match the words you use, or name a stage or a type of your own.',
   },
   vaultSettings: {
     question: 'How do I set up this vault?',

@@ -34,22 +34,10 @@
   flex: 1;
 }
 
-.pipeline-col-note {
-  margin: 0;
-  padding: 0.55rem 0.7rem 0;
-}
-
 @media (max-width: 900px) {
   .pipeline-board {
     grid-template-columns: 1fr;
   }
-}
-
-.pipeline-custom-stage {
-  margin-left: 0.4rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  font-size: 0.82em;
 }
 
 /* Pipeline: components waiting to be promoted */

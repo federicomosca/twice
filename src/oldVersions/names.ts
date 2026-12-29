@@ -35,8 +35,6 @@ const STAGES: Record<string, string> = {
 const CONFIG_KEYS: Record<string, string> = {
   tema_due_dates: 'topic_due_dates',
   tema_priority: 'topic_priority',
-  tema_custom_stage: 'topic_custom_stage',
-  tema_custom_type: 'topic_custom_type',
   sal_phases: 'progress_phases',
 }
 

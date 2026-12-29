@@ -5,15 +5,14 @@ import { updateItem } from '../../db/items'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
 import { acceptToStage, dragItemToStage, draggedItemId } from '../../lib/dnd'
 import { topicItemsToGo } from '../../lib/itemStatus'
-import { visiblePipelineColumns, type PipelineColumn } from '../../lib/pipelineColumns'
-import { optionLabel } from '../../lib/vaultEntityConfig'
+import { optionLabel, type LabeledOption } from '../../lib/vaultEntityConfig'
 import { IconTopic } from '../common/KindIcons'
 import { ItemIcon } from '../common/StatusMark'
 import { projectItems, treeProjects } from '../../lib/tree'
 import { tr } from '../../lib/i18n/tr'
 import { PageHeader } from '../common/PageHeader'
 
-/** Where a promoted component goes next (custom stages are changed by hand). */
+/** Where a promoted component goes next (from a stage of the user, by hand). */
 const NEXT_STAGE: Record<string, 'testing' | 'production'> = {
   development: 'testing',
   testing: 'production',
@@ -29,27 +28,15 @@ type Group = {
   items: Item[]
 }
 
-function columnOf(item: Item): PipelineColumn {
-  if (!item.stage || item.stage === 'development') return 'development'
-  if (item.stage === 'testing') return 'testing'
-  if (item.stage === 'production') return 'production'
-  return 'custom'
-}
-
 /**
  * Done + flagged items grouped by Topic. Those in production stay until their
  * Topic is closed; a Quick Item has no Topic and leaves at once.
  */
-function collect(tree: Tree): Record<PipelineColumn, Group[]> {
-  const columns: Record<PipelineColumn, Group[]> = {
-    development: [],
-    testing: [],
-    production: [],
-    custom: [],
-  }
+function collect(tree: Tree, stages: LabeledOption[]): Record<string, Group[]> {
+  const columns: Record<string, Group[]> = Object.fromEntries(stages.map(({ id }) => [id, []]))
 
   const add = (
-    col: PipelineColumn,
+    col: string,
     topicId: string | null,
     title: string,
     context: string,
@@ -57,6 +44,7 @@ function collect(tree: Tree): Record<PipelineColumn, Group[]> {
     toGo: number,
   ) => {
     const key = `${topicId ?? `loose:${item.project_id}`}`
+    columns[col] ??= []
     let group = columns[col].find((g) => g.key === key)
     if (!group) {
       group = { key, topicId, title, context, toGo, items: [] }
@@ -73,7 +61,7 @@ function collect(tree: Tree): Record<PipelineColumn, Group[]> {
       // Closed (or no Topic): nothing left to wait for.
       if (item.stage === 'production' && toGo === 0) continue
       const title = topic?.title ?? tr('Quick Items')
-      add(columnOf(item), topic?.id ?? null, title, context, item, toGo)
+      add(item.stage || 'development', topic?.id ?? null, title, context, item, toGo)
     }
   }
   return columns
@@ -81,22 +69,19 @@ function collect(tree: Tree): Record<PipelineColumn, Group[]> {
 
 export function PipelineView() {
   const { tree, open, refresh } = useApp()
-  const { stages, item_custom_stage: customStageAllowed } =
-    getVaultEntityConfig()
-  const stageLabel = (stage: string) => {
-    const opt = stages.find((s) => s.id === stage)
-    return opt ? optionLabel(opt, stage) : stage
-  }
-  const columns = collect(tree)
-  const countIn = (col: PipelineColumn) =>
+  const { stages } = getVaultEntityConfig()
+  const stageLabel = (stage: string) => optionLabel(stages.find((s) => s.id === stage), stage)
+  const columns = collect(tree, stages)
+  const countIn = (col: string) =>
     columns[col].reduce((n, g) => n + g.items.length, 0)
-  const visible = visiblePipelineColumns(customStageAllowed, countIn('custom'))
+  /** Those of the app, then each stage of the user with something in it. */
+  const visible = Object.keys(columns)
   const total = visible.reduce((n, c) => n + countIn(c), 0)
 
   /** Column under the pointer while a component that can go there is dragged. */
-  const [dropCol, setDropCol] = useState<PipelineColumn | null>(null)
+  const [dropCol, setDropCol] = useState<string | null>(null)
 
-  const dropOn = (itemId: string, stage: PipelineColumn) => {
+  const dropOn = (itemId: string, stage: string) => {
     if (stage !== 'testing' && stage !== 'production') return
     // Status stays Done: only the stage moves.
     updateItem(itemId, { stage })
@@ -125,7 +110,6 @@ export function PipelineView() {
       >
         {visible.map((col) => {
           const groups = columns[col]
-          const heading = col === 'custom' ? tr('Custom') : stageLabel(col)
           return (
             <section
               key={col}
@@ -146,12 +130,9 @@ export function PipelineView() {
               }}
             >
               <header>
-                <h2>{heading}</h2>
+                <h2>{stageLabel(col)}</h2>
                 <span className="muted small">{countIn(col)}</span>
               </header>
-              {col === 'custom' && !customStageAllowed ? (
-                <p className="muted small pipeline-col-note">{tr('Custom stage is off for Items. This column goes away once these move to another stage: open one to change it.')}</p>
-              ) : null}
               <ul>
                 {groups.map((group) => (
                   <li key={`${col}:${group.key}`} className="pipeline-topic-group">
@@ -201,11 +182,6 @@ export function PipelineView() {
                                   </span>
                                 )}
                               </span>
-                              {col === 'custom' && item.stage ? (
-                                <span className="pipeline-custom-stage">
-                                  {item.stage}
-                                </span>
-                              ) : null}
                             </button>
                             {next ? (
                               <button
