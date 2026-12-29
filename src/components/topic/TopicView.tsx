@@ -6,7 +6,7 @@ import { trackedMs } from '../../db/time'
 import { updateTopic, type TopicPatch } from '../../db/topics'
 import { getTreeProject } from '../../db/tree'
 import type { Topic } from '../../db/types'
-import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
+import { getProjectConfig, getVaultEntityConfig, optionsFor } from '../../db/vaultConfig'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import {
@@ -17,17 +17,17 @@ import {
 } from '../../lib/itemStatus'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { BookLinks } from '../fields/BookLinks'
-import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
+import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
-import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
-import { DashboardToggle, TeamRows } from '../fields/TeamRows'
+import { StateStrip } from '../fields/StateStrip'
+import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
 import { TopicItems } from './TopicItems'
-import { DueRow, StartEndDates } from '../fields/WorkDates'
-import { TypeButton, TypeRow } from '../fields/TypeField'
+import { DueStrip, StartEndDates } from '../fields/WorkDates'
+import { TypeButton } from '../fields/TypeButton'
 import { TimeTracker } from '../time/TimeTracker'
 import { TrackedTile } from '../time/TrackedTile'
 import { RecordHeader } from '../common/PageHeader'
@@ -54,14 +54,6 @@ export function TopicView({ topic }: { topic: Topic }) {
       : status
         ? optionLabel(config.statuses.find((s) => s.id === status), status)
         : tr('No Items')
-
-  const type = {
-    id: topic.id,
-    value: topic.topic_type,
-    options: config.item_types,
-    allowCustom: vaultConfig.topic_custom_type,
-    onChange: (topic_type: string | null) => onChange({ topic_type }),
-  }
 
   return (
     <div className="pane topic-pane">
@@ -92,6 +84,7 @@ export function TopicView({ topic }: { topic: Topic }) {
               hidden={Boolean(topic.dashboard_hidden)}
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
+            <TeamButton kind="topic" owner={topic} />
             <DeleteButton
               onClick={() =>
                 askDelete({
@@ -140,34 +133,28 @@ export function TopicView({ topic }: { topic: Topic }) {
       </div>
 
       <div className="state-row">
-        <TypeButton {...type} />
-        <section className="state-strip" aria-label={tr('Status and stage')}>
-          <PropRow name={tr('status')} label={tr('Status')}>
-            <strong className={`topic-status ${topicStatusRowClass(items)}`}>{statusLabel}</strong>
-          </PropRow>
-          <PropRow name={tr('stage')} label={tr('Stage')}>
-            <CustomOptionRadios
-              name={`topic-stage-${topic.id}`}
-              value={topic.stage}
-              options={config.stages}
-              allowCustom={vaultConfig.topic_custom_stage}
-              onChange={(stage) => onChange({ stage })}
-            />
-          </PropRow>
-        </section>
+        <TypeButton
+          value={topic.topic_type}
+          options={optionsFor('type', topic.topic_type)}
+          onChange={(topic_type) => onChange({ topic_type })}
+        />
+        <StateStrip name={tr('status')} label={tr('Status')}>
+          <strong className={`topic-status ${topicStatusRowClass(items)}`}>{statusLabel}</strong>
+        </StateStrip>
+        <StateStrip name={tr('stage')} label={tr('Stage')}>
+          <OptionRadios
+            name={`topic-stage-${topic.id}`}
+            value={topic.stage}
+            options={optionsFor('stage', topic.stage)}
+            onChange={(stage) => onChange({ stage })}
+          />
+        </StateStrip>
       </div>
 
-      <div className="props-split">
-        <section className="props" aria-label={tr('Properties')}>
-          <div className="props-head">
-            <span>{tr('Properties')}</span>
-          </div>
-          <TypeRow {...type} />
-          <TeamRows kind="topic" owner={topic} />
-          {vaultConfig.topic_due_dates ? (
-            <DueRow due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
-          ) : null}
-        </section>
+      <div className="state-row">
+        {vaultConfig.topic_due_dates ? (
+          <DueStrip due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
+        ) : null}
         <TimeTracker subject={{ kind: 'topic', id: topic.id }} />
       </div>
 

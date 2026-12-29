@@ -123,62 +123,6 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-/* Properties, with the time tracker in a small box beside them. */
-.props-split {
-  container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.75rem;
-  margin: 0.85rem 0 0.6rem;
-}
-
-.props-split > .props {
-  flex: 1 1 26rem;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-}
-
-/* Few rows share the height of the tracker beside them. */
-.props-split > .props > .prop-row {
-  flex: 1 0 auto;
-}
-
-/* As tall as the Properties: its own content, a long log too, does not count.
-   With few Properties it keeps the room for its buttons. */
-.props-split > .timer-section {
-  flex: 0 1 17rem;
-  min-height: 8.6rem;
-  display: flex;
-  flex-direction: column;
-  contain: size;
-}
-
-@container (max-width: 43.75rem) {
-  .props-split > .timer-section {
-    flex-basis: 100%;
-    contain: none;
-  }
-}
-
-.props-split .timer-row {
-  flex: 1;
-  align-content: center;
-  justify-content: center;
-}
-
-/* In the small box the button already carries the record sign. */
-.props-split .timer-glyph {
-  display: none;
-}
-
-.props-split .timer-controls {
-  width: 100%;
-  justify-content: center;
-}
-
 .priority-mark {
   vertical-align: -0.15em;
   flex: 0 0 auto;
@@ -189,9 +133,10 @@ button.repo-open-link.entity-link-open:hover {
   align-items: center;
 }
 
-/* The type, then status and stage: over the other properties, they change the most. */
+/* Type, status and stage; then the due date and the tracker. Boxes on one line, that wrap in a narrow window. */
 .state-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 0.6rem;
   margin: 0 0 0.8rem;
@@ -233,22 +178,20 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .state-strip {
-  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 1.5rem;
+  align-items: center;
+  /* The first takes the room left; one alone on its line, all of it. */
+  flex: 1 1 auto;
+  gap: 0.6rem;
+  min-height: 3rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
 }
 
-.state-strip .prop-row {
-  display: flex;
-  gap: 0.6rem;
-  padding: 0;
-  border: 0;
+.type-button + .state-strip {
+  flex-grow: 999;
 }
 
 .state-strip .prop-val {
@@ -320,25 +263,17 @@ button.repo-open-link.entity-link-open:hover {
 
 /* In a narrow window the choices speak for themselves. */
 @media (max-width: 860px) {
-  .state-strip .prop-key {
+  .state-strip:not(.date-strip) .prop-key {
     display: none;
+  }
+
+  .state-strip.date-strip {
+    flex-grow: 1;
   }
 
   .state-strip .check {
     padding-inline: 0.45rem;
   }
-}
-
-.state-strip .custom-option-input {
-  position: relative;
-}
-
-/* Obsidian-like property rows */
-.props {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin: 0.85rem 0 1.35rem;
-  overflow: hidden;
 }
 
 .props-head {
@@ -381,12 +316,6 @@ button.repo-open-link.entity-link-open:hover {
   min-width: 0;
 }
 
-.prop-val select,
-.prop-val input[type='date'] {
-  width: 100%;
-  max-width: 280px;
-}
-
 .prop-val .check {
   gap: 0.3rem;
   font-size: 0.82rem;
@@ -409,46 +338,26 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-.topic-due-row .prop-key {
-  color: var(--muted);
-  text-transform: lowercase;
+/* A date shares its row. Of a fixed size, as what is in it: the time comes and goes. */
+.state-strip.date-strip {
+  flex: 0 1 21.5rem;
 }
 
-.topic-due-row .prop-val {
-  gap: 0.55rem;
+.date-strip .prop-val {
+  flex-wrap: nowrap;
 }
 
-.topic-due-row .prop-val input[type='date'] {
-  max-width: 11.5rem;
+.date-strip input {
+  flex: none;
+  width: 8.4rem;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  border-color: transparent;
+  font-size: 0.82rem;
 }
 
-.topic-due-row .prop-val input[type='time'] {
-  max-width: 7.5rem;
-}
-
-.due-time-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-  text-transform: lowercase;
-}
-
-.custom-option {
-  flex-wrap: wrap;
-}
-
-.custom-option-input {
-  height: 1.6rem;
-  padding-block: 0;
-  margin-left: 0.4rem;
-  min-width: 8rem;
-  max-width: 14rem;
-}
-
-.custom-option-input:disabled {
-  opacity: 0.45;
+.date-strip input[type='time'] {
+  width: 5.2rem;
 }
 
 .topic-notes-field {
@@ -479,44 +388,18 @@ button.repo-open-link.entity-link-open:hover {
   }
 }
 
-/* People: picklist, the chosen ones as removable chips */
-.prop-val select.person-picklist {
-  width: auto;
-}
-
-/* As low as the other rows: the picklist is compact, like the one of the Topic. */
-.props .people-row {
-  padding-block: 0.2rem;
-}
-
-.props .people-row select.person-picklist {
-  height: 1.6rem;
-  padding-block: 0;
-  border-color: transparent;
-  font-size: 0.8rem;
-}
-
-.person-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.1rem 0.35rem 0.1rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  font-size: 0.82rem;
-}
-
-.person-chip button {
-  padding: 0 0.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
 /* Due time: the clock is the switch */
 button.due-time-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border-color: transparent;
   border-radius: 50%;
   background: transparent;
+  color: var(--muted);
 }
 
 button.due-time-toggle .kind-icon {
@@ -526,6 +409,53 @@ button.due-time-toggle .kind-icon {
 
 button.due-time-toggle.on {
   background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Who works on it: a tile for each person, lit when chosen. */
+.team-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.team-tiles button {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: 5.75rem;
+  padding: 0.6rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.team-tiles .one-line {
+  max-width: 100%;
+}
+
+.team-initials {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.team-tiles button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.team-tiles button[aria-pressed='true'] .team-initials {
+  border-color: var(--accent);
   color: var(--accent);
 }
 

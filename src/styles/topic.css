@@ -88,11 +88,6 @@
   color: var(--topic-chrome);
 }
 
-.item-crm-artifact-row .prop-val .check {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .topic-knowledge {
   display: flex;
   flex-wrap: wrap;
@@ -100,59 +95,49 @@
   gap: 0.4rem;
 }
 
-/* Topic: Start and Add entry read as buttons, Start first. */
-:is(.topic-pane, .item-pane) .props-split .timer-controls button {
-  /* All the same size, however long the word. */
-  flex: 1 1 0;
-  justify-content: center;
-  max-width: 6.75rem;
-  padding: 0.4rem 0.3rem;
-  border: 1px solid var(--line-strong);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-
-:is(.topic-pane, .item-pane) .props-split .timer-row {
-  padding: 0.4rem;
-  row-gap: 0.35rem;
-}
-
-/* Topic: the due pickers are no taller than the other property rows. */
-:is(.topic-pane, .item-pane) .props .topic-due-row.prop-row {
-  padding-block: 0.2rem;
-}
-
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'] {
-  height: 1.6rem;
-  padding: 0 0.45rem;
-  font-size: 0.8rem;
-}
-
-:is(.topic-pane, .item-pane) .props .due-time-toggle {
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  padding: 0;
-}
-
-/* Topic: the due pickers have no frame; focus still shows. */
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
-:is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'],
-:is(.topic-pane, .item-pane) .props .due-time-toggle {
-  border-color: transparent;
-}
-
-/* Topic: Documents has the same frame as URLs and Local paths. */
-:is(.topic-pane, .item-pane) .project-docs-section {
+/* Documents has the same frame as URLs and Local paths. */
+.project-docs-section {
   margin: 0 0 1.1rem;
   padding: 0.6rem 0.75rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+/* On a project they come before the Topics: one line each while they are empty. */
+.project-pane .entity-links-section {
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+}
+
+.project-pane .project-docs-section {
+  margin: 0 0 0.8rem;
+}
+
+.project-pane .project-docs-section > .section-head h2 {
+  font-size: 0.78rem;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-block: 0.25rem;
+}
+
+/* Its title, the hint, the button. */
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) > .section-head {
+  display: contents;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section) > .empty-hint {
+  order: 1;
+  flex: 1;
+  margin: 0;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section) > .empty-hint ~ *,
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) .section-head > button {
+  order: 2;
 }
 
 /* The sections of a Topic, as on/off buttons. */

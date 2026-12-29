@@ -14,7 +14,8 @@ type Props = {
 
 /**
  * Puts an Item in the Pipeline, whatever its status. The Pipeline shows the
- * name of its component (artifact): without one, it is asked first.
+ * name of its component (artifact): without one, it is asked first. Then it is
+ * beside the button, where it can be changed or taken away.
  */
 export function ItemRelease({ item, onChange }: Props) {
   const [asking, setAsking] = useState(false)
@@ -30,6 +31,18 @@ export function ItemRelease({ item, onChange }: Props) {
   return (
     <>
       <span className="item-release">
+        {item.crm_artifact || item.to_release ? (
+          <ArtifactTagInput
+            // Remount when the value is set from outside (the dialog),
+            // otherwise the field keeps showing its empty edit state.
+            key={item.crm_artifact}
+            id={`item-crm-artifact-${item.id}`}
+            value={item.crm_artifact}
+            tags={listArtifactTags()}
+            onChange={(crm_artifact) => onChange({ crm_artifact })}
+            onRemember={rememberArtifactTag}
+          />
+        ) : null}
         <ToggleButton
           pressed={item.to_release}
           onChange={(on) => {

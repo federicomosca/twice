@@ -33,11 +33,12 @@ export type VaultEntityConfig = {
   topic_due_dates: boolean
   /** Show Topic priority; new Items inherit it. */
   topic_priority: boolean
-  /** Offer the free-text “Custom” stage / type. */
-  topic_custom_stage: boolean
-  topic_custom_type: boolean
-  item_custom_stage: boolean
-  item_custom_type: boolean
+  /**
+   * One stage and one type more, when they have a name: it is also what Topics and
+   * Items save. Null until the first one is found or written.
+   */
+  custom_stage: string | null
+  custom_type: string | null
   /** Sections of the project page. */
   project_urls: boolean
   project_local_paths: boolean
@@ -77,10 +78,8 @@ const DEFAULTS: VaultEntityConfig = {
   artifact_tags: [],
   topic_due_dates: true,
   topic_priority: true,
-  topic_custom_stage: false,
-  topic_custom_type: false,
-  item_custom_stage: false,
-  item_custom_type: false,
+  custom_stage: null,
+  custom_type: null,
   project_urls: true,
   project_local_paths: true,
   project_documents: true,
@@ -154,8 +153,10 @@ export function uniqueTags(tags: unknown[]): string[] {
 /** Read the stored JSON; what is missing or wrong takes the default. */
 export function parseVaultEntityConfig(text: string): VaultEntityConfig {
   const saved = parseJsonObject(text)
-  const flag = (key: keyof VaultEntityConfig, older?: string): boolean =>
-    asBool(saved[key]) ?? asBool(older && saved[older]) ?? (DEFAULTS[key] as boolean)
+  const flag = (key: keyof VaultEntityConfig): boolean =>
+    asBool(saved[key]) ?? (DEFAULTS[key] as boolean)
+  // Up to 3.4.0 they were switches.
+  const name = (value: unknown) => (typeof value === 'string' ? value.trim() : null)
   const list = (value: unknown) => (Array.isArray(value) ? value : [])
   const tags = uniqueTags(list(saved.artifact_tags))
   return {
@@ -169,11 +170,8 @@ export function parseVaultEntityConfig(text: string): VaultEntityConfig {
       : uniqueTags(list(saved.artifacts).filter(isObject).map((a) => a.id)),
     topic_due_dates: flag('topic_due_dates'),
     topic_priority: flag('topic_priority'),
-    // `custom_stage` / `custom_type` were one switch for Topics and Items.
-    topic_custom_stage: flag('topic_custom_stage', 'custom_stage'),
-    topic_custom_type: flag('topic_custom_type', 'custom_type'),
-    item_custom_stage: flag('item_custom_stage', 'custom_stage'),
-    item_custom_type: flag('item_custom_type', 'custom_type'),
+    custom_stage: name(saved.custom_stage),
+    custom_type: name(saved.custom_type),
     project_urls: flag('project_urls'),
     project_local_paths: flag('project_local_paths'),
     project_documents: flag('project_documents'),

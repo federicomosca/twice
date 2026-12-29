@@ -12,18 +12,18 @@ type Option = LabeledOption | PriorityOption
 
 const optionId = (option: Option) => String('id' in option ? option.id : option.value)
 
-/**
- * The labels of a property. Its options are fixed: one can only rename them.
- */
+/** The labels of a property. Its options are fixed; where there is `custom`, one more can be named. */
 export function OptionTable<T extends Option>({
   title,
   options,
   onChange,
+  custom,
   disabled,
 }: {
   title: string
   options: T[]
   onChange: (next: T[]) => void
+  custom?: { name: string; onRename: (name: string) => void }
   disabled: boolean
 }) {
   return (
@@ -62,6 +62,23 @@ export function OptionTable<T extends Option>({
               </td>
             </tr>
           ))}
+          {custom ? (
+            <tr className="custom-option">
+              <td>
+                <code className="project-config-id">custom</code>
+              </td>
+              <td>
+                <input
+                  value={custom.name}
+                  disabled={disabled}
+                  // Not shown: it tells the styles that the field is empty.
+                  placeholder=" "
+                  aria-label={`${title} custom ${tr('Label')}`}
+                  onChange={(e) => custom.onRename(e.target.value)}
+                />
+              </td>
+            </tr>
+          ) : null}
         </tbody>
       </table>
     </div>

@@ -5,6 +5,7 @@ import {
   parseVaultEntityConfig,
   PROJECT_CHOICES,
   uniqueTags,
+  type LabeledOption,
   type VaultEntityConfig,
 } from '../lib/vaultEntityConfig'
 import { allRows, oneRow, write } from './rows'
@@ -47,6 +48,57 @@ function keepChoicesOfProjects(): void {
         ...projectChoices(getProjectConfig(project)),
       }),
     })
+  }
+}
+
+/* ---------- The custom stage and type ---------- */
+
+type Property = 'stage' | 'type'
+
+const WRITTEN_IN = { stage: ['stage', 'stage'], type: ['topic_type', 'item_type'] } as const
+
+const builtIn = (config: VaultEntityConfig, property: Property) =>
+  property === 'stage' ? config.stages : config.item_types
+
+/** What to choose from: with the custom one when it has a name, and in any case the one in use. */
+export function optionsFor(property: Property, value: string | null): LabeledOption[] {
+  const config = getVaultEntityConfig()
+  const options = builtIn(config, property)
+  const names = new Set([config[`custom_${property}`], value])
+  const custom = [...names].flatMap((name) =>
+    name && !options.some((option) => option.id === name)
+      ? { id: name, label_en: name, label_it: name }
+      : [],
+  )
+  return [...options, ...custom]
+}
+
+/** Save the name of the custom one: the Topics and Items that have it follow. Empty turns it off. */
+export function renameCustom(property: Property, text: string): void {
+  const before = getVaultEntityConfig()[`custom_${property}`] ?? ''
+  const name = text.trim()
+  if (name === before) return
+  updateVaultEntityConfig({ [`custom_${property}`]: name })
+  if (!name || !before) return
+  const [ofTopics, ofItems] = WRITTEN_IN[property]
+  write(`UPDATE topics SET ${ofTopics} = :name WHERE ${ofTopics} = :before`, { name, before })
+  write(`UPDATE items SET ${ofItems} = :name WHERE ${ofItems} = :before`, { name, before })
+}
+
+/** Up to 3.4.0 one wrote the name on each Topic and Item: the most used becomes the name. */
+export function findCustomNames(): void {
+  const config = getVaultEntityConfig()
+  for (const property of ['stage', 'type'] as const) {
+    if (config[`custom_${property}`] !== null) continue
+    const [ofTopics, ofItems] = WRITTEN_IN[property]
+    const written = allRows<{ name: string }>(
+      `SELECT name FROM (SELECT ${ofTopics} AS name FROM topics UNION ALL SELECT ${ofItems} FROM items)
+       WHERE name <> '' GROUP BY name ORDER BY count(*) DESC`,
+    ).map((row) => row.name)
+    // An older version wrote “mixed” on some Topics: it stands for no type.
+    const known = ['mixed', ...builtIn(config, property).map((option) => option.id)]
+    const name = written.find((n) => !known.includes(n))
+    if (name) updateVaultEntityConfig({ [`custom_${property}`]: name })
   }
 }
 

@@ -4,7 +4,7 @@ import { isVaultEncrypted, verifyVaultPassword } from '../vault/password'
 import { loadDatabaseFromImportText, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, wipeVault } from '../vault/openVault'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
-import { updateVaultEntityConfig } from '../db/vaultConfig'
+import { findCustomNames, updateVaultEntityConfig } from '../db/vaultConfig'
 import { appendCrashLog } from '../lib/crashLog'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
@@ -84,6 +84,7 @@ export function useVault(flash: (message: string, path?: string) => void) {
 
   /** Show the vault just opened, from `page`. */
   const show = (page = startPage()) => {
+    findCustomNames()
     setRegistry(readRegistry())
     showDialog(null)
     session.current += 1

@@ -48,8 +48,8 @@ export function sortTopics<T extends Topic>(topics: T[]): T[] {
   return [...topics].sort(compareTopics)
 }
 
-/** What a Topic looks like, in the order of a project: what is closed or empty at the end. */
-const TOPIC_ORDER = ['todo', 'in_progress', 'done_pending', 'suspended', 'done', undefined]
+/** The order of the Items (`STATUS_ORDER`), with what is closed or empty at the end. */
+const TOPIC_ORDER = ['in_progress', 'todo', 'suspended', 'done_pending', 'done', undefined]
 
 /** Inside a project the Topics are by status. */
 export function sortTopicsInProject<T extends Topic & { items: Item[] }>(topics: T[]): T[] {

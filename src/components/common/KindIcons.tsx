@@ -58,6 +58,16 @@ export function IconAccount(props: IconProps) {
   )
 }
 
+/** Team — three people, one in front. */
+export function IconTeam(props: IconProps) {
+  return (
+    <Line {...props}>
+      <circle cx="12" cy="8.5" r="3.2" />
+      <path d="M6.5 19.5c.3-3.4 2.4-5.4 5.5-5.4s5.2 2 5.5 5.4M5.6 6.2a2.4 2.4 0 0 0 0 4.5M18.4 6.2a2.4 2.4 0 0 1 0 4.5M4.4 13.6c-1.4.6-2.2 1.9-2.4 3.7M19.6 13.6c1.4.6 2.2 1.9 2.4 3.7" />
+    </Line>
+  )
+}
+
 /** Archive — box with a lid. */
 export function IconArchive(props: IconProps) {
   return (
@@ -486,6 +496,21 @@ export function IconCr(props: IconProps) {
       <path d="M5 9.5A7 7 0 0 1 17.5 7L19 8.5M19 4v4.5h-4.5M19 14.5A7 7 0 0 1 6.5 17L5 15.5M5 20v-4.5h4.5" />
     </Line>
   )
+}
+
+/** A type given by the user — label */
+function IconOwnType(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="M4.5 5.5a1 1 0 0 1 1-1h6l8 8a1.5 1.5 0 0 1 0 2.1l-4.9 4.9a1.5 1.5 0 0 1-2.1 0l-8-8Z" />
+      <circle cx="8.5" cy="8.5" r="1" />
+    </Line>
+  )
+}
+
+export function ItemTypeIcon({ type }: { type: string }) {
+  const Icon = { bug_fix: IconBugFix, evo: IconEvo, cr: IconCr }[type] ?? IconOwnType
+  return <Icon className="kind-icon" />
 }
 
 /** Export — arrow out of a tray */

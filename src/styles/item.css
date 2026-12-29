@@ -38,10 +38,6 @@
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.item-crm-artifact-row .prop-val input[type='text'] {
-  max-width: 320px;
-}
-
 .artifact-tag-input {
   position: relative;
 }
@@ -123,51 +119,11 @@
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* The groups of the list read above their options. The system draws it: this
-   works where it lets it. */
-.item-crm-artifact-row .prop-val select optgroup {
-  font-family: var(--font-mono);
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  background: var(--paper-2);
-}
-
-.item-crm-artifact-row .prop-val select optgroup option {
-  font-family: var(--font-ui);
-  font-weight: 400;
-  letter-spacing: normal;
-  color: var(--ink-soft);
-  background: var(--paper);
-}
-
-/* Release, after the artifact field */
+/* Release, after its artifact */
 .item-release {
   display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   flex: 0 0 auto;
 }
 
-/* Project: its fields are no taller than the other property rows. */
-.project-pane .props .project-field-row {
-  padding-block: 0.2rem;
-}
-
-.project-pane .props .project-field-row :is(select, input) {
-  height: 1.6rem;
-  padding-block: 0;
-  border-color: transparent;
-  font-size: 0.8rem;
-}
-
-/* The date sits under the select above it: same start of the text, same place of the icon. */
-.project-pane .props .project-field-row input[type='date'] {
-  padding-left: 0.69rem;
-  padding-right: 0.1rem;
-}
-
-/* Arrow and calendar a little in from the right: the arrow of a select follows its
-   border, not its padding. */
-.project-pane .props .project-field-row :is(select, input) {
-  border-right-width: 0.45rem;
-}

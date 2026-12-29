@@ -27,14 +27,14 @@ export function StartEndDates({ start, end }: { start: string | null; end: strin
   )
 }
 
-type DueRowProps = {
+type DueStripProps = {
   due: string | null
   /** The due date of the Topic: an Item cannot be due later. */
   max?: string | null
   onChange: (due: string | null) => void
 }
 
-export function DueRow({ due, max = null, onChange }: DueRowProps) {
+export function DueStrip({ due, max = null, onChange }: DueStripProps) {
   const [day, setDay] = useState(normalizeCalendarDay(due) ?? '')
   const [time, setTime] = useState(dueTimePart(due))
   const [withTime, setWithTime] = useState(storedDueHasTime(due))
@@ -65,13 +65,14 @@ export function DueRow({ due, max = null, onChange }: DueRowProps) {
   }
 
   return (
-    <div className="prop-row topic-due-row">
+    <section className="state-strip date-strip" aria-label={tr('Due date')}>
       <div className="prop-key">{tr('due')}</div>
       <div className="prop-val">
         <input
           type="date"
           value={day}
-          max={normalizeCalendarDay(max) || undefined}
+          // Without a limit the field takes years of six digits.
+          max={normalizeCalendarDay(max) || '9999-12-31'}
           aria-label={tr('Due date')}
           {...whileFocused}
           onChange={(e) => {
@@ -104,6 +105,6 @@ export function DueRow({ due, max = null, onChange }: DueRowProps) {
           />
         ) : null}
       </div>
-    </div>
+    </section>
   )
 }
