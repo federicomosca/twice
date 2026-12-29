@@ -1,62 +1,204 @@
 /* Home, first launch, updates. */
 
-.home-lead {
-  max-width: 40rem;
+.home-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.home-head p {
+  margin: 0;
   font-size: 0.92rem;
 }
 
-.home-features {
-  max-width: 40rem;
-  margin: 0 0 1rem;
+/* Two in a row, one in a narrow window. */
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.4rem;
 }
 
-.home-features h2,
-.home-updates h2 {
-  margin: 0 0 0.45rem;
-  font-size: 0.8rem;
+.home-card {
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.home-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.home-card h2 {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
-.home-features-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+.home-card.hot h2 {
+  color: var(--hot-heading);
 }
 
-.home-features-list li {
+.home-last,
+.home-total,
+.home-rows button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.home-last:hover,
+.home-total:hover,
+.home-rows button:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.home-last {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.home-place {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.8rem;
+}
+
+.home-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.home-timer.record .kind-icon {
+  color: var(--recording);
+}
+
+.home-total {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One stretch for each project, as long as its time. */
+.home-bar {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0.4rem;
+}
+
+.home-bar span {
+  min-width: 3px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.home-rows button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.25rem 0;
+  font-size: 0.88rem;
+}
+
+.home-rows.lined button {
+  padding: 0.42rem 0;
+}
+
+.home-rows.lined li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-rows .home-next {
+  padding-left: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.home-card.hot li + li {
+  margin-top: 0.45rem;
+}
+
+.home-end {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-day {
+  flex: 0 0 3.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.home-day.today {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.home-day.late {
+  font-weight: 600;
+  color: var(--priority);
+}
+
+.home-more {
+  margin: 0.5rem 0 0;
+}
+
+/* What each page is for. */
+.home-how {
+  margin: 0.4rem 0 0.6rem;
+}
+
+.home-how summary {
+  width: fit-content;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.home-how summary:hover {
+  color: var(--accent);
+}
+
+.home-pages {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 40rem;
+  margin: 0.7rem 0 1rem;
+}
+
+.home-pages li {
+  display: grid;
   gap: 0.12rem;
 }
 
-.home-features-list strong {
+.home-pages strong {
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-.home-features-list span {
+.home-pages span {
   font-size: 0.84rem;
   line-height: 1.4;
   color: var(--ink-soft);
 }
 
-/* What changed in the app: the last version on Home, then Updates and What’s new. */
-.home-updates {
-  max-width: 40rem;
-  margin: 0 0 1.15rem;
-}
-
-.home-updates h2 {
-  margin-bottom: 0.55rem;
-}
-
-.home-updates-teaser {
-  margin: 0 0 0.55rem;
-  line-height: 1.4;
-}
-
+/* What changed in the app: Updates and What’s new. */
 .release-notes {
   display: grid;
   gap: 1rem;

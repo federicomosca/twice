@@ -1,11 +1,9 @@
 import type { CSSProperties } from 'react'
-import type { CalendarEntry, OfficeMarker } from '../../lib/calendarMonth'
+import { WEEKDAYS, type CalendarEntry, type OfficeMarker } from '../../lib/calendarMonth'
 import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { IconItem } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
-
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 /** More than these in a day become “+3”. */
 const SHOWN_PER_DAY = 3
