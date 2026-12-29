@@ -86,14 +86,13 @@ pub fn safe_id(id: &str, fallback: &str) -> String {
 
 /// A file name without its folders and the characters Windows refuses.
 pub fn safe_filename(filename: &str, fallback: &str) -> String {
-    let safe: String = Path::new(filename)
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("")
+    // Not with `Path`, which on Windows reads “a:b” as a file on drive A.
+    let name = filename.rsplit(['/', '\\']).next().unwrap_or("");
+    let safe: String = name
         .trim()
         .chars()
         .map(|c| match c {
-            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' | '\0' => '_',
+            ':' | '*' | '?' | '"' | '<' | '>' | '|' | '\0' => '_',
             _ => c,
         })
         .take(180)
@@ -213,6 +212,7 @@ mod tests {
     #[test]
     fn filename_never_leaves_its_folder() {
         assert_eq!(safe_filename("../../a.b64", "x"), "a.b64");
+        assert_eq!(safe_filename(r"C:\Users\a.b64", "x"), "a.b64");
         assert_eq!(safe_filename("a:b?.txt", "x"), "a_b_.txt");
         assert_eq!(safe_filename("..", "x"), "x");
         assert_eq!(safe_filename(" ", "x"), "x");
