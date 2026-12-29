@@ -3,6 +3,26 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 3.4.0 — 2026-12-29
+
+Home shows what to do now, the sidebar has names, and the app is much faster.
+
+- **New** Home shows what to do now: the Item to go on from, the hours of today, what is late or due in the next seven days, and the HOT projects.
+- **New** Sidebar: every page has its name under the icon.
+- **Improved** Red is for what is urgent: “To do” is now neutral, and the circle of an open Item turns red when it is late.
+- **Improved** Home, Calendar and Pipeline show the status of each Item with its colour, like the other lists.
+- **Improved** Faster start and faster typing, above all in vaults with many Items.
+- **Improved** Vault settings: URLs, Local paths and Documents are for new projects only. Those you already have stay as they are.
+- **Improved** Add to Knowledge: Enter is a new line in the text.
+- **Improved** The passage from MTCO, the name of the app before Twice, is gone: update to 3.3.0 first if you still use it.
+- **Fixed** An encrypted vault is never saved unencrypted, not even if the data of the window is lost.
+- **Fixed** Notes with an image alone on a line open and can be written in without errors.
+- **Fixed** Progress: opening today’s again no longer brings back the notes and phases you removed.
+- **Fixed** Calendar: the dates of Topics are hidden when the vault turns them off.
+- **Fixed** Accounts: a name already in use is refused with a message.
+- **Fixed** Artifact tags: renaming one to a name that exists joins the two, instead of removing it from its Items.
+- **Fixed** Texts that were still in English in the Italian app.
+
 ## 3.3.0 — 2026-12-29
 
 Books with chapters and links, and tidier project pages.
