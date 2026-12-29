@@ -114,7 +114,7 @@ export function PipelineView() {
   }
 
   return (
-    <div className="pane pipeline-pane">
+    <div className="pane">
       <PageHeader title={tr('Pipeline')} help="pipeline" />
 
       {total === 0 ? (
@@ -158,19 +158,17 @@ export function PipelineView() {
                 {groups.map((group) => (
                   <li key={`${col}:${group.key}`} className="pipeline-topic-group">
                     <div className="pipeline-topic-title">
-                      <span className="pipeline-topic-name">
-                        {group.topicId ? (
-                          <button
-                            type="button"
-                            className="linkish"
-                            onClick={() => open({ kind: 'topic', id: group.topicId! })}
-                          >
-                            <IconTopic className="kind-icon" /> {group.title}
-                          </button>
-                        ) : (
-                          <span>{group.title}</span>
-                        )}
-                      </span>
+                      {group.topicId ? (
+                        <button
+                          type="button"
+                          className="linkish"
+                          onClick={() => open({ kind: 'topic', id: group.topicId! })}
+                        >
+                          <IconTopic className="kind-icon" /> {group.title}
+                        </button>
+                      ) : (
+                        <span>{group.title}</span>
+                      )}
                       {col === 'production' ? (
                         <span className="pipeline-to-go">{tr('{0} to go', group.toGo)}</span>
                       ) : null}
@@ -196,7 +194,7 @@ export function PipelineView() {
                               <IconItem className="kind-icon" />
                               <span className="pipeline-comp-text">
                                 {item.crm_artifact?.trim() ? (
-                                  <span className="pipeline-artifact-chip">
+                                  <span className="pipeline-artifact-chip one-line">
                                     {item.crm_artifact}
                                   </span>
                                 ) : (

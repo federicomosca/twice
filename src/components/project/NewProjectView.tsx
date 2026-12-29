@@ -28,7 +28,7 @@ export function NewProjectView({ accountId: initialAccountId = '' }: { accountId
   }
 
   return (
-    <div className="pane new-project-pane">
+    <div className="pane">
       <PageHeader
         title={tr('New project')}
         kind={tr('New project')}
@@ -36,7 +36,7 @@ export function NewProjectView({ accountId: initialAccountId = '' }: { accountId
         fallback={{ kind: 'projects' }}
       />
 
-      <p className="muted small new-project-lead">
+      <p className="muted small">
         {tr('Create a project. Account is optional — leave empty for solo work.')}
       </p>
 

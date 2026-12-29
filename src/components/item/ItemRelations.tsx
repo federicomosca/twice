@@ -54,7 +54,7 @@ export function ItemRelations({ item }: { item: Item }) {
 
   return (
     <section className="entity-links-block item-relations" aria-label={tr('Related to')}>
-      <div className="section-head entity-links-head">
+      <div className="section-head">
         <span className="item-relations-title">{tr('Related Items')}</span>
         <span className="item-relations-actions">
           <AddButton aria-expanded={picking} onClick={() => setPicking(!picking)}>
@@ -135,7 +135,7 @@ export function ItemRelations({ item }: { item: Item }) {
                     toRelease={relation.other.to_release}
                     stage={relation.other.stage}
                   />
-                  <span className="item-relation-name">{relation.other.title}</span>
+                  <span className="one-line">{relation.other.title}</span>
                 </button>
                 <RelationModeMenu
                   mode={relation.mode}

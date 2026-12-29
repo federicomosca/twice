@@ -44,7 +44,7 @@ export function CalendarView() {
     ofDay ?? (selectedDay ? [] : dated.filter((e) => e.days.some((day) => day.startsWith(month))))
 
   return (
-    <div className="pane calendar-pane">
+    <div className="pane">
       <PageHeader title={tr('Calendar')} help="calendar" />
 
       <div className="cal-period-row">

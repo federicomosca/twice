@@ -51,7 +51,7 @@ export function RelationModeMenu({ mode, other, onPick }: Props) {
           }}
         >
           <ModeIcon mode={m} />
-          <span className="popup-menu-name">{modeLabel(m)}</span>
+          <span className="popup-menu-name one-line">{modeLabel(m)}</span>
           <span aria-hidden>{m === mode ? '✓' : ''}</span>
         </button>
       ))}

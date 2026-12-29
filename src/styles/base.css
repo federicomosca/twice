@@ -13,7 +13,6 @@ body,
 }
 
 body {
-  margin: 0;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -37,7 +36,6 @@ button {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   padding: 0.25rem 0.55rem;
-  border-color: var(--line-strong);
   background: var(--panel);
   transition: background 0.12s ease,
     border-color 0.12s ease;
@@ -85,13 +83,8 @@ textarea {
 }
 
 kbd {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
   border: 1px solid var(--line-strong);
   background: var(--paper);
-  border-radius: 3px;
-  padding: 0.05rem 0.28rem;
-  color: var(--ink);
 }
 
 [data-theme='dark'] input:focus,
@@ -120,4 +113,11 @@ kbd {
 
 ::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* A list with a class is a layout, not a text: no bullets, no margins. */
+:where(ul, ol):where([class]:not(.muted)) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

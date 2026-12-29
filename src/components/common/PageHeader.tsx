@@ -100,7 +100,7 @@ function BackNav({
         </span>
         <span className="pane-back-text">
           <span className="pane-back-hint">{tr('Back to')}</span>
-          <span className="pane-back-label">{navTitle(previous ?? fallback)}</span>
+          <span className="pane-back-label one-line">{navTitle(previous ?? fallback)}</span>
         </span>
       </button>
 
@@ -122,7 +122,7 @@ function BackNav({
                       /
                     </span>
                   ) : null}
-                  <button type="button" className="pane-crumb" onClick={() => open(crumb.page)}>
+                  <button type="button" className="pane-crumb one-line" onClick={() => open(crumb.page)}>
                     {crumb.label}
                   </button>
                 </span>

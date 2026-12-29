@@ -30,7 +30,7 @@ export function FormatBubble({
     </button>
   )
   return (
-    <div className="notes-editor-pop notes-editor-bubble" style={at} onMouseDown={keepFocus}>
+    <div className="notes-editor-pop" style={at} onMouseDown={keepFocus}>
       {button('B', tr('Bold'), (e) => e.chain().focus().toggleBold().run())}
       {button('I', tr('Italic'), (e) => e.chain().focus().toggleItalic().run())}
       {button('S', tr('Strikethrough'), (e) => e.chain().focus().toggleStrike().run())}

@@ -4,35 +4,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin: 0 0 0.85rem;
 }
 
-.timeline-mode-btn {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.82rem;
+.timeline-mode-bar .chip {
   padding: 0.3rem 0.65rem;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-.timeline-mode-btn:hover {
-  color: var(--ink);
-  border-color: var(--line-strong, var(--line));
-  background: var(--paper-2);
-}
-
-.timeline-mode-btn.active {
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  font-weight: 600;
-}
-
-.time-pane .pane-header {
-  align-items: flex-start;
 }
 
 .time-period-row {
@@ -42,10 +17,6 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   margin: 0 0 0.45rem;
-}
-
-.time-period-row .timeline-mode-bar {
-  margin: 0;
 }
 
 .time-period-nav {
@@ -58,7 +29,6 @@
 .time-period-label {
   font-size: 0.92rem;
   font-weight: 600;
-  text-align: center;
   min-width: 8rem;
 }
 
@@ -88,7 +58,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0 0 0.65rem;
   padding: 0.28rem 0.55rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -96,13 +65,6 @@
   color: var(--ink-soft);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
-}
-
-.topic-tracked-tile .topic-tracked-clock {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex: 0 0 auto;
-  color: currentColor;
 }
 
 .topic-tracked-tile .tracked-total {
@@ -128,37 +90,12 @@
   pointer-events: none;
 }
 
-/* Time page: a donut with its legend. */
-.time-pane {
-  --slice-1: #24674a;
-  --slice-2: #1d5fc4;
-  --slice-3: #c2571a;
-  --slice-4: #7b3f98;
-  --slice-5: #b4232f;
-  --slice-6: #0f7f86;
-  --slice-7: #6b746f;
-}
-
-[data-theme='dark'] .time-pane {
-  --slice-1: #5fc196;
-  --slice-2: #5aa9ff;
-  --slice-3: #f0975a;
-  --slice-4: #c08be0;
-  --slice-5: #ff6252;
-  --slice-6: #46c6cf;
-  --slice-7: #a3ada8;
-}
-
 .time-group-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 1rem;
   margin: 0 0 0.6rem;
-}
-
-.time-group-row .timeline-mode-bar {
-  margin: 0;
 }
 
 .time-chart {
@@ -191,11 +128,8 @@
 }
 
 .time-legend {
-  list-style: none;
   flex: 1 1 18rem;
   min-width: 0;
-  margin: 0;
-  padding: 0;
 }
 
 .time-legend-rest {
@@ -210,7 +144,6 @@
   padding: 0.35rem 0.45rem;
   border: 0;
   background: transparent;
-  color: var(--ink);
   text-align: left;
 }
 
@@ -223,10 +156,6 @@
 
 .time-legend-name {
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .time-legend-time,

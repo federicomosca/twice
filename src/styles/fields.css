@@ -1,10 +1,5 @@
 /* Properties, links and notes of a record. */
 
-.summary-field .notes-editor,
-.body-field .notes-editor {
-  width: 100%;
-}
-
 .inline-field {
   display: inline-flex;
   align-items: center;
@@ -16,30 +11,18 @@
 .inline-field input[type='date'],
 .inline-field select {
   padding: 0.15rem 0.3rem;
-  font-size: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
   color: var(--ink);
 }
 
 .repo-open-link {
-  font-size: 0.8rem;
   white-space: nowrap;
 }
 
 /* URL / local-path Open — always visible (never .ghost.tiny; that is opacity:0). */
 button.repo-open-link.entity-link-open {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: transparent;
   padding: 0.35rem 0.9rem;
-  color: currentColor;
-  opacity: 1;
-  cursor: pointer;
-  font: inherit;
   font-size: 0.8rem;
-  white-space: nowrap;
 }
 
 button.repo-open-link.entity-link-open:hover {
@@ -56,25 +39,18 @@ button.repo-open-link.entity-link-open:hover {
 
 /* URLs, Local Paths, Relations: boxed, titles cased as written */
 .entity-links-block {
-  margin: 0;
   padding: 0.6rem 0.75rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
 .entity-links-title {
-  margin: 0;
   font-size: 0.78rem;
-  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--muted);
-  text-transform: none;
 }
 
 .entity-links-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 0.4rem;
 }
@@ -101,9 +77,6 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .project-docs-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 0.35rem;
 }
@@ -125,10 +98,7 @@ button.repo-open-link.entity-link-open:hover {
   text-align: left;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 0.4rem 0.55rem;
-  color: inherit;
-  cursor: pointer;
 }
 
 .project-doc-open:hover {
@@ -172,7 +142,6 @@ button.repo-open-link.entity-link-open:hover {
 /* As tall as the Properties: its own content, a long log too, does not count. */
 .props-split > .timer-section {
   flex: 0 1 17rem;
-  margin: 0;
   display: flex;
   flex-direction: column;
   contain: size;
@@ -215,42 +184,28 @@ button.repo-open-link.entity-link-open:hover {
 
 .props-split .timer-controls {
   width: 100%;
-  margin-left: 0;
   justify-content: center;
 }
 
 .priority-mark {
-  display: inline-block;
   vertical-align: -0.15em;
   flex: 0 0 auto;
-}
-
-.priority-mark.inline {
-  margin-right: 0.2rem;
 }
 
 .item-type-option {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-}
-
-.item-type-option .item-type-icon,
-.item-type-option .kind-icon {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: inherit;
 }
 
 .item-priority-option {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
 }
 
 .item-priority-option .priority-mark {
   width: 0.95rem;
   height: 0.95rem;
+  margin-right: 0.2rem;
 }
 
 /* Obsidian-like property rows */
@@ -308,8 +263,6 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .prop-val .check {
-  display: inline-flex;
-  align-items: center;
   gap: 0.3rem;
   font-size: 0.82rem;
   color: var(--ink-soft);
@@ -328,32 +281,15 @@ button.repo-open-link.entity-link-open:hover {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.75rem 1.1rem;
-  margin: 1.1rem 0 0;
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.62rem;
-  font-weight: 600;
   color: var(--muted);
-}
-
-.topic-due-row.prop-row {
-  margin: 0 0 0.45rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line);
-  min-height: 2rem;
 }
 
 .topic-due-row .prop-key {
   color: var(--muted);
-  font-size: 0.78rem;
   text-transform: lowercase;
 }
 
 .topic-due-row .prop-val {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 0.55rem;
 }
 
@@ -376,11 +312,9 @@ button.repo-open-link.entity-link-open:hover {
 
 .custom-option {
   flex-wrap: wrap;
-  align-items: center;
 }
 
 .custom-option-input {
-  box-sizing: border-box;
   height: 1.6rem;
   padding-block: 0;
   margin-left: 0.4rem;
@@ -392,32 +326,7 @@ button.repo-open-link.entity-link-open:hover {
   opacity: 0.45;
 }
 
-.props .topic-stage-row.prop-row,
-.props .topic-type-row.prop-row,
-.props .topic-priority-row.prop-row,
-.props .topic-due-row.prop-row,
-.props .item-stage-row.prop-row,
-.props .item-crm-artifact-row.prop-row {
-  margin: 0;
-  padding: 0.4rem 0.7rem;
-  border: none;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  min-height: 2.15rem;
-}
-
-.props .topic-stage-row.prop-row:last-child,
-.props .topic-type-row.prop-row:last-child,
-.props .topic-priority-row.prop-row:last-child,
-.props .topic-due-row.prop-row:last-child,
-.props .item-stage-row.prop-row:last-child,
-.props .item-crm-artifact-row.prop-row:last-child {
-  border-bottom: 0;
-}
-
 .props .topic-stage-row .prop-key {
-  color: var(--prop-label);
   font-weight: 600;
 }
 
@@ -429,24 +338,17 @@ button.repo-open-link.entity-link-open:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0;
   padding: 0.15rem 0;
   border: 0;
   background: transparent;
   color: var(--ink-soft);
-  font: inherit;
   font-size: 0.7rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  cursor: pointer;
 }
 
 .topic-notes-toggle:hover {
   color: var(--ink);
-}
-
-.topic-notes-toggle .chevron {
-  color: currentColor;
 }
 
 @media (max-width: 860px) {
@@ -467,7 +369,6 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .props .people-row select.person-picklist {
-  box-sizing: border-box;
   height: 1.6rem;
   padding-block: 0;
   border-color: transparent;
@@ -488,17 +389,13 @@ button.repo-open-link.entity-link-open:hover {
   padding: 0 0.25rem;
   border: 0;
   background: transparent;
-  box-shadow: none;
   color: var(--muted);
 }
 
 /* Due time: the clock is the switch */
 button.due-time-toggle {
-  padding: 0.25rem;
-  border: 1px solid var(--line);
   border-radius: 50%;
   background: transparent;
-  cursor: pointer;
 }
 
 button.due-time-toggle .kind-icon {
@@ -507,7 +404,6 @@ button.due-time-toggle .kind-icon {
 }
 
 button.due-time-toggle.on {
-  border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -548,7 +444,6 @@ button.due-time-toggle.on {
 .topic-dates .prop-row.prop-row {
   display: flex;
   gap: 0.45rem;
-  margin: 0;
   padding: 0;
   border: 0;
   min-height: 0;
@@ -556,11 +451,6 @@ button.due-time-toggle.on {
 
 .topic-dates .prop-row .prop-key,
 .topic-dates .prop-row .prop-val span {
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.62rem;
-  font-weight: 600;
   line-height: 1;
   color: var(--muted);
 }
@@ -581,12 +471,6 @@ button.due-time-toggle.on {
   justify-content: space-between;
   gap: 0.5rem 1rem;
   margin: 0 0 0.85rem;
-}
-
-.topic-foot .meta-row {
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .topic-foot .page-timestamps {

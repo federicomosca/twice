@@ -41,7 +41,7 @@ export function PropertiesEditorView() {
   })
 
   return (
-    <div className="pane vaults-pane vault-settings-pane">
+    <div className="pane">
       <PageHeader
         title={tr('Properties Editor')}
         help="properties"

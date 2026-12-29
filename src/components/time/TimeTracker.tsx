@@ -54,7 +54,7 @@ export function TimeTracker({ subject }: { subject: TimeSubject }) {
           className={`timer-glyph${timer?.running ? ' on' : ''}${paused ? ' paused' : ''}`}
           aria-hidden
         >
-          <Glyph className="timer-icon" />
+          <Glyph />
         </span>
         <span
           className={`timer-elapsed${timer?.running ? ' live' : ''}${paused ? ' paused' : ''}`}

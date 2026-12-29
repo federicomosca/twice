@@ -36,7 +36,7 @@ export function SettingsView({ onUpdateCheck }: Props) {
 
   const forSection = { draft, patch }
   return (
-    <div className="pane settings-pane">
+    <div className="pane">
       <PageHeader title={tr('Settings')} help="settings" />
 
       <div className="settings-one-col">

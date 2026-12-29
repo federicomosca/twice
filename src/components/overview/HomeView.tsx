@@ -25,7 +25,7 @@ export function HomeView() {
     ['books', tr('Books')],
   ]
   return (
-    <div className="pane home-pane">
+    <div className="pane">
       <h1>{tr('Home')}</h1>
       <p className="home-lead muted">{tr('Local work hub for accounts, projects, Topics, and Items — with Pickup, Pipeline, Progress, time tracking, notes, and Books.')}</p>
 
@@ -53,7 +53,7 @@ export function HomeView() {
         ) : null}
         <button
           type="button"
-          className="home-updates-open"
+         
           onClick={() => open({ kind: 'updates' })}
         >
           {tr('Open updates history')}

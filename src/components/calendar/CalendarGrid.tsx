@@ -64,7 +64,7 @@ export function CalendarGrid(props: Props) {
                 </ul>
               ) : null}
               {entries.length > 0 ? <DayEntries entries={entries} /> : null}
-              {entries.length + markers.length === 0 ? <span className="cal-cell-empty" /> : null}
+              {entries.length + markers.length === 0 ? <span /> : null}
             </button>
           )
         })}
@@ -94,7 +94,7 @@ function DayEntries({ entries }: { entries: CalendarEntry[] }) {
           ) : (
             <IconItem className="kind-icon" status={entry.status} />
           )}
-          <span className="cal-cell-title">{entry.title}</span>
+          <span className="one-line">{entry.title}</span>
         </li>
       ))}
       {entries.length > SHOWN_PER_DAY ? (

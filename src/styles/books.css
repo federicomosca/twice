@@ -1,10 +1,5 @@
 /* Books and Notes pages. */
 
-.book-page-source {
-  margin: 0.15rem 0 0.85rem;
-}
-
-/* A page of Books: the way back to the Item it comes from. */
 /* The book on the left, the source Item at the end of the same row. */
 .book-row {
   display: flex;
@@ -28,10 +23,6 @@
 }
 
 .book-page-source-label {
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
   color: var(--muted);
 }
 
@@ -62,13 +53,6 @@
   padding: 0.35rem 0.55rem;
 }
 
-.notes-numbered-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: none;
-}
-
 .notes-numbered-list li + li {
   margin-top: 0.15rem;
 }
@@ -81,9 +65,7 @@
   text-align: left;
   border: 0;
   background: transparent;
-  border-radius: var(--radius);
   padding: 0.4rem 0.45rem;
-  color: var(--ink);
 }
 
 .notes-numbered-list button:hover {
@@ -97,22 +79,8 @@
   font-size: 0.85rem;
 }
 
-.notes-list-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .notes-book-toggle {
-  display: inline-flex;
-  align-items: center;
   gap: 0.35rem;
-}
-
-.notes-book-toggle .kind-icon {
-  width: 1rem;
-  height: 1rem;
 }
 
 /* Learn: Books */
@@ -128,7 +96,6 @@
 }
 
 .book-section {
-  margin: 0 0 0.9rem;
   padding: 0.4rem 0.8rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -136,12 +103,11 @@
 }
 
 .book-section > summary {
+  list-style: none;
   display: flex;
   align-items: center;
   gap: 0.6rem;
   cursor: pointer;
-  list-style: none;
-  padding: 0.2rem 0;
 }
 
 .book-section > summary::-webkit-details-marker {
@@ -165,18 +131,12 @@
   font-size: 1rem;
   background: transparent;
   border: 0;
-  box-shadow: none;
   padding: 0.15rem 0.3rem;
 }
 
 /* The name of a book in its card: a way to its page. */
 .book-open {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--ink);
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .book-open:hover {
@@ -207,7 +167,6 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0 0 0.8rem;
 }
 
 /* Books: two columns of squarish cards. A longer list makes its card taller. */
@@ -219,7 +178,6 @@
 }
 
 .book-grid .book-section {
-  margin: 0;
   min-width: 0;
 }
 
@@ -227,17 +185,13 @@
 .book-grid .book-section[open] {
   aspect-ratio: 1;
   min-height: 0;
-  overflow-y: auto;
   overflow-x: hidden;
   padding-top: 0;
 }
 
 /* The page names shrink instead of pushing the card. */
-.book-grid .notes-list-title {
-  min-width: 0;
-}
-
 .book-grid .book-section > summary {
+  list-style: none;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -280,14 +234,6 @@
   font-weight: 650;
 }
 
-.book-chapter li.drop-before {
-  box-shadow: 0 -2px 0 var(--accent);
-}
-
-.book-chapter li.drop-after {
-  box-shadow: 0 2px 0 var(--accent);
-}
-
 /* The page before and the page after, at the end of a page. */
 .book-turn {
   display: flex;
@@ -296,20 +242,12 @@
   margin-top: 1.5rem;
 }
 
-.book-turn button {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* On a project or a Topic: the pages about it. */
 .book-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  margin: 0 0 0.8rem;
 }
 
 /* On a project or a Topic it shares the line of the tracked time and Knowledge. */
@@ -329,11 +267,9 @@
 
 .book-links-menu button {
   /* The whole line of the menu takes the click. */
-  box-sizing: border-box;
   width: 100%;
   justify-content: flex-start;
   padding-left: 1.9rem;
-  text-align: left;
 }
 
 .book-links-book {
@@ -347,14 +283,10 @@
 }
 
 .book-links-book .kind-icon {
-  width: 0.95rem;
-  height: 0.95rem;
   color: var(--book-color);
 }
 
 .book-new > button {
-  display: inline-flex;
-  align-items: center;
   gap: 0.35rem;
   white-space: nowrap;
 }
@@ -384,14 +316,6 @@
 /* The book the app makes: one entry per project with some Knowledge. */
 .book-grid .book-section.knowledge-book {
   --book-color: var(--accent);
-}
-
-/* "In Books" is written as a label, like "Add to Knowledge". */
-.book-links .knowledge-open {
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
 }
 
 /* On a project it stays as tall as the Knowledge button beside it. */

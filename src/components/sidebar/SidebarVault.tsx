@@ -40,7 +40,7 @@ export function SidebarVault({ rail }: { rail: boolean }) {
             aria-checked={v.id === active.id}
             onClick={() => pick(v.id)}
           >
-            <span className="popup-menu-name">{v.name}</span>
+            <span className="popup-menu-name one-line">{v.name}</span>
             {v.id === active.id ? <span aria-hidden>✓</span> : null}
           </button>
         ))}

@@ -178,7 +178,7 @@ export function ItemEditor({ item }: { item: Item }) {
             />
           </PropRow>
 
-          <PropRow name={tr('stage')} label={tr('Stage')} className="item-stage-row">
+          <PropRow name={tr('stage')} label={tr('Stage')}>
             <CustomOptionRadios
               name={`item-stage-${item.id}`}
               value={item.stage}

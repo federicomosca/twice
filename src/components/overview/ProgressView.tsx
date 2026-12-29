@@ -39,7 +39,7 @@ export function ProgressListView() {
       {reports.length === 0 ? (
         <p className="empty-hint">{tr('No Progress yet. Press ')}{shortcutLabel('progress')}{tr(' or Today’s Progress.')}</p>
       ) : (
-        <ul className="moc-items flat progress-history-list">
+        <ul className="moc-items flat">
           {reports.map((s) => (
             <li key={s.id} className="progress-history-row">
               <button
@@ -184,7 +184,7 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
   }
 
   return (
-    <div className="pane progress-pane">
+    <div className="pane">
       <PageHeader
         title={progressTitle(report)}
         help="progress"

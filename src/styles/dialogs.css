@@ -42,7 +42,7 @@
 }
 
 .home-nav-label {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   letter-spacing: 0.02em;
   line-height: 1.2;
@@ -61,7 +61,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--backdrop);
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -91,20 +91,15 @@
 }
 
 .quick-switcher-input {
-  width: 100%;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
-  color: var(--ink);
-  font: inherit;
   font-size: 1rem;
   padding: 0.85rem 0.95rem;
   outline: none;
 }
 
 .quick-switcher-list {
-  list-style: none;
-  margin: 0;
   padding: 0.25rem;
   overflow: auto;
   flex: 1 1 auto;
@@ -123,11 +118,8 @@
   text-align: left;
   border: 0;
   background: transparent;
-  color: var(--ink);
   border-radius: 6px;
   padding: 0.45rem 0.55rem;
-  cursor: pointer;
-  font: inherit;
 }
 
 .quick-switcher-row.active,
@@ -166,15 +158,6 @@
 
 .quick-switcher-title {
   font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.quick-switcher-sub {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .quick-switcher-hint {
@@ -227,7 +210,6 @@
 
 .password-dialog-lead {
   margin: 0 0 0.85rem;
-  line-height: 1.45;
 }
 
 .modal .error-text {
@@ -241,7 +223,6 @@
   place-items: center;
   padding: 1.5rem;
   background: var(--paper);
-  color: var(--ink);
 }
 
 .unlock-boot .boot-brand {
@@ -255,7 +236,6 @@
   margin: 0 0 1rem;
   color: var(--ink-soft);
   font-size: 0.9rem;
-  line-height: 1.45;
   white-space: pre-wrap;
 }
 
@@ -267,8 +247,7 @@
 .quick-switcher {
   border-radius: var(--radius-lg);
   border-color: transparent;
-  box-shadow: 0 2px 6px rgba(20, 40, 30, 0.12),
-    0 16px 40px rgba(20, 40, 30, 0.18);
+  box-shadow: var(--shadow-dialog);
 }
 
 .item-picker {
@@ -277,14 +256,10 @@
 
 .item-picker-search {
   width: 100%;
-  box-sizing: border-box;
   margin: 0.4rem 0 0.5rem;
 }
 
 .item-picker-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   max-height: 18rem;
   overflow-y: auto;
   display: grid;
@@ -298,7 +273,6 @@
   gap: 0.5rem;
   text-align: left;
   border: 0;
-  border-radius: 8px;
   background: transparent;
   padding: 0.4rem 0.5rem;
 }
@@ -316,9 +290,6 @@
 
 .item-picker-title {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* New vault: password of the vault to copy settings from */
@@ -350,7 +321,6 @@
 .prompt-dialog-body > input,
 .prompt-dialog-body > select {
   width: 100%;
-  box-sizing: border-box;
 }
 
 .prompt-dialog-body > input + select {

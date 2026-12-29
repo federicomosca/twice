@@ -34,7 +34,7 @@
 
 .vault-error-detail {
   margin: 0.2rem 0;
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
@@ -63,7 +63,6 @@
   background: var(--paper);
   padding: 14px;
   gap: 14px;
-  box-sizing: border-box;
   position: relative;
   transition: grid-template-columns 0.18s ease;
   padding-right: 4px;
@@ -96,9 +95,8 @@
   border-left-width: 5px;
   border-radius: 8px;
   background: var(--paper);
-  color: var(--ink);
   font-size: 0.85rem;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+  box-shadow: var(--shadow-float);
 }
 
 .save-error-text {
@@ -137,25 +135,13 @@
   text-align: center;
 }
 
-.flash-toast-message {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .flash-toast-open {
   flex: 0 0 auto;
-  margin: 0;
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--paper);
-  font: inherit;
-  font-size: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
-  cursor: pointer;
   opacity: 0.92;
 }
 
@@ -226,8 +212,8 @@ body.has-titlebar #root > :not(.titlebar) {
 }
 
 .titlebar-controls button.close:hover {
-  background: #c42b1c;
-  color: #fff;
+  background: var(--window-close);
+  color: var(--on-color);
 }
 
 body.has-titlebar .app-shell {
@@ -247,8 +233,6 @@ body.has-titlebar .app-shell {
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--panel);
-  color: var(--ink);
   box-shadow: var(--shadow-card);
 }
 
@@ -271,7 +255,6 @@ body.has-titlebar .app-shell {
   top: 20px;
   left: 90px;
   background: var(--panel);
-  color: var(--ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
 }
 
@@ -307,5 +290,5 @@ body.has-titlebar .app-shell.sidebar-flyout .sidebar {
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--backdrop-light);
 }

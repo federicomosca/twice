@@ -66,7 +66,7 @@ export function TimelineView() {
   }
 
   return (
-    <div className="pane time-pane">
+    <div className="pane">
       <PageHeader title={tr('Time')} help="time" />
 
       <div className="time-period-row">
@@ -117,7 +117,7 @@ export function TimelineView() {
         />
         {path.length ? (
           <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
-            <button type="button" className="pane-crumb" onClick={() => setPath([])}>
+            <button type="button" className="pane-crumb one-line" onClick={() => setPath([])}>
               {tr('All')}
             </button>
             {path.map((step, i) => (
@@ -126,11 +126,11 @@ export function TimelineView() {
                   /
                 </span>
                 {i === path.length - 1 ? (
-                  <span className="pane-crumb current">{step.name}</span>
+                  <span className="pane-crumb one-line current">{step.name}</span>
                 ) : (
                   <button
                     type="button"
-                    className="pane-crumb"
+                    className="pane-crumb one-line"
                     onClick={() => setPath(path.slice(0, i + 1))}
                   >
                     {step.name}
@@ -177,7 +177,7 @@ function ModeBar<Id extends string>(props: {
           type="button"
           role="tab"
           aria-selected={props.current === mode.id}
-          className={props.current === mode.id ? 'timeline-mode-btn active' : 'timeline-mode-btn'}
+          className={props.current === mode.id ? 'chip on' : 'chip'}
           onClick={() => props.onPick(mode.id)}
         >
           {tr(mode.label)}

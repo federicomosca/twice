@@ -22,7 +22,7 @@ export function useFlash() {
 function FlashToast({ message, path }: Flash) {
   return (
     <div className="flash-toast" role="status">
-      <span className="flash-toast-message">{message}</span>
+      <span className="one-line">{message}</span>
       {path ? (
         <button
           type="button"

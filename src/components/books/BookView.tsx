@@ -217,7 +217,7 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
               <span className="notes-list-index" aria-hidden>
                 {first + index}.
               </span>
-              <span className="notes-list-title">{page.title}</span>
+              <span className="one-line">{page.title}</span>
             </button>
           </li>
         ))}

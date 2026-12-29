@@ -45,7 +45,7 @@ export function CalendarOffice({ day, markers, onMoved }: Props) {
       {office && leaveAt ? (
         <ul className="cal-office-detail">
           <li>
-            <span className="cal-office-tag arrival">{tr('Arrival')}</span>
+            <span className="cal-office-tag">{tr('Arrival')}</span>
             <span>{formatCalendarDateTime(office.arrived_at)}</span>
           </li>
           <li>

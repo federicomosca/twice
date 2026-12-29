@@ -1,4 +1,4 @@
-/* Topic page. */
+/* Topic page, and what an Item has in common with it. */
 
 /* The Items sit above the time tracker: room around them. */
 .topic-items {
@@ -40,11 +40,9 @@
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
 .topic-item-group.status-todo .topic-item-group-heading {
-  /* Match item todo circle red (--priority), not the green --todo token */
   color: var(--priority);
 }
 
@@ -90,21 +88,7 @@
   color: var(--topic-chrome);
 }
 
-.topic-stage-row.prop-row,
-.item-stage-row.prop-row,
-.item-crm-artifact-row.prop-row {
-  margin: 0.15rem 0 0.75rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--paper-2) 70%, var(--panel));
-  min-height: 2.35rem;
-}
-
 .topic-stage-row .prop-key {
-  color: var(--ink-soft);
-  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -122,11 +106,6 @@
 }
 
 /* Topic: Start and Add entry read as buttons, Start first. */
-:is(.topic-pane, .item-pane) .props-split .timer-controls {
-  flex-wrap: nowrap;
-  gap: 0.35rem;
-}
-
 :is(.topic-pane, .item-pane) .props-split .timer-controls button {
   /* All the same size, however long the word. */
   flex: 1 1 0;
@@ -134,19 +113,12 @@
   max-width: 6.75rem;
   padding: 0.4rem 0.3rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  color: var(--ink);
   font-weight: 600;
   white-space: nowrap;
 }
 
 :is(.topic-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-
-:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-on,
-:is(.topic-pane, .item-pane) .props-split .timer-controls .timer-paused {
-  border-color: currentColor;
 }
 
 :is(.topic-pane, .item-pane) .props-split .timer-row {
@@ -161,7 +133,6 @@
 
 :is(.topic-pane, .item-pane) .props .topic-due-row input[type='date'],
 :is(.topic-pane, .item-pane) .props .topic-due-row input[type='time'] {
-  box-sizing: border-box;
   height: 1.6rem;
   padding: 0 0.45rem;
   font-size: 0.8rem;
@@ -201,16 +172,9 @@
 
 .feature-buttons button {
   padding: 0.2rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
 }
 
 .feature-buttons button[aria-pressed='true'] {
-  border-color: var(--line-strong);
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   color: var(--ink);
   font-weight: 600;

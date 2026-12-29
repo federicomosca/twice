@@ -1,166 +1,70 @@
-/* Colours of the status of Items and Topics, wherever they appear. */
+/* What looks the same wherever it appears: statuses and labels. */
 
-.tree-btn.cluster.topic-status-todo,
-.tree-btn.cluster.topic-status-todo .kind-icon,
-.tree-btn.cluster.topic-status-todo .tree-label,
-.moc-topic.topic-status-todo .moc-cluster,
-.moc-topic.topic-status-todo .moc-cluster strong,
-.moc-topic.topic-status-todo .moc-cluster span,
-.moc-topic.topic-status-todo .moc-cluster .kind-icon,
-.pickup-topic-heading.topic-status-todo,
-.pickup-topic-heading.topic-status-todo .kind-icon {
-  color: var(--priority);
+/* The status of a Topic or an Item names two colours:
+   `--status` for texts, `--status-dot` for icons. */
+
+.topic-status-todo,
+.item-icon.todo {
+  --status: var(--priority);
+  --status-dot: var(--dot-todo);
 }
 
-.tree-btn.cluster.topic-status-in_progress,
-.tree-btn.cluster.topic-status-in_progress .kind-icon,
-.tree-btn.cluster.topic-status-in_progress .tree-label,
-.moc-topic.topic-status-in_progress .moc-cluster,
-.moc-topic.topic-status-in_progress .moc-cluster strong,
-.moc-topic.topic-status-in_progress .moc-cluster span,
-.moc-topic.topic-status-in_progress .moc-cluster .kind-icon,
-.pickup-topic-heading.topic-status-in_progress,
-.pickup-topic-heading.topic-status-in_progress .kind-icon {
-  color: var(--in-progress);
+.topic-status-in_progress,
+.item-icon.in_progress {
+  --status: var(--in-progress);
+  --status-dot: var(--dot-in-progress);
 }
 
-.tree-btn.cluster.topic-status-suspended,
-.tree-btn.cluster.topic-status-suspended .kind-icon,
-.tree-btn.cluster.topic-status-suspended .tree-label,
-.moc-topic.topic-status-suspended .moc-cluster,
-.moc-topic.topic-status-suspended .moc-cluster strong,
-.moc-topic.topic-status-suspended .moc-cluster span,
-.moc-topic.topic-status-suspended .moc-cluster .kind-icon,
-.pickup-topic-heading.topic-status-suspended,
-.pickup-topic-heading.topic-status-suspended .kind-icon {
-  color: var(--suspended);
+.topic-status-suspended,
+.item-icon.suspended {
+  --status: var(--suspended);
+  --status-dot: var(--dot-suspended);
 }
 
-.tree-btn.cluster.topic-status-done,
-.tree-btn.cluster.topic-status-done .kind-icon,
-.tree-btn.cluster.topic-status-done .tree-label,
-.moc-topic.topic-status-done .moc-cluster,
-.moc-topic.topic-status-done .moc-cluster strong,
-.moc-topic.topic-status-done .moc-cluster span,
-.moc-topic.topic-status-done .moc-cluster .kind-icon,
-.pickup-topic-heading.topic-status-done,
-.pickup-topic-heading.topic-status-done .kind-icon,
-.tree-btn.cluster.topic-status-empty,
-.tree-btn.cluster.topic-status-empty .kind-icon,
-.tree-btn.cluster.topic-status-empty .tree-label,
-.moc-topic.topic-status-empty .moc-cluster,
-.moc-topic.topic-status-empty .moc-cluster strong,
-.moc-topic.topic-status-empty .moc-cluster span,
-.moc-topic.topic-status-empty .moc-cluster .kind-icon,
-.pickup-topic-heading.topic-status-empty,
-.pickup-topic-heading.topic-status-empty .kind-icon {
-  color: var(--done);
+.topic-status-done,
+.topic-status-empty,
+.item-icon.done,
+.item-icon.done_pending {
+  --status: var(--done);
+  --status-dot: var(--dot-done);
 }
 
-.kind-icon.item-icon.todo {
-  color: #c81e12;
+.tree-btn.cluster,
+.moc-topic .moc-cluster {
+  color: var(--status);
 }
 
-.kind-icon.item-icon.in_progress {
-  color: #1459c7;
+.kind-icon.item-icon,
+.kind-icon.topic-icon {
+  color: var(--status-dot);
 }
 
-.kind-icon.item-icon.suspended {
-  color: #a85f00;
+/* On Pickup the titles are as strong as the icons. */
+.pickup-topic-heading {
+  color: var(--status-dot);
 }
 
-.kind-icon.item-icon.done,
-.kind-icon.item-icon.done_pending {
-  color: #56625c;
+.pickup-topic-heading:is(.topic-status-done, .topic-status-empty) {
+  color: var(--dot-done-title);
 }
 
-[data-theme='dark'] .kind-icon.item-icon.todo {
-  color: #ff6252;
+/* The label style: all capitals, small and spaced. */
+.pipeline-to-go,
+.book-page-source-label,
+.item-pane .props-mini label.prop-key,
+.book-links .knowledge-open,
+.tracked-row :is(.add-knowledge, .item-release .toggle-btn),
+.page-timestamps,
+.topic-dates .prop-row :is(.prop-key, .prop-val span) {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
-[data-theme='dark'] .kind-icon.item-icon.in_progress {
-  color: #5aa9ff;
-}
-
-[data-theme='dark'] .kind-icon.item-icon.suspended {
-  color: #ffb53d;
-}
-
-[data-theme='dark'] .kind-icon.item-icon.done,
-[data-theme='dark'] .kind-icon.item-icon.done_pending {
-  color: #aab4ae;
-}
-
-.topic-status-todo.topic-status-todo .kind-icon.topic-icon {
-  color: #c81e12;
-}
-
-.topic-status-in_progress.topic-status-in_progress .kind-icon.topic-icon {
-  color: #1459c7;
-}
-
-.topic-status-suspended.topic-status-suspended .kind-icon.topic-icon {
-  color: #a85f00;
-}
-
-.topic-status-done.topic-status-done .kind-icon.topic-icon {
-  color: #56625c;
-}
-
-.topic-status-empty.topic-status-empty .kind-icon.topic-icon {
-  color: #56625c;
-}
-
-[data-theme='dark'] .topic-status-todo.topic-status-todo .kind-icon.topic-icon {
-  color: #ff6252;
-}
-
-[data-theme='dark'] .topic-status-in_progress.topic-status-in_progress .kind-icon.topic-icon {
-  color: #5aa9ff;
-}
-
-[data-theme='dark'] .topic-status-suspended.topic-status-suspended .kind-icon.topic-icon {
-  color: #ffb53d;
-}
-
-[data-theme='dark'] .topic-status-done.topic-status-done .kind-icon.topic-icon {
-  color: #aab4ae;
-}
-
-[data-theme='dark'] .topic-status-empty.topic-status-empty .kind-icon.topic-icon {
-  color: #aab4ae;
-}
-
-.pickup-topic-heading.topic-status-todo.topic-status-todo {
-  color: #c81e12;
-}
-
-.pickup-topic-heading.topic-status-in_progress.topic-status-in_progress {
-  color: #1459c7;
-}
-
-.pickup-topic-heading.topic-status-suspended.topic-status-suspended {
-  color: #a85f00;
-}
-
-.pickup-topic-heading.topic-status-done.topic-status-done,
-.pickup-topic-heading.topic-status-empty.topic-status-empty {
-  color: #3f4a45;
-}
-
-[data-theme='dark'] .pickup-topic-heading.topic-status-todo.topic-status-todo {
-  color: #ff6252;
-}
-
-[data-theme='dark'] .pickup-topic-heading.topic-status-in_progress.topic-status-in_progress {
-  color: #5aa9ff;
-}
-
-[data-theme='dark'] .pickup-topic-heading.topic-status-suspended.topic-status-suspended {
-  color: #ffb53d;
-}
-
-[data-theme='dark'] .pickup-topic-heading.topic-status-done.topic-status-done,
-[data-theme='dark'] .pickup-topic-heading.topic-status-empty.topic-status-empty {
-  color: #c3ccc7;
+.page-timestamps,
+.topic-dates .prop-row :is(.prop-key, .prop-val span) {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 0.62rem;
 }

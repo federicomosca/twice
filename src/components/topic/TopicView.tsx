@@ -113,7 +113,7 @@ export function TopicView({ topic }: { topic: Topic }) {
           <div className="props-head">
             <span>{tr('Properties')}</span>
           </div>
-          <PropRow name={tr('type')} label={tr('Type')} className="topic-type-row">
+          <PropRow name={tr('type')} label={tr('Type')}>
             <CustomOptionRadios
               name={`topic-type-${topic.id}`}
               value={topic.topic_type}
@@ -136,7 +136,7 @@ export function TopicView({ topic }: { topic: Topic }) {
           {vaultConfig.topic_priority && topicHasPriority(items) ? (
             <PriorityRow
               id={topic.id}
-              className="topic-priority-row"
+             
               options={config.priorities}
               value={topic.priority}
               onChange={(priority) => onChange({ priority })}

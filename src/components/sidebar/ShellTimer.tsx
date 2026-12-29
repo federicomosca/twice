@@ -133,7 +133,7 @@ export function ShellTimer({ variant }: { variant: 'row' | 'pill' }) {
     <>
       <button
         type="button"
-        className="linkish shell-timer-label"
+        className="linkish shell-timer-label one-line"
         onClick={() => open({ kind: 'item', id: offer.item!.id })}
         title={offer.item.title}
       >
@@ -160,7 +160,7 @@ export function ShellTimer({ variant }: { variant: 'row' | 'pill' }) {
     timer?.kind === 'linked' ? (
       <button
         type="button"
-        className="linkish shell-timer-label"
+        className="linkish shell-timer-label one-line"
         onClick={() => open(timer.subject)}
         title={variant === 'pill' ? context || title : title}
       >
@@ -212,7 +212,7 @@ export function ShellTimer({ variant }: { variant: 'row' | 'pill' }) {
       {linkedTitle ?? (
         <button
           type="button"
-          className="shell-timer-chip"
+          className="shell-timer-chip one-line"
           onClick={() => setQuestion({ type: 'assign' })}
           title={subject ? context : tr('Choose the Item')}
         >
@@ -238,10 +238,10 @@ export function ShellTimer({ variant }: { variant: 'row' | 'pill' }) {
       <div className="shell-timer-line">
         {dot}
         {time}
-        {linkedTitle ?? <span className="shell-timer-label" />}
+        {linkedTitle ?? <span className="shell-timer-label one-line" />}
         {controls}
       </div>
-      <div className="shell-timer-sub muted small">
+      <div className="shell-timer-sub one-line muted small">
         {timer.kind === 'linked' ? (
           context
         ) : (

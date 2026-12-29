@@ -32,39 +32,24 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 }
 
 .timer-on {
-  border-color: color-mix(in srgb, #c9443a 55%, var(--line)) !important;
-  color: #c9443a;
+  border-color: color-mix(in srgb, var(--recording) 55%, var(--line)) !important;
 }
 
 .timer-paused {
-  border-color: color-mix(in srgb, #c4892a 55%, var(--line)) !important;
-  color: #c4892a;
+  border-color: color-mix(in srgb, var(--paused) 55%, var(--line)) !important;
 }
 
 .timer-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin-left: 0;
-}
-
-.timer-toggle .kind-icon,
-.timer-toggle .timer-icon {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex: 0 0 auto;
 }
 
 .timer-section {
-  margin: 0 0 1.15rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   overflow: hidden;
-}
-
-.timer-section .props-head {
-  border-bottom: 1px solid var(--line);
 }
 
 .timer-row {
@@ -72,11 +57,9 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  padding: 0.7rem 0.85rem;
 }
 
 .timer-glyph {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 1.7rem;
@@ -89,20 +72,20 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 }
 
 .timer-glyph.on {
-  color: #c9443a;
-  border-color: color-mix(in srgb, #c9443a 45%, var(--line));
-  background: color-mix(in srgb, #c9443a 12%, transparent);
+  color: var(--recording);
+  border-color: color-mix(in srgb, var(--recording) 45%, var(--line));
+  background: color-mix(in srgb, var(--recording) 12%, transparent);
 }
 
 .timer-glyph.paused {
-  color: #c4892a;
-  border-color: color-mix(in srgb, #c4892a 45%, var(--line));
-  background: color-mix(in srgb, #c4892a 12%, transparent);
+  color: var(--paused);
+  border-color: color-mix(in srgb, var(--paused) 45%, var(--line));
+  background: color-mix(in srgb, var(--paused) 12%, transparent);
 }
 
 .timer-elapsed {
   font-variant-numeric: tabular-nums;
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: 1.15rem;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -110,12 +93,12 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 }
 
 .timer-elapsed.live {
-  color: #c9443a;
+  color: var(--recording);
   font-weight: 600;
 }
 
 .timer-elapsed.paused {
-  color: #c4892a;
+  color: var(--paused);
   font-weight: 600;
 }
 
@@ -123,22 +106,17 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #c4892a;
+  color: var(--paused);
 }
 
 .timer-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
-  margin-left: auto;
 }
 
 .timer-history {
-  list-style: none;
-  margin: 0;
   padding: 0 0.85rem 0.65rem;
-  border-top: 1px solid var(--line);
 }
 
 .timer-history li {
@@ -177,10 +155,7 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   padding: 0.45rem 0;
   border: none;
   background: transparent;
-  color: inherit;
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 .timer-group-caret {
@@ -190,17 +165,10 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 
 .timer-group-title {
   flex: 1 1 auto;
-  min-width: 0;
   font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .timer-group-entries {
-  list-style: none;
-  margin: 0;
   padding: 0 0 0.3rem 1.3rem;
 }
 
@@ -216,8 +184,6 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 }
 
 .timer-history-actions .ghost.tiny-label {
-  opacity: 1;
-  min-width: 0;
   padding: 0.1rem 0.35rem;
   font-size: 0.72rem;
 }
@@ -243,14 +209,12 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   font-size: 0.82rem;
   color: var(--ink);
   background: var(--paper-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 0.25rem 0.4rem;
 }
 
 .timer-edit-error {
   margin: 0;
-  color: var(--danger, #b33);
+  color: var(--danger);
   font-size: 0.72rem;
 }
 
@@ -279,7 +243,6 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 .timer-popup .timer-history {
   min-height: 0;
   overflow-y: auto;
-  border-top: 0;
 }
 
 .tracked-total {
@@ -290,10 +253,7 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   margin-left: auto;
   border: 0;
   background: transparent;
-  box-shadow: none;
-  color: var(--muted);
   font-size: 0.75rem;
-  cursor: pointer;
 }
 
 .timer-log-toggle:hover {
@@ -322,9 +282,6 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 
 .shell-timer-sub {
   padding-left: 1rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .shell-timer-time {
@@ -340,12 +297,8 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 
 .shell-timer-label {
   flex: 1 1 auto;
-  min-width: 0;
   /* Not that of `.linkish`: in line with the time and the buttons. */
   margin-bottom: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   text-align: left;
   font-size: 0.8rem;
   font-weight: 600;
@@ -356,7 +309,6 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--muted);
 }
 
 .shell-timer-dot.live {
@@ -377,12 +329,9 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--panel);
   color: var(--ink);
   font-size: 0.8rem;
   line-height: 1;
-  cursor: pointer;
 }
 
 .shell-timer-btn.primary {
@@ -407,9 +356,7 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 .shell-timer.pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
   height: 44px;
-  box-sizing: border-box;
   max-width: min(32rem, calc(100vw - 120px));
   padding: 0 9px 0 18px;
   gap: 0.6rem;
@@ -423,12 +370,7 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 }
 
 .shell-timer-chip {
-  flex: 0 1 auto;
-  min-width: 0;
   max-width: 11rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   padding: 0.05rem 0.5rem;
   border: 1px dashed var(--line-strong);
   border-radius: 999px;
@@ -441,13 +383,9 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font: inherit;
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
   text-decoration: underline dotted;
 }
 
@@ -457,7 +395,6 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 
 button.shell-timer-chip {
   background: none;
-  cursor: pointer;
 }
 
 .shell-timer-idle-label {
@@ -485,11 +422,6 @@ button.shell-timer-chip {
   margin: 0 0 0.8rem;
 }
 
-.tracked-row .project-tracked,
-.tracked-row .topic-tracked-tile {
-  margin: 0;
-}
-
 .tracked-row > .knowledge-open,
 .tracked-row .topic-knowledge {
   margin-left: auto;
@@ -503,12 +435,6 @@ button.shell-timer-chip {
   gap: 0.45rem;
   padding: 0.45rem 0.9rem;
   border-color: var(--accent);
-  border-radius: var(--radius);
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 600;
 }
 
 .tracked-row .item-release {

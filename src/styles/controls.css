@@ -63,7 +63,6 @@ button.add-action:not([type='submit']):not(:disabled):hover {
 button.add-action .kind-icon {
   width: 0.9rem;
   height: 0.9rem;
-  flex: 0 0 auto;
 }
 
 .ghost.tiny .kind-icon {
@@ -78,14 +77,9 @@ button.add-action .kind-icon {
   justify-content: center;
   min-width: 2rem;
   padding: 0.35rem 0.45rem;
-  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-}
-
-.pane-actions .hot-toggle.on {
-  color: var(--priority);
 }
 
 .vaults-nav-toggle-row {
@@ -106,7 +100,6 @@ button.add-action .kind-icon {
 .vaults-nav-toggle-label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--ink);
 }
 
 .vaults-nav-toggle-hint {
@@ -121,14 +114,7 @@ button.add-action .kind-icon {
   height: 1.7rem;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius);
   background: transparent;
-  color: var(--sidebar-muted);
-}
-
-.nav-icon-btn .kind-icon {
-  width: 0.95rem;
-  height: 0.95rem;
 }
 
 .nav-icon-btn:hover {
@@ -183,11 +169,7 @@ button.add-action .kind-icon {
 }
 
 .ghost.tiny-icon {
-  opacity: 1;
-  min-width: 1.35rem;
-  padding: 0.1rem;
   border: 0;
-  color: var(--sidebar-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -199,7 +181,6 @@ button.add-action .kind-icon {
 }
 
 .sidebar .ghost {
-  color: var(--sidebar-text);
   min-width: 1.4rem;
   padding: 0.05rem 0.3rem;
 }
@@ -213,7 +194,6 @@ button.add-action .kind-icon {
 .kind-icon.item-icon {
   width: 0.88rem;
   height: 0.88rem;
-  opacity: 1;
 }
 
 .ghost.tiny {
@@ -226,21 +206,12 @@ button.add-action .kind-icon {
 .ghost.tiny.twisty {
   border: 0;
   min-width: 1rem;
-  color: currentColor;
 }
 
 .chevron {
-  display: inline-block;
-  flex: 0 0 auto;
   width: 0.85rem;
   height: 0.85rem;
-  color: inherit;
   vertical-align: middle;
-}
-
-.chevron.kind-icon {
-  width: 0.85rem;
-  height: 0.85rem;
 }
 
 .muted {
@@ -272,14 +243,8 @@ button.add-action .kind-icon {
 }
 
 .toggle-btn {
-  font: inherit;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink-soft);
-  cursor: pointer;
 }
 
 .toggle-btn:hover {
@@ -289,9 +254,7 @@ button.add-action .kind-icon {
 /* Two classes so the pressed fill survives the hover rules above. */
 .toggle-btn.toggle-btn-on {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent);
-  font-weight: 600;
 }
 
 .popup-menu-backdrop {
@@ -323,22 +286,13 @@ button.add-action .kind-icon {
   justify-content: space-between;
   gap: 0.75rem;
   border: 0;
-  border-radius: 8px;
   background: transparent;
-  color: var(--ink);
   font-size: 0.82rem;
   text-align: left;
 }
 
 .popup-menu button:hover {
   background: var(--paper-2);
-}
-
-.popup-menu-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The palette: swatches in a grid instead of rows. */
@@ -408,4 +362,54 @@ button.add-action .kind-icon {
 .view-switch .kind-icon {
   width: 1.1rem;
   height: 1.1rem;
+}
+
+/* A choice among a few, all in sight. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 0.28rem 0.7rem;
+}
+
+/* Only an unpressed chip reacts to the pointer. */
+.chip:hover:not(:disabled):not(.on) {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--paper-2);
+}
+
+.chip.on {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chip-icon {
+  padding: 0.28rem 0.45rem;
+  min-width: 2rem;
+}
+
+.chip-icon .kind-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* A name that ends in "…" where the room ends. */
+.one-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

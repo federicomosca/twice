@@ -80,7 +80,7 @@ export function ProjectTree() {
       <div className="sidebar-toolbar">
         <button
           type="button"
-          className={`sidebar-label sidebar-label-btn${page.kind === 'projects' ? ' active' : ''}`}
+          className={`sidebar-label-btn${page.kind === 'projects' ? ' active' : ''}`}
           onClick={() => open({ kind: 'projects' })}
           title={tr('Projects')}
         >
@@ -108,9 +108,9 @@ export function ProjectTree() {
           <p className="empty-hint">{tr('No projects yet. Use + Project to create one.')}</p>
         ) : null}
         {hot.length > 0 ? (
-          <div className="tree-account-group tree-hot-group">
+          <div className="tree-account-group">
             <div className="tree-account-heading tree-hot-heading">
-              <span className="tree-account-heading-label">{tr('HOT')}</span>
+              <span className="one-line">{tr('HOT')}</span>
             </div>
             {branches(hot)}
           </div>
@@ -127,7 +127,7 @@ export function ProjectTree() {
                 aria-hidden
               />
               <IconAccount className="kind-icon tree-account-heading-icon" />
-              <span className="tree-account-heading-label">{account.name}</span>
+              <span className="one-line">{account.name}</span>
             </div>
             {branches(projects)}
           </div>
@@ -136,7 +136,7 @@ export function ProjectTree() {
           <div className="tree-account-group">
             <div className="tree-account-heading">
               <IconProject className="kind-icon tree-account-heading-icon" />
-              <span className="tree-account-heading-label">{tr('No account')}</span>
+              <span className="one-line">{tr('No account')}</span>
             </div>
             {branches(unassigned)}
           </div>

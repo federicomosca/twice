@@ -111,8 +111,8 @@ export function QuickSwitcher({ onClose }: { onClose: () => void }) {
                     <span className="quick-switcher-kind-label">{tr(label)}</span>
                   </span>
                   <span className="quick-switcher-text">
-                    <span className="quick-switcher-title">{hit.title}</span>
-                    <span className="quick-switcher-sub muted small">{hit.subtitle}</span>
+                    <span className="quick-switcher-title one-line">{hit.title}</span>
+                    <span className="one-line muted small">{hit.subtitle}</span>
                   </span>
                 </button>
               </li>

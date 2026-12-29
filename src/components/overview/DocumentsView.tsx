@@ -106,7 +106,7 @@ export function DocumentsView() {
               onClick={() => openFile(doc)}
             >
               <IconDocument className="kind-icon" />
-              <span className="list-row-name">{doc.name}</span>
+              <span className="list-row-name one-line">{doc.name}</span>
               <span className="muted small doc-meta">
                 {formatSize(doc.size_bytes)} · {formatDate(doc.created_at)}
               </span>
@@ -129,7 +129,7 @@ export function DocumentsView() {
                 }
               >
                 <Icon className="kind-icon" />
-                <span>{doc.owner_title}</span>
+                <span className="one-line">{doc.owner_title}</span>
               </button>
             )}
             <DeleteButton label={tr('Delete {0}', doc.name)} onClick={() => remove(doc)} />

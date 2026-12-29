@@ -22,9 +22,6 @@
 }
 
 .item-relation-candidates {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 0.15rem;
   max-height: 14rem;
@@ -116,16 +113,9 @@
   color: var(--accent);
 }
 
-.item-relation-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The two buttons show on the row in use; its menu keeps them there. */
 .item-relations .entity-link-row .icon-action {
   padding-block: 0.15rem;
-  border-color: transparent;
   background: transparent;
   opacity: 0;
 }
@@ -170,7 +160,6 @@
 .item-relations > .section-head {
   margin: -0.6rem -0.75rem 0;
   /* Low as the header of Properties, plus 1px above and below. */
-  box-sizing: border-box;
   height: calc(2rem + 2px);
   padding: 1px 0.75rem;
   border-bottom: 1px solid var(--line);
