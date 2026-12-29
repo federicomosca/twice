@@ -6,6 +6,20 @@ Source: https://github.com/federicomosca/twice
 
 Format: newest first. Versions are semver without a leading `v`.
 
+## 3.3.0 — 2026-12-29
+
+Books with chapters and links, and tidier project pages.
+
+- **New** Books: a Book has its own page with a description, chapters and its pages in order, moved by dragging.
+- **New** Books: a page can be linked to projects and Topics and can hold documents. Project and Topic pages list their pages in a menu, grouped by Book.
+- **Improved** Vaults are converted to the names used in the app when they are opened. Version 3.2.0 and older must not open a converted vault.
+- **Improved** A vault saved by a newer version is refused with a message.
+- **Improved** Project page laid out like a Topic: properties together, notes at the end, buttons for URLs, Local paths and Documents.
+- **Improved** Sidebar: Quick Items open and close; a project without any shows only the button to add one.
+- **Improved** Documents: a warning appears only when a file is over 1 MB or too large to be imported.
+- **Improved** Settings: the time before the automatic lock is chosen from a list.
+- **Improved** Lower people and custom label fields, and tidier spacing.
+
 ## 3.2.0 — 2026-12-29
 
 Safer vaults, and the whole app tidied up inside.
