@@ -59,11 +59,12 @@ export async function openDocument(
     return
   }
   try {
-    await openVaultDocument({
+    const opened = await openVaultDocument({
       filename: doc.name,
       contentB64: doc.content_b64,
       docId: doc.id,
     })
+    if (!opened) onFlash?.(tr('This file can run programs: open it from its folder if you trust it'))
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
     onFlash?.(detail || tr('Could not open document'))

@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::ffi::OsStr;
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::panic;
@@ -91,8 +92,9 @@ fn sanitize_workspace_id(workspace_id: &str) -> String {
         })
         .take(80)
         .collect();
-    if safe.is_empty() {
-        DEFAULT_WORKSPACE_ID.to_string()
+    // “.” and “..” would be the folder of every vault, or the one above it.
+    if safe.chars().all(|c| c == '.') {
+        safe.replace('.', "_")
     } else {
         safe
     }
@@ -1031,106 +1033,78 @@ fn reveal_path(path: String) -> Result<(), String> {
     Err("reveal not supported on this platform".into())
 }
 
+/// Open a web address or a file with the program the system uses for it.
+/// Windows is asked directly: a command prompt would read `&` as a second command.
+#[cfg(windows)]
+fn open_with_system(target: &OsStr) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr::null;
+
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: isize,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show: i32,
+        ) -> isize;
+    }
+    const SW_SHOWNORMAL: i32 = 1;
+
+    let wide: Vec<u16> = target.encode_wide().chain([0]).collect();
+    // SAFETY: `wide` ends with a zero and outlives the call; the rest is optional.
+    let code = unsafe { ShellExecuteW(0, null(), wide.as_ptr(), null(), null(), SW_SHOWNORMAL) };
+    // Values up to 32 are error codes.
+    if code > 32 {
+        Ok(())
+    } else {
+        Err(format!("Windows could not open it (code {code})"))
+    }
+}
+
+#[cfg(not(windows))]
+fn open_with_system(target: &OsStr) -> Result<(), String> {
+    let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    std::process::Command::new(opener)
+        .arg(target)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("{opener}: {e}"))
+}
+
+fn is_web_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://")
+}
+
 /// Open an http(s) URL in the system default browser.
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
-    let url = url.trim().to_string();
-    if url.is_empty() {
-        return Err("empty url".into());
-    }
-    let lower = url.to_ascii_lowercase();
-    if !(lower.starts_with("http://") || lower.starts_with("https://")) {
+    let url = url.trim();
+    if !is_web_url(url) {
         return Err("only http(s) URLs are allowed".into());
     }
-
-    #[cfg(target_os = "windows")]
-    {
-        let mut cmd = std::process::Command::new("cmd");
-        cmd.args(["/C", "start", "", &url]);
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            cmd.creation_flags(CREATE_NO_WINDOW);
-        }
-        cmd.spawn()
-            .map_err(|e| format!("open url: {e}"))?;
-        return Ok(());
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        std::process::Command::new("open")
-            .arg(&url)
-            .spawn()
-            .map_err(|e| format!("open url: {e}"))?;
-        return Ok(());
-    }
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    {
-        std::process::Command::new("xdg-open")
-            .arg(&url)
-            .spawn()
-            .map_err(|e| format!("open url: {e}"))?;
-        return Ok(());
-    }
-
-    #[allow(unreachable_code)]
-    Err("open url not supported on this platform".into())
+    open_with_system(OsStr::new(url))
 }
 
-/// Open a path with the OS default application (shell open).
-fn open_with_default_app(path: &Path) -> Result<(), String> {
-    if !path.exists() {
-        return Err(format!("path not found: {}", path.display()));
-    }
+/// File types that Windows runs, or that can start a program, when opened.
+const RUNNABLE_EXTENSIONS: &[&str] = &[
+    "appinstaller", "application", "appref-ms", "appx", "appxbundle", "bat", "chm", "cmd", "com",
+    "cpl", "diagcab", "exe", "gadget", "hta", "inf", "ins", "iso", "isp", "jar", "jnlp", "js",
+    "jse", "library-ms", "lnk", "msc", "msi", "msix", "msixbundle", "msp", "mst", "pif", "ps1",
+    "ps1xml", "ps2", "psc1", "psm1", "py", "pyc", "pyw", "pyz", "rdp", "reg", "scf", "scr", "sct",
+    "search-ms", "settingcontent-ms", "shb", "shs", "theme", "themepack", "url", "vb", "vbe",
+    "vbs", "vhd", "vhdx", "website", "ws", "wsc", "wsf", "wsh", "xbap", "xll",
+];
 
-    #[cfg(target_os = "windows")]
-    {
-        let path_str = path
-            .canonicalize()
-            .unwrap_or_else(|_| path.to_path_buf())
-            .to_string_lossy()
-            .to_string();
-        let path_str = path_str
-            .strip_prefix(r"\\?\")
-            .unwrap_or(&path_str)
-            .to_string();
-        // `start` treats the first quoted arg as the window title.
-        let mut cmd = std::process::Command::new("cmd");
-        cmd.args(["/C", "start", "", &path_str]);
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            cmd.creation_flags(CREATE_NO_WINDOW);
-        }
-        cmd.spawn()
-            .map_err(|e| format!("open with default app: {e}"))?;
-        return Ok(());
-    }
-
-    #[cfg(target_os = "macos")]
-    {
-        std::process::Command::new("open")
-            .arg(path)
-            .spawn()
-            .map_err(|e| format!("open with default app: {e}"))?;
-        return Ok(());
-    }
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    {
-        std::process::Command::new("xdg-open")
-            .arg(path)
-            .spawn()
-            .map_err(|e| format!("open with default app: {e}"))?;
-        return Ok(());
-    }
-
-    #[allow(unreachable_code)]
-    Err("open not supported on this platform".into())
+fn is_runnable(filename: &str) -> bool {
+    // Windows drops dots and spaces at the end of a name: “a.exe. ” is “a.exe”.
+    filename
+        .trim_end_matches(['.', ' '])
+        .rsplit_once('.')
+        .is_some_and(|(_, ext)| RUNNABLE_EXTENSIONS.contains(&ext.to_ascii_lowercase().as_str()))
 }
 
 fn sanitize_document_filename(filename: &str) -> String {
@@ -1218,14 +1192,14 @@ fn decode_base64(input: &str) -> Result<Vec<u8>, String> {
 }
 
 /// Materialize a vault-stored document under AppData and open it with the OS default app.
-/// Returns the absolute path written.
+/// A file that would run is shown in its folder instead: returns whether it was opened.
 #[tauri::command]
 fn open_vault_document(
     app: AppHandle,
     filename: String,
     content_b64: String,
     doc_id: Option<String>,
-) -> Result<String, String> {
+) -> Result<bool, String> {
     let bytes = decode_base64(&content_b64)?;
     if bytes.is_empty() {
         return Err("empty document content".into());
@@ -1240,8 +1214,12 @@ fn open_vault_document(
     fs::create_dir_all(&dir).map_err(|e| format!("create opened-docs dir: {e}"))?;
     let path = dir.join(&name);
     fs::write(&path, &bytes).map_err(|e| format!("write opened document: {e}"))?;
-    open_with_default_app(&path)?;
-    Ok(path.to_string_lossy().into_owned())
+    if is_runnable(&name) {
+        reveal_path(path.to_string_lossy().into_owned())?;
+        return Ok(false);
+    }
+    open_with_system(path.as_os_str())?;
+    Ok(true)
 }
 
 #[cfg(windows)]
@@ -1803,6 +1781,33 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir.join(DB_DUMP_FILE)
+    }
+
+    #[test]
+    fn vault_id_never_leaves_its_folder() {
+        assert_eq!(sanitize_workspace_id(""), DEFAULT_WORKSPACE_ID);
+        assert_eq!(sanitize_workspace_id("."), "_");
+        assert_eq!(sanitize_workspace_id(" .. "), "__");
+        assert_eq!(sanitize_workspace_id("../a"), ".._a");
+        assert_eq!(sanitize_workspace_id("3f2a-9c.1"), "3f2a-9c.1");
+    }
+
+    #[test]
+    fn only_web_addresses_are_opened() {
+        assert!(is_web_url("https://example.com/?a=1&b=2"));
+        assert!(is_web_url("HTTP://example.com"));
+        assert!(!is_web_url("file:///C:/Windows"));
+        assert!(!is_web_url("example.com"));
+    }
+
+    #[test]
+    fn files_that_run_are_recognised() {
+        for name in ["a.exe", "report.pdf.BAT", "a.exe. ", "link.lnk"] {
+            assert!(is_runnable(name), "{name}");
+        }
+        for name in ["report.pdf", "R&D plan.docx", "exe", "notes.txt", "page.html"] {
+            assert!(!is_runnable(name), "{name}");
+        }
     }
 
     #[test]
