@@ -37,24 +37,28 @@ type Props = {
 export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Props) {
   const { page, open, openNotes, openTodayProgress } = useApp()
 
-  /** A button lit while one of `kinds` is on screen. */
+  /** A button lit while one of `kinds` is on screen. The large ones show their name. */
   const navButton = (
-    className: string,
+    className: 'nav-icon-btn' | 'side-icon-btn',
     label: string,
     icon: ReactNode,
     kinds: NavSelection['kind'][],
     onClick: () => void,
-  ) => (
-    <button
-      type="button"
-      className={`${className} ${kinds.includes(page.kind) ? 'active' : ''}`.trim()}
-      onClick={onClick}
-      title={label}
-      aria-label={label}
-    >
-      {icon}
-    </button>
-  )
+  ) => {
+    const named = className === 'side-icon-btn' && !rail
+    return (
+      <button
+        type="button"
+        className={`${className} ${kinds.includes(page.kind) ? 'active' : ''}`.trim()}
+        onClick={onClick}
+        title={named ? undefined : label}
+        aria-label={label}
+      >
+        {icon}
+        {named ? <span className="side-icon-name one-line">{label}</span> : null}
+      </button>
+    )
+  }
   const small = navButton.bind(null, 'nav-icon-btn')
   const large = navButton.bind(null, 'side-icon-btn')
 
