@@ -471,7 +471,7 @@ export function IconTrash(props: IconProps) {
 }
 
 /** Bug fix */
-export function IconBugFix(props: IconProps) {
+function IconBugFix(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4Z" />
@@ -481,7 +481,7 @@ export function IconBugFix(props: IconProps) {
 }
 
 /** Evo — growth arrow */
-export function IconEvo(props: IconProps) {
+function IconEvo(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M4 17l5.5-5.5 3.5 3.5L20 8M14.5 8H20v5.5" />
@@ -490,7 +490,7 @@ export function IconEvo(props: IconProps) {
 }
 
 /** Change request — two arrows */
-export function IconCr(props: IconProps) {
+function IconCr(props: IconProps) {
   return (
     <Line {...props}>
       <path d="M5 9.5A7 7 0 0 1 17.5 7L19 8.5M19 4v4.5h-4.5M19 14.5A7 7 0 0 1 6.5 17L5 15.5M5 20v-4.5h4.5" />

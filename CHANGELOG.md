@@ -3,6 +3,25 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.0.0 — 2026-12-29
+
+Documents in files of their own, and simpler pages for Items, Topics and projects.
+
+- **New** Documents: each one has a file of its own, encrypted, beside the vault. Saving stays quick however many you have, and one can be up to 50 MB instead of 5.
+- **Improved** At the first start your vault is converted. The copy from before stays in Vault settings → Data until you delete it. Older versions cannot open a converted vault: update all your PCs.
+- **Improved** Backups have the documents in a “twice-attachments” folder beside them, and copy only the new ones. Export makes one .twice file with everything.
+- **New** Calendar: under the month, a bar for each Topic and Item goes from the start of the work to the due date and says how many days are left. The first due is on top.
+- **New** Notes: “Move to…” makes a note a page of a Book or a piece of the Knowledge of a project, with its documents. Links to it still work when it goes into a Book.
+- **New** Items: the Book button creates a reference in a Book or in the Knowledge, with a link to go back to the Item.
+- **Improved** Pages of Items and Topics: type, status, stage, due date and timer on two lines, the priority beside the title, Team and Topic behind an icon.
+- **Improved** Project page: URLs, Local paths and Documents come before the Topics, the notes after them.
+- **Improved** “Back to” goes to the page you opened this one from. Alt+← and Alt+→ still go through the pages in the order you saw them.
+- **Improved** Colours of the statuses: red to do, blue in progress, ochre suspended, white done but still to release, grey done. A small red “!” marks what is late.
+- **Improved** The Topics of a project are by status, like the Items. The sidebar shows only those with something to do or to release.
+- **Improved** One stage and one type of your own, named in the Properties Editor: Topics and Items follow when you rename them.
+- **Improved** Italian names for what was still in English.
+- **Fixed** Due date: the year no longer takes six digits.
+
 ## 3.4.0 — 2026-12-29
 
 Home shows what to do now, the sidebar has names, and the app is much faster.

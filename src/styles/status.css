@@ -35,7 +35,6 @@
   --status-dot: var(--done);
 }
 
-
 .tree-btn.cluster,
 .moc-topic .moc-cluster {
   color: var(--status);

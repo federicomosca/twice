@@ -1,5 +1,83 @@
 [
   {
+    "version": "4.0.0",
+    "date": "2026-12-29",
+    "en": "Documents in files of their own, and simpler pages for Items, Topics and projects.",
+    "it": "I documenti in file loro, e pagine più semplici per Item, Topic e progetti.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Documents: each one has a file of its own, encrypted, beside the vault. Saving stays quick however many you have, and one can be up to 50 MB instead of 5.",
+        "it": "Documenti: ognuno ha un file suo, cifrato, accanto al vault. Salvare resta veloce anche con tanti documenti, e uno può arrivare a 50 MB invece di 5."
+      },
+      {
+        "kind": "improvement",
+        "en": "At the first start your vault is converted. The copy from before stays in Vault settings → Data until you delete it. Older versions cannot open a converted vault: update all your PCs.",
+        "it": "Al primo avvio il tuo vault viene convertito. La copia di prima resta in Impostazioni del vault → Dati finché non la elimini. Le versioni precedenti non aprono un vault convertito: aggiorna tutti i tuoi PC."
+      },
+      {
+        "kind": "improvement",
+        "en": "Backups have the documents in a “twice-attachments” folder beside them, and copy only the new ones. Export makes one .twice file with everything.",
+        "it": "I backup hanno i documenti nella cartella “twice-attachments” accanto, e copiano solo quelli nuovi. Esporta crea un solo file .twice con tutto."
+      },
+      {
+        "kind": "feature",
+        "en": "Calendar: under the month, a bar for each Topic and Item goes from the start of the work to the due date and says how many days are left. The first due is on top.",
+        "it": "Calendario: sotto il mese, una barra per ogni Topic e Item va dall’inizio del lavoro alla scadenza e dice quanti giorni mancano. In alto ciò che scade prima."
+      },
+      {
+        "kind": "feature",
+        "en": "Notes: “Move to…” makes a note a page of a Book or a piece of the Knowledge of a project, with its documents. Links to it still work when it goes into a Book.",
+        "it": "Note: “Sposta in…” trasforma una nota in una pagina di un Libro o in una parte del Manuale di un progetto, con i suoi documenti. Se va in un Libro, i collegamenti alla nota continuano a funzionare."
+      },
+      {
+        "kind": "feature",
+        "en": "Items: the Book button creates a reference in a Book or in the Knowledge, with a link to go back to the Item.",
+        "it": "Item: il pulsante del Libro crea un riferimento in un Libro o nel Manuale, con un collegamento per tornare all’Item."
+      },
+      {
+        "kind": "improvement",
+        "en": "Pages of Items and Topics: type, status, stage, due date and timer on two lines, the priority beside the title, Team and Topic behind an icon.",
+        "it": "Pagine di Item e Topic: tipo, stato, stage, scadenza e timer su due righe, la priorità accanto al titolo, Team e Topic dietro un’icona."
+      },
+      {
+        "kind": "improvement",
+        "en": "Project page: URLs, Local paths and Documents come before the Topics, the notes after them.",
+        "it": "Pagina del progetto: URL, Percorsi locali e Documenti vengono prima dei Topic, le note dopo."
+      },
+      {
+        "kind": "improvement",
+        "en": "“Back to” goes to the page you opened this one from. Alt+← and Alt+→ still go through the pages in the order you saw them.",
+        "it": "“Torna a” porta alla pagina da cui hai aperto quella in cui sei. Alt+← e Alt+→ scorrono ancora le pagine nell’ordine in cui le hai viste."
+      },
+      {
+        "kind": "improvement",
+        "en": "Colours of the statuses: red to do, blue in progress, ochre suspended, white done but still to release, grey done. A small red “!” marks what is late.",
+        "it": "Colori degli stati: rosso da fare, blu in corso, ocra sospeso, bianco fatto ma ancora da rilasciare, grigio fatto. Un piccolo “!” rosso segna ciò che è in ritardo."
+      },
+      {
+        "kind": "improvement",
+        "en": "The Topics of a project are by status, like the Items. The sidebar shows only those with something to do or to release.",
+        "it": "I Topic di un progetto sono in ordine di stato, come gli Item. La barra laterale mostra solo quelli con qualcosa da fare o da rilasciare."
+      },
+      {
+        "kind": "improvement",
+        "en": "One stage and one type of your own, named in the Properties Editor: Topics and Items follow when you rename them.",
+        "it": "Uno stage e un tipo tuoi, con il nome scelto nell’Editor delle proprietà: se li rinomini, Topic e Item seguono."
+      },
+      {
+        "kind": "improvement",
+        "en": "Italian names for what was still in English.",
+        "it": "Nomi italiani per ciò che era ancora in inglese: HOT è In evidenza, Quick Items è Item sparsi, l’artifact è il componente. Ciclo di vita ora è Rilasci."
+      },
+      {
+        "kind": "fix",
+        "en": "Due date: the year no longer takes six digits.",
+        "it": "Scadenza: l’anno non accetta più sei cifre."
+      }
+    ]
+  },
+  {
     "version": "3.4.0",
     "date": "2026-12-29",
     "en": "Home shows what to do now, the sidebar has names, and the app is much faster.",
