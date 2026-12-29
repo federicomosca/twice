@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { listTree, listUnassignedTreeProjects } from '../../db/projects'
+import { useApp } from '../../app/AppContext'
+import type { Tree } from '../../db/types'
+import { compareStatus, compareText } from '../../lib/sort'
 import { projectItems, treeProjects } from '../../lib/tree'
 import { StatusMark } from '../common/StatusMark'
 import { PickerDialog } from './PickerDialog'
@@ -13,26 +15,15 @@ type Props = {
   onCancel: () => void
 }
 
-const STATUS_RANK: Record<string, number> = {
-  in_progress: 0,
-  todo: 1,
-  suspended: 2,
-  done: 3,
-}
-
-function collect() {
-  return treeProjects(listTree(), listUnassignedTreeProjects())
+function collect(tree: Tree) {
+  return treeProjects(tree)
     .flatMap(({ project }) =>
       projectItems(project).map(({ item, topic }) => ({
         item,
         context: `${project.name} › ${topic?.title ?? tr('Quick Items')}`,
       })),
     )
-    .sort(
-      (a, b) =>
-        (STATUS_RANK[a.item.status] ?? 9) - (STATUS_RANK[b.item.status] ?? 9) ||
-        a.item.title.localeCompare(b.item.title, undefined, { sensitivity: 'base' }),
-    )
+    .sort((a, b) => compareStatus(a.item, b.item) || compareText(a.item.title, b.item.title))
     .map(({ item, context }) => ({
       key: item.id,
       icon: <StatusMark status={item.status} toRelease={item.to_release} stage={item.stage} />,
@@ -43,6 +34,7 @@ function collect() {
 
 /** Search every Item of the vault and pick one (e.g. to save a free timer on it). */
 export function ItemPickerDialog({ title, subtitle, confirmHint, onPick, onCancel }: Props) {
+  const { tree } = useApp()
   return (
     <PickerDialog
       title={title}
@@ -50,7 +42,7 @@ export function ItemPickerDialog({ title, subtitle, confirmHint, onPick, onCance
       placeholder={tr('Search Items…')}
       empty={tr('No matching Items.')}
       hint={confirmHint}
-      rows={useMemo(collect, [])}
+      rows={useMemo(() => collect(tree), [tree])}
       onPick={(row) => onPick(row.key)}
       onCancel={onCancel}
     />

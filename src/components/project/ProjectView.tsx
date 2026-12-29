@@ -142,7 +142,7 @@ export function ProjectView({ project }: { project: Project }) {
             }}
           >
             <option value="">{tr('— None —')}</option>
-            {tree.map((a) => (
+            {tree.accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>

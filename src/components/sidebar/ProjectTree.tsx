@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useApp } from '../../app/AppContext'
-import { compareHotProjects } from '../../db/projects'
 import type { TreeProject } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
+import { byName, compareProjects } from '../../lib/sort'
 import { projectItems, treeProjects, quickItemsId } from '../../lib/tree'
 import {
   IconAccount,
@@ -13,37 +13,31 @@ import {
 } from '../common/KindIcons'
 import { ProjectBranch } from './ProjectBranch'
 
-const byName = (a: { name: string }, b: { name: string }) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-
 /** The projects with something to do first, then in the order the user gave them. */
 function compareHot(a: TreeProject, b: TreeProject): number {
   const [aToDo, bToDo] = [a, b].map((project) =>
     projectItems(project).some(({ item }) => item.status === 'todo'),
   )
   if (aToDo !== bToDo) return aToDo ? -1 : 1
-  return compareHotProjects(a, b)
+  return compareProjects(a, b)
 }
 
 /** The Hot projects, then the others by account, with their Topics and Items. */
 export function ProjectTree() {
-  const { page, open, tree, unassignedProjects } = useApp()
+  const { page, open, tree } = useApp()
   /** The projects and Topics open in the tree. */
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set())
 
-  const projects = useMemo(
-    () => treeProjects(tree, unassignedProjects).map(({ project }) => project),
-    [tree, unassignedProjects],
-  )
+  const projects = useMemo(() => treeProjects(tree).map(({ project }) => project), [tree])
   const hot = projects.filter((project) => project.hot).sort(compareHot)
-  const groups = [...tree]
+  const groups = [...tree.accounts]
     .sort(byName)
     .map((account) => ({
       account,
       projects: account.projects.filter((project) => !project.hot).sort(byName),
     }))
     .filter((group) => group.projects.length > 0)
-  const unassigned = unassignedProjects.filter((project) => !project.hot).sort(byName)
+  const unassigned = tree.unassigned.filter((project) => !project.hot).sort(byName)
 
   // Open whatever contains the Topic or Item on screen.
   useEffect(() => {

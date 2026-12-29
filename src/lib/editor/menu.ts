@@ -1,7 +1,7 @@
 /** The menus that open while typing in a note: `/` for blocks, `[[` for links. */
 import type { Editor } from '@tiptap/core'
 import type { EditorView } from '@tiptap/pm/view'
-import type { TreeAccount, TreeProject } from '../../db/types'
+import type { Tree } from '../../db/types'
 import { tr } from '../i18n/tr'
 import { buildHits, rankHits } from '../quickSearch'
 
@@ -67,12 +67,8 @@ export function blockRows(query: string): MenuRow[] {
 }
 
 /** The accounts, projects, Items, notes… that match what was typed after `[[`. */
-export function entityRows(
-  query: string,
-  tree: TreeAccount[],
-  unassigned: TreeProject[],
-): MenuRow[] {
-  return rankHits(buildHits(tree, unassigned), query, 8).map((hit) => ({
+export function entityRows(query: string, tree: Tree): MenuRow[] {
+  return rankHits(buildHits(tree), query, 8).map((hit) => ({
     id: hit.id,
     label: hit.title,
     detail: hit.subtitle,

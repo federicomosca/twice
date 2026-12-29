@@ -21,7 +21,7 @@ import { formatTrackedDuration } from '../../lib/duration'
 
 export function AccountView({ account }: { account: Account }) {
   const { tree, open, refresh, askDelete } = useApp()
-  const projects = tree.find((a) => a.id === account.id)?.projects ?? []
+  const projects = tree.accounts.find((a) => a.id === account.id)?.projects ?? []
   const change = (patch: Partial<Pick<Account, 'name' | 'notes'>>) => {
     updateAccount(account.id, patch)
     refresh()

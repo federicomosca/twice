@@ -27,7 +27,7 @@ export function CreateRecordDialog({
   record: NewRecord
   onClose: () => void
 }) {
-  const { tree, unassignedProjects, open, openCreated, refresh, flash } = useApp()
+  const { tree, open, openCreated, refresh, flash } = useApp()
   // A note is named after the moment it is written, unless told otherwise.
   const [suggested] = useState(() => (record.type === 'note' ? formatLocalDateTime() : ''))
   const [typed, setTyped] = useState(suggested)
@@ -39,9 +39,7 @@ export function CreateRecordDialog({
   const [related, setRelated] = useState(relateTo !== null)
 
   const name = typed.trim() || suggested
-  const projects = askWhere
-    ? treeProjects(tree, unassignedProjects).map(({ project }) => project)
-    : []
+  const projects = askWhere ? treeProjects(tree).map(({ project }) => project) : []
   const topics = projects.find((p) => p.id === projectId)?.topics ?? []
 
   const save = (): NavSelection => {

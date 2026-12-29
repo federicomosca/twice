@@ -37,7 +37,7 @@ const GROUPS: { id: TimeGroup; label: string }[] = [
 
 /** The Time page: where the tracked time of a period went. */
 export function TimelineView() {
-  const { tree, unassignedProjects, open } = useApp()
+  const { tree, open } = useApp()
   const [{ period, group }, setPref] = usePref(timeDashPref)
   const [anchor, setAnchor] = useState(() => new Date())
   const [path, setPath] = useState<Step[]>([])
@@ -47,8 +47,8 @@ export function TimelineView() {
   const timerChanges = useTimerChanges()
   const rows = useMemo(() => {
     void timerChanges
-    return trackedRows(tree, unassignedProjects, periodAround(period, new Date(start)))
-  }, [tree, unassignedProjects, period, start, timerChanges])
+    return trackedRows(tree, periodAround(period, new Date(start)))
+  }, [tree, period, start, timerChanges])
 
   const level: ReportLevel = path.length ? (nextLevel(path[path.length - 1].level) ?? 'item') : group
   const shown = rowsInPath(rows, path)

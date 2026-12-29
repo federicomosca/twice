@@ -1,7 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { compareHotProjects } from '../../db/projects'
 import { sumTrackedMsForProject } from '../../db/timeAndActivity'
-import type { TreeProject } from '../../db/types'
 import {
   IconKnowledge,
   IconPlus,
@@ -14,24 +12,19 @@ import { tr } from '../../lib/i18n/tr'
 import { PageHelp } from '../common/PageHelp'
 import { ViewSwitch } from '../common/ViewSwitch'
 import { formatTrackedDuration } from '../../lib/duration'
-
-/** Hot projects first, in their own order; then by name. */
-function compareListed(a: TreeProject, b: TreeProject): number {
-  if (a.hot !== b.hot) return a.hot ? -1 : 1
-  return a.hot ? compareHotProjects(a, b) : a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-}
+import { compareProjects } from '../../lib/sort'
 
 /** Every project that is not archived, by account. */
 export function ProjectsListView() {
-  const { tree, unassignedProjects, open } = useApp()
+  const { tree, open } = useApp()
   // The accounts follow the order of their first project.
   const groups = [
-    ...tree.map((account) => ({ id: account.id, name: account.name, projects: account.projects })),
-    { id: '', name: tr('No account'), projects: unassignedProjects },
+    ...tree.accounts.map((account) => ({ id: account.id, name: account.name, projects: account.projects })),
+    { id: '', name: tr('No account'), projects: tree.unassigned },
   ]
     .filter((group) => group.projects.length > 0)
-    .map((group) => ({ ...group, projects: [...group.projects].sort(compareListed) }))
-    .sort((a, b) => compareListed(a.projects[0], b.projects[0]))
+    .map((group) => ({ ...group, projects: [...group.projects].sort(compareProjects) }))
+    .sort((a, b) => compareProjects(a.projects[0], b.projects[0]))
 
   return (
     <div className="pane">

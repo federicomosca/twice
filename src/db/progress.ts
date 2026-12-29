@@ -1,11 +1,9 @@
 /** The Progress page (tables `progress_reports` and `progress_entries`): one day, one tile per project. */
-import { treeProjects } from '../lib/tree'
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { tr } from '../lib/i18n/tr'
 import { mergeProgressPhasePatch, resolveProgressPhase, progressPhaseFlags } from '../lib/progressPhase'
 import { getDatabase, persistDatabase } from './client'
-import { listTree, listUnassignedTreeProjects } from './projects'
 import { allRows, bool, nowIso } from './rows'
 import { ACCOUNT_COLORS, type ProgressReport, type ProgressEntry } from './types'
 
@@ -291,27 +289,33 @@ export function listProgressEntries(reportId: string): ProgressEntry[] {
   ).map(mapProgressEntry)
 }
 
-/** Ensure every project has a Progress tile entry (Obsidian layout). */
+/** The tiles of a Progress, once every project that is not archived has its own. */
 export function syncProgressEntries(reportId: string): ProgressEntry[] {
   const existing = listProgressEntries(reportId)
-  const byProject = new Map(existing.map((e) => [e.project_id, e]))
-  let order = existing.length
-  let i = 0
-  for (const { project, account } of treeProjects(listTree(), listUnassignedTreeProjects())) {
-    if (byProject.has(project.id)) continue
+  const missing = allRows(
+    `SELECT p.id, p.hot, a.color FROM projects p
+     LEFT JOIN accounts a ON a.id = p.account_id
+     WHERE p.archived = 0 AND NOT EXISTS (
+       SELECT 1 FROM progress_entries e
+       WHERE e.progress_report_id = :report AND e.project_id = p.id
+     )
+     ORDER BY a.id IS NULL, a.name COLLATE NOCASE, a.id, p.name COLLATE NOCASE`,
+    { ':report': reportId },
+  )
+  if (missing.length === 0) return existing
+  missing.forEach((project, i) =>
     insertProgressEntry(reportId, {
-      project_id: project.id,
-      hot: project.hot,
+      project_id: String(project.id),
+      hot: bool(Number(project.hot)),
       think: false,
       developments: false,
       uat: false,
       in_production: false,
       notes: '',
-      color: account?.color || ACCOUNT_COLORS[i % ACCOUNT_COLORS.length],
-      sort_order: order++,
-    })
-    i += 1
-  }
+      color: String(project.color || ACCOUNT_COLORS[i % ACCOUNT_COLORS.length]),
+      sort_order: existing.length + i,
+    }),
+  )
   persistDatabase()
   return listProgressEntries(reportId)
 }

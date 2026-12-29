@@ -6,12 +6,12 @@ import { parseCrmArtifact } from '../lib/crmArtifact'
 import { formatLocalStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { intToPriority, priorityToInt } from '../lib/itemPriority'
-import { ITEM_LIST_ORDER_SQL, sortItems } from '../lib/itemSort'
 import {
   defaultItemTypeForTopic,
   defaultStageForTopic,
   parseItemType,
 } from '../lib/itemType'
+import { sortItems } from '../lib/sort'
 import { getDatabase, persistDatabase } from './client'
 import { deleteEntityDocuments, stampDocumentFlags } from './documents'
 import { deleteAssignments } from './people'
@@ -63,12 +63,9 @@ export function getItem(id: string): Item | null {
 }
 
 export function listItemsForProject(projectId: string): Item[] {
-  const items = allRows(
-    `SELECT * FROM items WHERE project_id = :pid ORDER BY ${ITEM_LIST_ORDER_SQL}`,
-    { ':pid': projectId },
-  ).map(mapItem)
-  // Stage comes from Topic when callers group; flat list sorts without stage.
-  return sortItems(items)
+  return sortItems(
+    allRows(`SELECT * FROM items WHERE project_id = :id`, { ':id': projectId }).map(mapItem),
+  )
 }
 
 export function createItem(input: {

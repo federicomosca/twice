@@ -82,7 +82,7 @@ export function NotesEditor({
     ? []
     : menu.kind === 'block'
       ? blockRows(menu.query)
-      : entityRows(menu.query, app.tree, app.unassignedProjects)
+      : entityRows(menu.query, app.tree)
 
   // Read by the key handler, which is created once with the editor.
   const menuRef = useRef({ menu, choices, index: menuIndex })
@@ -227,7 +227,7 @@ export function NotesEditor({
       onUpdate: ({ editor }) => {
         const markdown = noteMarkdown(editor)
         lastEmitted.current = markdown
-        onChangeRef.current(markdown)
+        appRef.current.typing(() => onChangeRef.current(markdown))
       },
       onTransaction: ({ editor }) => refresh(editor),
       onFocus: ({ editor }) => refresh(editor),

@@ -1,17 +1,16 @@
 import { useState, type DragEvent } from 'react'
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
-import { getTreeProject } from '../../db/projects'
 import { sumTrackedMsForTopic } from '../../db/timeAndActivity'
-import type { Item } from '../../db/types'
+import { getTreeProject } from '../../db/tree'
 import { usePref } from '../../hooks/usePref'
 import { itemListSortPref } from '../../lib/appPrefs'
 import { acceptInProject, draggedItemId } from '../../lib/dnd'
 import { formatTrackedDuration } from '../../lib/duration'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
-import { sortListedItems } from '../../lib/itemSort'
 import { isOpenItemStatus, topicStatusRowClass } from '../../lib/itemStatus'
+import { sortListedItems } from '../../lib/sort'
 import type { TreeTopic } from '../../lib/tree'
 import { Chevron } from '../common/Chevron'
 import { ItemButton } from '../common/ItemButton'
@@ -26,10 +25,8 @@ export function ProjectItems({ projectId }: { projectId: string }) {
   const [sort] = usePref(itemListSortPref)
   const project = getTreeProject(projectId)!
 
-  const sorted = (items: Item[], topic: TreeTopic | null) =>
-    sortListedItems(items, sort.field, sort.dir, topic ? () => topic.stage : undefined)
-  const topics = project.topics.map((topic) => ({ ...topic, items: sorted(topic.items, topic) }))
-  const quickItems = sorted(project.looseItems, null)
+  const topics = project.topics.map((topic) => ({ ...topic, items: sortListedItems(topic.items, sort) }))
+  const quickItems = sortListedItems(project.looseItems, sort)
 
   /** Topic id, or 'quick', under the pointer while one of its Items is dragged. */
   const [dropTarget, setDropTarget] = useState<string | null>(null)

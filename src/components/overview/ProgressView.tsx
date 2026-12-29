@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
 import { type Deletion, useApp } from '../../app/AppContext'
-import { deleteProgressReport, listProgressEntries, listProgressReports, syncProgressEntries, updateProgressEntry } from '../../db/progress'
-import { getProject, setProjectHot, setProjectOnline } from '../../db/projects'
-import { getLatestTopicForProject } from '../../db/topics'
+import { deleteProgressReport, listProgressReports, syncProgressEntries, updateProgressEntry } from '../../db/progress'
+import { setProjectHot, setProjectOnline } from '../../db/projects'
 import type { ProgressReport, ProgressEntry } from '../../db/types'
 import { progressTitle } from '../../lib/progressTitle'
 import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
@@ -11,10 +10,9 @@ import { DeleteButton } from '../common/DeleteButton'
 import { NotesEditor } from '../notes/NotesEditor'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { shortcutLabel } from '../../lib/shortcutPref'
-import {
-  IconTimeline,
-  
-} from '../common/KindIcons'
+import { compareDates } from '../../lib/sort'
+import { treeProjects } from '../../lib/tree'
+import { IconTimeline } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { PageHelp } from '../common/PageHelp'
 
@@ -74,14 +72,13 @@ const PHASES: ProgressPhase[] = ['think', 'developments', 'uat', 'in_production'
 export function ProgressReportView({ report }: { report: ProgressReport }) {
   const { tree, tick, open, refresh, askDelete } = useApp()
   const entries = useMemo(() => {
-    syncProgressEntries(report.id)
-    return listProgressEntries(report.id)
+    void tick
+    return syncProgressEntries(report.id)
   }, [report.id, tick])
   const hotEntries = entries.filter((entry) => entry.hot)
   const otherEntries = entries.filter((entry) => !entry.hot)
-  const accountByProject = new Map(
-    tree.flatMap((account) => account.projects.map((project) => [project.id, account] as const)),
-  )
+  const places = new Map(treeProjects(tree).map((place) => [place.project.id, place]))
+  const stageLabels = getVaultEntityConfig().stages
 
   const setPhase = (entry: ProgressEntry, chosen: ProgressPhase | null) => {
     updateProgressEntry(entry.id, {
@@ -94,14 +91,12 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
   }
 
   const renderTile = (entry: ProgressEntry) => {
-    const project = getProject(entry.project_id)
-    const account = accountByProject.get(entry.project_id)
-    const latest = getLatestTopicForProject(entry.project_id)
-    const title = project
-      ? `${account?.name ? `${account.name} - ` : ''}${project.name}`
-      : entry.project_id
+    const place = places.get(entry.project_id)
+    if (!place) return null
+    const { project, account } = place
+    const [latest] = [...project.topics].sort((a, b) => compareDates(b.created_at, a.created_at))
+    const title = account?.name ? `${account.name} - ${project.name}` : project.name
     const bannerColor = account?.color ?? entry.color
-    const stageLabels = getVaultEntityConfig().stages
     return (
       <article
         key={entry.id}
@@ -121,16 +116,16 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
           <div className="progress-tile-banner-actions">
             <button
               type="button"
-              className={`progress-online-toggle ${project?.online ? 'on' : ''}`}
-              title={project?.online ? tr('Mark offline') : tr('Mark online')}
-              aria-label={project?.online ? tr('Mark offline') : tr('Mark online')}
-              aria-pressed={Boolean(project?.online)}
+              className={`progress-online-toggle ${project.online ? 'on' : ''}`}
+              title={project.online ? tr('Mark offline') : tr('Mark online')}
+              aria-label={project.online ? tr('Mark offline') : tr('Mark online')}
+              aria-pressed={project.online}
               onClick={() => {
-                setProjectOnline(entry.project_id, !project?.online)
+                setProjectOnline(entry.project_id, !project.online)
                 refresh()
               }}
             >
-              {project?.online ? tr('ONLINE') : tr('OFFLINE')}
+              {project.online ? tr('ONLINE') : tr('OFFLINE')}
             </button>
             <button
               type="button"
@@ -146,8 +141,7 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
           </div>
         </header>
 
-        {project &&
-        getProjectConfig(project).progress_phases ? (
+        {getProjectConfig(project).progress_phases ? (
           <div className="progress-tile-flags" role="group" aria-label={tr('Phase')}>
             {PHASES.filter((phase) =>
               progressPhaseAvailable(phase, stageLabels, entry[phase]),

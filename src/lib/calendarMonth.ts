@@ -1,8 +1,9 @@
 /** The month shown by the Calendar: its days, and what falls on each. */
-import type { Item, ItemPriority, OfficeDay, TreeAccount, TreeProject } from '../db/types'
+import type { Item, ItemPriority, OfficeDay, Topic, Tree } from '../db/types'
 import { calendarDaysOf } from './calendarDates'
 import { formatLocalDay, monthAbbr } from './formatDate'
 import { expectedLeaveAt } from './officeArrival'
+import { compareDates, compareText } from './sort'
 import { projectItems, treeProjects } from './tree'
 
 /** A Topic or an Item with a start or an end. */
@@ -43,10 +44,10 @@ export function monthGrid(month: string): string[] {
 }
 
 /** Every dated Topic and Item, by end (or start) date. */
-export function datedEntries(tree: TreeAccount[], unassigned: TreeProject[]): CalendarEntry[] {
+export function datedEntries(tree: Tree): CalendarEntry[] {
   const out: (CalendarEntry & { sortDay: string })[] = []
-  for (const { project, account } of treeProjects(tree, unassigned)) {
-    const common = (record: Item | TreeProject['topics'][number]) => ({
+  for (const { project, account } of treeProjects(tree)) {
+    const common = (record: Item | Topic) => ({
       id: record.id,
       title: record.title,
       days: calendarDaysOf(record.start_date, record.due_at),
@@ -65,9 +66,9 @@ export function datedEntries(tree: TreeAccount[], unassigned: TreeProject[]): Ca
     .filter((entry) => entry.days.length > 0)
     .sort(
       (a, b) =>
-        a.sortDay.localeCompare(b.sortDay) ||
-        b.kind.localeCompare(a.kind) ||
-        a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+        compareDates(a.sortDay, b.sortDay) ||
+        compareText(b.kind, a.kind) ||
+        compareText(a.title, b.title),
     )
 }
 
@@ -88,6 +89,6 @@ export function officeMarkersByDay(officeDays: OfficeDay[]): Map<string, OfficeM
     addTo(map, day, { kind: 'arrival', officeDay: day, at: arrived_at })
     addTo(map, leaveAt.slice(0, 10), { kind: 'leave', officeDay: day, at: leaveAt })
   }
-  for (const markers of map.values()) markers.sort((a, b) => a.at.localeCompare(b.at))
+  for (const markers of map.values()) markers.sort((a, b) => compareDates(a.at, b.at))
   return map
 }
