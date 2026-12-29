@@ -65,12 +65,13 @@ export type VaultDocument = {
   id: string
   name: string
   mime: string
-  content_b64: string
+  /** What is inside it, in `files`. */
+  file_id: string
   size_bytes: number
   created_at: string
 }
 
-export type NewDocument = Pick<VaultDocument, 'name' | 'content_b64' | 'size_bytes'> & {
+export type NewDocument = Pick<VaultDocument, 'name' | 'file_id' | 'size_bytes'> & {
   mime?: string
 }
 
@@ -79,7 +80,7 @@ export type DocumentPlace =
   | { kind: 'project' | 'topic' | 'item' | 'note' | 'book-page'; id: string }
   | { kind: 'loose' }
 
-/** One row of the Documents page: where a file is, without its content. */
+/** One row of the Documents page: a document and where it is. */
 export type ArchivedDocument = {
   id: string
   source: DocumentPlace['kind']
@@ -90,6 +91,7 @@ export type ArchivedDocument = {
   project_name: string | null
   archived: boolean
   name: string
+  file_id: string
   size_bytes: number
   created_at: string
 }

@@ -9,6 +9,7 @@ import { fromBase64 } from '../lib/base64'
 import { isDesktopApp } from '../lib/desktop'
 import { VaultUnreadableError, errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
+import { listFiles, receiveFiles, rememberFiles } from './attachments'
 import {
   PBKDF2_ITERATIONS,
   createCryptoFromPassword,
@@ -24,7 +25,7 @@ import { currentVaultId, getDatabase, getOpenVault, setOpenVault } from './curre
 import { deleteDesktopVault, loadDesktopDbDump } from './desktopStore'
 import { saveWithCrypto } from './password'
 import { DEFAULT_VAULT_ID, browserVaultKeys, getActiveVaultId, removeBrowserVault } from './registry'
-import { backUpOldVault, flushPersist, persistDatabase, saveVault } from './saveVault'
+import { flushPersist, keepOldVault, persistDatabase, saveVault } from './saveVault'
 import { createTables, upgradeVault } from './upgrade'
 
 /** It is loaded once: the library keeps it. */
@@ -128,9 +129,8 @@ async function openDump(plain: string, onUpgrade?: () => void): Promise<Database
   }
 }
 
-/** A vault of an older version is first set aside as it was. */
 const openSavedVault = (vaultId: string, saved: string, plain: string): Promise<Database> =>
-  openDump(plain, () => backUpOldVault(vaultId, saved))
+  openDump(plain, () => keepOldVault(vaultId, saved))
 
 /** First launch: save the new vault, empty or with the fictional sample data. */
 export function startFirstVault(withSampleData: boolean): void {
@@ -158,12 +158,15 @@ export async function unlockVaultWithPassword(password: string): Promise<void> {
   }
 }
 
+/** `attachments`: by id, encrypted as they were. */
+export type VaultFile = { text: string; attachments?: Map<string, Blob> }
+
 /**
  * Replace the content of the open vault with an exported file. An encrypted file
  * needs its password, and leaves the vault encrypted with it.
  */
-export async function loadDatabaseFromImportText(
-  text: string,
+export async function importVault(
+  { text, attachments = new Map() }: VaultFile,
   password?: string,
 ): Promise<{ encrypted: boolean }> {
   const vaultId = currentVaultId()
@@ -171,8 +174,15 @@ export async function loadDatabaseFromImportText(
   if (encrypted && !password) throw new Error(tr('Password required for encrypted vault'))
   const file = encrypted ? await decryptBlobWithPassword(text, password!) : null
   const database = await openDump(file?.plain ?? text)
+  // The open vault stays until every file is in its place.
+  await receiveFiles(vaultId, database, attachments).catch((err) => {
+    database.close()
+    throw err
+  })
+  const before = listFiles()
   if (file) setVaultCrypto(vaultId, file)
   setOpenVault({ id: vaultId, database, firstLaunch: false })
+  rememberFiles(before)
   await saveVault()
   return { encrypted }
 }

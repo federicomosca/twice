@@ -8,7 +8,7 @@ type Props = {
   onClose: () => void
 }
 
-/** Modal for vault .b64 Export / Import (sidebar brand-nav). */
+/** Export and import of the vault, from the sidebar. */
 export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
   return (
     <Dialog
@@ -21,13 +21,13 @@ export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
         </button>
       }
     >
-      <p className="muted small import-export-lead">{tr('Move this vault between PCs with a dump file (USB or file copy). Export downloads plaintext ')}<code>.b64</code>{tr(' or an encrypted blob when Encrypt data is on; Import replaces the current vault (asks for the password if the file is encrypted).')}</p>
+      <p className="muted small import-export-lead">{tr('Export saves the whole vault in one file, documents included, to open it on another PC. It is encrypted only when the vault has a password. Import replaces the vault that is open with the one of a file.')}</p>
       <div className="import-export-actions">
         <button
           type="button"
           className="ghost nav-icon-btn home-nav-icon import-export-action"
           onClick={onExport}
-          title={tr('Export vault (.b64)')}
+          title={tr('Export this vault')}
           aria-label={tr('Export')}
         >
           <IconExport />
@@ -37,7 +37,7 @@ export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
           type="button"
           className="ghost nav-icon-btn home-nav-icon import-export-action"
           onClick={onImport}
-          title={tr('Import vault (.b64)')}
+          title={tr('Import a vault')}
           aria-label={tr('Import')}
         >
           <IconImport />

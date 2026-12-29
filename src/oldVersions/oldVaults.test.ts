@@ -60,7 +60,17 @@ const USER_TABLES: Record<string, string> = {
   book_chapters: 'book_chapters', book_page_links: 'book_page_links',
   book_page_documents: 'book_page_documents', knowledge_pages: 'manual_pages',
   knowledge_page_topics: 'manual_page_topics', knowledge_fields: 'manual_fields',
+  files: 'files',
 }
+
+/** Kept elsewhere: the priority of an Item, and what is inside a document (see below). */
+const MOVED_COLUMNS = ['top_priority', 'content_b64']
+
+/** What is inside the documents of a table, as base64. */
+const contents = (db: Database, table: string) =>
+  rows(db, `SELECT content FROM ${table} d JOIN files f ON f.id = d.file_id ORDER BY d.rowid`).map(
+    ({ content }) => Buffer.from(content as Uint8Array).toString('base64'),
+  )
 
 const OLD_COLUMNS: Record<string, string> = {
   topic_id: 'tema_id',
@@ -100,7 +110,7 @@ const CONVERTED: Record<string, string> = {
 
 // When the last one fails here, `schema.ts` changed and VAULT_VERSION did not. Raise it,
 // and save here a vault of the new version too.
-for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2', 'v3']) {
+for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2', 'v3', 'v4']) {
   test(`a ${version} vault keeps every row and value`, async () => {
     const old = openOld(version)
     disk.set('default', toBase64(old))
@@ -115,7 +125,7 @@ for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2', 'v3'])
         const saved = [column, OLD_COLUMNS[column]].find((c) => before.includes(c))
         return saved ? [{ column, saved }] : []
       })
-      assert.equal(kept.length, before.filter((c) => c !== 'top_priority').length, table)
+      assert.equal(kept.length, before.filter((c) => !MOVED_COLUMNS.includes(c)).length, table)
       const found = rows(now, `SELECT ${kept.map((k) => k.column)} FROM ${table} ORDER BY rowid`)
       const expected = rows(
         old,
@@ -124,6 +134,9 @@ for (const version of ['0.1.0', '1.0.0', '2.0.0', '2.5.0', '3.1.1', 'v2', 'v3'])
         Object.fromEntries(Object.entries(row).map(([c, value]) => [c, newValue(value)])),
       )
       assert.deepEqual(found.map(sameDay), expected, table)
+      if (!before.includes('content_b64')) continue
+      const inside = rows(old, `SELECT content_b64 FROM ${from} ORDER BY rowid`)
+      assert.deepEqual(contents(now, table), inside.map((row) => row.content_b64), table)
     }
   })
 
@@ -158,7 +171,7 @@ test('an old vault is set aside as it was, once', async () => {
   disk.set('default', old)
   await openCurrent()
   assert.deepEqual([...backups.values()], [old])
-  assert.match([...backups.keys()][0], /^twice\.vault\.default\.sqlite\.v5-\d{4}-\d\d-\d\d-\d{6}\.b64$/)
+  assert.match([...backups.keys()][0], /^before-update-\d{4}-\d\d-\d\d-\d{6}\.b64$/)
   await openCurrent()
   assert.equal(backups.size, 1)
 })

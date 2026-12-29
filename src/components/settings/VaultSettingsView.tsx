@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { KnowledgeTemplatesSection } from '../knowledge/KnowledgeTemplatesSection'
 import { CreateFolderDialog } from '../dialogs/CreateFolderDialog'
 import { AutoBackupSection } from './AutoBackupSection'
+import { CopiesBeforeUpdate } from './CopiesBeforeUpdate'
 import { DashboardSection } from './DashboardSection'
 import { PeopleSection } from './PeopleSection'
 import { SettingBlock, SwitchRow } from './SettingBlock'
@@ -173,6 +174,7 @@ export function VaultSettingsView() {
               <>
                 <SettingsFileSection />
                 <AutoBackupSection backup={backup} />
+                <CopiesBeforeUpdate />
                 <SettingBlock title={tr('Import / Export')}>
                   <div className="vaults-io-actions">
                     <button

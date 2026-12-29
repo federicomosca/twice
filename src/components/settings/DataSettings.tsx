@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDesktopDataDir } from '../../vault/desktopStore'
-import { exportAllVaults } from '../../vault/exportAllVaults'
+import { exportAllVaults } from '../../vault/vaultFile'
 import { getCrashLogPath } from '../../lib/crashLog'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'

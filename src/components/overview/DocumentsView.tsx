@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
   deleteDocument,
-  getDocument,
   listDocumentArchive,
   moveDocument,
 } from '../../db/documents'
@@ -54,11 +53,6 @@ export function DocumentsView() {
     refresh()
   }
 
-  const openFile = (doc: ArchivedDocument) => {
-    const full = getDocument(doc.source, doc.id)
-    if (full) void openDocument(full, flash)
-  }
-
   const remove = (doc: ArchivedDocument) =>
     askDelete({
       title: tr('Delete {0}', doc.name),
@@ -103,7 +97,7 @@ export function DocumentsView() {
               type="button"
               className="list-row-open"
               title={tr('Open with default app')}
-              onClick={() => openFile(doc)}
+              onClick={() => void openDocument(doc, flash)}
             >
               <IconDocument className="kind-icon" />
               <span className="list-row-name one-line">{doc.name}</span>

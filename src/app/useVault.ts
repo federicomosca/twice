@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { exportVaultFileContent } from '../vault/saveVault'
+import { bringFilesBack } from '../vault/attachments'
 import { isVaultEncrypted, verifyVaultPassword } from '../vault/password'
-import { loadDatabaseFromImportText, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, wipeVault } from '../vault/openVault'
+import { importVault, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, type VaultFile, wipeVault } from '../vault/openVault'
+import { exportVault, readVaultFile } from '../vault/vaultFile'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
 import { findCustomNames, updateVaultEntityConfig } from '../db/vaultConfig'
@@ -10,7 +11,6 @@ import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
 import { pickFiles } from '../lib/pickFiles'
-import { saveFile } from '../lib/saveFile'
 import { startPage } from '../lib/startPage'
 import { looksLikeEncryptedVault } from '../vault/crypto'
 import { markNewsSeen } from '../lib/releases'
@@ -42,7 +42,7 @@ type VaultDialog =
   | { type: 'rename'; vault: VaultMeta }
   | { type: 'delete'; vault: VaultMeta; encrypted: boolean }
   | { type: 'importExport' }
-  | { type: 'importPassword'; text: string }
+  | { type: 'importPassword'; file: VaultFile }
 
 export type Vault = ReturnType<typeof useVault>
 
@@ -141,7 +141,10 @@ export function useVault(flash: (message: string, path?: string) => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const showImported = (name: string, encrypted: boolean) => {
+  /** The password is asked for when the file needs one. */
+  const importFrom = async (file: VaultFile, name: string, password?: string) => {
+    const { encrypted } = await importVault(file, password)
+    const missing = await bringFilesBack().catch(() => 0)
     const target = importInto.current
     importInto.current = null
     if (target?.settings) updateVaultEntityConfig(target.settings)
@@ -152,6 +155,9 @@ export function useVault(flash: (message: string, path?: string) => void) {
           ? tr('Imported {0} into AppData', name)
           : tr('Imported {0} (this browser only)', name),
         ...(encrypted ? [tr('encrypted')] : []),
+        ...(missing
+          ? [tr('{0} document(s) are not here: choose the folder of its backups in Vault settings', missing)]
+          : []),
       ].join(' · '),
     )
   }
@@ -160,12 +166,11 @@ export function useVault(flash: (message: string, path?: string) => void) {
     pickFiles(
       ([file]) =>
         void run(async () => {
-          const text = await file.text()
-          if (looksLikeEncryptedVault(text)) return showDialog({ type: 'importPassword', text })
-          const { encrypted } = await loadDatabaseFromImportText(text)
-          showImported(file.name, encrypted)
+          const vault = await readVaultFile(file)
+          if (looksLikeEncryptedVault(vault.text)) return showDialog({ type: 'importPassword', file: vault })
+          await importFrom(vault, file.name)
         }),
-      { accept: '.b64,.json,text/plain,application/json' },
+      { accept: '.twice,.b64,.json,text/plain,application/json' },
     )
 
   return {
@@ -258,8 +263,8 @@ export function useVault(flash: (message: string, path?: string) => void) {
 
     exportFile: () =>
       run(async () => {
-        const { filename, content } = await exportVaultFileContent()
-        flash(tr('Exported {0}', filename), await saveFile(filename, content))
+        const { name, path } = await exportVault()
+        flash(tr('Exported {0}', name), path)
       }),
 
     importFile: () => {
@@ -268,10 +273,7 @@ export function useVault(flash: (message: string, path?: string) => void) {
     },
 
     /** The password of the encrypted file being imported. */
-    importEncrypted: (text: string, password: string) =>
-      run(async () => {
-        const { encrypted } = await loadDatabaseFromImportText(text, password)
-        showImported(tr('encrypted vault'), encrypted)
-      }, setDialogError),
+    importEncrypted: (file: VaultFile, password: string) =>
+      run(() => importFrom(file, tr('encrypted vault'), password), setDialogError),
   }
 }

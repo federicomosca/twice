@@ -246,8 +246,7 @@ test('a vault from before this feature opens with everything shown and nothing l
   db.run('PRAGMA user_version = 1')
   client.persistDatabase()
   await client.flushPersist()
-  const { content } = await client.exportVaultFileContent()
-  await client.loadDatabaseFromImportText(content)
+  await client.importVault({ text: await client.vaultFileContent() })
   assert.equal(q.getItem(i.id)!.body, 'text')
   assert.equal(q.getItem(i.id)!.dashboard_hidden, false)
   assert.equal(q.getTopic(t.id)!.notes, 'notes')
@@ -255,7 +254,7 @@ test('a vault from before this feature opens with everything shown and nothing l
   // And the new data survives a save and reopen.
   q.updateItem(i.id, { dashboard_hidden: true })
   people.savePeople([person('Ada', true)])
-  await client.loadDatabaseFromImportText((await client.exportVaultFileContent()).content)
+  await client.importVault({ text: await client.vaultFileContent() })
   assert.equal(q.getItem(i.id)!.dashboard_hidden, true)
   assert.equal(people.listPeople()[0]!.name, 'Ada')
 })

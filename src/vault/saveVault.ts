@@ -2,11 +2,10 @@
  * Saves the open vault: whole, shortly after each change, and encrypted when it
  * has a password.
  */
-import { autoBackupPref } from '../lib/autoBackupPref'
 import { toBase64 } from '../lib/base64'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
-import { formatLocalDay, nowIso } from '../lib/formatDate'
+import { fileStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { signal } from '../lib/signal'
 import { encryptPlainDump, getVaultCrypto, loadVaultCryptoMeta, looksLikeEncryptedVault } from './crypto'
@@ -81,6 +80,7 @@ function saveNow(): void {
     return
   }
   writes = writes
+    .then(() => setAsideOldVault(vaultId))
     .then(async () => writeVault(vaultId, await content()))
     .then(() => {
       setPersistError(null)
@@ -120,30 +120,29 @@ export function exportDatabaseBase64(): string {
 export const vaultFileExtension = (content: string) =>
   looksLikeEncryptedVault(content) ? '.twiceenc.json' : '.b64'
 
-/** The open vault as a file to keep elsewhere: encrypted, when the vault is. */
-export async function exportVaultFileContent(): Promise<{ filename: string; content: string }> {
-  const vaultId = currentVaultId()
-  const content = await encryptionOf(vaultId)(exportDatabaseBase64())
-  const filename = `${vaultStorageKey(vaultId)}-${formatLocalDay()}${vaultFileExtension(content)}`
-  return { filename, content }
+/** The open vault as it goes in a file: encrypted, when it has a password. */
+export const vaultFileContent = async (): Promise<string> =>
+  encryptionOf(currentVaultId())(exportDatabaseBase64())
+
+/* ---------- Before an update ---------- */
+
+/** The names of the vaults set aside start with it. */
+export const BEFORE_UPDATE = 'before-update-'
+
+/** The vaults that an older version saved, as they were, until they are set aside. */
+const oldVaults = new Map<string, string>()
+
+/** Set this vault aside before it is saved again: the older version cannot open the new one. */
+export function keepOldVault(vaultId: string, saved: string): void {
+  if (isDesktopApp()) oldVaults.set(vaultId, saved)
 }
 
-/** Set a vault aside as an older version left it, before the first save of this one. */
-export function backUpOldVault(vaultId: string, saved: string): void {
-  if (!isDesktopApp()) return
-  const prefix = `${vaultStorageKey(vaultId)}-`
-  const stamp = nowIso().replace('T', '-').replaceAll(':', '')
-  // A failure is in the log.
-  writes = writes
-    .then(() =>
-      saveBackupFile({
-        vaultId,
-        filename: `${prefix}${stamp}${vaultFileExtension(saved)}`,
-        content: saved,
-        folder: '',
-        prefix,
-        keep: autoBackupPref.load(vaultId).keep,
-      }),
-    )
-    .then(() => {}, () => {})
+/** When it fails the vault is not saved, and the next save tries again. */
+async function setAsideOldVault(vaultId: string): Promise<void> {
+  const content = oldVaults.get(vaultId)
+  if (content === undefined) return
+  const filename = `${BEFORE_UPDATE}${fileStamp()}${vaultFileExtension(content)}`
+  // Only the user deletes them.
+  await saveBackupFile({ vaultId, filename, content, folder: '', prefix: BEFORE_UPDATE, keep: 99 })
+  oldVaults.delete(vaultId)
 }

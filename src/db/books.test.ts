@@ -78,7 +78,7 @@ test('a page is linked to projects and Topics, and seen from them', () => {
 
 test('a document on a page is in the archive, and goes with the page', () => {
   const { a } = fill()
-  const loose = q.addDocument({ kind: 'loose' }, { name: 'a.txt', content_b64: 'aGk=', size_bytes: 2 })
+  const loose = q.addDocument({ kind: 'loose' }, { name: 'a.txt', file_id: 'f1', size_bytes: 2 })
   assert.ok(q.listDocumentTargets().some((t) => t.kind === 'book-page' && t.id === a && t.context === 'Book'))
   q.moveDocument('loose', loose.id, { kind: 'book-page', id: a })
   assert.deepEqual(

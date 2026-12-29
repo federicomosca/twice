@@ -42,6 +42,9 @@ export function formatLocalStamp(date = new Date()): string {
   return `${formatLocalDay(date)}T${formatLocalTime(date)}:${twoDigits(date.getSeconds())}`
 }
 
+/** `2026-05-05-213400`: for the name of a file. */
+export const fileStamp = () => formatLocalStamp().replace('T', '-').replaceAll(':', '')
+
 /** An instant, as it is stored. */
 export function toStoredIso(date: Date): string {
   return date.toISOString().slice(0, 19)

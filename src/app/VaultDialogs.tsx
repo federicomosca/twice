@@ -67,7 +67,7 @@ export function VaultDialogs({ vault }: { vault: Vault }) {
           mode="import"
           busy={busy}
           error={error}
-          onSubmit={(password) => void vault.importEncrypted(dialog.text, password)}
+          onSubmit={(password) => void vault.importEncrypted(dialog.file, password)}
           onCancel={close}
         />
       )

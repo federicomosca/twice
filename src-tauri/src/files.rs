@@ -36,12 +36,19 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     name.into()
 }
 
-/// Write next to the target and rename, so a failed write keeps the old file.
 pub fn replace_file(path: &Path, data: &[u8]) -> io::Result<()> {
+    replace_file_with(path, |file| file.write_all(data))
+}
+
+/// Write next to the target and rename, so a failed write keeps the old file.
+pub fn replace_file_with(
+    path: &Path,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> io::Result<()> {
     let tmp = with_suffix(path, ".tmp");
     let result = File::create(&tmp)
         .and_then(|mut file| {
-            file.write_all(data)?;
+            write(&mut file)?;
             // On disk before it replaces the old one, or a power cut loses both.
             file.sync_all()
         })
@@ -160,6 +167,11 @@ pub fn folder_state(path: &str) -> &'static str {
     } else {
         "missing"
     }
+}
+
+/// The folder a file goes in.
+pub fn create_folder_at(dir: Option<&Path>) -> Result<(), String> {
+    dir.map_or(Ok(()), fs::create_dir_all).map_err(|e| format!("create folder: {e}"))
 }
 
 #[tauri::command(async)]

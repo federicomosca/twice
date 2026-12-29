@@ -3,14 +3,18 @@
  * `src-tauri/src`; a vault is named there by the folder it is in.
  */
 import { appendCrashLog } from '../lib/crashLog'
-import { invokeDesktop, isDesktopApp } from '../lib/desktop'
+import { invokeDesktop, isDesktopApp, sendBytes } from '../lib/desktop'
 import { VaultUnreadableError, errorDetail } from '../lib/errors'
+import type { Bytes } from './crypto'
 import { vaultFolderName } from './registry'
 
 /** Run a command. A failure is written in the log and thrown with its reason. */
-async function run<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
+const run = <T = void>(command: string, args?: Record<string, unknown>): Promise<T> =>
+  logged(command, invokeDesktop<T>(command, args))
+
+async function logged<T>(command: string, result: Promise<T>): Promise<T> {
   try {
-    return await invokeDesktop<T>(command, args)
+    return await result
   } catch (err) {
     console.error(`TWICE: ${command} failed`, err)
     void appendCrashLog('ERROR', `Tauri ${command}: ${errorDetail(err)}`)
@@ -66,6 +70,36 @@ export function setAutoLock(onWindowsLock: boolean, idleMinutes: number): Promis
   return invokeDesktop('set_auto_lock', { onWindowsLock, idleMinutes })
 }
 
+/* ---------- The files of the documents ---------- */
+
+type Places = {
+  vaultId: string
+  /** The folder of the backups, when it is not the app's own. */
+  chosen: string
+}
+
+export function saveAttachment(vaultId: string, fileId: string, content: Bytes): Promise<void> {
+  const values = { 'vault-id': vaultFolderName(vaultId), 'file-id': fileId }
+  return logged('save_attachment', sendBytes('save_attachment', content, values))
+}
+
+/** A file that is missing, or `damaged`, is first put back from a backup. */
+export async function loadAttachment(
+  input: Places & { fileId: string; damaged: boolean },
+): Promise<Bytes> {
+  return new Uint8Array(await run<ArrayBuffer>('load_attachment', inFolder(input)))
+}
+
+/** Put back the missing ones from the backups. Returns those that are nowhere. */
+export function missingAttachments(input: Places & { ids: string[] }): Promise<string[]> {
+  return run<string[]>('missing_attachments', inFolder(input))
+}
+
+/** Delete them beside the vault and beside its backups. */
+export function removeAttachments(input: Places & { ids: string[] }): Promise<void> {
+  return run('remove_attachments', inFolder(input))
+}
+
 /* ---------- Exports, backups and copies ---------- */
 
 /** Save a file in Downloads; returns its path. */
@@ -75,6 +109,15 @@ export function saveExportFile(filename: string, content: string): Promise<strin
 
 export function saveExportBytes(filename: string, bytes: Uint8Array): Promise<string> {
   return run<string>('save_export_bytes', { filename, content: Array.from(bytes) })
+}
+
+/** Save a vault and its attachments as one file in Downloads; returns its path. */
+export function saveVaultExport(input: {
+  vaultId: string
+  filename: string
+  content: string
+}): Promise<string> {
+  return run<string>('save_vault_export', inFolder(input))
 }
 
 /**
@@ -115,8 +158,8 @@ type LiveCopyTarget = {
   stem: string
 }
 
-/** Copy the saved vault file to `folder`, replacing the previous live copy. */
-export function saveLiveCopy(target: LiveCopyTarget): Promise<{ path: string; bytes: number }> {
+/** Copy the saved vault file to `folder`, replacing the previous live copy. Returns the path. */
+export function saveLiveCopy(target: LiveCopyTarget): Promise<string> {
   return run('save_live_copy', inFolder(target))
 }
 
@@ -179,12 +222,9 @@ export async function openExternalUrl(url: string): Promise<void> {
  * Open a document with its program, from a temporary copy. A file that would run
  * is shown in its folder instead: returns whether it was opened.
  */
-export function openVaultDocument(input: {
-  filename: string
-  contentB64: string
-  docId: string
-}): Promise<boolean> {
-  return run<boolean>('open_vault_document', input)
+export function openVaultDocument(docId: string, filename: string, content: Bytes): Promise<boolean> {
+  const values = { 'doc-id': docId, filename }
+  return logged('open_vault_document', sendBytes<boolean>('open_vault_document', content, values))
 }
 
 /** Remove the temporary copies of the documents opened. */

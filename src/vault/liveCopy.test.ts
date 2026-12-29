@@ -15,8 +15,6 @@ const queued = new Set<string>()
 /** Vault of each copy attempt. */
 let attempts: string[] = []
 let copyError: string | null = null
-/** Pretend size of the vault file. */
-let reportedBytes = 0
 
 async function invoke(cmd: string, args: Args = {}) {
   const id = args.vaultId!
@@ -31,7 +29,7 @@ async function invoke(cmd: string, args: Args = {}) {
     queued.delete(id)
     const path = `${args.folder}/${args.stem}`
     drive.set(path, disk.get(id)!)
-    return { path, bytes: reportedBytes }
+    return path
   }
   return null
 }
@@ -103,7 +101,6 @@ const copiesOf = (id = getActiveVaultId()) =>
 let vaultCount = 0
 beforeEach(async () => {
   copyError = null
-  reportedBytes = 0
   mock.timers.enable({ apis: ['setTimeout'] })
   vaultCount += 1
   const { id } = createVault(`Lavoro ${vaultCount}`)
@@ -138,16 +135,6 @@ test('a change is copied 30 seconds later, once for a burst of changes', async (
   assert.ok(live.getLiveCopyStatus().lastCopyAt)
   const saved = disk.get(getActiveVaultId())
   assert.equal(drive.get(copyPath()), saved)
-})
-
-test('a large vault is copied less often', async () => {
-  reportedBytes = 10 * 1024 * 1024
-  await turnOn()
-  await addAccount('a')
-  await wait(60_000)
-  assert.equal(copiesOf(), 0)
-  await wait(60_000)
-  assert.equal(copiesOf(), 1)
 })
 
 test('a failed copy is reported and retried until it works', async () => {
@@ -209,7 +196,7 @@ test('importing the live copy brings the data back', async () => {
   const copy = drive.get(copyPath())!
   await client.openDatabase(createVault('Nuovo PC').id)
   assert.equal(hasAccount('to restore'), false)
-  await client.loadDatabaseFromImportText(copy)
+  await client.importVault({ text: copy })
   assert.ok(hasAccount('to restore'))
 })
 
@@ -221,8 +208,8 @@ test('the copy of an encrypted vault is encrypted and restores with the password
   const copy = drive.get(copyPath())!
   assert.match(copy, /^\{/)
   await client.openDatabase(createVault('Nuovo PC').id)
-  await assert.rejects(client.loadDatabaseFromImportText(copy), /Password/)
-  await client.loadDatabaseFromImportText(copy, 'pw')
+  await assert.rejects(client.importVault({ text: copy }), /Password/)
+  await client.importVault({ text: copy }, 'pw')
   assert.ok(hasAccount('secret account'))
 })
 
