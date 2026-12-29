@@ -133,8 +133,7 @@ button.repo-open-link.entity-link-open:hover {
   align-items: center;
 }
 
-/* The type, then status and stage: over the other properties, they change the most. */
-/* Two boxes on one line: they share what is left, and wrap in a narrow window. */
+/* Type, status and stage; then the due date and the tracker. Boxes on one line, that wrap in a narrow window. */
 .state-row {
   display: flex;
   flex-wrap: wrap;
@@ -179,22 +178,20 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .state-strip {
-  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 1.5rem;
+  align-items: center;
+  /* The first takes the room left; one alone on its line, all of it. */
+  flex: 1 1 auto;
+  gap: 0.6rem;
+  min-height: 3rem;
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
 }
 
-.state-strip .prop-row {
-  display: flex;
-  gap: 0.6rem;
-  padding: 0;
-  border: 0;
+.type-button + .state-strip {
+  flex-grow: 999;
 }
 
 .state-strip .prop-val {
@@ -279,14 +276,6 @@ button.repo-open-link.entity-link-open:hover {
   }
 }
 
-/* Obsidian-like property rows */
-.props {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin: 0.85rem 0 1.35rem;
-  overflow: hidden;
-}
-
 .props-head {
   display: flex;
   align-items: center;
@@ -327,12 +316,6 @@ button.repo-open-link.entity-link-open:hover {
   min-width: 0;
 }
 
-.prop-val select,
-.prop-val input[type='date'] {
-  width: 100%;
-  max-width: 280px;
-}
-
 .prop-val .check {
   gap: 0.3rem;
   font-size: 0.82rem;
@@ -355,13 +338,9 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-/* A date shares its row. Sized by the row, not by what is in it: the time comes and goes. */
+/* A date shares its row. Of a fixed size, as what is in it: the time comes and goes. */
 .state-strip.date-strip {
   flex: 0 1 21.5rem;
-  flex-wrap: nowrap;
-  gap: 0.6rem;
-  align-items: center;
-  justify-content: flex-start;
 }
 
 .date-strip .prop-val {
@@ -369,11 +348,16 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .date-strip input {
-  width: auto;
+  flex: none;
+  width: 8.4rem;
   height: 1.8rem;
   padding: 0 0.4rem;
   border-color: transparent;
   font-size: 0.82rem;
+}
+
+.date-strip input[type='time'] {
+  width: 5.2rem;
 }
 
 .topic-notes-field {
@@ -407,6 +391,7 @@ button.repo-open-link.entity-link-open:hover {
 /* Due time: the clock is the switch */
 button.due-time-toggle {
   display: grid;
+  flex: none;
   place-items: center;
   width: 1.7rem;
   height: 1.7rem;

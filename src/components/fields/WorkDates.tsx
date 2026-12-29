@@ -71,7 +71,8 @@ export function DueStrip({ due, max = null, onChange }: DueStripProps) {
         <input
           type="date"
           value={day}
-          max={normalizeCalendarDay(max) || undefined}
+          // Without a limit the field takes years of six digits.
+          max={normalizeCalendarDay(max) || '9999-12-31'}
           aria-label={tr('Due date')}
           {...whileFocused}
           onChange={(e) => {

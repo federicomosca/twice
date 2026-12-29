@@ -300,7 +300,6 @@ export const IT: Record<string, string> = {
   'Source Item linked': 'Item di origine collegato',
   'Properties': 'Proprietà',
   'Status': 'Stato',
-  'Status and stage': 'Stato e stage',
   'none': 'nessuno',
   'time tracker': 'timer',
   'Team: {0}': 'Team: {0}',

@@ -20,8 +20,8 @@ import { ItemIcon } from '../common/StatusMark'
 import { NotesField } from '../fields/NotesField'
 import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
-import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
+import { StateStrip } from '../fields/StateStrip'
 import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
 import { DueStrip, StartEndDates } from '../fields/WorkDates'
 import { TypeButton } from '../fields/TypeButton'
@@ -123,32 +123,30 @@ export function ItemEditor({ item }: { item: Item }) {
           options={optionsFor('type', item.item_type)}
           onChange={(item_type) => onChange({ item_type })}
         />
-        <section className="state-strip" aria-label={tr('Status and stage')}>
-          <PropRow name={tr('status')} label={tr('Status')}>
-            {STATUS_ORDER.map((status) => (
-              <label
-                key={status}
-                className={`check item-type-option topic-status-${itemVisualStatus({ ...item, status })}`}
-              >
-                <input
-                  type="radio"
-                  name={`item-status-${item.id}`}
-                  checked={item.status === status}
-                  onChange={() => onChange({ status })}
-                />
-                {optionLabel(config.statuses.find((s) => s.id === status), status)}
-              </label>
-            ))}
-          </PropRow>
-          <PropRow name={tr('stage')} label={tr('Stage')}>
-            <OptionRadios
-              name={`item-stage-${item.id}`}
-              value={item.stage}
-              options={optionsFor('stage', item.stage)}
-              onChange={(stage) => onChange({ stage })}
-            />
-          </PropRow>
-        </section>
+        <StateStrip name={tr('status')} label={tr('Status')}>
+          {STATUS_ORDER.map((status) => (
+            <label
+              key={status}
+              className={`check item-type-option topic-status-${itemVisualStatus({ ...item, status })}`}
+            >
+              <input
+                type="radio"
+                name={`item-status-${item.id}`}
+                checked={item.status === status}
+                onChange={() => onChange({ status })}
+              />
+              {optionLabel(config.statuses.find((s) => s.id === status), status)}
+            </label>
+          ))}
+        </StateStrip>
+        <StateStrip name={tr('stage')} label={tr('Stage')}>
+          <OptionRadios
+            name={`item-stage-${item.id}`}
+            value={item.stage}
+            options={optionsFor('stage', item.stage)}
+            onChange={(stage) => onChange({ stage })}
+          />
+        </StateStrip>
       </div>
 
       <div className="state-row">

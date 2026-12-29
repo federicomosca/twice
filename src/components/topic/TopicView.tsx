@@ -22,8 +22,8 @@ import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
 import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
-import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
+import { StateStrip } from '../fields/StateStrip'
 import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
 import { TopicItems } from './TopicItems'
 import { DueStrip, StartEndDates } from '../fields/WorkDates'
@@ -138,19 +138,17 @@ export function TopicView({ topic }: { topic: Topic }) {
           options={optionsFor('type', topic.topic_type)}
           onChange={(topic_type) => onChange({ topic_type })}
         />
-        <section className="state-strip" aria-label={tr('Status and stage')}>
-          <PropRow name={tr('status')} label={tr('Status')}>
-            <strong className={`topic-status ${topicStatusRowClass(items)}`}>{statusLabel}</strong>
-          </PropRow>
-          <PropRow name={tr('stage')} label={tr('Stage')}>
-            <OptionRadios
-              name={`topic-stage-${topic.id}`}
-              value={topic.stage}
-              options={optionsFor('stage', topic.stage)}
-              onChange={(stage) => onChange({ stage })}
-            />
-          </PropRow>
-        </section>
+        <StateStrip name={tr('status')} label={tr('Status')}>
+          <strong className={`topic-status ${topicStatusRowClass(items)}`}>{statusLabel}</strong>
+        </StateStrip>
+        <StateStrip name={tr('stage')} label={tr('Stage')}>
+          <OptionRadios
+            name={`topic-stage-${topic.id}`}
+            value={topic.stage}
+            options={optionsFor('stage', topic.stage)}
+            onChange={(stage) => onChange({ stage })}
+          />
+        </StateStrip>
       </div>
 
       <div className="state-row">
