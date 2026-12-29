@@ -133,13 +133,13 @@ export function listDocumentTargets(): DocumentTarget[] {
 }
 
 /**
- * Move a loose document to a project, Topic, Item, note or page of Books. A
- * Documents section that is off there is turned on, so the file stays in sight.
+ * Move a document to a project, Topic, Item, note or page of Books. A Documents
+ * section that is off there is turned on, so the file stays in sight.
  */
-export function linkLooseDocument(id: string, target: Pick<DocumentTarget, 'kind' | 'id'>): void {
-  const document = getDocument('loose', id)
+export function moveDocument(source: Source, id: string, target: Pick<DocumentTarget, 'kind' | 'id'>): void {
+  const document = getDocument(source, id)
   if (!document) throw new Error(tr('Document has no content'))
   addDocument(target, document)
   if (isOwner(target) && !sectionOn(target, 'documents')) showSection(target, 'documents', true)
-  deleteDocument('loose', id)
+  deleteDocument(source, id)
 }

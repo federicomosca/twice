@@ -96,7 +96,7 @@ test('a loose document moves where it is linked, turning Documents on there', ()
   const link = (kind: 'project' | 'topic' | 'item', id: string) => {
     const doc = q.addDocument({ kind: 'loose' }, file)
     assert.equal(q.listDocumentArchive().filter((d) => d.source === 'loose').length, 1)
-    q.linkLooseDocument(doc.id, { kind, id })
+    q.moveDocument('loose', doc.id, { kind, id })
     assert.equal(q.getDocument('loose', doc.id), null)
   }
   link('item', added.id)

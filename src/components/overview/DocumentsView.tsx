@@ -3,8 +3,8 @@ import { useApp } from '../../app/AppContext'
 import {
   deleteDocument,
   getDocument,
-  linkLooseDocument,
   listDocumentArchive,
+  moveDocument,
 } from '../../db/documents'
 import type { ArchivedDocument } from '../../db/types'
 import { formatSize, openDocument } from '../../lib/documents'
@@ -237,7 +237,7 @@ export function DocumentsView() {
           title={tr('Link “{0}” to…', linking.name)}
           onCancel={() => setLinking(null)}
           onPick={(target) => {
-            linkLooseDocument(linking.id, target)
+            moveDocument('loose', linking.id, target)
             setLinking(null)
             refresh()
             flash(tr('Linked to {0}', target.title))

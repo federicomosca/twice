@@ -80,7 +80,7 @@ test('a document on a page is in the archive, and goes with the page', () => {
   const { a } = fill()
   const loose = q.addDocument({ kind: 'loose' }, { name: 'a.txt', content_b64: 'aGk=', size_bytes: 2 })
   assert.ok(q.listDocumentTargets().some((t) => t.kind === 'book-page' && t.id === a && t.context === 'Book'))
-  q.linkLooseDocument(loose.id, { kind: 'book-page', id: a })
+  q.moveDocument('loose', loose.id, { kind: 'book-page', id: a })
   assert.deepEqual(
     q.listDocumentArchive().map((d) => [d.source, d.owner_id, d.name]),
     [['book-page', a, 'a.txt']],

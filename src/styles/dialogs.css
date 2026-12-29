@@ -317,6 +317,31 @@
   color: var(--ink);
 }
 
+/* “Move to…”: into a Book or a Knowledge */
+.move-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.move-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  color: var(--ink-soft);
+  background: transparent;
+}
+
+.move-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* The one field of a prompt takes the width of the dialog. */
 .prompt-dialog-body > input,
 .prompt-dialog-body > select {

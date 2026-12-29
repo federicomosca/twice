@@ -79,10 +79,6 @@
   font-size: 0.85rem;
 }
 
-.notes-book-toggle {
-  gap: 0.35rem;
-}
-
 /* Learn: Books */
 .book-new {
   display: flex;
