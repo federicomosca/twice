@@ -226,7 +226,7 @@ export function ItemRelationsSection({
     : filled
 
   return (
-    <section className="entity-links-block item-relations" aria-label={tr('Related to')}>
+    <section className={`entity-links-block item-relations relations-${localStorage.getItem('twice.relVariant') ?? 'rows'}`} aria-label={tr('Related to')}>
       <div className="section-head entity-links-head">
         <span className="item-relations-title">{tr('Related Items')}</span>
         <span className="item-relations-actions">
@@ -350,7 +350,7 @@ export function ItemRelationsSection({
                         toRelease={row.other.to_release}
                         stage={row.other.stage}
                       />
-                      {row.other.title}
+                      <span className="item-relation-name">{row.other.title}</span>
                     </button>
                     <ModeMenu
                       mode={row.mode}
