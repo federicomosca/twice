@@ -1,5 +1,38 @@
 [
   {
+    "version": "4.1.0",
+    "date": "2026-12-29",
+    "en": "Keep what you learnt from an Item or a Topic, and search in the text of your notes.",
+    "it": "Conservi quello che hai imparato da un Item o da un Topic, e cerchi nel testo delle note.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Items and Topics: the Book button is now “Keep what you learnt”. It shows the notes, to change or leave as they are, and puts a copy in a Book or in the Knowledge. The copy and the Item or Topic link to each other.",
+        "it": "Item e Topic: il pulsante con il libro ora è “Conserva quello che hai imparato”. Mostra le note, da cambiare o lasciare così, e ne mette una copia in un Libro o nel Manuale. La copia e l’Item o il Topic sono collegati tra loro."
+      },
+      {
+        "kind": "feature",
+        "en": "Quick search: it also looks in the text of notes, pages of Books, Items, Topics, projects and accounts, with the words in any order. Names come first, then what you kept in Books and in the Knowledge.",
+        "it": "Ricerca rapida: guarda anche nel testo di note, pagine dei Libri, Item, Topic, progetti e account, con le parole in qualsiasi ordine. Prima vengono i nomi, poi quello che hai conservato nei Libri e nei Manuali."
+      },
+      {
+        "kind": "improvement",
+        "en": "Books: a new page is always created in a Book, and you can create the Book while you move a note or keep a text. Loose pages you already have stay where they are.",
+        "it": "Libri: una pagina nuova nasce sempre in un Libro, e il Libro lo puoi creare mentre sposti una nota o conservi un testo. Le pagine sparse che hai già restano dove sono."
+      },
+      {
+        "kind": "improvement",
+        "en": "Topics: “Keep what you learnt” takes the place of “Add to Knowledge”. The question when you close a Topic stays.",
+        "it": "Topic: “Conserva quello che hai imparato” prende il posto di “Aggiungi al Manuale”. La domanda quando chiudi un Topic resta."
+      },
+      {
+        "kind": "fix",
+        "en": "Every page opens from its top, even when the one before was scrolled down.",
+        "it": "Ogni pagina si apre dall’inizio, anche quando avevi fatto scorrere quella di prima."
+      }
+    ]
+  },
+  {
     "version": "4.0.0",
     "date": "2026-12-29",
     "en": "Documents in files of their own, and simpler pages for Items, Topics and projects.",
