@@ -227,11 +227,13 @@
 }
 
 /* Item: the Topic picker is no taller than the other property rows. */
-.item-pane .props .item-topic-row {
+.item-pane .props .item-topic-row,
+.project-pane .props .project-field-row {
   padding-block: 0.2rem;
 }
 
-.item-pane .props .item-topic-row select {
+.item-pane .props .item-topic-row select,
+.project-pane .props .project-field-row :is(select, input) {
   box-sizing: border-box;
   height: 1.6rem;
   padding-block: 0;
@@ -258,4 +260,16 @@
 .item-pane .props-mini .artifact-tag-input input {
   border-color: var(--line-strong);
   background: var(--paper);
+}
+
+/* The date sits under the select above it: same start of the text, same place of the icon. */
+.project-pane .props .project-field-row input[type='date'] {
+  padding-left: 0.69rem;
+  padding-right: 0.1rem;
+}
+
+/* Arrow and calendar a little in from the right: the arrow of a select follows its
+   border, not its padding. */
+.project-pane .props .project-field-row :is(select, input) {
+  border-right-width: 0.45rem;
 }

@@ -95,6 +95,7 @@ export function TopicView({ topic }: { topic: Topic }) {
             />
           </div>
         ) : null}
+        <BookLinks about={{ kind: 'topic', id: topic.id }} />
         <div className="topic-knowledge">
           {citedIn.length > 0 ? (
             <>
@@ -120,8 +121,6 @@ export function TopicView({ topic }: { topic: Topic }) {
           )}
         </div>
       </div>
-
-      <BookLinks about={{ kind: 'topic', id: topic.id }} />
 
       <div className="props-split">
         <section className="props" aria-label={tr('Properties')}>

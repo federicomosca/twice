@@ -9,7 +9,8 @@ import {
 } from '../../db/resources'
 import { openExternalUrl, revealInFolder } from '../../db/desktopStore'
 import type { Project } from '../../db/types'
-import { importFiles, openDocument } from '../../lib/documents'
+import { openDocument } from '../../lib/documents'
+import { useImportFiles } from '../fields/useImportFiles'
 import { tr } from '../../lib/i18n/tr'
 import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
@@ -35,6 +36,8 @@ export function ResourcesSection({ project }: { project: Project }) {
     if (!getProjectConfig(project)[flag]) updateProjectSectionFlags(project.id, { [flag]: true })
   }
 
+  const importing = useImportFiles()
+
   const add = (kind: ResourceKind) => {
     if (kind !== 'doc') {
       turnOn(kind)
@@ -43,7 +46,7 @@ export function ResourcesSection({ project }: { project: Project }) {
     }
     pickFiles(
       async (files) => {
-        const imported = await importFiles({ kind: 'project', id: project.id }, files, flash)
+        const imported = await importing.run({ kind: 'project', id: project.id }, files)
         if (imported > 0) turnOn('doc')
         refresh()
       },

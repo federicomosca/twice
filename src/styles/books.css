@@ -251,13 +251,9 @@
   }
 }
 
-/* The book's colour: a spine on the left and a matching tint of the title. */
-.book-grid .book-section.has-color {
-  border-left: 3px solid var(--book-color);
-}
-
-.book-grid .book-section.has-color > summary {
-  border-bottom: 2px solid color-mix(in srgb, var(--book-color) 45%, transparent);
+/* The book's colour shows on its icon only. */
+.book-section > summary > .kind-icon {
+  color: var(--book-color);
 }
 
 /* The page of a book. */
@@ -316,6 +312,46 @@
   margin: 0 0 0.8rem;
 }
 
+/* On a project or a Topic it shares the line of the tracked time and Knowledge. */
+.tracked-row > .book-links {
+  margin: 0 0 0 auto;
+}
+
+.tracked-row > .book-links + .knowledge-open,
+.tracked-row > .book-links + .topic-knowledge {
+  margin-left: 0;
+}
+
+.book-links .knowledge-open .kind-icon:last-child {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.book-links-menu button {
+  /* The whole line of the menu takes the click. */
+  box-sizing: border-box;
+  width: 100%;
+  justify-content: flex-start;
+  padding-left: 1.9rem;
+  text-align: left;
+}
+
+.book-links-book {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.55rem 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.book-links-book .kind-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--book-color);
+}
+
 .book-new > button {
   display: inline-flex;
   align-items: center;
@@ -348,4 +384,17 @@
 /* The book the app makes: one entry per project with some Knowledge. */
 .book-grid .book-section.knowledge-book {
   --book-color: var(--accent);
+}
+
+/* "In Books" is written as a label, like "Add to Knowledge". */
+.book-links .knowledge-open {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+/* On a project it stays as tall as the Knowledge button beside it. */
+.project-pane .book-links .knowledge-open {
+  min-height: 2.2rem;
 }

@@ -4,6 +4,7 @@ import { useItemActions } from '../../app/useItemActions'
 import type { Item, TreeProject } from '../../db/types'
 import { acceptInProject, dragItemInProject, draggedItemId } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
+import { quickItemsId } from '../../lib/tree'
 import { isTopicComplete, itemVisualStatus, topicStatusRowClass } from '../../lib/itemStatus'
 import { Chevron } from '../common/Chevron'
 import { IconItem, IconPlus, IconProject, IconQuickItems, IconTopic } from '../common/KindIcons'
@@ -56,6 +57,8 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
       <Chevron open={openIds.has(id)} />
     </button>
   )
+  const quickId = quickItemsId(project.id)
+  const addQuickItem = () => create({ type: 'item', projectId: project.id, topicId: null })
   const items = (list: Item[]) =>
     list.map((item) => (
       <button
@@ -124,19 +127,34 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
             </div>
           ))}
 
+          {/* With no Quick Items, only the way to add one; an Item can be dropped on it. */}
           <div {...dropZone('quick', null, 'tree-cluster')}>
             <div className="tree-row">
-              <span className="tree-row-spacer" aria-hidden />
-              <span className="tree-btn cluster tree-loose-label">
-                <IconQuickItems className="kind-icon" />
-                <span className="tree-label">{tr('Quick Items')}</span>
-              </span>
-              <AddButton
-                label={tr('New Quick Item')}
-                onClick={() => create({ type: 'item', projectId: project.id, topicId: null })}
-              />
+              {quickItems.length > 0 ? (
+                <>
+                  {twisty(quickId)}
+                  <button
+                    type="button"
+                    className="tree-btn cluster tree-loose-label"
+                    aria-expanded={openIds.has(quickId)}
+                    onClick={() => onToggle(quickId)}
+                  >
+                    <IconQuickItems className="kind-icon" />
+                    <span className="tree-label">{tr('Quick Items')}</span>
+                  </button>
+                  <AddButton label={tr('New Quick Item')} onClick={addQuickItem} />
+                </>
+              ) : (
+                <>
+                  <span className="tree-row-spacer" aria-hidden />
+                  <button type="button" className="tree-btn cluster tree-quick-add" onClick={addQuickItem}>
+                    <IconPlus className="kind-icon" />
+                    <span className="tree-label">{tr('Quick Item')}</span>
+                  </button>
+                </>
+              )}
             </div>
-            {quickItems.length > 0 ? (
+            {quickItems.length > 0 && openIds.has(quickId) ? (
               <div className="tree-children level-2">{items(quickItems)}</div>
             ) : null}
           </div>

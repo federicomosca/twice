@@ -129,7 +129,6 @@ export function BookPageView({ page }: { page: BookPage }) {
       <PageLinks pageId={page.id} />
 
       <label className="body-field">
-        <span>{tr('Notes')}</span>
         <NotesEditor
           key={page.id}
           value={page.body}

@@ -7,7 +7,8 @@ import {
   listDocumentArchive,
 } from '../../db/documents'
 import type { ArchivedDocument } from '../../db/types'
-import { formatSize, importFiles, openDocument } from '../../lib/documents'
+import { formatSize, openDocument } from '../../lib/documents'
+import { useImportFiles } from '../fields/useImportFiles'
 import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { pickFiles } from '../../lib/pickFiles'
@@ -46,8 +47,10 @@ export function DocumentsView() {
   const [deleting, setDeleting] = useState<ArchivedDocument | null>(null)
   const [dragging, setDragging] = useState(false)
 
+  const importing = useImportFiles()
+
   const importDocuments = async (files: File[]) => {
-    const imported = await importFiles({ kind: 'loose' }, files, flash)
+    const imported = await importing.run({ kind: 'loose' }, files)
     if (imported === 0) return
     // A search would hide what was just imported.
     setQuery('')
@@ -259,6 +262,7 @@ export function DocumentsView() {
           }}
         />
       ) : null}
+      {importing.dialog}
     </div>
   )
 }

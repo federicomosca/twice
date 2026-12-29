@@ -100,10 +100,6 @@ button.repo-open-link.entity-link-open:hover {
   margin: 0.15rem 0 0;
 }
 
-.project-docs-hint {
-  margin: -0.35rem 0 0.65rem;
-}
-
 .project-docs-list {
   list-style: none;
   margin: 0;
@@ -384,6 +380,9 @@ button.repo-open-link.entity-link-open:hover {
 }
 
 .custom-option-input {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
   margin-left: 0.4rem;
   min-width: 8rem;
   max-width: 14rem;
@@ -462,6 +461,19 @@ button.repo-open-link.entity-link-open:hover {
   width: auto;
 }
 
+/* As low as the other rows: the picklist is compact, like the one of the Topic. */
+.props .people-row {
+  padding-block: 0.2rem;
+}
+
+.props .people-row select.person-picklist {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
+  border-color: transparent;
+  font-size: 0.8rem;
+}
+
 .person-chip {
   display: inline-flex;
   align-items: center;
@@ -500,48 +512,9 @@ button.due-time-toggle.on {
   color: var(--accent);
 }
 
-/* Documents: room between the Import button and the note under it */
-.project-docs-section > .project-docs-hint {
-  margin-top: 0.75rem;
-}
-
 /* “Hide from dashboard”, among the page actions: lit while it is shown. */
 .dashboard-toggle.on {
   color: var(--accent);
-}
-
-.multi-picklist {
-  position: relative;
-}
-
-/* Each option turned on, outlined. */
-.multi-picklist-value {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.multi-picklist-pick {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  padding: 0 0.4rem;
-}
-
-.multi-picklist-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-width: 12rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
 }
 
 .inline-field[hidden] {

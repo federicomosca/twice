@@ -12,7 +12,7 @@ import type { Book, BookPage } from '../../db/types'
 import { usePref } from '../../hooks/usePref'
 import { tr } from '../../lib/i18n/tr'
 import { choicePref } from '../../lib/pref'
-import { IconKnowledge, IconPlus } from '../common/KindIcons'
+import { IconKnowledge, IconBook, IconPlus } from '../common/KindIcons'
 import { PageHelp } from '../common/PageHelp'
 import { PaneBackNav } from '../common/PaneBackNav'
 
@@ -137,7 +137,7 @@ export function BooksView() {
       <div className="book-grid">
         {/* Made by the app: the Knowledge of each project, not renamed or deleted here. */}
         {knowledge.length > 0 ? (
-          <details className="book-section has-color knowledge-book" open>
+          <details className="book-section knowledge-book" open>
             <summary>
               <IconKnowledge className="kind-icon" />
               <span className="book-title-static">{tr('Knowledge')}</span>
@@ -163,11 +163,12 @@ export function BooksView() {
           return (
             <details
               key={book.id}
-              className="book-section has-color"
+              className="book-section"
               style={{ '--book-color': book.color } as CSSProperties}
               open
             >
               <summary>
+                <IconBook className="kind-icon" />
                 <button
                   type="button"
                   className="book-open"

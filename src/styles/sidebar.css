@@ -454,10 +454,8 @@ button.brand-home:active {
   min-width: 1rem;
 }
 
-/* Match Topic (cluster) weight/color; keep as non-button label in the tree row */
+/* Match Topic (cluster) weight/color; a click opens and closes its list. */
 .tree-loose-label.tree-btn.cluster {
-  pointer-events: none;
-  cursor: default;
   color: var(--sidebar-text);
   font-size: 0.82rem;
   font-weight: 600;
@@ -654,4 +652,15 @@ button.brand-home:active {
 .sidebar .side-icon-btn .kind-icon g,
 .sidebar .nav-icon-btn .kind-icon g {
   stroke-width: 2;
+}
+
+/* No Quick Items yet: a quiet way to add the first one. */
+.tree-quick-add.tree-btn.cluster {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.tree-quick-add.tree-btn.cluster .kind-icon {
+  width: 0.9rem;
+  height: 0.9rem;
 }

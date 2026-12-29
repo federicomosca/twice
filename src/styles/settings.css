@@ -653,3 +653,9 @@
 .vaults-new {
   margin-bottom: 1.25rem;
 }
+
+/* Room between the name of a picklist and the picklist. */
+.settings-select-field label > span {
+  display: block;
+  margin-bottom: 0.45rem;
+}

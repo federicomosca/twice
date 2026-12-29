@@ -20,3 +20,6 @@ export function projectItems(project: TreeProject): { item: Item; topic: TreeTop
     ...project.looseItems.map((item) => ({ item, topic: null })),
   ]
 }
+
+/** The id of the Quick Items of a project, among the open ones of the tree. */
+export const quickItemsId = (projectId: string) => `quick:${projectId}`

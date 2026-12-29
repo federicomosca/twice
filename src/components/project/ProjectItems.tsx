@@ -50,35 +50,37 @@ export function ProjectItems({ projectId }: { projectId: string }) {
 
   return (
     <>
-      <div className="item-list-sort-bar">
-        <ItemListSortControls />
-      </div>
-
-      <section className="moc-section">
-        <div className="section-head">
-          <h2>{tr('Topics')}</h2>
-          <button
-            type="button"
-            className="add-action"
-            onClick={() => create({ type: 'topic', projectId })}
-          >
-            <IconPlus className="kind-icon" />{tr('Topic')}</button>
+      <div className="topic-items">
+        <div className="item-list-sort-bar">
+          <ItemListSortControls />
         </div>
-        {topics.length === 0 ? (
-          <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
-        ) : null}
-        <ul className="moc-list">
-          {topics.map((topic) => (
-            <li
-              key={topic.id}
-              className={`moc-topic ${topicStatusRowClass(topic.items)} ${dropTarget === topic.id ? 'drop-target' : ''}`.trim()}
-              {...dropZone(topic.id)}
+
+        <section className="moc-section">
+          <div className="section-head">
+            <h2>{tr('Topics')}</h2>
+            <button
+              type="button"
+              className="add-action"
+              onClick={() => create({ type: 'topic', projectId })}
             >
-              <TopicRow topic={topic} />
-            </li>
-          ))}
-        </ul>
-      </section>
+              <IconPlus className="kind-icon" />{tr('Topic')}</button>
+          </div>
+          {topics.length === 0 ? (
+            <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
+          ) : null}
+          <ul className="moc-list">
+            {topics.map((topic) => (
+              <li
+                key={topic.id}
+                className={`moc-topic ${topicStatusRowClass(topic.items)} ${dropTarget === topic.id ? 'drop-target' : ''}`.trim()}
+                {...dropZone(topic.id)}
+              >
+                <TopicRow topic={topic} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <section
         className={`moc-section ${dropTarget === 'quick' ? 'drop-target' : ''}`.trim()}

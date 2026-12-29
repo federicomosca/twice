@@ -29,16 +29,6 @@
   color: var(--muted);
 }
 
-.meta-row {
-  color: var(--muted);
-  font-size: 0.8rem;
-  display: flex;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.05rem;
-  align-items: center;
-}
-
 .project-list-btn {
   display: flex;
   align-items: center;
@@ -54,10 +44,6 @@
 .project-list-btn .kind-icon {
   color: var(--accent);
   opacity: 1;
-}
-
-.meta-row-edit {
-  align-items: center;
 }
 
 .moc-list {
@@ -163,14 +149,8 @@
   font-size: 0.8rem;
 }
 
-.project-pane .meta-row-edit {
-  padding: 0.6rem 0.85rem;
-  border-radius: 14px;
-  background: var(--paper-2);
-}
-
 .project-pane .moc-section {
-  margin-top: 1.25rem;
+  margin-top: 0.9rem;
   padding: 0.75rem 0.85rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -312,4 +292,16 @@
 .row-knowledge .kind-icon {
   width: 1.1rem;
   height: 1.1rem;
+}
+
+/* Room between the Quick Items and the notes under them. */
+.project-pane .topic-notes-field {
+  margin-top: 0.9rem;
+}
+
+/* The Topics sit in the box of the sort header: no second border inside it. */
+.project-pane .topic-items > .moc-section {
+  margin-top: 0;
+  padding: 0.75rem 0.1rem 0;
+  border: 0;
 }

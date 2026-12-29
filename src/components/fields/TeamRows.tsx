@@ -64,7 +64,7 @@ export function TeamRows(props: Props) {
   if (!hasColleagues) return null
 
   return (
-    <div className="prop-row" role="group" aria-label={tr('People')}>
+    <div className="prop-row people-row" role="group" aria-label={tr('People')}>
       <div className="prop-key">{tr('people')}</div>
       <div className="prop-val">
         {people
