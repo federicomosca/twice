@@ -57,15 +57,7 @@ export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) 
         </>
       }
     >
-      <div
-        className="prompt-dialog-body"
-        // Enter adds; Shift+Enter is a new line.
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
-          e.preventDefault()
-          if (canAdd) add()
-        }}
-      >
+      <div className="prompt-dialog-body">
         <textarea
           autoFocus
           rows={5}
@@ -74,7 +66,17 @@ export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) 
           onChange={(e) => setText(e.target.value)}
         />
         {pages.length > 0 ? (
-          <select value={areaId} aria-label={tr('Area')} onChange={(e) => setAreaId(e.target.value)}>
+          <select
+            value={areaId}
+            aria-label={tr('Area')}
+            onChange={(e) => setAreaId(e.target.value)}
+            // As in a field: Enter confirms, when there is something to add.
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              e.currentTarget.form?.requestSubmit()
+            }}
+          >
             {pages.map((p) => (
               <option key={p.id} value={p.id}>{p.title}</option>
             ))}
