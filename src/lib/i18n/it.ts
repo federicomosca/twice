@@ -216,6 +216,8 @@ export const IT: Record<string, string> = {
   'You have opened the “?” of every page, so the tutorials are now turned off: you can turn them back on in Settings. If you still have some doubts and prefer to keep seeing the helpers, we leave the setting on, and you can turn this feature off at any time in Settings.': 'Hai aperto il “?” di ogni pagina, quindi i tutorial vengono disattivati: potrai riattivarli dalle Impostazioni. Se hai ancora qualche dubbio e preferisci continuare a vedere le guide, teniamo l’impostazione attiva e potrai disattivare questa funzionalità in qualunque momento dalle Impostazioni.',
   'Keep the tutorials on': 'Non disattivare i tutorial',
   'Additional features': 'Funzioni aggiuntive',
+  'For new projects. Those you already have stay as they are: change them on their page.':
+    'Vale per i progetti nuovi. Quelli che hai già restano come sono: li cambi dalla loro pagina.',
   'Manual': 'Manuale',
   '{0} to go': 'ancora {0}',
   'Got it': 'Ho capito',
