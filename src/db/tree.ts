@@ -1,6 +1,6 @@
 /** The tree: the projects with their Topics and Items inside, all read at once. */
 import { sortItems, sortTopicsInProject } from '../lib/sort'
-import { mapAccount } from './accounts'
+import { listAccounts } from './accounts'
 import { mapItem } from './items'
 import { getProject, mapProject } from './projects'
 import { allRows } from './rows'
@@ -26,16 +26,18 @@ function nest(projects: Project[], topics: Topic[], items: Item[]): TreeProject[
 /** Every account and every project that is not archived. */
 export function readTree(): Tree {
   const projects = nest(
-    allRows(`SELECT * FROM projects WHERE archived = 0 ORDER BY name COLLATE NOCASE`).map(mapProject),
-    allRows(`SELECT * FROM topics`).map(mapTopic),
-    allRows(`SELECT * FROM items`).map(mapItem),
+    allRows<Project>(
+      `SELECT * FROM projects WHERE archived = 0 ORDER BY name COLLATE NOCASE`,
+    ).map(mapProject),
+    allRows<Topic>(`SELECT * FROM topics`).map(mapTopic),
+    allRows<Item>(`SELECT * FROM items`).map(mapItem),
   )
   const projectsOf = Map.groupBy(projects, (project) => project.account_id)
   return {
-    accounts: allRows(`SELECT * FROM accounts ORDER BY name COLLATE NOCASE`).map((row) => {
-      const account = mapAccount(row)
-      return { ...account, projects: projectsOf.get(account.id) ?? [] }
-    }),
+    accounts: listAccounts().map((account) => ({
+      ...account,
+      projects: projectsOf.get(account.id) ?? [],
+    })),
     unassigned: projectsOf.get(null) ?? [],
   }
 }
@@ -44,10 +46,9 @@ export function readTree(): Tree {
 export function getTreeProject(id: string): TreeProject | null {
   const project = getProject(id)
   if (!project) return null
-  const of = { ':id': id }
   return nest(
     [project],
-    allRows(`SELECT * FROM topics WHERE project_id = :id`, of).map(mapTopic),
-    allRows(`SELECT * FROM items WHERE project_id = :id`, of).map(mapItem),
+    allRows<Topic>(`SELECT * FROM topics WHERE project_id = :id`, { id }).map(mapTopic),
+    allRows<Item>(`SELECT * FROM items WHERE project_id = :id`, { id }).map(mapItem),
   )[0]
 }

@@ -3,10 +3,10 @@ import { useApp } from '../../app/AppContext'
 import { copyNoteToBooks } from '../../db/books'
 import {
   deleteNote,
-  isCalendarDailyNoteTitle,
-  listPastDailyNotes,
-  rollDailyNoteIfNeeded,
-  saveTodayDailyNoteBody,
+  isEmptyDailyNote,
+  listOtherNotes,
+  openTodayNote,
+  saveTodayNote,
   updateNote,
 } from '../../db/notes'
 import type { Note } from '../../db/types'
@@ -23,8 +23,8 @@ import { PageHelp } from '../common/PageHelp'
 /** Notes page: today’s note to write in at once, and one list of the others. */
 export function DailyNotesView() {
   const { open, create, refresh, tick } = useApp()
-  const { note, others } = useMemo(
-    () => ({ note: rollDailyNoteIfNeeded().note, others: listPastDailyNotes() }),
+  const { today, others } = useMemo(
+    () => ({ today: openTodayNote(), others: listOtherNotes() }),
     [tick],
   )
   const [query, setQuery] = useState('')
@@ -52,14 +52,13 @@ export function DailyNotesView() {
       <div className="daily-note-title">{tr('Quick note')}</div>
       <div className="body-field daily-note-field">
         <NotesEditor
-          // Not the id: the note gets one only when it is no longer empty.
-          key={note.title.slice(0, 10)}
-          value={note.body}
+          key={today.day}
+          value={today.body}
           rows={12}
           aria-label={tr('Today’s Daily Note')}
           autoFocus
           onChange={(body) => {
-            saveTodayDailyNoteBody(body)
+            saveTodayNote(body)
             refresh()
           }}
         />
@@ -69,7 +68,7 @@ export function DailyNotesView() {
         <button
           type="button"
           className="ghost add-action notes-new-btn"
-          onClick={() => create({ type: 'note', noteKind: 'quick' })}
+          onClick={() => create({ type: 'note' })}
         >
           <IconPlus className="kind-icon" />{tr('New note')}</button>
         {others.length ? (
@@ -110,7 +109,7 @@ export function NoteEditorView({ note }: { note: Note }) {
 
   const change = (patch: Partial<Pick<Note, 'title' | 'body'>>) => {
     // An empty note of a past day is not kept.
-    if (isCalendarDailyNoteTitle(note.title) && !(patch.body ?? note.body).trim()) {
+    if (isEmptyDailyNote({ ...note, body: patch.body ?? note.body })) {
       deleteNote(note.id)
       replace({ kind: 'notes' })
     } else {

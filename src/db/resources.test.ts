@@ -25,9 +25,9 @@ test('a project gathers what is on its Topics and Items, and spots copies', () =
   const project = q.createProject({ account_id: null, name: 'P' })
   const topic = q.createTopic(project.id, 'T')
   const item = q.createItem({ project_id: project.id, topic_id: topic.id, title: 'I' })
-  const first = q.addEntityLink('project', project.id, 'url', 'https://Example.com/app/')
-  const copy = q.addEntityLink('item', item.id, 'url', 'example.com/app')
-  q.addEntityLink('topic', topic.id, 'path', 'C:/work')
+  const first = q.addEntityLink({ kind: 'project', id: project.id }, 'url', 'https://Example.com/app/')
+  const copy = q.addEntityLink({ kind: 'item', id: item.id }, 'url', 'example.com/app')
+  q.addEntityLink({ kind: 'topic', id: topic.id }, 'path', 'C:/work')
   assert.deepEqual(
     res.listProjectResources(project.id).map((r) => [r.kind, r.owner]),
     [['url', 'project'], ['path', 'topic'], ['url', 'item']],
@@ -39,6 +39,6 @@ test('a project gathers what is on its Topics and Items, and spots copies', () =
   assert.equal(res.duplicateOfLink(first.id)?.id, copy.id)
   assert.equal(res.duplicateOfLink(copy.id), null)
   q.addDocument({ kind: 'project', id: project.id }, { name: 'a.txt', content_b64: 'aGk=', size_bytes: 2 })
-  assert.equal(res.findSameDocument('item', item.id, 'aGk=')?.owner, 'project')
-  assert.equal(res.findSameDocument('item', item.id, 'bm8='), null)
+  assert.equal(res.findSameDocument({ kind: 'item', id: item.id }, 'aGk=')?.owner, 'project')
+  assert.equal(res.findSameDocument({ kind: 'item', id: item.id }, 'bm8='), null)
 })

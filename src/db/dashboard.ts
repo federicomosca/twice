@@ -6,8 +6,8 @@
 import { flushPersist, getOpenVaultId, subscribeVaultSaved } from './client'
 import { queueDashboard, removeDashboard, writeDashboard } from './desktopStore'
 import { isDesktopApp } from '../lib/desktop'
-import { listPeople, peopleOnItem } from './people'
-import { listDashboardItems } from './items'
+import { listPeople, readAssignees } from './people'
+import { readTree } from './tree'
 import { getVaultEntityConfig } from './vaultConfig'
 import {
   renderDashboard,
@@ -21,6 +21,8 @@ import {
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
+import { compareItems } from '../lib/sort'
+import { projectItems, treeProjects } from '../lib/tree'
 import type { LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/errors'
@@ -63,10 +65,17 @@ export function collectDashboard(
     role,
   })
 
+  const shown = treeProjects(readTree())
+    .flatMap(({ project }) => projectItems(project).map((place) => ({ ...place, project })))
+    .filter(({ item }) => !item.dashboard_hidden)
+    .sort((a, b) => compareItems(a.item, b.item))
+  const assigneesOf = readAssignees()
+
   const items: DashboardItem[] = []
-  for (const { item, topic, project } of listDashboardItems()) {
+  for (const { item, topic, project } of shown) {
     const doneOn = item.end_date?.slice(0, 10) ?? null
     if (item.status === 'done' && (!doneOn || doneOn < firstDay)) continue
+    const assignees = assigneesOf({ ...item, kind: 'item' })
     items.push({
       title: scrubSecrets(item.title),
       project: scrubSecrets(project.name),
@@ -80,7 +89,9 @@ export function collectDashboard(
       due: item.due_at ?? topic?.due_at ?? null,
       doneOn,
       updated: parseStoredDate(item.updated_at),
-      people: peopleOnItem(item, people).map(publicPerson),
+      people: people
+        .filter((p) => (assignees.length > 0 ? assignees.includes(p.id) : p.is_me))
+        .map(publicPerson),
     })
   }
   const status = (id: DashboardItem['status']) =>

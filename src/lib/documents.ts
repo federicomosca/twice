@@ -4,6 +4,7 @@ import { openVaultDocument } from '../db/desktopStore'
 import { isDesktopApp } from './desktop'
 import { MAX_DOCUMENT_BYTES, addDocument } from '../db/documents'
 import { findSameDocument, resourceOwnerLabel } from '../db/resources'
+import { isOwner } from '../db/rows'
 import type { DocumentPlace } from '../db/types'
 import { tr } from './i18n/tr'
 import { errorDetail } from './errors'
@@ -37,10 +38,7 @@ export async function importFiles(
     }
     try {
       const content_b64 = toBase64(new Uint8Array(await file.arrayBuffer()))
-      const same =
-        place.kind === 'loose' || place.kind === 'note' || place.kind === 'book-page'
-          ? null
-          : findSameDocument(place.kind, place.id, content_b64)
+      const same = isOwner(place) ? findSameDocument(place, content_b64) : null
       if (same) {
         onFlash(tr('“{0}” is already in this project, on {1}', file.name, resourceOwnerLabel(same)))
         continue

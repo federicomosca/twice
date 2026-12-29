@@ -1,6 +1,6 @@
 import { useApp } from '../../app/AppContext'
-import { type ArchivedProjectRow, listArchivedProjects, setProjectArchived } from '../../db/projects'
-import { sumTrackedMsForProject } from '../../db/timeAndActivity'
+import { listArchivedProjects, updateProject } from '../../db/projects'
+import { trackedMs } from '../../db/timeAndActivity'
 import { IconClock, IconProject } from '../common/KindIcons'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'
@@ -12,17 +12,13 @@ export function ArchiveView() {
   const projects = listArchivedProjects()
 
   const restore = (id: string) => {
-    setProjectArchived(id, false)
+    updateProject(id, { archived: false })
     refresh()
     flash(tr('Project restored'))
   }
 
   // Same layout as the Projects page: grouped by account, in incoming order.
-  const groups = new Map<string, ArchivedProjectRow[]>()
-  for (const project of projects) {
-    const key = project.account_name ?? ''
-    groups.set(key, [...(groups.get(key) ?? []), project])
-  }
+  const groups = Map.groupBy(projects, (project) => project.account_name)
 
   return (
     <div className="pane">
@@ -45,7 +41,7 @@ export function ArchiveView() {
       ) : (
         <div className="list-groups">
           {[...groups].map(([account, rows]) => (
-            <section key={account}>
+            <section key={account ?? ''}>
               <h2 className="list-group-title">
                 {account || tr('No account')}
               </h2>
@@ -62,7 +58,7 @@ export function ArchiveView() {
                       {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                     </button>
                     <span className="list-row-time muted small">
-                      {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                      {formatTrackedDuration(trackedMs({ kind: 'project', id: project.id }))}
                       <IconClock className="kind-icon" />
                     </span>
                     <button

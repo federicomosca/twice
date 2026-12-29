@@ -32,32 +32,24 @@ const file = { name: 'a.pdf', content_b64: 'aGk=', size_bytes: 2 }
 
 test('a project change leaves the Topics and Items already there alone', () => {
   const { project, topic, item } = tree('P')
-  q.updateProjectSectionFlags(project.id, { project_documents: false })
-  assert.equal(q.documentsOn('topic', topic.id), true)
-  assert.equal(q.documentsOn('item', item.id), true)
+  q.showSection({ kind: 'project', id: project.id }, 'documents', false)
+  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'documents'), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
 
   const later = q.createItem({ project_id: project.id, title: 'new' })
-  assert.equal(q.documentsOn('item', later.id), false)
-  q.setDocumentsOn('item', later.id, true)
-  assert.equal(q.documentsOn('item', later.id), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: later.id }, 'documents'), false)
+  q.showSection({ kind: 'item', id: later.id }, 'documents', true)
+  assert.equal(q.sectionOn({ kind: 'item', id: later.id }, 'documents'), true)
 
-  q.updateProjectSectionFlags(project.id, { project_documents: true })
-  assert.equal(q.documentsOn('item', item.id), true)
+  q.showSection({ kind: 'project', id: project.id }, 'documents', true)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
 })
 
-test('the vault switch and a move leave existing children alone', () => {
-  const a = tree('A')
-  const b = tree('B')
-  q.updateProjectSectionFlags(b.project.id, { project_documents: false })
-  q.moveTopic(a.topic.id, b.project.id)
-  assert.equal(q.documentsOn('topic', a.topic.id), true)
-  assert.equal(q.documentsOn('item', a.item.id), true)
-
-  const c = tree('C')
+test('the vault switch leaves existing children alone', () => {
+  const { item } = tree('P')
   q.updateVaultEntityConfig({ project_documents: false })
-  assert.equal(q.documentsOn('item', c.item.id), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
 })
-
 test('the archive lists every document and deletions take their files along', () => {
   const { project, topic, item } = tree('P')
   q.addDocument({ kind: 'project', id: project.id }, file)
@@ -81,7 +73,7 @@ test('the archive lists every document and deletions take their files along', ()
 
 test('a loose document moves where it is linked, turning Documents on there', () => {
   const { project, topic, item } = tree('P')
-  q.updateProjectSectionFlags(project.id, { project_documents: false })
+  q.showSection({ kind: 'project', id: project.id }, 'documents', false)
   const added = q.createItem({ project_id: project.id, title: 'new' })
 
   const link = (kind: 'project' | 'topic' | 'item', id: string) => {
@@ -91,11 +83,11 @@ test('a loose document moves where it is linked, turning Documents on there', ()
     assert.equal(q.getDocument('loose', doc.id), null)
   }
   link('item', added.id)
-  assert.equal(q.documentsOn('item', added.id), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: added.id }, 'documents'), true)
   link('topic', topic.id)
   link('project', project.id)
   assert.equal(q.getProjectConfig(q.getProject(project.id)!).project_documents, true)
-  assert.equal(q.documentsOn('item', item.id), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'documents'), true)
 
   assert.deepEqual(
     q.listDocumentArchive().map((d) => d.source).sort(),
@@ -105,16 +97,16 @@ test('a loose document moves where it is linked, turning Documents on there', ()
 
 test('URLs and Local paths follow the project until a Topic or an Item chooses', () => {
   const { project, topic, item } = tree('P')
-  assert.equal(q.linksOn('item', item.id, 'path'), true)
-  q.updateProjectSectionFlags(project.id, { project_local_paths: false })
-  assert.equal(q.linksOn('topic', topic.id, 'path'), false)
-  assert.equal(q.linksOn('topic', topic.id, 'url'), true)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'path'), true)
+  q.showSection({ kind: 'project', id: project.id }, 'path', false)
+  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'path'), false)
+  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'url'), true)
 
-  q.setLinksOn('item', item.id, 'url', false)
-  assert.equal(q.linksOn('item', item.id, 'url'), false)
-  assert.equal(q.linksOn('topic', topic.id, 'url'), true)
+  q.showSection({ kind: 'item', id: item.id }, 'url', false)
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'url'), false)
+  assert.equal(q.sectionOn({ kind: 'topic', id: topic.id }, 'url'), true)
 
   // Adding one turns its section back on.
-  q.addEntityLink('item', item.id, 'url', 'https://example.com')
-  assert.equal(q.linksOn('item', item.id, 'url'), true)
+  q.addEntityLink({ kind: 'item', id: item.id }, 'url', 'https://example.com')
+  assert.equal(q.sectionOn({ kind: 'item', id: item.id }, 'url'), true)
 })

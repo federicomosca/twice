@@ -1,4 +1,3 @@
-import { v4 as uuid } from 'uuid'
 import { vaultPref } from './vaultPref'
 import { loadVaultRegistry } from './vaults'
 
@@ -39,5 +38,5 @@ function newStem(vaultId: string): string {
     .replace(/^-+|-+$/g, '')
     .toLowerCase()
     .slice(0, 40)
-  return `twice-live-copy-${slug || 'vault'}-${uuid().slice(0, 8)}`
+  return `twice-live-copy-${slug || 'vault'}-${crypto.randomUUID().slice(0, 8)}`
 }

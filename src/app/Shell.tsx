@@ -10,8 +10,8 @@ import { Sidebar } from '../components/sidebar/Sidebar'
 import { VaultLock } from '../components/shell/VaultLock'
 import { WhatsNewView } from '../components/overview/WhatsNewView'
 import { shouldAskForKnowledge } from '../db/knowledge'
-import { rollDailyNoteIfNeeded } from '../db/notes'
-import { getOrCreateTodayProgress } from '../db/progress'
+import { openTodayNote } from '../db/notes'
+import { startTodayProgress } from '../db/progress'
 import { getTopic, topicClosed } from '../db/topics'
 import { readTree } from '../db/tree'
 import type { NavSelection } from '../db/types'
@@ -90,22 +90,20 @@ export function Shell({ startPage, vault, update, flash }: Props) {
       if (openOnCreatePref.load()) open(created)
     },
     openNotes: () => {
-      const { rolled } = rollDailyNoteIfNeeded()
+      const { newDay } = openTodayNote()
       refresh()
       open({ kind: 'notes' })
-      if (rolled) flash(tr('New day — Daily Note rolled over'))
+      if (newDay) flash(tr('New day — Daily Note rolled over'))
     },
     openTodayProgress: () => {
-      const { report, created, prefilled } = getOrCreateTodayProgress()
+      const { id, created, copied } = startTodayProgress()
       refresh()
-      open({ kind: 'progress-report', id: report.id })
+      open({ kind: 'progress-report', id })
       flash(
-        created
-          ? prefilled
-            ? tr('Created today’s Progress (carried forward from previous)')
-            : tr('Created today’s Progress')
-          : prefilled
-            ? tr('Opened today’s Progress (filled from previous)')
+        copied
+          ? tr('Created today’s Progress (carried forward from previous)')
+          : created
+            ? tr('Created today’s Progress')
             : tr('Opened today’s Progress'),
       )
     },

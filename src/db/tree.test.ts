@@ -22,7 +22,7 @@ test('every record is in its place; archived projects are left out', () => {
   const portal = q.createProject({ account_id: account.id, name: 'Portal' })
   const own = q.createProject({ name: 'Own' })
   const old = q.createProject({ account_id: account.id, name: 'Old' })
-  q.setProjectArchived(old.id, true)
+  q.updateProject(old.id, { archived: true })
   const orders = q.createTopic(portal.id, 'Orders')
   q.createItem({ project_id: portal.id, topic_id: orders.id, title: 'In the Topic' })
   q.createItem({ project_id: portal.id, title: 'Quick' })
@@ -73,7 +73,7 @@ test('Pickup: a Topic with only suspended Items follows the open ones', () => {
 test('Progress: each project gets one tile, with the colour of its account', () => {
   const account = q.createAccount('Client')
   const portal = q.createProject({ account_id: account.id, name: 'Portal' })
-  const { report } = q.getOrCreateTodayProgress()
+  const report = q.startTodayProgress()
   const own = q.createProject({ name: 'Own' })
   q.syncProgressEntries(report.id)
   const tiles = q.syncProgressEntries(report.id)

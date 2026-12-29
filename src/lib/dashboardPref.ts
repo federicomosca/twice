@@ -1,4 +1,3 @@
-import { v4 as uuid } from 'uuid'
 import type { AppLanguage } from './appPrefs'
 import { autoBackupPref } from './autoBackupPref'
 import { liveCopyPref } from './liveCopyPref'
@@ -37,7 +36,7 @@ export const dashboardPref = vaultPref<Dashboard>(
   (next) =>
     next.enabled && !next.filename
       ? // The random part keeps two PCs or vaults from overwriting each other.
-        { ...next, filename: `twice-dashboard-${uuid().slice(0, 8)}.html` }
+        { ...next, filename: `twice-dashboard-${crypto.randomUUID().slice(0, 8)}.html` }
       : next,
 )
 

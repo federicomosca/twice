@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { CloseBehaviorDialog } from '../components/dialogs/CloseBehaviorDialog'
 import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
 import { OfficeArrivalDialog } from '../components/calendar/OfficeArrivalDialog'
-import { getTodayOfficeDay, upsertOfficeArrival } from '../db/officeDays'
+import { getOfficeDay, saveOfficeArrival } from '../db/officeDays'
 import { usePref } from '../hooks/usePref'
 import type { useUpdateAvailable } from '../hooks/useUpdateAvailable'
 import { closeBehaviorPref, officeArrivalPref } from '../lib/appPrefs'
@@ -58,7 +58,7 @@ export function CloseWindowPrompt() {
 export function OfficeArrivalPrompt() {
   const { refresh, flash } = useApp()
   const [wanted] = usePref(officeArrivalPref)
-  const [answered, setAnswered] = useState(() => !isWeekdayLocal() || getTodayOfficeDay() !== null)
+  const [answered, setAnswered] = useState(() => !isWeekdayLocal() || getOfficeDay() !== null)
   if (!wanted || answered) return null
 
   return (
@@ -66,7 +66,7 @@ export function OfficeArrivalPrompt() {
       initialArrivedAt={defaultOfficeArrival()}
       onCancel={() => setAnswered(true)}
       onConfirm={(arrivedAt, leaveMinutes) => {
-        upsertOfficeArrival(arrivedAt, leaveMinutes)
+        saveOfficeArrival(arrivedAt, leaveMinutes)
         setAnswered(true)
         refresh()
         flash(tr('Office arrival saved · leave marker +{0} on Calendar', formatMinutes(leaveMinutes)))

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { runBackupIfDue } from '../db/autoBackup'
 import { refreshDashboard } from '../db/dashboard'
 import { startLiveCopy } from '../db/liveCopy'
-import { rollDailyNoteIfNeeded } from '../db/notes'
+import { openTodayNote } from '../db/notes'
 import { usePref } from '../hooks/usePref'
 import { idleFlashMinutesPref, idleTaskbarFlashPref } from '../lib/appPrefs'
 import { isDesktopApp } from '../lib/desktop'
@@ -36,7 +36,7 @@ export function useBackgroundWork(tick: number, refresh: () => void): void {
   // The app can stay open overnight: a new day starts a new Daily Note.
   useEffect(() => {
     const startDay = () => {
-      if (document.visibilityState === 'visible' && rollDailyNoteIfNeeded().rolled) refresh()
+      if (document.visibilityState === 'visible' && openTodayNote().newDay) refresh()
     }
     startDay()
     document.addEventListener('visibilitychange', startDay)

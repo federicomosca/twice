@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { type Deletion, useApp } from '../../app/AppContext'
 import { deleteProgressReport, listProgressReports, syncProgressEntries, updateProgressEntry } from '../../db/progress'
-import { setProjectHot, setProjectOnline } from '../../db/projects'
+import { setProjectHot, updateProject } from '../../db/projects'
 import type { ProgressReport, ProgressEntry } from '../../db/types'
 import { progressTitle } from '../../lib/progressTitle'
 import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
-import { progressPhaseAvailable, progressPhaseLabel, type ProgressPhase } from '../../lib/progressPhase'
+import { phaseLabel, PHASES, type ProgressPhase } from '../../lib/progressPhase'
 import { DeleteButton } from '../common/DeleteButton'
 import { NotesEditor } from '../notes/NotesEditor'
 import { PaneBackNav } from '../common/PaneBackNav'
@@ -67,8 +67,6 @@ export function ProgressListView() {
   )
 }
 
-const PHASES: ProgressPhase[] = ['think', 'developments', 'uat', 'in_production']
-
 export function ProgressReportView({ report }: { report: ProgressReport }) {
   const { tree, tick, open, refresh, askDelete } = useApp()
   const entries = useMemo(() => {
@@ -80,13 +78,8 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
   const places = new Map(treeProjects(tree).map((place) => [place.project.id, place]))
   const stageLabels = getVaultEntityConfig().stages
 
-  const setPhase = (entry: ProgressEntry, chosen: ProgressPhase | null) => {
-    updateProgressEntry(entry.id, {
-      think: chosen === 'think',
-      developments: chosen === 'developments',
-      uat: chosen === 'uat',
-      in_production: chosen === 'in_production',
-    })
+  const setPhase = (entry: ProgressEntry, phase: ProgressPhase | null) => {
+    updateProgressEntry(entry.id, { phase })
     refresh()
   }
 
@@ -121,7 +114,7 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
               aria-label={project.online ? tr('Mark offline') : tr('Mark online')}
               aria-pressed={project.online}
               onClick={() => {
-                setProjectOnline(entry.project_id, !project.online)
+                updateProject(project.id, { online: !project.online })
                 refresh()
               }}
             >
@@ -143,23 +136,22 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
 
         {getProjectConfig(project).progress_phases ? (
           <div className="progress-tile-flags" role="group" aria-label={tr('Phase')}>
-            {PHASES.filter((phase) =>
-              progressPhaseAvailable(phase, stageLabels, entry[phase]),
-            ).map((phase) => (
+            {/* “Think” comes from old vaults: it is there only while it is chosen. */}
+            {PHASES.filter((phase) => phase !== 'think' || entry.phase === phase).map((phase) => (
               <label key={phase} className="check progress-flag">
                 <input
                   type="radio"
                   name={`progress-phase-${entry.id}`}
-                  checked={entry[phase]}
+                  checked={entry.phase === phase}
                   onChange={() => setPhase(entry, phase)}
                   onClick={(e) => {
                     // Clicking the current phase again clears it.
-                    if (!entry[phase]) return
+                    if (entry.phase !== phase) return
                     e.preventDefault()
                     setPhase(entry, null)
                   }}
                 />
-                <strong>{progressPhaseLabel(phase, stageLabels)}</strong>
+                <strong>{phaseLabel(phase, stageLabels)}</strong>
               </label>
             ))}
           </div>

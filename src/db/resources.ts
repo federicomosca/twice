@@ -3,14 +3,17 @@
  * its Topics and Items. Each one stays where it was added.
  */
 import { tr } from '../lib/i18n/tr'
-import { allRows } from './rows'
+import { compareDates } from '../lib/sort'
+import { getEntityLink } from './links'
+import { allRows, oneRow, TABLE_OF } from './rows'
+import type { EntityLinkKind, Owner } from './types'
 
-export type ResourceKind = 'url' | 'path' | 'doc'
+export type ResourceKind = EntityLinkKind | 'doc'
 
 export type ProjectResource = {
   id: string
   kind: ResourceKind
-  owner: 'project' | 'topic' | 'item'
+  owner: Owner['kind']
   owner_id: string
   /** Title of the Topic or Item it is on; empty on the project. */
   owner_title: string
@@ -24,9 +27,9 @@ export type ProjectResource = {
 /** The owners of one project, to join anything owned against them. */
 const OWNERS = `
   WITH owners(kind, id, title, level) AS (
-    SELECT 'project', id, '', 0 FROM projects WHERE id = :pid
-    UNION ALL SELECT 'topic', id, title, 1 FROM topics WHERE project_id = :pid
-    UNION ALL SELECT 'item', id, title, 2 FROM items WHERE project_id = :pid
+    SELECT 'project', id, '', 0 FROM projects WHERE id = :projectId
+    UNION ALL SELECT 'topic', id, title, 1 FROM topics WHERE project_id = :projectId
+    UNION ALL SELECT 'item', id, title, 2 FROM items WHERE project_id = :projectId
   )`
 
 /** Project first, then Topics, then Items; in each, the oldest first. */
@@ -38,26 +41,17 @@ export function listProjectResources(projectId: string): ProjectResource[] {
        FROM entity_links l JOIN owners o ON o.kind = l.owner_kind AND o.id = l.owner_id
      UNION ALL
      SELECT d.id, 'doc', 'project', d.project_id, '', '', d.name, 0, d.created_at
-       FROM project_documents d WHERE d.project_id = :pid
+       FROM project_documents d WHERE d.project_id = :projectId
      UNION ALL
      SELECT d.id, 'doc', o.kind, o.id, o.title, '', d.name, o.level, d.created_at
        FROM entity_documents d JOIN owners o ON o.kind = d.owner_kind AND o.id = d.owner_id
-     ORDER BY 8, 9`,
-    { ':pid': projectId },
-  ).map((r) => ({
-    id: String(r.id),
-    kind: String(r.kind) as ResourceKind,
-    owner: String(r.owner) as ProjectResource['owner'],
-    owner_id: String(r.owner_id),
-    owner_title: String(r.owner_title ?? ''),
-    title: String(r.title ?? ''),
-    value: String(r.value ?? ''),
-    at: String(r.at),
-  }))
+     ORDER BY level, at`,
+    { projectId },
+  )
 }
 
 /** Two spellings of the same address or folder compare equal. */
-function sameAddress(kind: 'url' | 'path', value: string): string {
+function sameAddress(kind: EntityLinkKind, value: string): string {
   const v = value.trim()
   if (kind === 'path') return v.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase()
   const full = /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`
@@ -69,44 +63,38 @@ function sameAddress(kind: 'url' | 'path', value: string): string {
 export const resourceOwnerLabel = (r: Pick<ProjectResource, 'owner' | 'owner_title'>) =>
   r.owner === 'project' ? tr('Project') : r.owner_title
 
-function projectOf(kind: string, ownerId: string): string | null {
-  if (kind === 'project') return ownerId
-  const table = kind === 'topic' ? 'topics' : 'items'
-  const row = allRows(`SELECT project_id FROM ${table} WHERE id = :id`, { ':id': ownerId })[0]
-  return row ? String(row.project_id) : null
+/** Everything in the project this is in; nothing when it is gone. */
+function resourcesAround({ kind, id }: Owner): ProjectResource[] {
+  if (kind === 'project') return listProjectResources(id)
+  const owner = oneRow<{ project_id: string }>(
+    `SELECT project_id FROM ${TABLE_OF[kind]} WHERE id = :id`,
+    { id },
+  )
+  return owner ? listProjectResources(owner.project_id) : []
 }
 
 /** Where else in its project the address of this link already is, if anywhere. */
 export function duplicateOfLink(linkId: string): ProjectResource | null {
-  const link = allRows(`SELECT * FROM entity_links WHERE id = :id`, { ':id': linkId })[0]
-  if (!link || !String(link.value).trim()) return null
-  const projectId = projectOf(String(link.owner_kind), String(link.owner_id))
-  if (!projectId) return null
-  const kind = String(link.link_kind) as 'url' | 'path'
-  const wanted = sameAddress(kind, String(link.value))
-  const all = listProjectResources(projectId).filter(
-    (r) => r.kind === kind && r.value.trim() && sameAddress(kind, r.value) === wanted,
-  )
+  const link = getEntityLink(linkId)
+  if (!link?.value.trim()) return null
+  const { owner_kind, owner_id, link_kind } = link
+  const wanted = sameAddress(link_kind, link.value)
   // Only the later ones are copies: the one added first stays unmarked.
-  const [first] = [...all].sort((a, b) => a.at.localeCompare(b.at))
+  const [first] = resourcesAround({ kind: owner_kind, id: owner_id })
+    .filter((r) => r.kind === link_kind && r.value.trim() && sameAddress(link_kind, r.value) === wanted)
+    .sort((a, b) => compareDates(a.at, b.at))
   return first && first.id !== linkId ? first : null
 }
 
-/** Where in this project a document with exactly these bytes already is. */
-export function findSameDocument(
-  owner: 'project' | 'topic' | 'item',
-  ownerId: string,
-  contentB64: string,
-): ProjectResource | null {
-  const projectId = projectOf(owner, ownerId)
-  if (!projectId) return null
-  const ids = new Set(
-    allRows(
-      `SELECT id FROM project_documents WHERE content_b64 = :c
-       UNION ALL SELECT id FROM entity_documents WHERE content_b64 = :c`,
-      { ':c': contentB64 },
-    ).map((r) => String(r.id)),
+/** Where in the project of `owner` a document with exactly these bytes already is. */
+export function findSameDocument(owner: Owner, content: string): ProjectResource | null {
+  const same = new Set(
+    allRows<{ id: string }>(
+      `SELECT id FROM project_documents WHERE content_b64 = :content
+       UNION ALL SELECT id FROM entity_documents WHERE content_b64 = :content`,
+      { content },
+    ).map((row) => row.id),
   )
-  if (ids.size === 0) return null
-  return listProjectResources(projectId).find((r) => r.kind === 'doc' && ids.has(r.id)) ?? null
+  if (same.size === 0) return null
+  return resourcesAround(owner).find((r) => r.kind === 'doc' && same.has(r.id)) ?? null
 }

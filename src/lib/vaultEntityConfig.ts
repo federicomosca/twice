@@ -46,13 +46,10 @@ export type VaultEntityConfig = {
   progress_phases: boolean
 }
 
-/** What a project can decide for itself; undefined = as the vault. */
-export type ProjectOverrides = Partial<
-  Pick<
-    VaultEntityConfig,
-    'project_urls' | 'project_local_paths' | 'project_documents' | 'progress_phases'
-  >
->
+const OVERRIDES = ['project_urls', 'project_local_paths', 'project_documents', 'progress_phases'] as const
+
+/** What a project can decide for itself; what is missing is as in the vault. */
+export type ProjectOverrides = Partial<Record<(typeof OVERRIDES)[number], boolean>>
 
 const DEFAULTS: VaultEntityConfig = {
   stages: [
@@ -148,7 +145,7 @@ function withSavedLabels<T extends LabeledOption | PriorityOption>(
 }
 
 /** Trimmed, without repetitions (case does not count). */
-function uniqueTags(tags: unknown[]): string[] {
+export function uniqueTags(tags: unknown[]): string[] {
   const byKey = new Map<string, string>()
   for (const tag of tags) {
     const text = String(tag ?? '').trim()
@@ -190,10 +187,10 @@ export function parseVaultEntityConfig(text: string): VaultEntityConfig {
 /** Read what a project decides for itself (`projects.config_json`). */
 export function parseProjectOverrides(text: string): ProjectOverrides {
   const saved = parseJsonObject(text)
-  return {
-    project_urls: asBool(saved.project_urls),
-    project_local_paths: asBool(saved.project_local_paths),
-    project_documents: asBool(saved.project_documents),
-    progress_phases: asBool(saved.progress_phases),
+  const own: ProjectOverrides = {}
+  for (const key of OVERRIDES) {
+    const choice = asBool(saved[key])
+    if (choice !== undefined) own[key] = choice
   }
+  return own
 }

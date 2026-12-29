@@ -1,7 +1,7 @@
 /** Finding accounts, projects, Items, notes… by name. */
 import { listKnowledgeFields, listAllKnowledgePages, listProjectsWithKnowledge } from '../db/knowledge'
 import { listBookPages, listBooks } from '../db/books'
-import { listPastDailyNotes } from '../db/notes'
+import { listOtherNotes } from '../db/notes'
 import { listProgressReports } from '../db/progress'
 import type {
   Item,
@@ -135,7 +135,7 @@ export function buildHits(tree: Tree): SwitcherHit[] {
     })
   }
 
-  for (const note of listPastDailyNotes()) {
+  for (const note of listOtherNotes()) {
     hits.push({
       id: `note:${note.id}`,
       kind: 'note',

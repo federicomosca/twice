@@ -47,7 +47,7 @@ export function CreateRecordDialog({
       case 'account':
         return { kind: 'account', id: createAccount(name).id }
       case 'note':
-        return { kind: 'note', id: createNote(name, '', null, record.noteKind).id }
+        return { kind: 'note', id: createNote(name).id }
       case 'topic':
         return { kind: 'topic', id: createTopic(projectId, name, '', record.dueAt).id }
       case 'item': {

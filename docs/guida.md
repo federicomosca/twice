@@ -60,7 +60,7 @@ La gerarchia è Account → Project → Topic → Item. L’account può mancare
 Una decina di file bastano a capire il resto. Nell’ordine:
 
 1. `src/db/schema.ts`: le tabelle. Dice di che cosa è fatta l’app.
-2. `src/db/rows.ts` e `src/db/items.ts`: come si legge e si scrive un record. Gli altri file di `src/db` seguono lo stesso schema. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
+2. `src/db/rows.ts`: le poche funzioni con cui si legge e si scrive ogni tabella (`allRows`, `oneRow`, `insertRow`, `updateRow`, `deleteRow`…). Poi `src/db/items.ts`: come le usa un argomento. Gli altri file di `src/db` seguono lo stesso schema. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
 3. `src/App.tsx`, poi `src/app/Shell.tsx`: dall’avvio al vault aperto.
 4. `src/app/AppContext.ts`: che cosa può chiedere una pagina all’app (`open`, `refresh`, `flash`, `create`…).
 5. `src/app/Page.tsx`: l’elenco di tutte le pagine.
@@ -75,7 +75,7 @@ Una decina di file bastano a capire il resto. Nell’ordine:
 Che cosa succede quando segni un Item come fatto:
 
 1. `ItemEditor` chiama `change(item, { status: 'done' })` di `useItemActions`.
-2. `updateItem` in `src/db/items.ts` esegue l’`UPDATE` e chiama `persistDatabase()`.
+2. `updateItem` in `src/db/items.ts` decide che cosa cambia (la data di fine, la priorità…) e lo scrive con `updateRow`, che chiede anche il salvataggio.
 3. `refresh()` fa rileggere il vault: `readTree` (`src/db/tree.ts`) legge in una volta progetti, Topic e Item, poi la pagina e la barra laterale si ridisegnano con i dati nuovi. Non ci sono copie dei dati da tenere allineate.
 4. Poco dopo, `client.ts` salva il vault intero, cifrato se ha una password.
 5. Nell’app per Windows il salvataggio arriva a `save_db_dump` in `src-tauri/src/vault.rs`. Il file nuovo è scritto accanto al vecchio e poi lo sostituisce, così un errore non lascia un vault a metà.
@@ -89,12 +89,16 @@ Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma
 ### Aggiungere una proprietà agli Item
 
 1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS` solo se bisogna anche convertire dati già salvati.
-2. Aggiungila al tipo `Item` in `types.ts`, a `mapItem` e a `updateItem` in `items.ts`.
+2. Aggiungila al tipo `Item` in `types.ts` e a `ItemPatch` in `items.ts`. Serve anche in `mapItem` solo se va convertita, come i sì e no, che nel vault sono 1 e 0.
 3. Mostrala in `ItemEditor.tsx` con un `PropRow`.
 
-Non cancellare colonne: i vault vecchi le hanno. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `oldNames.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
+Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `oldNames.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
 
 Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo.
+
+### Aggiungere una tabella legata a progetti, Topic o Item
+
+Se la tabella dice a chi appartiene con `project_id`, `topic_id` o `item_id`, basta `ON DELETE CASCADE` in `schema.ts`. Se usa `owner_kind` e `owner_id`, aggiungila anche all’elenco in `src/db/deletions.ts`, l’unico posto che cancella ciò che è collegato.
 
 ### Aggiungere una pagina
 

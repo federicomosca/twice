@@ -43,7 +43,7 @@ export function ProjectBranch({ project, openIds, onToggle }: Props) {
       e.preventDefault()
       setDropTarget(null)
       const itemId = draggedItemId(e)
-      if (itemId) move(itemId, project.id, topicId)
+      if (itemId) move(itemId, topicId)
     },
   })
 

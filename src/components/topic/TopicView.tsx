@@ -1,8 +1,9 @@
 import { useApp } from '../../app/AppContext'
 import { getAccount } from '../../db/accounts'
 import { knowledgePagesCiting } from '../../db/knowledge'
-import { sumTrackedMsForTopic } from '../../db/timeAndActivity'
-import { deleteTopic, updateTopic } from '../../db/topics'
+import { deleteTopic } from '../../db/deletions'
+import { trackedMs } from '../../db/timeAndActivity'
+import { updateTopic, type TopicPatch } from '../../db/topics'
 import { getTreeProject } from '../../db/tree'
 import type { Topic } from '../../db/types'
 import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
@@ -29,7 +30,7 @@ import { TrackedTile } from '../time/TrackedTile'
 /** The page of a Topic. */
 export function TopicView({ topic }: { topic: Topic }) {
   const { open, askForKnowledge, askDelete, refresh } = useApp()
-  const onChange = (patch: Parameters<typeof updateTopic>[1]) => {
+  const onChange = (patch: TopicPatch) => {
     updateTopic(topic.id, patch)
     refresh()
   }
@@ -83,7 +84,7 @@ export function TopicView({ topic }: { topic: Topic }) {
       </header>
 
       <div className="tracked-row">
-        <TrackedTile ms={sumTrackedMsForTopic(topic.id)} />
+        <TrackedTile ms={trackedMs({ kind: 'topic', id: topic.id })} />
         {vaultConfig.topic_due_dates ? (
           <div className="topic-dates">
             <CalendarDateFields

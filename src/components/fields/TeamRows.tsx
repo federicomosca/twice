@@ -1,16 +1,9 @@
 import { useApp } from '../../app/AppContext'
-import {
-  inheritsPeople,
-  listAssigneeIds,
-  listPeople,
-  setAssignee,
-} from '../../db/people'
+import { listPeople, readAssignees, setAssignees } from '../../db/people'
 import type { Item, Topic } from '../../db/types'
 import { IconDashboard } from '../common/KindIcons'
 import { useDashboardPref } from '../settings/TeamSection'
 import { tr } from '../../lib/i18n/tr'
-
-type Props = { kind: 'item'; owner: Item } | { kind: 'topic'; owner: Topic }
 
 /** On / off the dashboard, among the page actions. Shows with its Team setting. */
 export function DashboardToggle({
@@ -38,37 +31,25 @@ export function DashboardToggle({
 }
 
 /** Properties row “people”, shown once there are colleagues. */
-export function TeamRows(props: Props) {
-  const { kind, owner } = props
+export function TeamRows({ kind, owner }: { kind: 'item' | 'topic'; owner: Item | Topic }) {
   const { refresh } = useApp()
   const people = listPeople()
-  const assigned = listAssigneeIds(kind, owner.id)
-  const hasColleagues = people.some((p) => !p.is_me)
+  if (!people.some((p) => !p.is_me)) return null
 
-  // An untouched Item shows its Topic's people, already chosen.
-  const inherits =
-    props.kind === 'item' && inheritsPeople(owner.id) && !!props.owner.topic_id
-  const shown = inherits
-    ? listAssigneeIds('topic', (props.owner as Item).topic_id!)
-    : assigned
-
-  const assign = (personId: string, on: boolean) => {
-    // The first change makes the Topic's people the Item's own.
-    if (inherits) {
-      for (const id of shown) setAssignee(kind, owner.id, id, true)
-    }
-    setAssignee(kind, owner.id, personId, on)
+  // An untouched Item shows the people of its Topic: the first change makes them its own.
+  const work = { ...owner, kind }
+  const chosen = readAssignees()(work)
+  const choose = (ids: string[]) => {
+    setAssignees(work, ids)
     refresh()
   }
-
-  if (!hasColleagues) return null
 
   return (
     <div className="prop-row people-row" role="group" aria-label={tr('People')}>
       <div className="prop-key">{tr('people')}</div>
       <div className="prop-val">
         {people
-          .filter((p) => shown.includes(p.id))
+          .filter((p) => chosen.includes(p.id))
           .map((p) => (
             <span key={p.id} className="person-chip">
               {p.name}
@@ -76,24 +57,24 @@ export function TeamRows(props: Props) {
                 type="button"
                 aria-label={tr('Remove {0}', p.name)}
                 title={tr('Remove')}
-                onClick={() => assign(p.id, false)}
+                onClick={() => choose(chosen.filter((id) => id !== p.id))}
               >
                 ×
               </button>
             </span>
           ))}
-        {shown.length < people.length ? (
+        {chosen.length < people.length ? (
           <select
             className="person-picklist"
             aria-label={tr('Add a person')}
             value=""
             onChange={(e) => {
-              if (e.target.value) assign(e.target.value, true)
+              if (e.target.value) choose([...chosen, e.target.value])
             }}
           >
             <option value="">{tr('Add a person…')}</option>
             {people
-              .filter((p) => !shown.includes(p.id))
+              .filter((p) => !chosen.includes(p.id))
               .map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
