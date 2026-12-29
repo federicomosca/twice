@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { ItemPriority } from '../../db/types'
 
 /**
  * Entity + nav + action icons. One style: 24×24 grid, 2 outline stroke,
@@ -128,38 +129,29 @@ export function IconItem(props: IconProps) {
   )
 }
 
-function PriorityCaret({
-  color,
-  d,
-  ...props
-}: IconProps & { color: string; d: string }) {
+const PRIORITY_COLORS = { 1: '#F44336', 2: '#FFC107', 3: '#4CAF50' }
+
+/** A priority — three lines, lit from the bottom: all of them at 1, the highest. */
+export function IconPriority({ level, ...props }: IconProps & { level: ItemPriority }) {
   return (
-    <Svg {...props} viewBox="0 0 48 48" size={props.size ?? 16}>
-      <path
-        d={d}
-        fill="none"
-        stroke={color}
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <Svg {...props} viewBox="0 0 18 18">
+      {[1, 2, 3].map((line) => {
+        const lit = line <= 4 - level
+        return (
+          <rect
+            key={line}
+            x="2"
+            y={18 - line * 5.2}
+            width="14"
+            height="3.4"
+            rx="1.5"
+            fill={lit ? PRIORITY_COLORS[level] : 'currentColor'}
+            opacity={lit ? 1 : 0.22}
+          />
+        )
+      })}
     </Svg>
   )
-}
-
-/** Priority 1 (top) — red double caret */
-export function IconPriority1(props: IconProps) {
-  return <PriorityCaret {...props} color="#F44336" d="M12 25 24 13 36 25M12 37 24 25 36 37" />
-}
-
-/** Priority 2 (default) — yellow dash */
-export function IconPriority2(props: IconProps) {
-  return <PriorityCaret {...props} color="#FFC107" d="M13 24h22" />
-}
-
-/** Priority 3 (lowest) — green caret, pointing down */
-export function IconPriority3(props: IconProps) {
-  return <PriorityCaret {...props} color="#4CAF50" d="M12 19 24 31 36 19" />
 }
 
 /** Pickup nav — resume: carry on from where you stopped. */

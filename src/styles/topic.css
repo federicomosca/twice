@@ -88,11 +88,6 @@
   color: var(--topic-chrome);
 }
 
-.topic-stage-row .prop-key {
-  letter-spacing: 0.02em;
-}
-
-.topic-stage-row .prop-val .check,
 .item-crm-artifact-row .prop-val .check {
   color: var(--ink);
   font-weight: 500;

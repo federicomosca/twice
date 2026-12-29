@@ -54,7 +54,6 @@
 /* The label style: all capitals, small and spaced. */
 .pipeline-to-go,
 .book-page-source-label,
-.item-pane .props-mini label.prop-key,
 .book-links .knowledge-open,
 .tracked-row :is(.add-knowledge, .item-release .toggle-btn),
 .page-timestamps,

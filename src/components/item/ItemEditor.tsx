@@ -6,7 +6,7 @@ import { deleteItem } from '../../db/deletions'
 import { getItem, type ItemPatch } from '../../db/items'
 import { getProject } from '../../db/projects'
 import { trackedMs } from '../../db/time'
-import { listTopicsForProject } from '../../db/topics'
+import { getTopic } from '../../db/topics'
 import type { Item, ItemStatus, NavSelection } from '../../db/types'
 import {
   getProjectConfig,
@@ -15,22 +15,23 @@ import {
   rememberArtifactTag,
 } from '../../db/vaultConfig'
 import { tr } from '../../lib/i18n/tr'
-import { isOpenItemStatus } from '../../lib/itemStatus'
+import { isOpenItemStatus, itemVisualStatus } from '../../lib/itemStatus'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelations } from './ItemRelations'
 import { ItemRelease } from './ItemRelease'
-import { ItemTypeIcon } from '../common/ItemTypeIcon'
 import { IconBook } from '../common/KindIcons'
+import { MoveItemButton } from './MoveItemButton'
 import { ItemIcon } from '../common/StatusMark'
 import { NotesField } from '../fields/NotesField'
-import { PriorityRow } from '../fields/PriorityRow'
+import { PriorityButton } from '../fields/PriorityButton'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
 import { DashboardToggle, TeamRows } from '../fields/TeamRows'
 import { DueRow, StartEndDates } from '../fields/WorkDates'
+import { TypeButton, TypeRow } from '../fields/TypeField'
 import { TimeTracker } from '../time/TimeTracker'
 import { TrackedTile } from '../time/TrackedTile'
 import { RecordHeader } from '../common/PageHeader'
@@ -46,8 +47,7 @@ export function ItemEditor({ item }: { item: Item }) {
 
   const project = getProject(item.project_id)!
   const account = project.account_id ? getAccount(project.account_id) : null
-  const topics = listTopicsForProject(item.project_id)
-  const topic = topics.find((t) => t.id === item.topic_id)
+  const topic = item.topic_id ? getTopic(item.topic_id) : null
   const source = item.source_item_id ? getItem(item.source_item_id) : null
   const config = getProjectConfig(project)
   const custom = getVaultEntityConfig()
@@ -63,11 +63,28 @@ export function ItemEditor({ item }: { item: Item }) {
     openCreated({ kind: 'book-page', id: bookPage.id })
   }
 
+  const type = {
+    id: item.id,
+    value: item.item_type,
+    options: config.item_types,
+    allowCustom: custom.item_custom_type,
+    onChange: (item_type: string | null) => onChange({ item_type }),
+  }
+
   return (
     <div className="pane item-pane">
       <RecordHeader
         title={item.title}
         titleLabel={tr('Item title')}
+        beforeTitle={
+          isOpenItemStatus(item.status) ? (
+            <PriorityButton
+              options={config.priorities}
+              value={item.priority}
+              onChange={(priority) => onChange({ priority })}
+            />
+          ) : null
+        }
         onRename={(title) => onChange({ title })}
         kind={tr('Item')}
         help="item"
@@ -93,6 +110,7 @@ export function ItemEditor({ item }: { item: Item }) {
             >
               <IconBook className="kind-icon" />
             </button>
+            <MoveItemButton item={item} />
             <DeleteButton
               onClick={() =>
                 askDelete({
@@ -129,29 +147,15 @@ export function ItemEditor({ item }: { item: Item }) {
         <ItemRelease item={item} onChange={onChange} />
       </div>
 
-      <div className="props-split">
-        <section className="props" aria-label={tr('Properties')}>
-          <div className="props-head">
-            <span>{tr('Properties')}</span>
-          </div>
-
-          <PropRow name={tr('topic')} label={tr('Topic')} className="item-topic-row">
-            <select
-              value={item.topic_id ?? ''}
-              onChange={(e) => onChange({ topic_id: e.target.value || null })}
-            >
-              <option value="">{tr('— Quick Item —')}</option>
-              {topics.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          </PropRow>
-
+      <div className="state-row">
+        <TypeButton {...type} />
+        <section className="state-strip" aria-label={tr('Status and stage')}>
           <PropRow name={tr('status')} label={tr('Status')}>
             {STATUS_ORDER.map((status) => (
-              <label key={status} className="check item-type-option">
+              <label
+                key={status}
+                className={`check item-type-option topic-status-${itemVisualStatus({ ...item, status })}`}
+              >
                 <input
                   type="radio"
                   name={`item-status-${item.id}`}
@@ -162,18 +166,6 @@ export function ItemEditor({ item }: { item: Item }) {
               </label>
             ))}
           </PropRow>
-
-          <PropRow name={tr('type')} label={tr('Type')}>
-            <CustomOptionRadios
-              name={`item-type-${item.id}`}
-              value={item.item_type}
-              options={config.item_types}
-              allowCustom={custom.item_custom_type}
-              onChange={(item_type) => onChange({ item_type })}
-              iconFor={(id) => <ItemTypeIcon type={id} />}
-            />
-          </PropRow>
-
           <PropRow name={tr('stage')} label={tr('Stage')}>
             <CustomOptionRadios
               name={`item-stage-${item.id}`}
@@ -183,42 +175,37 @@ export function ItemEditor({ item }: { item: Item }) {
               onChange={(stage) => onChange({ stage })}
             />
           </PropRow>
-
-          <TeamRows kind="item" owner={item} />
-
-          {isOpenItemStatus(item.status) ? (
-            <PriorityRow
-              id={item.id}
-              options={config.priorities}
-              value={item.priority}
-              onChange={(priority) => onChange({ priority })}
-            />
-          ) : null}
-
-          <DueRow due={item.due_at} max={topic?.due_at} onChange={(due_at) => onChange({ due_at })} />
         </section>
-        <div className="props-side">
-          <section className="props props-mini" aria-label={tr('Artifact')}>
-            <div className="prop-row item-crm-artifact-row">
-              <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>
-                {tr('artifact')}
-              </label>
-              <div className="prop-val">
-                <ArtifactTagInput
-                  // Remount when the value is set from outside (release prompt),
-                  // otherwise the field keeps showing its empty edit state.
-                  key={item.crm_artifact}
-                  id={`item-crm-artifact-${item.id}`}
-                  value={item.crm_artifact}
-                  tags={listArtifactTags()}
-                  onChange={(crm_artifact) => onChange({ crm_artifact })}
-                  onRemember={rememberArtifactTag}
-                />
-              </div>
+      </div>
+
+      <div className="props-split">
+        <section className="props" aria-label={tr('Properties')}>
+          <div className="props-head">
+            <span>{tr('Properties')}</span>
+          </div>
+
+          <TypeRow {...type} />
+          <TeamRows kind="item" owner={item} />
+          <DueRow due={item.due_at} max={topic?.due_at} onChange={(due_at) => onChange({ due_at })} />
+          <div className="prop-row item-crm-artifact-row">
+            <label className="prop-key" htmlFor={`item-crm-artifact-${item.id}`}>
+              {tr('artifact')}
+            </label>
+            <div className="prop-val">
+              <ArtifactTagInput
+                // Remount when the value is set from outside (release prompt),
+                // otherwise the field keeps showing its empty edit state.
+                key={item.crm_artifact}
+                id={`item-crm-artifact-${item.id}`}
+                value={item.crm_artifact}
+                tags={listArtifactTags()}
+                onChange={(crm_artifact) => onChange({ crm_artifact })}
+                onRemember={rememberArtifactTag}
+              />
             </div>
-          </section>
-          <TimeTracker subject={{ kind: 'item', id: item.id }} />
-        </div>
+          </div>
+        </section>
+        <TimeTracker subject={{ kind: 'item', id: item.id }} />
       </div>
 
       <ItemRelations item={item} />
