@@ -3881,125 +3881,35 @@ button.repo-open-link.entity-url-open:hover {
 .entity-links-empty {
   margin: 0.15rem 0 0;
 }
-/* Relations of an Item: same box and same label column as the Properties. */
-.props.item-relations {
-  margin: 0.75rem 0 0;
+.item-relations-actions {
+  display: inline-flex;
+  gap: 0.6rem;
 }
 
-.item-relations .props-head {
-  padding-block: 0.2rem;
-  padding-right: 0.3rem;
+.item-relation-group + .item-relation-group {
+  margin-top: 0.7rem;
 }
 
-.item-relations .props-head .add-action {
-  font-size: 0.78rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.item-relation-group.prop-row {
-  align-items: start;
-  padding-block: 0.25rem;
-}
-
-.item-relation-group > .prop-key {
-  margin: 0;
-  font-weight: 400;
-  line-height: 1.75rem;
-  text-transform: lowercase;
-}
-
-.item-relation-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.item-relation-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  min-height: 1.75rem;
-  border-radius: var(--radius);
-}
-
-.item-relation-row:hover,
-.item-relation-row:focus-within {
-  background: var(--sidebar-hover);
+.item-relation-group-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .item-relation-open {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.2rem 0.4rem;
-  border: 0;
-  background: transparent;
+  gap: 0.4rem;
   text-align: left;
 }
 
-.item-relation-open:hover {
-  background: transparent;
-  color: var(--accent);
-}
-
-.item-relation-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Type and removal show on the row in use; the group already says the type. */
-.item-relation-tools {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  opacity: 0;
-}
-
-.item-relation-row:hover .item-relation-tools,
-.item-relation-row:focus-within .item-relation-tools {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .item-relation-tools {
-    opacity: 1;
-  }
-}
-
-.item-relation-tools select {
-  padding: 0.1rem 0.3rem;
-  border-color: transparent;
-  background-color: transparent;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.item-relation-tools .icon-action {
-  min-width: 1.6rem;
-  padding: 0.2rem;
-  border-color: transparent;
-}
-
-.item-relations-empty {
-  margin: 0;
-  padding: 0.5rem 0.7rem;
-}
-
 .item-relation-picker {
+  margin: 0 0 0.7rem;
   display: grid;
   gap: 0.4rem;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.item-relation-picker:last-child {
-  border-bottom: 0;
 }
 
 .item-relation-picker-bar {
@@ -4027,33 +3937,8 @@ button.repo-open-link.entity-url-open:hover {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  border-color: transparent;
-  background: transparent;
   text-align: left;
 }
-
-.item-relation-candidates button:hover {
-  background: var(--sidebar-hover);
-}
-
-.item-relation-create {
-  justify-self: start;
-}
-
-/*VARIANTS*/
-.relations-chips .item-relation-list { display:flex; flex-wrap:wrap; gap:.35rem .45rem; padding:.15rem 0; }
-.relations-chips .item-relation-row { border:1px solid var(--line-strong); border-radius:999px; background:var(--panel); max-width:100%; position:relative; }
-.relations-chips .item-relation-open { padding:.15rem .7rem .15rem .5rem; }
-.relations-chips .item-relation-tools { display:none; }
-.relations-chips .item-relation-row:hover .item-relation-tools { display:inline-flex; }
-.relations-columns .item-relation-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-.relations-columns .item-relation-group.prop-row { display:block; border-bottom:0; padding:.35rem .5rem .5rem; }
-.relations-columns .item-relation-group + .item-relation-group { border-left:1px solid var(--line); }
-.relations-columns .prop-key { padding-left:.4rem; }
-.relations-columns .item-relation-row { position:relative; }
-.relations-columns .item-relation-tools { position:absolute; right:0; background:var(--sidebar-hover); border-radius:var(--radius); }
-.relations-columns .item-relation-list:empty::after { content:'—'; padding-left:.4rem; color:var(--muted); }
-/*END*/
 
 .project-docs-hint {
   margin: -0.35rem 0 0.65rem;
@@ -6496,6 +6381,8 @@ body.has-titlebar .app-shell { padding-top: 4px; }
 .shell-timer-label {
   flex: 1 1 auto;
   min-width: 0;
+  /* Not that of `.linkish`: in line with the time and the buttons. */
+  margin-bottom: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7532,75 +7419,9 @@ button.due-time-toggle.on {
   flex: 0 0 auto;
 }
 
-.meta-row > .tema-manual {
-  margin-left: auto;
-}
-
-/* As visible as the Knowledge button, in the label style. */
-.props-side .props-mini .item-release-row {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.props-mini .item-release .toggle-btn {
-  width: 100%;
-  justify-content: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.9rem;
-  border-color: var(--accent);
-  border-radius: var(--radius);
-  text-transform: uppercase;
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.props-mini .item-release .kind-icon {
-  width: 1.1rem;
-  height: 1.1rem;
+/* “Hide from dashboard”, among the page actions: lit while it is shown. */
+.dashboard-toggle.on {
   color: var(--accent);
-}
-
-/* Item status and Release: a slightly shorter button */
-.item-status-row .toggle-btn,
-.item-release .toggle-btn {
-  padding-top: 0.12rem;
-  padding-bottom: 0.12rem;
-  min-height: 0;
-  line-height: 1.35;
-}
-
-/* “Hide from dashboard”: round on / off button after the people picker */
-.people-hide {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-}
-
-.people-hide:hover {
-  background: var(--paper-2);
-  color: var(--ink);
-}
-
-.people-hide.on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.people-hide .kind-icon {
-  width: 1rem;
-  height: 1rem;
 }
 
 /* Item, Topic and Project pages: the glow lives in two opposite corners only,
@@ -8940,4 +8761,317 @@ button.due-time-toggle.on {
 .manual-project:focus-visible {
   background: transparent;
   color: var(--accent);
+}
+
+/* Topic: start over end beside the tracked total, in the label style. */
+.tema-dates {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-evenly;
+  margin-left: 0.8rem;
+}
+
+.tema-dates .prop-row.prop-row {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+}
+
+.tema-dates .prop-row .prop-key,
+.tema-dates .prop-row .prop-val span {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.tema-dates .prop-row .prop-key {
+  min-width: 3.2rem;
+}
+
+.tema-dates .prop-row .prop-val span {
+  color: var(--ink-soft);
+}
+
+/* Topic: Start and Add entry read as buttons, Start first. */
+:is(.tema-pane, .item-pane) .props-split .timer-controls {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls button {
+  /* All the same size, however long the word. */
+  flex: 1 1 0;
+  justify-content: center;
+  max-width: 6.75rem;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-toggle:not(.timer-on, .timer-paused) {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-on,
+:is(.tema-pane, .item-pane) .props-split .timer-controls .timer-paused {
+  border-color: currentColor;
+}
+
+:is(.tema-pane, .item-pane) .props-split .timer-row {
+  padding: 0.4rem;
+  row-gap: 0.35rem;
+}
+
+/* Topic: the due pickers are no taller than the other property rows. */
+:is(.tema-pane, .item-pane) .props .tema-due-row.prop-row {
+  padding-block: 0.2rem;
+}
+
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'] {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  font-size: 0.8rem;
+}
+
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+}
+
+/* Topic: the due pickers have no frame; focus still shows. */
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='date'],
+:is(.tema-pane, .item-pane) .props .tema-due-row input[type='time'],
+:is(.tema-pane, .item-pane) .props .due-time-toggle {
+  border-color: transparent;
+}
+
+/* Topic: the feature switches on the left of created and updated. */
+.tema-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.85rem;
+}
+
+.tema-foot .meta-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tema-foot .page-timestamps {
+  margin: 0 0 0 auto;
+}
+
+/* Topic: Documents has the same frame as URLs and Local paths. */
+:is(.tema-pane, .item-pane) .project-docs-section {
+  margin: 0 0 1.1rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The sections of a Topic, as on/off buttons. */
+.feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.feature-buttons button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.feature-buttons button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Add to Knowledge and Release artifact: one look, at the end of the dates line. */
+.tracked-row .add-knowledge,
+.tracked-row .item-release .toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-color: var(--accent);
+  border-radius: var(--radius);
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tracked-row .item-release {
+  margin-left: auto;
+}
+
+.tracked-row .item-release .kind-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
+/* Item: the Topic picker is no taller than the other property rows. */
+.item-pane .props .item-topic-row {
+  padding-block: 0.2rem;
+}
+
+.item-pane .props .item-topic-row select {
+  box-sizing: border-box;
+  height: 1.6rem;
+  padding-block: 0;
+  border-color: transparent;
+  font-size: 0.8rem;
+}
+
+/* Item: the artifact stands out as a field, not as a button: a lighter
+   surface, its name in the label style. Same size. */
+.item-pane .props-side > .props-mini {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.item-pane .props-mini label.prop-key {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.item-pane .props-mini .artifact-tag-input input {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+/* Relations: the kind of relation sits under the title, its Items under it. */
+.item-relation-group {
+  padding-left: 0.9rem;
+}
+
+.item-relation-group-title {
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+}
+
+.item-relation-group .entity-links-list {
+  padding-left: 0.9rem;
+}
+
+/* A row dragged onto another group takes that relation. */
+.item-relations .entity-link-row {
+  cursor: grab;
+}
+
+.item-relations .item-relation-group {
+  border-radius: var(--radius);
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+
+.item-relations .item-relation-group.drop-empty {
+  padding-bottom: 0.9rem;
+  outline-color: var(--line);
+}
+
+.item-relations .item-relation-group.drop-over {
+  outline-color: var(--accent);
+}
+
+/* The two buttons of a row are outlined. */
+.item-relations .entity-link-row .icon-action {
+  border: 1px solid var(--line);
+}
+
+.item-relations .entity-link-row .relation-mode {
+  gap: 0.2rem;
+}
+
+.item-relations .entity-link-row .relation-caret {
+  width: 0.7rem;
+  height: 0.7rem;
+  color: var(--muted);
+}
+
+/* Without the margin of `.linkish` the name is in the middle of its box. */
+.item-relations .item-relation-open {
+  margin-bottom: 0;
+}
+
+/* Menu of the relation mode: icon, name, tick. */
+.relation-menu button {
+  justify-content: flex-start;
+}
+
+.relation-menu .vault-menu-name {
+  flex: 1;
+}
+
+/* Relations have no title: the actions stay on the right, the groups name themselves. */
+.item-relations .item-relations-actions {
+  margin-left: auto;
+}
+
+.item-relations .item-relation-group {
+  padding-left: 0;
+}
+
+/* The row of the actions is a header with its own background, edge to edge. */
+.item-relations > .section-head {
+  margin: -0.6rem -0.75rem 0.9rem;
+  /* Low as the header of Properties, plus 1px above and below. */
+  box-sizing: border-box;
+  height: calc(2rem + 2px);
+  padding: 1px 0.75rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--paper-2);
+}
+
+/* Its title is a label, as `.pipeline-to-go`; same size as Properties. */
+.item-relations-title {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-variant-numeric: lining-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.item-relations > .section-head .add-action {
+  min-height: 0;
+  height: 1.5rem;
+  padding-block: 0;
 }

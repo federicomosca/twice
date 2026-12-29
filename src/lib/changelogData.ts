@@ -23,6 +23,37 @@ export type ChangelogEntry = {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.1.0',
+    date: '2026-12-29',
+    summary: 'Related Items you can drag from one kind to another, and tidier Topic and Item pages.',
+    items: [
+      {
+        kind: 'feature',
+        text: 'Item page: drag a related Item onto another group to change the relation.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item page: the relation of a related Item is an icon with a menu, and the box has a header with its title and buttons.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Topic and Item pages: the tracked total and the start and end dates sit together at the top, and URLs, Local paths and Documents are buttons under the notes.',
+      },
+      {
+        kind: 'improvement',
+        text: 'Item page: the status is chosen with one click.',
+      },
+      {
+        kind: 'fix',
+        text: 'Time tracker in the sidebar: the title is in line with the time and the buttons.',
+      },
+      {
+        kind: 'fix',
+        text: 'The small icon shows the full logo, as the large one does.',
+      },
+    ],
+  },
+  {
     version: '3.0.0',
     date: '2026-12-28',
     summary: 'Topic and Item pages rearranged, and new shortcuts.',

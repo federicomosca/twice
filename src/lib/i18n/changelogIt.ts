@@ -1,5 +1,19 @@
 /** Italian for the release notes of changelogData.ts: add it there and here. */
 export const CHANGELOG_IT: Record<string, string> = {
+  'Related Items you can drag from one kind to another, and tidier Topic and Item pages.':
+    'Gli Item collegati si trascinano da un tipo all’altro, e le pagine Topic e Item sono più ordinate.',
+  'Item page: drag a related Item onto another group to change the relation.':
+    'Pagina Item: trascina un Item collegato su un altro gruppo per cambiare la relazione.',
+  'Item page: the relation of a related Item is an icon with a menu, and the box has a header with its title and buttons.':
+    'Pagina Item: la relazione di un Item collegato è un’icona con un menu, e il riquadro ha un’intestazione con titolo e pulsanti.',
+  'Topic and Item pages: the tracked total and the start and end dates sit together at the top, and URLs, Local paths and Documents are buttons under the notes.':
+    'Pagine Topic e Item: il tempo totale e le date di inizio e fine stanno insieme in alto, e URL, Percorsi locali e Documenti sono pulsanti sotto le note.',
+  'Item page: the status is chosen with one click.':
+    'Pagina Item: lo stato si sceglie con un clic.',
+  'Time tracker in the sidebar: the title is in line with the time and the buttons.':
+    'Time tracker nella sidebar: il titolo è allineato con il tempo e i pulsanti.',
+  'The small icon shows the full logo, as the large one does.':
+    'L’icona piccola mostra il logo completo, come quella grande.',
   'Topic and Item pages rearranged, and new shortcuts.':
     'Pagine Topic e Item riorganizzate, e nuove scorciatoie.',
   'New shortcuts: Alt+W Home, Alt+A Documents, Alt+F Portfolio, Alt+K Knowledge. New Topic is now Alt+T and Time is Alt+H. New account has no shortcut: set one in Settings. Shortcuts you changed yourself stay.':

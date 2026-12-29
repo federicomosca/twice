@@ -40,7 +40,7 @@ import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { PriorityMark } from './PriorityMark'
 import { StatusMark } from './StatusMark'
-import { TeamRows } from './TeamRows'
+import { DashboardToggle, TeamRows } from './TeamRows'
 import { TimeTracker } from './TimeTracker'
 import { TitleInput } from './TitleInput'
 import { CalendarDateFields } from './CalendarDateFields'
@@ -188,6 +188,10 @@ export function TemaView({
           />
         </div>
         <div className="pane-actions">
+          <DashboardToggle
+            hidden={Boolean(tema.dashboard_hidden)}
+            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+          />
           {onDelete ? (
             <button
               type="button"
@@ -214,29 +218,33 @@ export function TemaView({
             </span>
           </div>
         ) : null}
-      </div>
-      <EntityFeatures
-        ownerKind="tema"
-        ownerId={tema.id}
-        onChanged={onLinksChanged}
-        end={
-          <div className="tema-manual">
-            {cited.length > 0 ? (
-              <>
-                <span>{tr('Described in Knowledge:')}</span>
-                {cited.map((p) => (
-                  <button key={p.id} type="button" className="manual-open" onClick={() => onOpenManual(p.id)}>
-                    <IconManual className="kind-icon" />{p.title}
-                  </button>
-                ))}
-              </>
-            ) : (
-              <button type="button" className="manual-open" onClick={onAddToManual}>
-                <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
-            )}
+        {entity.tema_due_dates ? (
+          <div className="tema-dates">
+            <CalendarDateFields
+              show="dates"
+              startDate={tema.start_date}
+              endDate={tema.end_date}
+              dueAt={tema.due_at}
+              onDueChange={(due_at) => onChange({ due_at })}
+            />
           </div>
-        }
-      />
+        ) : null}
+        <div className="tema-manual">
+          {cited.length > 0 ? (
+            <>
+              <span>{tr('Described in Knowledge:')}</span>
+              {cited.map((p) => (
+                <button key={p.id} type="button" className="manual-open" onClick={() => onOpenManual(p.id)}>
+                  <IconManual className="kind-icon" />{p.title}
+                </button>
+              ))}
+            </>
+          ) : (
+            <button type="button" className="manual-open add-knowledge" onClick={onAddToManual}>
+              <IconManual className="kind-icon" />{tr('Add to Knowledge')}</button>
+          )}
+        </div>
+      </div>
 
       <div className="props-split">
         <section className="props" aria-label={tr('Properties')}>
@@ -277,7 +285,6 @@ export function TemaView({
           <TeamRows
             kind="tema"
             owner={tema}
-            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             onChanged={onLinksChanged}
           />
           {showTemaPriority ? (
@@ -309,6 +316,7 @@ export function TemaView({
           ) : null}
           {entity.tema_due_dates ? (
             <CalendarDateFields
+              show="due"
               startDate={tema.start_date}
               endDate={tema.end_date}
               dueAt={tema.due_at}
@@ -460,6 +468,13 @@ export function TemaView({
           </div>
         ) : null}
       </div>
+      <div className="tema-foot">
+        <EntityFeatures ownerKind="tema" ownerId={tema.id} onChanged={onLinksChanged} />
+        <p className="page-timestamps">
+          <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
+          <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
+        </p>
+      </div>
       <EntityLinksSection
         {...linkSections('tema', tema.id)}
         ownerKind="tema"
@@ -477,10 +492,6 @@ export function TemaView({
         onFlash={onFlash}
       />
 
-      <p className="page-timestamps">
-        <span>{tr('created ')}{formatDateTime(tema.created_at)}</span>
-        <span>{tr('updated ')}{formatDateTime(tema.updated_at)}</span>
-      </p>
     </div>
   )
 }
