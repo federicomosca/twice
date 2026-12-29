@@ -34,6 +34,15 @@ async function savedVault(): Promise<string> {
   return disk.get('default')!
 }
 
+/** Where older versions kept a second copy of the vault. */
+const COPY = 'twice.vault.default.sqlite.v5'
+
+/** Forget the keys, which live in memory only, as closing the app does. */
+async function forgetKeys(): Promise<void> {
+  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
+  clearSessionKey('default')
+}
+
 beforeEach(resetDesktop)
 
 test('the first launch saves nothing until the user starts', async () => {
@@ -84,13 +93,13 @@ test('a saved vault opens again with its data', async () => {
   assert.ok(hasAccount(client, 'mine'))
 })
 
-for (const [label, clearLocalCopy] of [
-  ['with an old internal copy', false],
-  ['without an internal copy', true],
+for (const [label, internalCopy] of [
+  ['with an old internal copy', true],
+  ['without an internal copy', false],
 ] as const) {
   test(`a vault file that cannot be read is never replaced (${label})`, async () => {
     const good = await savedVault()
-    if (clearLocalCopy) storage.clear()
+    if (internalCopy) storage.set(COPY, good)
     failing.read = 'read db dump: file in use'
     const client = await launch()
     await assert.rejects(client.openDatabase(), /file in use/)
@@ -193,8 +202,7 @@ test('a new password opens the vault and the old one does not', async () => {
   await assert.rejects(client.changeVaultPassword('wrong', 'new'), /Wrong password/)
   await client.changeVaultPassword('old', 'new')
 
-  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
-  clearSessionKey('default')
+  await forgetKeys()
   const again = await launch()
   await again.openDatabase()
   await assert.rejects(again.unlockVaultWithPassword('old'), /Wrong password/)
@@ -211,8 +219,7 @@ test('a password change that cannot be saved keeps the old one', async () => {
   await assert.rejects(client.changeVaultPassword('old', 'new'), /disk full/)
   failing.write = null
 
-  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
-  clearSessionKey('default')
+  await forgetKeys()
   const again = await launch()
   await again.openDatabase()
   await again.unlockVaultWithPassword('old')
@@ -226,8 +233,7 @@ test('an encrypted vault still locks, unlocks and saves', async () => {
   await client.enableVaultEncryption('secret')
   assert.match(disk.get('default')!, /^\{/)
 
-  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
-  clearSessionKey('default') // session keys live in memory only
+  await forgetKeys()
   const again = await launch()
   assert.equal((await again.openDatabase()).locked, true)
   await again.unlockVaultWithPassword('secret')
@@ -268,4 +274,105 @@ test('a vault id is never the folder above', async () => {
   assert.equal(workspaceFolderName('..'), '__')
   assert.equal(workspaceFolderName('../a'), '.._a')
   assert.equal(workspaceFolderName('3f2a-9c.1'), '3f2a-9c.1')
+})
+
+test('the vault is only in its file: older copies go after the save', async () => {
+  const good = await savedVault()
+  const copies = [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4', 'mtco.sqlite.v5']
+  for (const key of copies) storage.set(key, good)
+  const client = await launch()
+  await client.openDatabase()
+  failing.write = 'disk full'
+  await client.flushPersist()
+  assert.ok(copies.every((key) => storage.has(key)))
+  failing.write = null
+  await client.enableVaultEncryption('secret')
+  assert.deepEqual(copies.filter((key) => storage.has(key)), [])
+})
+
+for (const key of [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4']) {
+  test(`a vault still in ${key} moves to its file`, async () => {
+    const good = await savedVault()
+    disk.clear()
+    storage.set(key, good)
+    const client = await launch()
+    await client.openDatabase()
+    assert.ok(hasAccount(client, 'mine'))
+    await client.flushPersist()
+    assert.ok(disk.has('default'))
+    assert.ok(!storage.has(key))
+  })
+}
+
+test('many changes share one save, a moment later', async () => {
+  const good = await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  await client.flushPersist()
+  let saves = 0
+  client.subscribeVaultSaved(() => (saves += 1))
+  for (const name of ['a', 'b', 'c']) addAccount(client, name)
+  assert.equal(saves, 0)
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  assert.equal(saves, 1)
+  assert.notEqual(disk.get('default'), good)
+})
+
+test('encryption that cannot be saved stays off', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  failing.write = 'disk full'
+  await assert.rejects(client.enableVaultEncryption('secret'), /disk full/)
+  assert.ok(!client.isActiveVaultEncrypted())
+})
+
+test('unlocking a vault with an older, weaker key makes a stronger one', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  const crypto = await import('../lib/vaultCrypto.ts')
+  await client.flushPersist()
+  const weak = await crypto.createCryptoFromPassword('secret', 1000)
+  disk.set('default', await crypto.encryptPlainDump(client.exportDatabaseBase64(), weak.key, weak.meta))
+
+  const iterations = () => JSON.parse(disk.get('default')!).iterations
+  for (const write of ['disk full', null]) {
+    const again = await launch()
+    await again.openDatabase()
+    failing.write = write
+    await again.unlockVaultWithPassword('secret')
+    assert.ok(hasAccount(again, 'mine'))
+    assert.equal(iterations(), write ? 1000 : crypto.PBKDF2_ITERATIONS)
+    failing.write = null
+    await again.flushPersist()
+    await forgetKeys()
+  }
+  const last = await launch()
+  assert.equal((await last.openDatabase()).locked, true)
+  await last.unlockVaultWithPassword('secret')
+})
+
+test('a file cannot ask for endless work to check its password', async () => {
+  const crypto = await import('../lib/vaultCrypto.ts')
+  const { key, meta } = await crypto.createCryptoFromPassword('secret', 1000)
+  const file = JSON.parse(await crypto.encryptPlainDump('', key, meta))
+  assert.throws(() => crypto.parseEncryptedVaultBlob(JSON.stringify({ ...file, iterations: 1e12 })))
+})
+
+test('opening a vault changes no account and no project', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  const db = client.getDatabase()
+  db.run(`UPDATE accounts SET color = '#3d6ea8'`)
+  db.run(`INSERT INTO accounts (id, name, color, created_at) VALUES ('b', 'Imported', '#3d6ea8', '2026-01-01')`)
+  db.run(`INSERT INTO projects (id, account_id, name, created_at) VALUES ('prj-iso', 'b', 'SAL', '2026-01-01')`)
+  client.persistDatabase()
+  const state = (c: Client) =>
+    c.getDatabase().exec('SELECT * FROM accounts; SELECT * FROM projects')
+  const before = state(client)
+  const again = await launch()
+  await again.openDatabase()
+  assert.deepEqual(state(again), before)
 })

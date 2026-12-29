@@ -8,7 +8,10 @@ import { tr } from './i18n/tr'
 // Format constants of already-encrypted vaults: never rename (the app's old
 // name is baked into existing files).
 export const VAULT_ENC_MAGIC = 'MTCOENC1' as const
-export const PBKDF2_ITERATIONS = 210_000
+/** OWASP's advice for SHA-256; vaults with fewer are upgraded when unlocked. */
+export const PBKDF2_ITERATIONS = 600_000
+/** A file asking for more would only freeze the app. */
+const MAX_ITERATIONS = 10_000_000
 export const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
 
 export type VaultCryptoMeta = {
@@ -128,7 +131,9 @@ export function parseEncryptedVaultBlob(text: string): EncryptedVaultBlob {
     data.magic !== VAULT_ENC_MAGIC ||
     data.version !== 1 ||
     data.kdf !== 'pbkdf2-sha256' ||
-    typeof data.iterations !== 'number' ||
+    !Number.isInteger(data.iterations) ||
+    data.iterations < 1 ||
+    data.iterations > MAX_ITERATIONS ||
     typeof data.salt !== 'string' ||
     typeof data.verifierIv !== 'string' ||
     typeof data.verifierCt !== 'string' ||
@@ -215,16 +220,17 @@ async function aesGcmDecrypt(
 /** Create salt + verifier for a new password; returns meta and session key. */
 export async function createCryptoFromPassword(
   password: string,
+  iterations = PBKDF2_ITERATIONS,
 ): Promise<{ meta: VaultCryptoMeta; key: CryptoKey }> {
   if (!password) throw new Error(tr('Password is required'))
   const salt = randomBytes(16)
-  const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
+  const key = await deriveKey(password, salt, iterations)
   const enc = new TextEncoder()
   const ver = await aesGcmEncrypt(key, enc.encode(VERIFIER_PLAINTEXT))
   const meta: VaultCryptoMeta = {
     version: 1,
     kdf: 'pbkdf2-sha256',
-    iterations: PBKDF2_ITERATIONS,
+    iterations,
     saltB64: bytesToB64(salt),
     verifierIvB64: ver.ivB64,
     verifierCtB64: ver.ctB64,

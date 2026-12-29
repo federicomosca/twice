@@ -1,3 +1,4 @@
+import { saveLatestChanges } from '../db/lockVault'
 import { isDesktopApp } from '../db/desktopStore'
 import { appendCrashLog } from './crashLog'
 import { markWhatsNewPendingFrom } from './whatsNewPrefs'
@@ -95,6 +96,8 @@ export async function installAppUpdate(): Promise<
     }
     const currentVersion = await currentAppVersion()
     markWhatsNewPendingFrom(currentVersion)
+    // The installer closes the app.
+    await saveLatestChanges()
     await update.install()
     await relaunch()
     return { ok: true }

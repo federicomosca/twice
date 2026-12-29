@@ -1,4 +1,5 @@
 import { isDesktopApp } from '../db/desktopStore'
+import { saveLatestChanges } from '../db/lockVault'
 import type { CloseBehavior } from './closeBehaviorPref'
 
 type TauriInternals = {
@@ -44,9 +45,10 @@ export async function hideMainToTray(): Promise<void> {
   await invokeDesktop('hide_main_window')
 }
 
-/** Fully exit the desktop app (tray + windows). */
+/** Save, then fully exit the desktop app (tray + windows). */
 export async function quitDesktopApp(): Promise<void> {
   if (!isDesktopApp()) return
+  await saveLatestChanges()
   await invokeDesktop('quit_app')
 }
 
@@ -58,3 +60,6 @@ export async function clearDesktopCloseAsk(): Promise<void> {
 
 /** CustomEvent name dispatched from Rust on first close (ask mode). */
 export const CLOSE_REQUESTED_EVENT = 'twice-close-requested'
+
+/** Dispatched from Rust when the tray menu or the closed window means quit. */
+export const QUIT_REQUESTED_EVENT = 'twice-quit-requested'

@@ -7,12 +7,14 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import {
   DEFAULT_WORKSPACE_ID,
   LEGACY_STORAGE_KEY,
+  browserVaultKeys,
   getActiveWorkspaceId,
   loadWorkspaceRegistry,
+  removeBrowserVault,
   vaultStorageKey,
-  wipeBrowserVaultStorage,
 } from '../lib/workspaces'
 import {
+  PBKDF2_ITERATIONS,
   clearSessionKey,
   clearVaultCryptoMeta,
   createCryptoFromPassword,
@@ -40,8 +42,11 @@ import {
   deleteDesktopVault,
   isDesktopApp,
   loadDesktopDbDump,
+  saveBackupFile,
   saveDesktopDbDump,
 } from './desktopStore'
+import { loadAutoBackupPref } from '../lib/autoBackupPref'
+import { appendCrashLog } from '../lib/crashLog'
 import { repairDoubleUtcShiftedOfficeArrival } from '../lib/officeArrival'
 import {
   defaultConfigForType,
@@ -71,7 +76,7 @@ export const STORAGE_KEY = LEGACY_STORAGE_KEY
 let SQL: SqlJsStatic | null = null
 let db: Database | null = null
 let activeVaultId: string | null = null
-/** Serializes localStorage + desktop writes (incl. async AES-GCM). */
+/** Serializes the writes (incl. async AES-GCM). */
 let persistChain: Promise<void> = Promise.resolve()
 /** Encrypted dump waiting for password before openDatabase can finish. */
 let pendingLockedDump: { workspaceId: string; ciphertext: string } | null =
@@ -151,7 +156,11 @@ function base64ToUint8(b64: string): Uint8Array {
  * Open a plaintext dump. Throws before anything else changes when the content
  * is not a readable database, so it can never replace a good vault.
  */
-function openDump(sql: SqlJsStatic, b64: string): Database {
+function openDump(
+  sql: SqlJsStatic,
+  b64: string,
+  onUpgrade?: () => void,
+): Database {
   let database: Database | null = null
   try {
     const bytes = base64ToUint8(b64.replace(/\s+/g, ''))
@@ -161,12 +170,24 @@ function openDump(sql: SqlJsStatic, b64: string): Database {
     // SQLite reads lazily: the first query is what detects a damaged file.
     database.exec('SELECT count(*) FROM sqlite_master')
     database.run('PRAGMA foreign_keys = ON')
+    const before = schemaState(database)
     applySchemaAndMigrate(database)
+    if (schemaState(database) !== before) onUpgrade?.()
     return database
   } catch (err) {
     database?.close()
     throw new VaultUnreadableError(errorDetail(err))
   }
+}
+
+/** Changes when an upgrade changes the vault. */
+function schemaState(database: Database): string {
+  const tables = database.exec('SELECT name, sql FROM sqlite_master ORDER BY name')
+  const hasFlags = tableHasColumn(database, 'schema_flags', 'key')
+  const flags = hasFlags
+    ? database.exec('SELECT key, value FROM schema_flags ORDER BY key')
+    : []
+  return JSON.stringify([tables, flags])
 }
 
 /** Additive column migrations for existing local dumps. */
@@ -210,12 +231,6 @@ function migrateSchema(database: Database): void {
   migrateGitlabUrlToEntityLinks(database)
   migrateCalendarFieldsToDateTime(database)
   ensureProjectHotSortOrder(database)
-  try {
-    // Known non-CRM seed project
-    database.run(`UPDATE projects SET crm = 0 WHERE id = 'prj-iso'`)
-  } catch {
-    /* ignore */
-  }
   try {
     database.run('ALTER TABLE items ADD COLUMN source_item_id TEXT')
   } catch {
@@ -271,7 +286,6 @@ function migrateSchema(database: Database): void {
   } catch {
     /* column already exists */
   }
-  ensureDistinctAccountColors(database)
   ensureTimeEntriesTemaSupport(database)
   backfillTimeEntryTemaIds(database)
   migrateOfficeArrivalToWallClock(database)
@@ -308,16 +322,8 @@ function migrateSchema(database: Database): void {
  * Older dumps CHECK only todo|done|suspended.
  */
 function expandItemStatusInProgress(database: Database): void {
-  const FLAG = 'item_status_in_progress_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'items', 'status')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'item_status_in_progress_v1', () => {
+    if (!tableHasColumn(database, 'items', 'status')) return
     database.run(`
       CREATE TABLE items__status_v2 (
         id TEXT PRIMARY KEY,
@@ -370,15 +376,7 @@ function expandItemStatusInProgress(database: Database): void {
     database.run(
       `CREATE INDEX IF NOT EXISTS idx_items_status ON items(status)`,
     )
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-  }
+  })
 }
 
 /** Persist pinned type/status/priority lists onto workspace entity_config_json. */
@@ -620,16 +618,8 @@ function ensureTemaStageColumn(database: Database): void {
  * DBs that got stage via ALTER (no CHECK) are unchanged but still flagged.
  */
 function expandTemaStageAllowThink(database: Database): void {
-  const FLAG = 'tema_stage_think_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'temi', 'stage')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'tema_stage_think_v1', () => {
+    if (!tableHasColumn(database, 'temi', 'stage')) return
     database.run(`
       CREATE TABLE temi__stage_v2 (
         id TEXT PRIMARY KEY,
@@ -665,16 +655,7 @@ function expandTemaStageAllowThink(database: Database): void {
     database.run(`CREATE INDEX IF NOT EXISTS idx_temi_project ON temi(project_id)`)
     database.run(`CREATE INDEX IF NOT EXISTS idx_temi_stage ON temi(stage)`)
     database.run(`CREATE INDEX IF NOT EXISTS idx_temi_due ON temi(due_at)`)
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-    /* ignore — already migrated or incompatible dump */
-  }
+  })
 }
 
 /** Due date on Tema (YYYY-MM-DD) for the Calendar view. */
@@ -857,16 +838,8 @@ function ensureWorkspaceEntityConfig(database: Database): void {
  * DBs that got item_type via ALTER (no CHECK) are unchanged but still flagged.
  */
 function expandItemTypeAllowAnalysis(database: Database): void {
-  const FLAG = 'item_type_analysis_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'items', 'item_type')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'item_type_analysis_v1', () => {
+    if (!tableHasColumn(database, 'items', 'item_type')) return
     database.run(`
       CREATE TABLE items__type_v2 (
         id TEXT PRIMARY KEY,
@@ -905,16 +878,7 @@ function expandItemTypeAllowAnalysis(database: Database): void {
     database.run(`CREATE INDEX IF NOT EXISTS idx_items_project ON items(project_id)`)
     database.run(`CREATE INDEX IF NOT EXISTS idx_items_tema ON items(tema_id)`)
     database.run(`CREATE INDEX IF NOT EXISTS idx_items_status ON items(status)`)
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-    /* ignore — already migrated or incompatible dump */
-  }
+  })
 }
 
 /**
@@ -922,25 +886,10 @@ function expandItemTypeAllowAnalysis(database: Database): void {
  * Existing dumps keep NOT NULL item_id — rebuild the table once.
  */
 function ensureTimeEntriesTemaSupport(database: Database): void {
-  ensureSchemaFlagsTable(database)
-  const FLAG = 'time_entries_tema_v1'
-  if (schemaFlagGet(database, FLAG) === '1') {
-    if (!tableHasColumn(database, 'time_entries', 'tema_id')) {
-      // Flag set but column missing (corrupt) — fall through.
-    } else {
-      try {
-        database.run(
-          'CREATE INDEX IF NOT EXISTS idx_time_entries_tema ON time_entries(tema_id)',
-        )
-      } catch {
-        /* ignore */
-      }
-      return
-    }
-  }
-  try {
+  rebuildOnce(database, 'time_entries_tema_v1', () => {
+    const hasTema = tableHasColumn(database, 'time_entries', 'tema_id')
     database.run(`
-      CREATE TABLE IF NOT EXISTS time_entries__tema_mig (
+      CREATE TABLE time_entries__tema_mig (
         id TEXT PRIMARY KEY,
         item_id TEXT REFERENCES items(id) ON DELETE CASCADE,
         tema_id TEXT REFERENCES temi(id) ON DELETE CASCADE,
@@ -950,20 +899,13 @@ function ensureTimeEntriesTemaSupport(database: Database): void {
         CHECK (item_id IS NOT NULL OR tema_id IS NOT NULL)
       )
     `)
-    if (tableHasColumn(database, 'time_entries', 'tema_id')) {
-      database.run(`
-        INSERT OR IGNORE INTO time_entries__tema_mig
-          (id, item_id, tema_id, started_at, ended_at, note)
-        SELECT id, item_id, tema_id, started_at, ended_at, note FROM time_entries
-      `)
-    } else {
-      database.run(`
-        INSERT OR IGNORE INTO time_entries__tema_mig
-          (id, item_id, tema_id, started_at, ended_at, note)
-        SELECT id, item_id, NULL, started_at, ended_at, note FROM time_entries
-      `)
-    }
-    database.run('DROP TABLE IF EXISTS time_entries')
+    database.run(`
+      INSERT INTO time_entries__tema_mig
+        (id, item_id, tema_id, started_at, ended_at, note)
+      SELECT id, item_id, ${hasTema ? 'tema_id' : 'NULL'}, started_at, ended_at, note
+      FROM time_entries
+    `)
+    database.run('DROP TABLE time_entries')
     database.run('ALTER TABLE time_entries__tema_mig RENAME TO time_entries')
     database.run(
       'CREATE INDEX IF NOT EXISTS idx_time_entries_item ON time_entries(item_id)',
@@ -974,10 +916,7 @@ function ensureTimeEntriesTemaSupport(database: Database): void {
     database.run(
       'CREATE INDEX IF NOT EXISTS idx_time_entries_started ON time_entries(started_at)',
     )
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    /* ignore — leave existing table */
-  }
+  })
 }
 
 /** Stamp parent Tema on item time entries that only stored item_id. */
@@ -1015,16 +954,8 @@ function backfillTimeEntryTemaIds(database: Database): void {
  * account delete. Older dumps used NOT NULL + ON DELETE CASCADE.
  */
 function ensureProjectAccountOptional(database: Database): void {
-  const FLAG = 'projects_account_optional_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'projects', 'account_id')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'projects_account_optional_v1', () => {
+    if (!tableHasColumn(database, 'projects', 'account_id')) return
     database.run(`
       CREATE TABLE projects__account_opt (
         id TEXT PRIMARY KEY,
@@ -1074,16 +1005,7 @@ function ensureProjectAccountOptional(database: Database): void {
     database.run(
       `CREATE INDEX IF NOT EXISTS idx_projects_account ON projects(account_id)`,
     )
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-    /* ignore — already migrated or incompatible dump */
-  }
+  })
 }
 
 /** Tables for URLs/paths + project document import (also in SCHEMA_SQL). */
@@ -1425,6 +1347,28 @@ function schemaFlagSet(database: Database, key: string, value: string): void {
 }
 
 /**
+ * SQLite changes a CHECK or a NOT NULL only by building the table again. Do it
+ * once per vault and all or nothing: after an error the old tables are back.
+ */
+function rebuildOnce(database: Database, flag: string, steps: () => void): void {
+  if (schemaFlagGet(database, flag) === '1') return
+  // Has no effect inside a transaction. On, DROP TABLE would delete the rows
+  // that refer to the table.
+  database.run('PRAGMA foreign_keys = OFF')
+  database.run('BEGIN')
+  try {
+    steps()
+    schemaFlagSet(database, flag, '1')
+    database.run('COMMIT')
+  } catch (err) {
+    database.run('ROLLBACK')
+    void appendCrashLog('ERROR', `vault upgrade ${flag}: ${errorDetail(err)}`)
+  } finally {
+    database.run('PRAGMA foreign_keys = ON')
+  }
+}
+
+/**
  * Replace projects.crm with project_type + config_json; seed type defs +
  * builtin templates. Idempotent via schema_flags + CREATE IF NOT EXISTS.
  */
@@ -1551,13 +1495,7 @@ function migrateProjectTypesAndTemplates(database: Database): void {
  * Fresh schemas already omit CHECKs; older dumps may still constrain values.
  */
 function relaxTemplateDimensionChecks(database: Database): void {
-  const FLAG = 'template_dims_free_text_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-
-    database.run(`PRAGMA foreign_keys = OFF`)
-
+  rebuildOnce(database, 'template_dims_free_text_v1', () => {
     if (tableHasColumn(database, 'temi', 'stage')) {
       database.run(`
         CREATE TABLE temi__free_v1 (
@@ -1636,16 +1574,7 @@ function relaxTemplateDimensionChecks(database: Database): void {
       database.run(`CREATE INDEX IF NOT EXISTS idx_items_tema ON items(tema_id)`)
       database.run(`CREATE INDEX IF NOT EXISTS idx_items_status ON items(status)`)
     }
-
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-  }
+  })
 }
 
 /**
@@ -1751,16 +1680,8 @@ function ensureNoteKindColumn(database: Database): void {
  * CHECK (kind IN ('daily', 'knowledge')) — rebuild once.
  */
 function expandNoteKindAllowQuestion(database: Database): void {
-  const FLAG = 'notes_kind_question_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'notes', 'kind')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'notes_kind_question_v1', () => {
+    if (!tableHasColumn(database, 'notes', 'kind')) return
     database.run(`
       CREATE TABLE notes__kind_v2 (
         id TEXT PRIMARY KEY,
@@ -1786,16 +1707,7 @@ function expandNoteKindAllowQuestion(database: Database): void {
     database.run(
       `CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at)`,
     )
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-    /* ignore — already migrated or incompatible dump */
-  }
+  })
 }
 
 /**
@@ -1804,16 +1716,8 @@ function expandNoteKindAllowQuestion(database: Database): void {
  * Fresh schemas already include it; older DBs rebuild CHECK once.
  */
 function expandNoteKindAllowQuick(database: Database): void {
-  const FLAG = 'notes_kind_quick_v1'
-  try {
-    ensureSchemaFlagsTable(database)
-    if (schemaFlagGet(database, FLAG) === '1') return
-    if (!tableHasColumn(database, 'notes', 'kind')) {
-      schemaFlagSet(database, FLAG, '1')
-      return
-    }
-
-    database.run(`PRAGMA foreign_keys = OFF`)
+  rebuildOnce(database, 'notes_kind_quick_v1', () => {
+    if (!tableHasColumn(database, 'notes', 'kind')) return
     database.run(`
       CREATE TABLE notes__kind_v3 (
         id TEXT PRIMARY KEY,
@@ -1853,16 +1757,7 @@ function expandNoteKindAllowQuick(database: Database): void {
     database.run(
       `CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at)`,
     )
-    database.run(`PRAGMA foreign_keys = ON`)
-    schemaFlagSet(database, FLAG, '1')
-  } catch {
-    try {
-      database.run(`PRAGMA foreign_keys = ON`)
-    } catch {
-      /* ignore */
-    }
-    /* ignore — already migrated or incompatible dump */
-  }
+  })
 }
 
 /** Move legacy item.stage onto temi (most advanced among the tema’s items). */
@@ -1919,92 +1814,18 @@ function migrateTemaStagesFromItems(database: Database): void {
   }
 }
 
-/** Seed / repair distinct colors so migrated dumps aren’t all the default blue. */
-function ensureDistinctAccountColors(database: Database): void {
-  const seedColors: Record<string, string> = {
-    'acc-nord': '#4f8f6e',
-    'acc-blu': '#3d6ea8',
-    'acc-agri': '#c46a3a',
-    'acc-int': '#5c6b7a',
+/**
+ * The saved vault, or null. On desktop it is a file; the browser storage is read
+ * only when there is no file yet, for vaults of versions that kept them there.
+ */
+async function loadVaultDump(workspaceId: string): Promise<string | null> {
+  const file = isDesktopApp() ? await loadDesktopDbDump(workspaceId) : null
+  if (file) return file
+  for (const key of browserVaultKeys(workspaceId)) {
+    const saved = localStorage.getItem(key)
+    if (saved) return saved
   }
-  for (const [id, color] of Object.entries(seedColors)) {
-    try {
-      database.run(`UPDATE accounts SET color = :color WHERE id = :id`, {
-        ':id': id,
-        ':color': color,
-      })
-    } catch {
-      /* ignore */
-    }
-  }
-
-  const palette = [
-    '#c9a227',
-    '#4f8f6e',
-    '#3d6ea8',
-    '#8b5a9e',
-    '#c46a3a',
-    '#2a9d8f',
-    '#b03a5b',
-    '#5c6b7a',
-  ]
-  const defaultColor = '#3d6ea8'
-  try {
-    const stmt = database.prepare(
-      `SELECT id, color FROM accounts ORDER BY name COLLATE NOCASE`,
-    )
-    const rows: Array<{ id: string; color: string }> = []
-    while (stmt.step()) {
-      const r = stmt.getAsObject() as { id: string; color: string }
-      rows.push({ id: String(r.id), color: String(r.color || defaultColor) })
-    }
-    stmt.free()
-
-    const seedIds = new Set(Object.keys(seedColors))
-    const needs = rows.filter(
-      (r) => !seedIds.has(r.id) && (r.color === defaultColor || !r.color),
-    )
-    // Only redistribute when several non-seed accounts share the migration default.
-    if (needs.length <= 1) return
-
-    const used = new Set(
-      rows
-        .filter((r) => seedIds.has(r.id) || r.color !== defaultColor)
-        .map((r) => r.color),
-    )
-    let pi = 0
-    for (const acc of needs) {
-      while (pi < palette.length * 2 && used.has(palette[pi % palette.length])) {
-        pi += 1
-      }
-      const color = palette[pi % palette.length]
-      pi += 1
-      used.add(color)
-      database.run(`UPDATE accounts SET color = :color WHERE id = :id`, {
-        ':id': acc.id,
-        ':color': color,
-      })
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-async function loadVaultDump(
-  workspaceId: string,
-): Promise<{ saved: string | null }> {
-  let saved: string | null = null
-  if (isDesktopApp()) {
-    saved = await loadDesktopDbDump(workspaceId)
-  }
-  if (!saved) {
-    saved = localStorage.getItem(vaultStorageKey(workspaceId))
-  }
-  // Legacy single-vault key — only for the default workspace.
-  if (!saved && workspaceId === DEFAULT_WORKSPACE_ID) {
-    saved = localStorage.getItem(LEGACY_STORAGE_KEY)
-  }
-  return { saved }
+  return null
 }
 
 function ensureCryptoMetaFromDump(
@@ -2046,6 +1867,34 @@ async function resolveDumpToPlaintext(
   return { plain: null, locked: true }
 }
 
+/** Open a saved vault; one from an older version is first set aside as it was. */
+function openSavedVault(
+  sql: SqlJsStatic,
+  workspaceId: string,
+  saved: string,
+  plain: string,
+): Database {
+  return openDump(sql, plain, () => {
+    if (!isDesktopApp()) return
+    const prefix = `${getStorageKey(workspaceId)}-`
+    const stamp = new Date().toISOString().slice(0, 19).replace('T', '-').replaceAll(':', '')
+    const extension = looksLikeEncryptedVault(saved) ? 'twiceenc.json' : 'b64'
+    // Before the first save of the new version. A failure is in the log.
+    persistChain = persistChain
+      .then(() =>
+        saveBackupFile({
+          workspaceId,
+          filename: `${prefix}${stamp}.${extension}`,
+          content: saved,
+          folder: '',
+          prefix,
+          keep: loadAutoBackupPref(workspaceId).keep,
+        }),
+      )
+      .then(() => {}, () => {})
+  })
+}
+
 /** The open vault is new and was never saved (see `startFirstVault`). */
 let firstLaunch = false
 
@@ -2058,6 +1907,7 @@ export async function openDatabase(
     return { firstLaunch, workspaceId }
   }
   if (db) {
+    await flushPersist()
     closeDatabaseInMemory()
   }
 
@@ -2066,7 +1916,7 @@ export async function openDatabase(
 
   // Desktop: prefer AppData file (survives updates). Browser: localStorage.
   // These are separate stores — Vite browser data does NOT auto-move into Tauri.
-  const { saved } = await loadVaultDump(workspaceId)
+  const saved = await loadVaultDump(workspaceId)
   const welcomeIfEmpty =
     options.welcomeIfEmpty ?? workspaceId === DEFAULT_WORKSPACE_ID
 
@@ -2078,35 +1928,15 @@ export async function openDatabase(
       activeVaultId = workspaceId
       return { firstLaunch, workspaceId, locked: true }
     }
-    db = openDump(SQL, plain)
+    db = openSavedVault(SQL, workspaceId, saved, plain)
     activeVaultId = workspaceId
-    // Migrate browser/WebView dump into AppData on first desktop launch.
-    if (isDesktopApp()) {
-      persistDatabase()
-    } else if (
-      workspaceId === DEFAULT_WORKSPACE_ID &&
-      !localStorage.getItem(vaultStorageKey(workspaceId))
-    ) {
-      // One-time copy from legacy key into workspace-scoped key.
-      persistDatabase()
-    }
+    persistDatabase()
   } else {
-    // One-time migrate from v4 dump if present (default workspace only).
-    const legacy =
-      workspaceId === DEFAULT_WORKSPACE_ID
-        ? localStorage.getItem('twice.sqlite.v4')
-        : null
-    if (legacy) {
-      db = openDump(SQL, legacy)
-      activeVaultId = workspaceId
-      persistDatabase()
-    } else {
-      db = new SQL.Database()
-      activeVaultId = workspaceId
-      applySchemaAndMigrate(db)
-      if (welcomeIfEmpty) firstLaunch = true
-      else persistDatabase()
-    }
+    db = new SQL.Database()
+    activeVaultId = workspaceId
+    applySchemaAndMigrate(db)
+    if (welcomeIfEmpty) firstLaunch = true
+    else persistDatabase()
   }
 
   return { firstLaunch, workspaceId }
@@ -2144,8 +1974,7 @@ export async function switchDatabaseWorkspace(
 ): Promise<OpenDatabaseResult> {
   if (db) {
     persistDatabase()
-    // Wait for any in-flight write before swapping files.
-    await persistChain
+    await flushPersist()
     if (persistError) {
       throw new Error(tr('The open vault is not saved yet: {0}', persistError))
     }
@@ -2176,8 +2005,8 @@ export async function wipeWorkspaceVault(workspaceId: string): Promise<void> {
   if (activeVaultId === workspaceId) {
     throw new Error(tr('Cannot wipe the open workspace vault; switch away first'))
   }
-  await persistChain
-  wipeBrowserVaultStorage(workspaceId)
+  await flushPersist()
+  removeBrowserVault(workspaceId)
   clearSessionKey(workspaceId)
   clearVaultCryptoMeta(workspaceId)
   if (isDesktopApp()) {
@@ -2213,7 +2042,7 @@ export async function readVaultRow(
   sql: string,
   password?: string,
 ): Promise<Record<string, SqlValue> | null> {
-  const { saved } = await loadVaultDump(workspaceId)
+  const saved = await loadVaultDump(workspaceId)
   if (!saved) throw new Error(tr('That vault has not been saved yet'))
   let plain = saved
   if (looksLikeEncryptedVault(saved)) {
@@ -2260,15 +2089,13 @@ async function writeVaultDump(
   workspaceId: string,
   payload: string,
 ): Promise<void> {
-  try {
-    localStorage.setItem(vaultStorageKey(workspaceId), payload)
-  } catch (err) {
-    console.error('TWICE: localStorage persist failed', err)
-    // On desktop this is only a second copy; in the browser it is the vault.
-    if (!isDesktopApp()) throw err
-  }
   if (isDesktopApp()) {
     await saveDesktopDbDump(payload, workspaceId)
+    // Older versions kept a second copy here, readable even for a vault that
+    // was encrypted later.
+    removeBrowserVault(workspaceId)
+  } else {
+    localStorage.setItem(vaultStorageKey(workspaceId), payload)
   }
 }
 
@@ -2289,12 +2116,33 @@ function queuePersist(
     })
 }
 
-/** Save the open vault. A failure is reported through `getPersistError`. */
+/** A save exports the whole vault: a burst of changes shares one. */
+const SAVE_DELAY_MS = 500
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Save the open vault shortly. `flushPersist` does it at once; a failure is
+ * reported through `getPersistError`.
+ */
 export function persistDatabase(): void {
   if (!db) return
   firstLaunch = false
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(saveNow, SAVE_DELAY_MS)
+}
+
+function saveNow(): void {
+  clearTimeout(saveTimer)
+  saveTimer = undefined
+  if (!db) return
   const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  const plain = exportDatabaseBase64()
+  let plain: string
+  try {
+    plain = exportDatabaseBase64()
+  } catch (err) {
+    setPersistError(errorDetail(err))
+    return
+  }
   const key = getSessionKey(workspaceId)
   const meta = loadVaultCryptoMeta(workspaceId)
 
@@ -2303,8 +2151,9 @@ export function persistDatabase(): void {
   )
 }
 
-/** Wait for queued encrypt + disk writes (enable/disable / switch). */
+/** Save the latest changes now and wait until they are on disk. */
 export async function flushPersist(): Promise<void> {
+  if (saveTimer !== undefined) saveNow()
   await persistChain
 }
 
@@ -2364,7 +2213,7 @@ export async function unlockVaultWithPassword(
   const plain = await decryptEncryptedDump(pending.ciphertext, key)
 
   if (!SQL) SQL = await initSqlJs({ locateFile: () => wasmUrl })
-  const opened = openDump(SQL, plain)
+  const opened = openSavedVault(SQL, pending.workspaceId, pending.ciphertext, plain)
   pendingLockedDump = null
   if (db) {
     try {
@@ -2375,6 +2224,12 @@ export async function unlockVaultWithPassword(
   }
   activeVaultId = pending.workspaceId
   db = opened
+  persistDatabase()
+  if (meta.iterations < PBKDF2_ITERATIONS) {
+    // Encrypted by an older version. On failure the current key stays, and the
+    // next unlock tries again.
+    await saveWithCrypto(await createCryptoFromPassword(password)).catch(() => {})
+  }
   return {
     firstLaunch: false,
     workspaceId: pending.workspaceId,
@@ -2382,18 +2237,53 @@ export async function unlockVaultWithPassword(
   }
 }
 
+type VaultCrypto = { meta: VaultCryptoMeta; key: CryptoKey }
+
+function setVaultCrypto(workspaceId: string, next: VaultCrypto | null): void {
+  if (next) {
+    saveVaultCryptoMeta(workspaceId, next.meta)
+    setSessionKey(workspaceId, next.key)
+  } else {
+    clearVaultCryptoMeta(workspaceId)
+    clearSessionKey(workspaceId)
+  }
+}
+
+/**
+ * Save the open vault with another key, or in clear with null. When that fails
+ * the file and the key stay as they were, and it throws the reason.
+ */
+async function saveWithCrypto(next: VaultCrypto | null): Promise<void> {
+  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  const meta = loadVaultCryptoMeta(workspaceId)
+  const key = getSessionKey(workspaceId)
+  setVaultCrypto(workspaceId, next)
+  persistDatabase()
+  await flushPersist()
+  if (!persistError) return
+  const reason = persistError
+  setVaultCrypto(workspaceId, meta && key ? { meta, key } : null)
+  persistDatabase()
+  await flushPersist()
+  throw new Error(reason)
+}
+
+/** Throws unless `password` opens the open vault. */
+async function checkVaultPassword(password: string): Promise<void> {
+  if (!db) throw new Error(tr('Database not initialized'))
+  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
+  if (!(await verifyWorkspacePassword(workspaceId, password))) {
+    throw new Error(tr('Wrong password'))
+  }
+}
+
 /** Turn on at-rest encryption for the open vault (password never stored). */
 export async function enableVaultEncryption(password: string): Promise<void> {
   if (!db) throw new Error(tr('Database not initialized'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  if (isVaultEncryptionEnabled(workspaceId)) {
+  if (isActiveVaultEncrypted()) {
     throw new Error(tr('Vault is already encrypted'))
   }
-  const { meta, key } = await createCryptoFromPassword(password)
-  saveVaultCryptoMeta(workspaceId, meta)
-  setSessionKey(workspaceId, key)
-  persistDatabase()
-  await flushPersist()
+  await saveWithCrypto(await createCryptoFromPassword(password))
 }
 
 /** Re-encrypt the open vault with a new password, never writing it in clear. */
@@ -2401,40 +2291,18 @@ export async function changeVaultPassword(
   current: string,
   next: string,
 ): Promise<void> {
-  if (!db) throw new Error(tr('Database not initialized'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  const meta = loadVaultCryptoMeta(workspaceId)
-  if (!meta) throw new Error(tr('Vault is not encrypted'))
-  const oldKey = await unlockWithPassword(current, meta)
-  if (!oldKey) throw new Error(tr('Wrong password'))
-  const created = await createCryptoFromPassword(next)
-  saveVaultCryptoMeta(workspaceId, created.meta)
-  setSessionKey(workspaceId, created.key)
-  persistDatabase()
-  await flushPersist()
-  if (persistError) {
-    const reason = persistError
-    saveVaultCryptoMeta(workspaceId, meta)
-    setSessionKey(workspaceId, oldKey)
-    persistDatabase()
-    await flushPersist()
-    throw new Error(tr('Password not changed: {0}', reason))
+  await checkVaultPassword(current)
+  try {
+    await saveWithCrypto(await createCryptoFromPassword(next))
+  } catch (err) {
+    throw new Error(tr('Password not changed: {0}', errorDetail(err)))
   }
 }
 
 /** Turn off encryption: verify password, then rewrite dump as plaintext. */
 export async function disableVaultEncryption(password: string): Promise<void> {
-  if (!db) throw new Error(tr('Database not initialized'))
-  const workspaceId = activeVaultId ?? getActiveWorkspaceId()
-  const meta = loadVaultCryptoMeta(workspaceId)
-  if (!meta) throw new Error(tr('Vault is not encrypted'))
-  const key = await unlockWithPassword(password, meta)
-  if (!key) throw new Error(tr('Wrong password'))
-  clearSessionKey(workspaceId)
-  clearVaultCryptoMeta(workspaceId)
-  const plain = exportDatabaseBase64()
-  queuePersist(workspaceId, () => plain)
-  await flushPersist()
+  await checkVaultPassword(password)
+  await saveWithCrypto(null)
 }
 
 /**

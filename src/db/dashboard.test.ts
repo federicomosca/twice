@@ -63,6 +63,7 @@ const person = (id: string, is_me = false): Person => ({
 })
 
 async function settle(): Promise<void> {
+  await client.flushPersist()
   for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r))
 }
 
@@ -80,6 +81,7 @@ function project() {
 
 let vault = 0
 beforeEach(async () => {
+  await client.flushPersist() // Its timer belongs to the clock reset here.
   mock.timers.reset()
   mock.timers.enable({ apis: ['setTimeout'] })
   driveError = null
