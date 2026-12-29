@@ -184,6 +184,7 @@
 .whats-new-list li {
   display: grid;
   grid-template-columns: 5.25rem 1fr;
+  gap: 0.65rem;
   align-items: start;
 }
 
