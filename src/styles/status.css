@@ -21,20 +21,20 @@
   --status-dot: var(--suspended);
 }
 
-.topic-status-done,
-.topic-status-empty,
-.item-icon.done,
-.item-icon.done_pending {
-  --status: var(--done);
-  --status-dot: var(--dot-done);
-}
-
-/* A Topic all done but still to release: white (the circle of an Item is filled with it). */
+/* Done but still to release: white. */
 .topic-status-done_pending,
-.topic-icon.done_pending {
+.item-icon.done_pending {
   --status: var(--ink);
   --status-dot: var(--ink);
 }
+
+.topic-status-done,
+.topic-status-empty,
+.item-icon.done {
+  --status: var(--done);
+  --status-dot: var(--done);
+}
+
 
 .tree-btn.cluster,
 .moc-topic .moc-cluster {
@@ -49,10 +49,6 @@
 /* On Pickup the titles are as strong as the icons. */
 .pickup-topic-heading {
   color: var(--status-dot);
-}
-
-.pickup-topic-heading:is(.topic-status-done, .topic-status-empty) {
-  color: var(--dot-done-title);
 }
 
 /* The label style: all capitals, small and spaced. */

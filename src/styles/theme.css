@@ -31,10 +31,8 @@
   --prop-label: #6e6e6e;
   --topic-chrome: #c46a3a;
 
-  /* Icons of Items and Topics, by status */
+  /* The icons to do; their texts have --priority */
   --dot-todo: #c81e12;
-  --dot-done: #56625c;
-  --dot-done-title: #3f4a45;
 
   /* Time: the timer, the slices of the chart */
   --recording: #c9443a;
@@ -112,8 +110,6 @@
   color-scheme: dark;
 
   --dot-todo: #ff6252;
-  --dot-done: #aab4ae;
-  --dot-done-title: #c3ccc7;
 
   --slice-1: #5fc196;
   --slice-2: #5aa9ff;

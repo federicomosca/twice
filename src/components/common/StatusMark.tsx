@@ -27,10 +27,9 @@ type Props = { item: Pick<Item, 'status' | 'to_release' | 'stage' | 'due_at'> }
 
 /** The circle of an Item, with the colour of its status, and a “!” when it is late. */
 export function ItemIcon({ item }: Props) {
-  const visual = itemVisualStatus(item)
   return (
     <span className="item-mark">
-      <IconItem status={visual} className={`kind-icon item-icon ${visual}`} />
+      <IconItem className={`kind-icon item-icon ${itemVisualStatus(item)}`} />
       {isLate(item) ? <span className="late-mark" title={tr('Late')}>!</span> : null}
     </span>
   )
