@@ -1,35 +1,18 @@
+import { useApp } from '../app/AppContext'
+import { updateAccount } from '../db/accounts'
 import { ColorPicker } from './ColorPicker'
-import type { TreeAccount } from '../db/types'
 import { sumTrackedMsForAccount } from '../db/timeAndActivity'
 import { IconAccount, IconPortfolio, IconPlus, IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 import { ViewSwitch } from './ViewSwitch'
 import { PageHelp } from './PageHelp'
-import type { ProjectsView } from '../lib/appPrefs'
 import { formatTrackedDuration } from '../lib/duration'
-
-type ListProps = {
-  tree: TreeAccount[]
-  onBack: () => void
-  backLabel?: string
-  onOpen: (accountId: string) => void
-  onCreate: () => void
-  onSwitchView: (view: ProjectsView) => void
-  onColorChange: (accountId: string, color: string) => void
-}
 
 const projectCount = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
 
-export function AccountsListView({
-  tree,
-  onBack,
-  backLabel = 'Home',
-  onOpen,
-  onCreate,
-  onSwitchView,
-  onColorChange,
-}: ListProps) {
+export function AccountsListView() {
+  const { tree, open, create, refresh } = useApp()
   return (
     <div className="pane">
       <header className="pane-header">
@@ -37,19 +20,18 @@ export function AccountsListView({
           <PaneBackNav
             kind={tr('Portfolio')}
             kindIcon={<IconPortfolio className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'schematic' }}
           />
           <div className="page-title">
             <h1>{tr('Portfolio')}</h1>
             <PageHelp page="accounts" />
-            <ViewSwitch view="accounts" onSwitch={onSwitchView} />
+            <ViewSwitch view="accounts" />
           </div>
         </div>
       </header>
 
       <div className="list-actions roomy">
-        <button type="button" className="ghost add-action" onClick={onCreate}>
+        <button type="button" className="ghost add-action" onClick={() => create({ type: 'account' })}>
           <IconPlus className="kind-icon" />{tr('Account')}</button>
       </div>
 
@@ -62,7 +44,7 @@ export function AccountsListView({
               <button
                 type="button"
                 className="list-row-open"
-                onClick={() => onOpen(account.id)}
+                onClick={() => open({ kind: 'account', id: account.id })}
               >
                 <IconAccount className="kind-icon" />
                 <span className="list-row-name">{account.name}</span>
@@ -84,7 +66,10 @@ export function AccountsListView({
                 value={account.color}
                 title={tr('Account color')}
                 label={tr('{0} color', account.name)}
-                onChange={(color) => onColorChange(account.id, color)}
+                onChange={(color) => {
+                  updateAccount(account.id, { color })
+                  refresh()
+                }}
               />
             </li>
           ))}

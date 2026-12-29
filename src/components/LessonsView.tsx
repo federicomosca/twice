@@ -1,10 +1,24 @@
+import { useMemo, useState, type CSSProperties } from 'react'
+import { useApp } from '../app/AppContext'
+import {
+  createBook,
+  createLesson,
+  deleteBook,
+  deleteLesson,
+  listBooks,
+  listLessons,
+  renameBook,
+  setBookColor,
+  UNTITLED_LESSON,
+  updateLesson,
+} from '../db/books'
+import { getItem } from '../db/items'
 import { listProjectsWithManual } from '../db/manual'
-import { useState, type CSSProperties } from 'react'
-import type { Book, Item, Lesson } from '../db/types'
-import { UNTITLED_LESSON } from '../db/books'
+import type { Book, Lesson } from '../db/types'
+import { DeleteButton } from './DeleteButton'
 import { ColorPicker } from './ColorPicker'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconPlus, IconTrash, IconManual, IconItem } from './KindIcons'
+import { IconPlus, IconManual, IconItem } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
 import { TitleInput } from './TitleInput'
@@ -12,22 +26,6 @@ import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { choicePref } from '../lib/pref'
 import { usePref } from '../hooks/usePref'
-
-type ListProps = {
-  lessons: Lesson[]
-  books: Book[]
-  onOpen: (id: string) => void
-  onBack: () => void
-  backLabel?: string
-  /** Create an empty lesson (optionally inside a Book) and open it. */
-  onCreateLesson: (bookId: string | null) => void
-  onCreateBook: (title: string) => void
-  onRenameBook: (id: string, title: string) => void
-  onBookColor: (id: string, color: string) => void
-  /** Open the Knowledge of a project. */
-  onOpenManual: (projectId: string) => void
-  onDeleteBook: (id: string) => void
-}
 
 const SORTS = [
   { id: 'title', label: 'Title A → Z' },
@@ -55,19 +53,17 @@ function sortBooks(books: Book[], lessons: Lesson[], sort: BookSort): Book[] {
   })
 }
 
-export function LessonsListView({
-  lessons,
-  books,
-  onOpen,
-  onBack,
-  backLabel = tr('Home'),
-  onCreateLesson,
-  onCreateBook,
-  onRenameBook,
-  onBookColor,
-  onDeleteBook,
-  onOpenManual,
-}: ListProps) {
+export function LessonsListView() {
+  const { open, refresh, tick } = useApp()
+  const { lessons, books, manuals } = useMemo(
+    () => ({ lessons: listLessons(), books: listBooks(), manuals: listProjectsWithManual() }),
+    [tick],
+  )
+  const createPage = (book_id: string | null) => {
+    const page = createLesson({ title: '', book_id })
+    refresh()
+    open({ kind: 'lesson', id: page.id })
+  }
   const [newBook, setNewBook] = useState('')
   const [sort, setSort] = usePref(bookSortPref)
   const [pendingDelete, setPendingDelete] = useState<Book | null>(null)
@@ -76,7 +72,7 @@ export function LessonsListView({
     <ol className="notes-numbered-list" start={1}>
       {list.map((l, index) => (
         <li key={l.id}>
-          <button type="button" onClick={() => onOpen(l.id)}>
+          <button type="button" onClick={() => open({ kind: 'lesson', id: l.id })}>
             <span className="notes-list-index" aria-hidden>
               {index + 1}.
             </span>
@@ -87,7 +83,6 @@ export function LessonsListView({
     </ol>
   )
 
-  const manuals = listProjectsWithManual()
   const bookIds = new Set(books.map((b) => b.id))
   const ungrouped = lessons.filter((l) => !l.book_id || !bookIds.has(l.book_id))
 
@@ -95,7 +90,7 @@ export function LessonsListView({
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav />
           <div className="page-title">
             <h1>{tr('Books')}</h1>
             <PageHelp page="books" />
@@ -108,7 +103,8 @@ export function LessonsListView({
         onSubmit={(e) => {
           e.preventDefault()
           if (!newBook.trim()) return
-          onCreateBook(newBook)
+          createBook(newBook)
+          refresh()
           setNewBook('')
         }}
       >
@@ -122,7 +118,7 @@ export function LessonsListView({
         <button
           type="button"
           className="add-action"
-          onClick={() => onCreateLesson(null)}
+          onClick={() => createPage(null)}
         >
           <IconPlus className="kind-icon" />{tr('New page')}</button>
       </form>
@@ -159,7 +155,7 @@ export function LessonsListView({
             <ol className="notes-numbered-list">
               {manuals.map((m, index) => (
                 <li key={m.projectId}>
-                  <button type="button" onClick={() => onOpenManual(m.projectId)}>
+                  <button type="button" onClick={() => open({ kind: 'manual', id: m.projectId })}>
                     <span className="notes-list-index" aria-hidden>
                       {index + 1}.
                     </span>
@@ -191,8 +187,12 @@ export function LessonsListView({
                   }}
                   onBlur={(e) => {
                     const v = e.target.value.trim()
-                    if (v && v !== book.title) onRenameBook(book.id, v)
-                    else e.target.value = book.title
+                    if (!v || v === book.title) {
+                      e.target.value = book.title
+                      return
+                    }
+                    renameBook(book.id, v)
+                    refresh()
                   }}
                 />
                 <span className="muted small">{inBook.length}</span>
@@ -201,7 +201,10 @@ export function LessonsListView({
                     value={book.color}
                     title={tr('Book colour')}
                     label={tr('{0} color', book.title)}
-                    onChange={(color) => onBookColor(book.id, color)}
+                    onChange={(color) => {
+                      setBookColor(book.id, color)
+                      refresh()
+                    }}
                   />
                 </span>
                 <button
@@ -211,23 +214,18 @@ export function LessonsListView({
                   aria-label={tr('New page in {0}', book.title)}
                   onClick={(e) => {
                     e.preventDefault()
-                    onCreateLesson(book.id)
+                    createPage(book.id)
                   }}
                 >
                   <IconPlus className="kind-icon" />
                 </button>
-                <button
-                  type="button"
-                  className="ghost danger icon-action"
+                <DeleteButton
                   title={tr('Delete Book')}
-                  aria-label={tr('Delete Book')}
                   onClick={(e) => {
                     e.preventDefault()
                     setPendingDelete(book)
                   }}
-                >
-                  <IconTrash className="kind-icon" />
-                </button>
+                />
               </summary>
               {inBook.length ? (
                 lessonRows(inBook)
@@ -258,7 +256,8 @@ export function LessonsListView({
           confirmLabel={tr('Delete')}
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => {
-            onDeleteBook(pendingDelete.id)
+            deleteBook(pendingDelete.id)
+            refresh()
             setPendingDelete(null)
           }}
         />
@@ -267,52 +266,38 @@ export function LessonsListView({
   )
 }
 
-type EditorProps = {
-  lesson: Lesson
-  books: Book[]
-  sourceItem: Item | null
-  onChange: (patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>) => void
-  onBack: () => void
-  backLabel?: string
-  onDelete?: () => void
-  onOpenSourceItem: (id: string) => void
-}
-
-export function LessonEditorView({
-  lesson,
-  books,
-  sourceItem,
-  onChange,
-  onBack,
-  backLabel = tr('Books'),
-  onDelete,
-  onOpenSourceItem,
-}: EditorProps) {
+export function LessonEditorView({ lesson }: { lesson: Lesson }) {
+  const { open, refresh, askDelete } = useApp()
+  const sourceItem = lesson.source_item_id ? getItem(lesson.source_item_id) : null
+  const change = (patch: Partial<Pick<Lesson, 'title' | 'body' | 'book_id'>>) => {
+    updateLesson(lesson.id, patch)
+    refresh()
+  }
   return (
     <div className="pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind={tr('Books')} help="books" backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav kind={tr('Books')} help="books" fallback={{ kind: 'lessons' }} />
           <TitleInput
             value={lesson.title}
             aria-label={tr('Page title')}
             selectOnMount={lesson.title === UNTITLED_LESSON}
-            onChange={(title) => onChange({ title })}
+            onChange={(title) => change({ title })}
           />
         </div>
-        {onDelete ? (
-          <div className="pane-actions">
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete')}
-              aria-label={tr('Delete')}
-              onClick={onDelete}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
-          </div>
-        ) : null}
+        <div className="pane-actions">
+          <DeleteButton
+            onClick={() =>
+              askDelete({
+                title: tr('Delete page “{0}”?', lesson.title),
+                message: tr('This permanently removes the page. The source Item is left untouched.'),
+                run: () => deleteLesson(lesson.id),
+                done: tr('Page deleted'),
+                after: { kind: 'lessons' },
+              })
+            }
+          />
+        </div>
       </header>
 
       <div className="book-row">
@@ -320,11 +305,11 @@ export function LessonEditorView({
           <span className="muted small">{tr('Book')}</span>
           <select
             value={lesson.book_id ?? ''}
-            onChange={(e) => onChange({ book_id: e.target.value || null })}
+            onChange={(e) => change({ book_id: e.target.value || null })}
             aria-label={tr('Book')}
           >
             <option value="">{tr('Loose pages')}</option>
-            {books.map((b) => (
+            {listBooks().map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}
               </option>
@@ -337,7 +322,7 @@ export function LessonEditorView({
               <button
                 type="button"
                 className="manual-open lesson-source-open"
-                onClick={() => onOpenSourceItem(lesson.source_item_id!)}
+                onClick={() => open({ kind: 'item', id: sourceItem.id })}
               >
                 <IconItem className="kind-icon" />
                 <span className="lesson-source-label">{tr('Source item: ')}</span>
@@ -357,7 +342,7 @@ export function LessonEditorView({
           value={lesson.body}
           rows={16}
           aria-label={tr('Page body')}
-          onChange={(body) => onChange({ body })}
+          onChange={(body) => change({ body })}
         />
       </label>
     </div>

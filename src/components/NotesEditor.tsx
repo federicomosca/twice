@@ -1,35 +1,38 @@
 import {
-  useContext,
   useEffect,
   useRef,
   useState,
-  type MouseEvent,
 } from 'react'
 import { Editor } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
-import type { EditorView } from '@tiptap/pm/view'
 import { openExternalUrl } from '../db/desktopStore'
 import { codeBlockView } from '../lib/editor/codeBlockView'
 import {
-  clearFormatting,
-  deleteLine,
   escapeCharacter,
   FenceOnThirdBacktick,
   HeadingFold,
-  cycleCheckbox,
-  moveBlock,
   TaskInListItem,
   wrapSelection,
 } from '../lib/editor/editingExtensions'
 import { entityLabel, entityNames } from '../lib/editor/entityLink'
 import { ENTITY_REFRESH, entityLinkView } from '../lib/editor/entityLinkView'
-import { EntityLinksContext } from '../lib/entityLinksContext'
+import { useApp } from '../app/AppContext'
 import {
   markdownExtensions,
   noteMarkdown,
 } from '../lib/editor/markdownExtensions'
+import { handleNoteKey } from '../lib/editor/keys'
+import {
+  blockRows,
+  entityRows,
+  menuAt,
+  pointAt,
+  type Menu,
+  type MenuRow,
+  type Point,
+} from '../lib/editor/menu'
 import { tr } from '../lib/i18n/tr'
-import { shortcutFor } from '../lib/shortcutPref'
+import { FormatBubble, LinkForm, TypingMenu } from './NotesEditorPopups'
 import { linkHref } from './EntityLinksSection'
 import { spellcheckPref } from '../lib/appPrefs'
 import { usePref } from '../hooks/usePref'
@@ -42,98 +45,7 @@ type Props = {
   autoFocus?: boolean
 }
 
-type Point = { top: number; left: number }
-/** `/` for a block, `[[` for a link to something in the app. */
-type Menu = Point & { kind: 'block' | 'entity'; from: number; query: string }
-type LinkForm = Point & { from: number; to: number; url: string }
-
-type Command = {
-  id: string
-  label: string
-  /** Second, quieter text of a menu row. */
-  detail?: string
-  run: (editor: Editor) => void
-}
-
-/** Blocks offered by the `/` menu. */
-const BLOCKS: Command[] = [
-  ...([1, 2, 3] as const).map((level) => ({
-    id: `h${level}`,
-    label: `Heading H${level}`,
-    run: (e: Editor) => e.chain().focus().setHeading({ level }).run(),
-  })),
-  {
-    id: 'bullet',
-    label: 'Bullet list',
-    run: (e) => e.chain().focus().toggleBulletList().run(),
-  },
-  {
-    id: 'number',
-    label: 'Numbered list',
-    run: (e) => e.chain().focus().toggleOrderedList().run(),
-  },
-  {
-    id: 'check',
-    label: 'Checkbox',
-    run: (e) => e.chain().focus().toggleTaskList().run(),
-  },
-  {
-    id: 'quote',
-    label: 'Quote',
-    run: (e) => e.chain().focus().toggleBlockquote().run(),
-  },
-  {
-    id: 'code',
-    label: 'Code block',
-    run: (e) => e.chain().focus().setCodeBlock().run(),
-  },
-  {
-    id: 'rule',
-    label: 'Divider',
-    run: (e) => e.chain().focus().setHorizontalRule().run(),
-  },
-]
-
-function matchingBlocks(query: string): Command[] {
-  const q = query.toLowerCase()
-  return BLOCKS.filter(
-    (b) => b.id.startsWith(q) || tr(b.label).toLowerCase().includes(q),
-  )
-}
-
-/** Position under a document offset, relative to the editor's wrapper. */
-function pointAt(view: EditorView, pos: number): Point {
-  const at = view.coordsAtPos(pos)
-  const box = view.dom.parentElement!.parentElement!.getBoundingClientRect()
-  return {
-    top: at.bottom - box.top + 4,
-    left: Math.max(0, Math.min(at.left - box.left, box.width - 260)),
-  }
-}
-
-/** `/word` alone on a line, or `[[words` before the caret. */
-function menuAt(editor: Editor): Menu | null {
-  const { selection } = editor.state
-  const { $from } = selection
-  if (!selection.empty || $from.parent.type.spec.code) return null
-  if ($from.marks().some((mark) => mark.type.name === 'code')) return null
-  // One placeholder per link or line break keeps offsets and positions equal.
-  const text = $from.parent.textBetween(0, $from.parentOffset, undefined, '\0')
-  const entity = /\[\[([^[\]\0]{0,60})$/.exec(text)
-  const block =
-    $from.parent.type.name === 'paragraph'
-      ? /^\/([\p{L}\d]*)$/u.exec(text)
-      : null
-  const found = entity ?? block
-  if (!found) return null
-  const from = $from.start() + found.index
-  return {
-    kind: entity ? 'entity' : 'block',
-    from,
-    query: found[1],
-    ...pointAt(editor.view, from),
-  }
-}
+type LinkTarget = Point & { from: number; to: number; url: string }
 
 /**
  * Rich note editor (Tiptap), stored as Markdown.
@@ -160,40 +72,23 @@ export function NotesEditor({
   const [bubble, setBubble] = useState<Point | null>(null)
   const [menu, setMenu] = useState<Menu | null>(null)
   const [menuIndex, setMenuIndex] = useState(0)
-  const [link, setLink] = useState<LinkForm | null>(null)
+  const [link, setLink] = useState<LinkTarget | null>(null)
 
-  const links = useContext(EntityLinksContext)
-  const linksRef = useRef(links)
-  linksRef.current = links
+  const app = useApp()
+  const appRef = useRef(app)
+  appRef.current = app
 
-  const rowsFor = (open: Menu): Command[] => {
-    if (open.kind === 'block') return matchingBlocks(open.query)
-    return (linksRef.current?.search(open.query) ?? []).slice(0, 8).map((hit) => ({
-      id: hit.id,
-      label: hit.title,
-      detail: hit.subtitle,
-      run: (e) => {
-        const id = 'id' in hit.selection ? String(hit.selection.id) : ''
-        e.chain()
-          .focus()
-          .insertContent([
-            {
-              type: 'entityLink',
-              attrs: { kind: hit.selection.kind, id, label: hit.title },
-            },
-            { type: 'text', text: ' ' },
-          ])
-          .run()
-      },
-    }))
-  }
-  const choices = menu ? rowsFor(menu) : []
+  const choices = !menu
+    ? []
+    : menu.kind === 'block'
+      ? blockRows(menu.query)
+      : entityRows(menu.query, app.tree, app.unassignedProjects)
 
   // Read by the key handler, which is created once with the editor.
   const menuRef = useRef({ menu, choices, index: menuIndex })
   menuRef.current = { menu, choices, index: menuIndex }
 
-  const runRow = (row: Command) => {
+  const runRow = (row: MenuRow) => {
     const editor = editorRef.current
     const open = menuRef.current.menu
     if (!editor || !open) return
@@ -219,7 +114,7 @@ export function NotesEditor({
     })
   }
 
-  const onKeyDown = (view: EditorView, e: KeyboardEvent): boolean => {
+  const onKeyDown = (e: KeyboardEvent): boolean => {
     const editor = editorRef.current
     if (!editor) return false
     const handled = () => {
@@ -246,63 +141,18 @@ export function NotesEditor({
       }
     }
 
-    const mod = e.ctrlKey || e.metaKey
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey
+    const key = e.key.toLowerCase()
     // Select only this editor's contents, not the whole page.
-    if (mod && !e.altKey && e.key.toLowerCase() === 'a') {
+    if (mod && key === 'a') {
       e.stopPropagation()
       return false
     }
-    if (mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    if (mod && !e.shiftKey && key === 'k') {
       openLinkForm(editor)
       return handled()
     }
-
-    const action = shortcutFor(e)
-    if (action === 'heading1' || action === 'heading2' || action === 'heading3') {
-      const level = action === 'heading1' ? 1 : action === 'heading2' ? 2 : 3
-      if (editor.isActive('heading', { level })) {
-        editor.commands.setParagraph()
-      } else {
-        editor.chain().clearNodes().setHeading({ level }).run()
-      }
-      return handled()
-    }
-    if (action === 'deleteLine') {
-      view.dispatch(deleteLine(view.state))
-      return handled()
-    }
-    if (action === 'clearFormat') {
-      clearFormatting(editor)
-      return handled()
-    }
-    if (action === 'bulletList') {
-      editor.commands.toggleBulletList()
-      return handled()
-    }
-    if (action === 'numberedList') {
-      editor.commands.toggleOrderedList()
-      return handled()
-    }
-    if (action === 'checkbox') {
-      cycleCheckbox(editor)
-      return handled()
-    }
-    if (action === 'moveUp' || action === 'moveDown') {
-      const move = moveBlock(view.state, action === 'moveUp' ? 'up' : 'down')
-      if (move) view.dispatch(move)
-      return handled()
-    }
-
-    if (e.key === 'Tab' && !mod && !e.altKey) {
-      // Code blocks and tables have their own Tab.
-      if (editor.isActive('codeBlock') || editor.isActive('table')) return false
-      const item = editor.isActive('taskItem') ? 'taskItem' : 'listItem'
-      if (e.shiftKey) editor.commands.liftListItem(item)
-      else editor.commands.sinkListItem(item)
-      // Never let Tab leave the note half way through a list.
-      return handled()
-    }
-    return false
+    return handleNoteKey(editor, e) && handled()
   }
 
   useEffect(() => {
@@ -342,7 +192,7 @@ export function NotesEditor({
           'aria-multiline': 'true',
           'aria-label': ariaLabel,
         },
-        handleKeyDown: onKeyDown,
+        handleKeyDown: (_view, e) => onKeyDown(e),
         handleTextInput: (view, from, to, text) => {
           const own =
             wrapSelection(view.state, text) ??
@@ -361,7 +211,7 @@ export function NotesEditor({
           if (!direct || node.type.name !== 'entityLink') return false
           const { kind, id } = node.attrs
           if (entityNames.lookup(kind, id) == null) return false
-          linksRef.current?.open({ kind, id })
+          appRef.current.open({ kind, id })
           return true
         },
         handleClick: (_view, _pos, e) => {
@@ -409,15 +259,7 @@ export function NotesEditor({
     )
   }, [value])
 
-  // The arrows can move past what the menu shows: scroll with them.
-  const menuList = useRef<HTMLUListElement>(null)
-  useEffect(() => {
-    menuList.current
-      ?.querySelector('[aria-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest' })
-  }, [menuIndex, menu?.query])
-
-  const tick = links?.tick
+  const { tick } = app
   useEffect(() => {
     editorRef.current?.view.dom
       .querySelectorAll('.entity-link')
@@ -427,11 +269,6 @@ export function NotesEditor({
   useEffect(() => {
     if (editorRef.current) editorRef.current.view.dom.spellcheck = spellcheck
   }, [spellcheck])
-
-  const closeLinkForm = () => {
-    setLink(null)
-    editorRef.current?.commands.focus()
-  }
 
   const applyLink = () => {
     const editor = editorRef.current
@@ -454,20 +291,6 @@ export function NotesEditor({
     setLink(null)
   }
 
-  const format = (label: string, title: string, run: (e: Editor) => void) => (
-    <button
-      type="button"
-      title={title}
-      aria-label={title}
-      onClick={() => editorRef.current && run(editorRef.current)}
-    >
-      {label}
-    </button>
-  )
-
-  // Keep the selection while a menu button is pressed.
-  const keepFocus = (e: MouseEvent) => e.preventDefault()
-
   return (
     <div
       className="notes-editor-wrap"
@@ -485,79 +308,22 @@ export function NotesEditor({
       />
 
       {bubble && !link ? (
-        <div
-          className="notes-editor-pop notes-editor-bubble"
-          style={bubble}
-          onMouseDown={keepFocus}
-        >
-          {format('B', tr('Bold'), (e) => e.chain().focus().toggleBold().run())}
-          {format('I', tr('Italic'), (e) =>
-            e.chain().focus().toggleItalic().run(),
-          )}
-          {format('S', tr('Strikethrough'), (e) =>
-            e.chain().focus().toggleStrike().run(),
-          )}
-          {format('</>', tr('Code'), (e) =>
-            e.chain().focus().toggleCode().run(),
-          )}
-          {format(tr('Link'), tr('Link'), openLinkForm)}
-        </div>
+        <FormatBubble at={bubble} editor={() => editorRef.current} onLink={openLinkForm} />
       ) : null}
-
       {menu && (choices.length || menu.kind === 'entity') ? (
-        <ul
-          ref={menuList}
-          className="notes-editor-pop notes-editor-slash"
-          style={{ top: menu.top, left: menu.left }}
-          role="listbox"
-          onMouseDown={keepFocus}
-        >
-          {choices.length ? (
-            choices.map((row, i) => (
-              <li key={row.id} role="option" aria-selected={i === menuIndex}>
-                <button type="button" onClick={() => runRow(row)}>
-                  {menu.kind === 'block' ? tr(row.label) : row.label}
-                  {row.detail ? (
-                    <span className="notes-editor-detail">{row.detail}</span>
-                  ) : null}
-                </button>
-              </li>
-            ))
-          ) : (
-            <li className="muted">{tr('No matches')}</li>
-          )}
-        </ul>
+        <TypingMenu at={menu} rows={choices} index={menuIndex} onRun={runRow} />
       ) : null}
-
       {link ? (
-        <div
-          className="notes-editor-pop notes-editor-link"
-          style={{ top: link.top, left: link.left }}
-        >
-          <input
-            autoFocus
-            type="text"
-            value={link.url}
-            placeholder="https://…"
-            aria-label={tr('Link address')}
-            onChange={(e) => setLink({ ...link, url: e.target.value })}
-            onBlur={(e) => {
-              if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) {
-                setLink(null)
-              }
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter' && e.key !== 'Escape') return
-              e.preventDefault()
-              e.stopPropagation()
-              if (e.key === 'Enter') applyLink()
-              else closeLinkForm()
-            }}
-          />
-          <button type="button" onMouseDown={keepFocus} onClick={applyLink}>
-            {tr('Apply')}
-          </button>
-        </div>
+        <LinkForm
+          at={link}
+          url={link.url}
+          onChange={(url) => setLink({ ...link, url })}
+          onApply={applyLink}
+          onClose={(refocus) => {
+            setLink(null)
+            if (refocus) editorRef.current?.commands.focus()
+          }}
+        />
       ) : null}
     </div>
   )

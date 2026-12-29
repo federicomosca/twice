@@ -1,11 +1,11 @@
-import type { BindParams, SqlValue } from 'sql.js'
+import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { localStampOf } from '../lib/calendarDates'
 import { getDatabase, persistDatabase } from './client'
 import { allRows, nowIso } from './rows'
 import { storedTimeMs } from '../lib/formatDate'
 
-export type TimeSubjectKind = 'item' | 'tema'
+type TimeSubjectKind = 'item' | 'tema'
 
 export type TimeSubject = {
   kind: TimeSubjectKind
@@ -62,22 +62,6 @@ function idsForSubject(subject: TimeSubject): {
 }
 
 /** Running-timer match: Tema Start is only tema-level (no item_id). */
-function subjectMatchSql(subject: TimeSubject): {
-  clause: string
-  params: BindParams
-} {
-  if (subject.kind === 'item') {
-    return {
-      clause: 'item_id = :sid',
-      params: { ':sid': subject.id },
-    }
-  }
-  return {
-    clause: 'tema_id = :sid AND item_id IS NULL',
-    params: { ':sid': subject.id },
-  }
-}
-
 export function logActivity(kind: string, itemId: string | null, detail = ''): void {
   const db = getDatabase()
   db.run(
@@ -103,16 +87,6 @@ export function lastWorkedItemId(): string | null {
      ORDER BY datetime(COALESCE(t.ended_at, t.started_at)) DESC LIMIT 1`,
   )
   return rows[0] ? String(rows[0].id) : null
-}
-
-export function getRunningTimer(subject: TimeSubject): TimeEntry | null {
-  const { clause, params } = subjectMatchSql(subject)
-  const rows = allRows(
-    `SELECT * FROM time_entries WHERE ${clause} AND ended_at IS NULL
-     ORDER BY started_at DESC LIMIT 1`,
-    params,
-  )
-  return rows[0] ? mapTime(rows[0]) : null
 }
 
 export function getAnyRunningTimer(): TimeEntry | null {
@@ -387,6 +361,10 @@ function sumTracked(where: string, id: string): number {
   return allRows(`SELECT * FROM time_entries WHERE ${where}`, { ':id': id })
     .map(mapTime)
     .reduce((total, entry) => total + timeEntryMs(entry), 0)
+}
+
+export function sumTrackedMsForItem(itemId: string): number {
+  return sumTracked('item_id = :id', itemId)
 }
 
 export function sumTrackedMsForTema(temaId: string): number {

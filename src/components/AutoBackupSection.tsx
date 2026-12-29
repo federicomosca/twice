@@ -1,137 +1,18 @@
-import { useRef, useState } from 'react'
-import { updateWorkspaceEntityConfig } from '../db/vaultConfig'
-import {
-  buildSettingsBackup,
-  parseSettingsBackup,
-  settingsBackupFilename,
-  type SettingsBackup,
-} from '../db/settingsBackup'
+import { useState } from 'react'
+import { useApp } from '../app/AppContext'
 import { runBackupNow } from '../db/autoBackup'
-import { applyLiveCopySettings, copyNow } from '../db/liveCopy'
 import { revealInFolder } from '../db/desktopStore'
-import { isDesktopApp } from '../lib/desktop'
-import {
-  clampKeep,
-  autoBackupPref,
-  type AutoBackup,
-} from '../lib/autoBackupPref'
-import { isInsideFolder, dashboardPref } from '../lib/dashboardPref'
-import { formatDateTime } from '../lib/formatDate'
-import { liveCopyPref } from '../lib/liveCopyPref'
+import { applyLiveCopySettings, copyNow } from '../db/liveCopy'
 import { useMissingFolder } from '../hooks/useMissingFolder'
-import { ConfirmDialog } from './ConfirmDialog'
-import { IconExport, IconImport } from './KindIcons'
+import { autoBackupPref, clampKeep, type AutoBackup } from '../lib/autoBackupPref'
+import { dashboardPref, isInsideFolder } from '../lib/dashboardPref'
+import { isDesktopApp } from '../lib/desktop'
+import { errorDetail } from '../lib/errors'
+import { formatDateTime } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
+import { liveCopyPref } from '../lib/liveCopyPref'
 import { liveCopyTime, useLiveCopyStatus } from './LiveCopyIndicator'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
-import { tr } from '../lib/i18n/tr'
-import { errorDetail } from '../lib/errors'
-import { saveFile } from '../lib/saveFile'
-
-type SettingsBackupProps = {
-  busy?: boolean
-  /** Called after settings were restored so the app reloads them. */
-  onSettingsRestored: () => void
-  onFlash: (message: string, openPath?: string) => void
-}
-
-/** Export / restore of the vault settings (names and sections). */
-export function VaultSettingsBackupSection({
-  busy,
-  onSettingsRestored,
-  onFlash,
-}: SettingsBackupProps) {
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<SettingsBackup | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  const exportSettings = async () => {
-    setError(null)
-    try {
-      const filename = settingsBackupFilename()
-      const content = buildSettingsBackup()
-      onFlash(tr('Exported {0}', filename), await saveFile(filename, content))
-    } catch (err) {
-      setError(errorDetail(err))
-    }
-  }
-
-  const onPickFile = async (file: File | undefined) => {
-    if (!file) return
-    setError(null)
-    try {
-      setPending(parseSettingsBackup(await file.text()))
-    } catch (err) {
-      setError(errorDetail(err))
-    }
-  }
-
-  const confirmImport = () => {
-    if (!pending) return
-    try {
-      updateWorkspaceEntityConfig(pending.config)
-      onSettingsRestored()
-      onFlash(tr('Settings restored'))
-    } catch (err) {
-      setError(errorDetail(err))
-    }
-    setPending(null)
-  }
-
-  return (
-    <SettingsSectionCard
-      title={tr('Vault settings backup')}
-      showActions={false}
-    >
-      <div className="workspaces-io-actions">
-        <button
-          type="button"
-          className="ghost"
-          disabled={busy}
-          onClick={() => void exportSettings()}
-        >
-          <IconExport className="kind-icon" />{tr('Export settings')}</button>
-        <button
-          type="button"
-          className="ghost"
-          disabled={busy}
-          onClick={() => fileRef.current?.click()}
-        >
-          <IconImport className="kind-icon" />{tr('Import settings')}</button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            void onPickFile(file)
-          }}
-        />
-      </div>
-      {error ? (
-        <p className="vault-backup-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {pending ? (
-        <ConfirmDialog
-          title={tr('Restore settings?')}
-          message={tr(
-            'This replaces the vault settings (stages, types, statuses, artifacts, priorities) with those in the file from {0}.',
-            pending.exportedAt
-              ? formatDateTime(pending.exportedAt)
-              : tr('an unknown date'),
-          )}
-          confirmLabel={tr('Restore')}
-          danger={false}
-          onCancel={() => setPending(null)}
-          onConfirm={confirmImport}
-        />
-      ) : null}
-    </SettingsSectionCard>
-  )
-}
 
 type AutoDraft = {
   enabled: boolean
@@ -156,9 +37,9 @@ function savedAutoDraft(): AutoDraft {
 
 /** Draft of the automatic backup settings; the page's Save / Cancel drives it. */
 export function useAutoBackupDraft() {
-  const [saved, setSaved] = useState<AutoDraft>(() => savedAutoDraft())
+  const [saved, setSaved] = useState(savedAutoDraft)
   const draft = useSectionDraft(saved)
-  const [info, setInfo] = useState(() => autoBackupPref.load())
+  const [info, setInfo] = useState(autoBackupPref.load)
   const save = () =>
     draft.save((d) => {
       const next = autoBackupPref.save({
@@ -205,15 +86,14 @@ export function useAutoBackupDraft() {
 
 /** Automatic vault backup (desktop only). */
 export function AutoBackupSection({
-  busy,
-  onFlash,
   controller,
 }: {
-  busy?: boolean
-  onFlash: (message: string, openPath?: string) => void
   controller: ReturnType<typeof useAutoBackupDraft>
 }) {
-  const desktop = isDesktopApp()
+  const {
+    flash,
+    vault: { busy },
+  } = useApp()
   const { draft, info, setInfo } = controller
   const live = useLiveCopyStatus()
   const [running, setRunning] = useState(false)
@@ -224,7 +104,7 @@ export function AutoBackupSection({
     setError(null)
     try {
       const path = await runBackupNow()
-      if (path) onFlash(tr('Backup saved'), path)
+      if (path) flash(tr('Backup saved'), path)
     } catch (err) {
       setError(errorDetail(err))
     } finally {
@@ -233,15 +113,12 @@ export function AutoBackupSection({
     }
   }
 
-  if (!desktop) {
+  if (!isDesktopApp()) {
     return (
       <SettingsSectionCard
         title={tr('Automatic backup')}
         hint={tr('Available in the desktop app only: the browser version cannot write backup files to a folder.')}
-        showActions={false}
-      >
-        {null}
-      </SettingsSectionCard>
+       />
     )
   }
 
@@ -252,10 +129,7 @@ export function AutoBackupSection({
     dashboard.enabled &&
     isInsideFolder(d.folder, dashboard.folder)
   return (
-    <SettingsSectionCard
-      title={tr('Automatic backup')}
-      showActions={false}
-    >
+    <SettingsSectionCard title={tr('Automatic backup')}>
       <div className="vault-backup">
         <label className="vault-backup-row">
           <input
@@ -353,7 +227,7 @@ export function AutoBackupSection({
               className="ghost"
               onClick={() => {
                 revealInFolder(live.lastPath!).catch((err) =>
-                  onFlash(errorDetail(err)),
+                  flash(errorDetail(err)),
                 )
               }}
             >{tr('Show live backup')}</button>

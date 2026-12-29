@@ -1,253 +1,110 @@
-import { MultiPicklist } from './MultiPicklist'
-import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
-import { useMemo, useState, type CSSProperties , type DragEvent } from 'react'
-import type {
-  Account,
-  Item,
-  Project,
-  Tema,
-} from '../db/types'
+import type { CSSProperties } from 'react'
+import { useApp } from '../app/AppContext'
+import { getAccount } from '../db/accounts'
 import {
-  sumTrackedMsForProject,
-  sumTrackedMsForTema,
-} from '../db/timeAndActivity'
-import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
-import {
-  countProjectSectionData,
-  getWorkspaceEntityConfig,
-  type ProjectSectionKey,
-} from '../db/vaultConfig'
-import { ConfirmDialog } from './ConfirmDialog'
-import {
-  isOpenItemStatus,
-  isTemaListPriorityActive,
-  temaStatusRowClass,
-} from '../lib/itemStatus'
-import { compareTemiInProject, sortListedItems } from '../lib/itemSort'
-import {
-  IconClock,
-  IconPlus,
-  IconManual,
-  IconProject,
-  IconQuickItems,
-  IconTema,
-  IconArchive,
-  IconTrash,
-  IconTreeCollapsed,
-  IconTreeExpanded,
-} from './KindIcons'
+  countProjectChildren,
+  deleteProject,
+  moveProject,
+  setProjectArchived,
+  setProjectHot,
+  updateProject,
+} from '../db/projects'
+import { sumTrackedMsForProject } from '../db/timeAndActivity'
+import type { NavSelection, Project } from '../db/types'
+import { getProjectConfig } from '../db/vaultConfig'
+import { formatTrackedDuration } from '../lib/duration'
+import { plural } from '../lib/i18n/plural'
+import { tr } from '../lib/i18n/tr'
+import { DeleteButton } from './DeleteButton'
+import { DocumentsSection } from './DocumentsSection'
 import { EntityLinksSection } from './EntityLinksSection'
-import { ItemListSortControls } from './ItemListSortControls'
+import { IconArchive, IconClock, IconManual, IconProject } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'
-import { DocumentsSection } from './DocumentsSection'
-import { ListPriorityMark } from './PriorityMark'
-import { StatusMark } from './StatusMark'
+import { ProjectFeatures } from './ProjectFeatures'
+import { ProjectItems } from './ProjectItems'
 import { TitleInput } from './TitleInput'
-import { tr } from '../lib/i18n/tr'
-import type { ItemListSortPref } from '../lib/appPrefs'
-import { formatTrackedDuration } from '../lib/duration'
 
-type Props = {
-  project: Project
-  account: Account | null
-  accounts: Account[]
-  temi: Array<Tema & { items: Item[] }>
-  looseItems: Item[]
-  itemSort: ItemListSortPref
-  onItemSortChange: (next: ItemListSortPref) => void
-  onBack: () => void
-  backLabel?: string
-  onOpenAccount?: () => void
-  onOpenItem: (id: string) => void
-  /** Drop of an Item on a Topic, or on Quick Items (`temaId` null). */
-  onMoveItem: (itemId: string, projectId: string, temaId: string | null) => void
-  onOpenTema: (id: string) => void
-  onCreateTema: () => void
-  onCreateItem: (temaId: string | null) => void
-  onDelete?: () => void
-  onArchive?: () => void
-  onOpenManual: () => void
-  onUnarchive?: () => void
-  onToggleHot?: () => void
-  projectConfig: WorkspaceEntityConfig
-  onNameChange: (name: string) => void
-  onNotesChange: (summary: string) => void
-  onStartDateChange: (startDate: string) => void
-  /** null clears Account. */
-  onAccountChange: (accountId: string | null) => void
-  /** Vault settings: show URLs on the project page. */
-  showUrls?: boolean
-  /** Vault settings: show local paths on the project page. */
-  showLocalPaths?: boolean
-  /** Vault settings: show documents on the project page. */
-  showDocuments?: boolean
-  /** Per-project overlays for URLs / paths / documents. */
-  onSectionFlagsChange?: (patch: {
-    project_urls?: boolean
-    project_local_paths?: boolean
-    project_documents?: boolean
-  }) => void
-  linksTick?: number
-  onLinksChanged?: () => void
-  onFlash?: (message: string) => void
-}
+/** The page of a project. */
+export function ProjectView({ project }: { project: Project }) {
+  const { tree, open, replace, refresh, flash, askDelete } = useApp()
+  const account = project.account_id ? getAccount(project.account_id) : null
+  const parent: NavSelection = account
+    ? { kind: 'account', id: account.id }
+    : { kind: 'projects' }
+  const config = getProjectConfig(project)
 
-function Chevron({ open }: { open: boolean }) {
-  const Icon = open ? IconTreeExpanded : IconTreeCollapsed
-  return <Icon className={`chevron kind-icon ${open ? 'open' : ''}`} />
-}
-
-export function ProjectView({
-  project,
-  account,
-  accounts,
-  temi,
-  looseItems,
-  itemSort,
-  onItemSortChange,
-  onBack,
-  backLabel = 'Home',
-  onOpenAccount,
-  onOpenItem,
-  onMoveItem,
-  onOpenTema,
-  onCreateTema,
-  onCreateItem,
-  onDelete,
-  onArchive,
-  onOpenManual,
-  onUnarchive,
-  onToggleHot,
-  onNameChange,
-  onNotesChange,
-  onStartDateChange,
-  onAccountChange,
-  showUrls = true,
-  showLocalPaths = true,
-  showDocuments = true,
-  onSectionFlagsChange,
-  linksTick,
-  onLinksChanged,
-  onFlash,
-}: Props) {
-  const projectTrackedMs = sumTrackedMsForProject(project.id)
-  /** A section about to be turned off while it holds saved data. */
-  const [hiding, setHiding] = useState<{
-    key: ProjectSectionKey
-    label: string
-    count: number
-  } | null>(null)
-  const temaPriorityEnabled = getWorkspaceEntityConfig().tema_priority
-  /** Temi with ≥1 todo first; items use Pickup order when sorting by status. */
-  const sortedTemi = useMemo(() => {
-    return [...temi]
-      .map((tema) => ({
-        ...tema,
-        items: sortListedItems(
-          tema.items,
-          itemSort.field,
-          itemSort.dir,
-          () => tema.stage,
-        ),
-      }))
-      .sort(compareTemiInProject)
-  }, [temi, itemSort])
-  const sortedLooseItems = useMemo(
-    () => sortListedItems(looseItems, itemSort.field, itemSort.dir),
-    [looseItems, itemSort],
-  )
-  /** Expanded tema ids — all collapsed by default. */
-  const [expandedTemi, setExpandedTemi] = useState<Record<string, boolean>>({})
-
-  const temaExpanded = (id: string) => expandedTemi[id] === true
-
-  const toggleTema = (id: string) => {
-    setExpandedTemi((prev) => ({ ...prev, [id]: !prev[id] }))
+  const update = (patch: Parameters<typeof updateProject>[1]) => {
+    updateProject(project.id, patch)
+    refresh()
+  }
+  const archive = (archived: boolean) => {
+    setProjectArchived(project.id, archived)
+    refresh()
+    flash(archived ? tr('Project archived') : tr('Project restored'))
+    if (archived) replace({ kind: 'archive' })
+  }
+  const askToDelete = () => {
+    const { temi, items } = countProjectChildren(project.id)
+    askDelete({
+      title: tr('Delete project “{0}”?', project.name),
+      message: tr('This permanently removes the project and {0} and {1}.', plural(temi, 'topic', 'topics'), plural(items, 'Item', 'Items')),
+      run: () => deleteProject(project.id),
+      done: tr('Project deleted'),
+      after: parent,
+    })
   }
 
-  /** Topic id, or 'quick', under the pointer while one of its Items is dragged. */
-  const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const dropZone = (key: string, temaId: string | null) => ({
-    onDragOver: (e: DragEvent) => {
-      if (acceptInProject(e, project.id)) setDropTarget(key)
-    },
-    onDragLeave: (e: DragEvent) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null))
-        setDropTarget(null)
-    },
-    onDrop: (e: DragEvent) => {
-      e.preventDefault()
-      setDropTarget(null)
-      const itemId = draggedItemId(e)
-      if (itemId) onMoveItem(itemId, project.id, temaId)
-    },
-  })
-
+  const hotLabel = project.hot ? tr('Unmark HOT') : tr('Mark HOT')
   return (
     <div
       className="pane project-pane"
-      style={account?.color ? ({ ['--c']: account.color } as CSSProperties) : undefined}
+      style={account?.color ? ({ '--c': account.color } as CSSProperties) : undefined}
     >
       <header className="pane-header">
         <div>
           <PaneBackNav
             kind={tr('Project')}
             help="project"
-            kindIcon={
-              <IconProject className="kind-icon" />
-            }
-            backLabel={backLabel}
-            onBack={onBack}
-            crumbs={
-              account && onOpenAccount
-                ? [{ label: account.name, onClick: onOpenAccount }]
-                : []
-            }
+            kindIcon={<IconProject className="kind-icon" />}
+            fallback={parent}
+            crumbs={account ? [{ label: account.name, page: parent }] : []}
           />
           <TitleInput
             value={project.name}
             aria-label={tr('Project name')}
-            onChange={onNameChange}
+            onChange={(name) => update({ name })}
           />
         </div>
         <div className="pane-actions">
-          {onToggleHot ? (
-            <button
-              type="button"
-              className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
-              title={project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
-              aria-label={project.hot ? tr('Unmark HOT') : tr('Mark HOT')}
-              aria-pressed={project.hot}
-              onClick={onToggleHot}
-            >{tr('HOT')}</button>
-          ) : null}
-          {project.archived
-            ? onUnarchive && (
-                <button type="button" className="ghost" onClick={onUnarchive}>{tr('Unarchive')}</button>
-              )
-            : onArchive && (
-                <button
-                  type="button"
-                  className="ghost icon-action"
-                  title={tr('Archive')}
-                  aria-label={tr('Archive')}
-                  onClick={onArchive}
-                >
-                  <IconArchive className="kind-icon" />
-                </button>
-              )}
-          {onDelete ? (
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete')}
-              aria-label={tr('Delete')}
-              onClick={onDelete}
-            >
-              <IconTrash className="kind-icon" />
+          <button
+            type="button"
+            className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
+            title={hotLabel}
+            aria-label={hotLabel}
+            aria-pressed={project.hot}
+            onClick={() => {
+              setProjectHot(project.id, !project.hot)
+              refresh()
+              flash(project.hot ? tr('Unmarked Hot') : tr('Marked Hot'))
+            }}
+          >{tr('HOT')}</button>
+          {project.archived ? (
+            <button type="button" className="ghost" onClick={() => archive(false)}>
+              {tr('Unarchive')}
             </button>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              className="ghost icon-action"
+              title={tr('Archive')}
+              aria-label={tr('Archive')}
+              onClick={() => archive(true)}
+            >
+              <IconArchive className="kind-icon" />
+            </button>
+          )}
+          <DeleteButton onClick={askToDelete} />
         </div>
       </header>
 
@@ -255,10 +112,14 @@ export function ProjectView({
         <div className="project-tracked" title={tr('Tracked time')}>
           <IconClock className="kind-icon" />
           <span className="tracked-total" aria-label={tr('Tracked time')}>
-            {formatTrackedDuration(projectTrackedMs)}
+            {formatTrackedDuration(sumTrackedMsForProject(project.id))}
           </span>
         </div>
-        <button type="button" className="manual-open" onClick={onOpenManual}>
+        <button
+          type="button"
+          className="manual-open"
+          onClick={() => open({ kind: 'manual', id: project.id })}
+        >
           <IconManual className="kind-icon" />{tr('Knowledge')}</button>
       </div>
 
@@ -268,12 +129,14 @@ export function ProjectView({
           <select
             value={project.account_id ?? ''}
             aria-label={tr('Project account')}
-            onChange={(e) =>
-              onAccountChange(e.target.value ? e.target.value : null)
-            }
+            onChange={(e) => {
+              moveProject(project.id, e.target.value || null)
+              refresh()
+              flash(e.target.value ? tr('Account updated') : tr('Account cleared'))
+            }}
           >
             <option value="">{tr('— None —')}</option>
-            {accounts.map((a) => (
+            {tree.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
@@ -284,224 +147,36 @@ export function ProjectView({
           <span>{tr('Start')}</span>
           <input
             type="date"
-            value={project.start_date ? project.start_date.slice(0, 10) : ''}
-            onChange={(e) => onStartDateChange(e.target.value)}
+            value={project.start_date?.slice(0, 10) ?? ''}
+            onChange={(e) => update({ start_date: e.target.value || null })}
           />
         </label>
-        {onSectionFlagsChange ? (
-          <MultiPicklist
-            label={tr('Additional features')}
-            options={[
-              { key: 'project_urls' as const, label: tr('URLs'), on: showUrls },
-              {
-                key: 'project_local_paths' as const,
-                label: tr('Local paths'),
-                on: showLocalPaths,
-              },
-              {
-                key: 'project_documents' as const,
-                label: tr('Documents'),
-                on: showDocuments,
-              },
-            ]}
-            onToggle={(key, on) => {
-              const count = on ? 0 : countProjectSectionData(project.id, key)
-              if (count === 0) {
-                onSectionFlagsChange({ [key]: on })
-                return
-              }
-              const label = {
-                project_urls: tr('URLs'),
-                project_local_paths: tr('Local paths'),
-                project_documents: tr('Documents'),
-              }[key]
-              setHiding({ key, label, count })
-              return false
-            }}
-          />
-        ) : null}
+        <ProjectFeatures projectId={project.id} config={config} />
       </div>
 
-      {hiding ? (
-        <ConfirmDialog
-          title={tr('Turn off {0}?', hiding.label)}
-          message={tr('This project has saved data that will be hidden ({0}). Nothing is deleted: turn it back on to see it again.', hiding.count)}
-          confirmLabel={tr('Turn off')}
-          danger={false}
-          onCancel={() => setHiding(null)}
-          onConfirm={() => {
-            onSectionFlagsChange?.({ [hiding.key]: false })
-            setHiding(null)
-          }}
-        />
-      ) : null}
-
       <EntityLinksSection
-        ownerKind="project"
-        ownerId={project.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-        showUrls={showUrls}
-        showLocalPaths={showLocalPaths}
+        owner={{ kind: 'project', id: project.id }}
+        kinds={[
+          ...(config.project_urls ? ['url' as const] : []),
+          ...(config.project_local_paths ? ['path' as const] : []),
+        ]}
       />
 
       <label className="summary-field">
         <span>{tr('Notes')}</span>
         <NotesEditor
-          key={project.id}
           value={project.summary}
           rows={3}
           aria-label={tr('Project notes')}
-          onChange={onNotesChange}
+          onChange={(summary) => update({ summary })}
         />
       </label>
 
-      {showDocuments ? (
-        <DocumentsSection
-          place={{ kind: 'project', id: project.id }}
-          tick={linksTick}
-          onChanged={onLinksChanged}
-          onFlash={onFlash}
-        />
+      {config.project_documents ? (
+        <DocumentsSection place={{ kind: 'project', id: project.id }} />
       ) : null}
 
-      <div className="item-list-sort-bar">
-        <ItemListSortControls value={itemSort} onChange={onItemSortChange} />
-      </div>
-
-      <section className="moc-section">
-        <div className="section-head">
-          <h2>{tr('Topics')}</h2>
-          <button type="button" className="add-action" onClick={onCreateTema}>
-            <IconPlus className="kind-icon" />{tr('Topic')}</button>
-        </div>
-
-        {temi.length === 0 && (
-          <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
-        )}
-
-        <ul className="moc-list">
-          {sortedTemi.map((tema) => {
-            const open = tema.items.filter((i) =>
-              isOpenItemStatus(i.status),
-            ).length
-            const temaMs = sumTrackedMsForTema(tema.id)
-            const itemsOpen = temaExpanded(tema.id)
-            return (
-              <li
-                key={tema.id}
-                className={`moc-tema ${temaStatusRowClass(tema.items)} ${dropTarget === tema.id ? 'drop-target' : ''}`.trim()}
-                {...dropZone(tema.id, tema.id)}
-              >
-                <div className="moc-tema-row">
-                  <button
-                    type="button"
-                    className="ghost tiny twisty"
-                    title={itemsOpen ? tr('Collapse') : tr('Expand')}
-                    aria-expanded={itemsOpen}
-                    aria-label={
-                      itemsOpen
-                        ? tr('Collapse Items in {0}', tema.title)
-                        : tr('Expand Items in {0}', tema.title)
-                    }
-                    onClick={() => toggleTema(tema.id)}
-                  >
-                    <Chevron open={itemsOpen} />
-                  </button>
-                  <button
-                    type="button"
-                    className="moc-cluster"
-                    onClick={() => onOpenTema(tema.id)}
-                  >
-                    <strong>
-                      <IconTema className="kind-icon" />
-                      <ListPriorityMark
-                        priority={tema.priority}
-                        enabled={temaPriorityEnabled}
-                        active={isTemaListPriorityActive(tema.items)}
-                      />
-                      {tema.title}
-                    </strong>
-                    <span>
-                      {tema.items.length}{' '}
-                      {tema.items.length === 1 ? tr('item') : tr('items')} · {open}{tr(' open')}{tr(' · tracked {0}', formatTrackedDuration(temaMs))}
-                    </span>
-                  </button>
-                </div>
-                {itemsOpen ? (
-                  <ul className="moc-items">
-                    {tema.items.map((item) => (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          draggable
-                          onDragStart={(e) => dragItemInProject(e, item.id, project.id)}
-                          onClick={() => onOpenItem(item.id)}
-                        >
-                          <StatusMark
-                            status={item.status}
-                            toRelease={item.to_release}
-                            stage={item.stage}
-                          />
-                          {item.title}
-                        </button>
-                      </li>
-                    ))}
-                    <li>
-                      <button
-                        type="button"
-                        className="add-inline add-action"
-                        onClick={() => onCreateItem(tema.id)}
-                      >
-                        <IconPlus className="kind-icon" />{tr('Item in this topic')}</button>
-                    </li>
-                  </ul>
-                ) : null}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <section
-        className={`moc-section ${dropTarget === 'quick' ? 'drop-target' : ''}`.trim()}
-        {...dropZone('quick', null)}
-      >
-        <div className="section-head">
-          <h2 className="section-head-title">
-            <IconQuickItems className="kind-icon" />{tr('Quick Items')}</h2>
-          <button
-            type="button"
-            className="ghost add-action"
-            onClick={() => onCreateItem(null)}
-          >
-            <IconPlus className="kind-icon" />{tr('Quick Item')}</button>
-        </div>
-        {sortedLooseItems.length === 0 ? (
-          <p className="empty-hint">{tr('No Quick Items outside topics.')}</p>
-        ) : (
-          <ul className="moc-items flat">
-            {sortedLooseItems.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  draggable
-                  onDragStart={(e) => dragItemInProject(e, item.id, project.id)}
-                  onClick={() => onOpenItem(item.id)}
-                >
-                  <StatusMark
-                    status={item.status}
-                    toRelease={item.to_release}
-                    stage={item.stage}
-                  />
-                  {item.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <ProjectItems projectId={project.id} />
     </div>
   )
 }

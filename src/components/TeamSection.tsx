@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
+import { useApp } from '../app/AppContext'
 import {
   getDashboardVersion,
   refreshDashboard,
@@ -15,8 +16,9 @@ import {
 } from '../lib/dashboardPref'
 import { formatDateTime } from '../lib/formatDate'
 import { useMissingFolder } from '../hooks/useMissingFolder'
+import { DeleteButton } from './DeleteButton'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconPlus, IconTrash } from './KindIcons'
+import { IconPlus } from './KindIcons'
 import { SettingsSectionCard, useSectionDraft } from './settingsSection'
 import { tr } from '../lib/i18n/tr'
 import type { AppLanguage } from '../lib/appPrefs'
@@ -100,14 +102,14 @@ function openTeamsChat(email: string): Promise<void> {
 const EMAIL = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/
 
 export function PeopleSection({
-  busy,
-  onFlash,
   controller: { draft },
 }: {
-  busy?: boolean
-  onFlash: (message: string) => void
   controller: Controller
 }) {
+  const {
+    flash,
+    vault: { busy },
+  } = useApp()
   const { people } = draft.draft
   const setPeople = (next: Person[]) =>
     draft.setDraft({ ...draft.draft, people: next })
@@ -118,7 +120,6 @@ export function PeopleSection({
     <SettingsSectionCard
       title={tr('People')}
       hint={tr('Who you can assign Topics and Items to. It is an address book: nobody gets an account or a message.')}
-      showActions={false}
     >
       <ul className="team-people">
         {people.map((p) => {
@@ -159,22 +160,18 @@ export function PeopleSection({
                     title={tr('Open a Teams chat with this person')}
                     onClick={() => {
                       openTeamsChat(p.email.trim()).catch((err) =>
-                        onFlash(errorDetail(err)),
+                        flash(errorDetail(err)),
                       )
                     }}
                   >{tr('Teams')}</button>
-                  <button
-                    type="button"
-                    className="ghost danger icon-action"
+                  <DeleteButton
                     title={tr('Remove')}
-                    aria-label={tr('Remove {0}', p.name || tr('colleague'))}
+                    label={tr('Remove {0}', p.name || tr('colleague'))}
                     disabled={busy}
                     onClick={() =>
                       setPeople(people.filter((other) => other.id !== p.id))
                     }
-                  >
-                    <IconTrash className="kind-icon" />
-                  </button>
+                  />
                 </span>
               )}
             </li>
@@ -196,14 +193,14 @@ export function PeopleSection({
 }
 
 export function DashboardSection({
-  busy,
-  onFlash,
   controller: { draft, folderCheck: saveCheck },
 }: {
-  busy?: boolean
-  onFlash: (message: string) => void
   controller: Controller
 }) {
+  const {
+    flash,
+    vault: { busy },
+  } = useApp()
   const pref = useDashboardPref()
   const updateCheck = useMissingFolder()
   const update = async () => {
@@ -216,16 +213,13 @@ export function DashboardSection({
       <SettingsSectionCard
         title={tr('Team dashboard')}
         hint={tr('Available in the desktop app only: the browser version cannot write to a folder.')}
-        showActions={false}
-      >
-        {null}
-      </SettingsSectionCard>
+       />
     )
   }
 
   const d = draft.draft
   return (
-    <SettingsSectionCard title={tr('Team dashboard')} showActions={false}>
+    <SettingsSectionCard title={tr('Team dashboard')}>
       <div className="vault-backup">
         <label className="vault-backup-row">
           <input
@@ -281,7 +275,7 @@ export function DashboardSection({
                   className="ghost"
                   onClick={() => {
                     revealInFolder(pref.lastPath!).catch((err) =>
-                      onFlash(errorDetail(err)),
+                      flash(errorDetail(err)),
                     )
                   }}
                 >{tr('Show page in folder')}</button>

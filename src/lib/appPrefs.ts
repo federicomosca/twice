@@ -102,7 +102,6 @@ export const timeDashPref = jsonPref<{ period: TimePeriod; group: TimeGroup }>(
 /* ---------- Open, closed and sorted ---------- */
 
 export const sidebarCollapsedPref = boolPref('twice.sidebarCollapsed.v1', false)
-export const timeLogOpenPref = boolPref('twice.timeLogOpen.v1', false)
 export const temaNotesOpenPref = boolPref('twice.temaNotesOpen.v1', true)
 
 /** Projects and Accounts are two views of one section: the last one chosen. */

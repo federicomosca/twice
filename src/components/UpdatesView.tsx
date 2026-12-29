@@ -3,11 +3,6 @@ import { formatDate } from '../lib/formatDate'
 import { PaneBackNav } from './PaneBackNav'
 import { tr } from '../lib/i18n/tr'
 
-type Props = {
-  onBack: () => void
-  backLabel?: string
-}
-
 function kindLabel(kind: ChangelogKind): string {
   switch (kind) {
     case 'feature':
@@ -23,12 +18,12 @@ function kindLabel(kind: ChangelogKind): string {
  * Full product updates history (CHANGELOG). Reachable from Home —
  * not the transient What’s new overlay, and not Settings auto-updater.
  */
-export function UpdatesView({ onBack, backLabel = 'Home' }: Props) {
+export function UpdatesView() {
   return (
     <div className="pane updates-pane">
       <header className="pane-header">
         <div>
-          <PaneBackNav kind={tr('Updates')} backLabel={backLabel} onBack={onBack} />
+          <PaneBackNav kind={tr('Updates')} />
           <h1>{tr('Updates')}</h1>
           <p className="muted small">{tr('Version history for TWICE — newest first.')}</p>
         </div>

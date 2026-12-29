@@ -1,4 +1,5 @@
-import type { ArchivedProjectRow } from '../db/projects'
+import { useApp } from '../app/AppContext'
+import { type ArchivedProjectRow, listArchivedProjects, setProjectArchived } from '../db/projects'
 import { sumTrackedMsForProject } from '../db/timeAndActivity'
 import { IconClock, IconProject } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
@@ -6,21 +7,16 @@ import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 import { formatTrackedDuration } from '../lib/duration'
 
-type Props = {
-  projects: ArchivedProjectRow[]
-  onBack: () => void
-  backLabel?: string
-  onOpen: (projectId: string) => void
-  onRestore: (projectId: string) => void
-}
+export function ArchiveView() {
+  const { open, refresh, flash } = useApp()
+  const projects = listArchivedProjects()
 
-export function ArchiveView({
-  projects,
-  onBack,
-  backLabel = 'Home',
-  onOpen,
-  onRestore,
-}: Props) {
+  const restore = (id: string) => {
+    setProjectArchived(id, false)
+    refresh()
+    flash(tr('Project restored'))
+  }
+
   // Same layout as the Projects page: grouped by account, in incoming order.
   const groups = new Map<string, ArchivedProjectRow[]>()
   for (const project of projects) {
@@ -35,8 +31,7 @@ export function ArchiveView({
           <PaneBackNav
             kind={tr('Archive')}
             kindIcon={<IconProject className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'schematic' }}
           />
           <div className="page-title">
             <h1>{tr('Archive')}</h1>
@@ -60,7 +55,7 @@ export function ArchiveView({
                     <button
                       type="button"
                       className="list-row-open"
-                      onClick={() => onOpen(project.id)}
+                      onClick={() => open({ kind: 'project', id: project.id })}
                     >
                       <IconProject className="kind-icon" />
                       <span className="list-row-name">{project.name}</span>
@@ -73,7 +68,7 @@ export function ArchiveView({
                     <button
                       type="button"
                       className="ghost archive-restore-btn"
-                      onClick={() => onRestore(project.id)}
+                      onClick={() => restore(project.id)}
                     >
                       {tr('Restore')}
                     </button>

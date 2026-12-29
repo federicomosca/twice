@@ -3,7 +3,9 @@ import { getAccount } from '../db/accounts'
 import { getItem } from '../db/items'
 import { getProject } from '../db/projects'
 import { getTema } from '../db/topics'
+import { defaultPagePref } from './appPrefs'
 import { pref } from './pref'
+import { getActiveWorkspaceId } from './workspaces'
 
 /**
  * “Open at start: Last page” — the last page visited, remembered per vault.
@@ -54,9 +56,10 @@ const pagePref = (vaultId: string) =>
     JSON.stringify,
   )
 
-export function saveLastPage(vaultId: string, sel: NavSelection): void {
+/** Remember a page as the last one of the open vault. */
+export function rememberPage(sel: NavSelection): void {
   const page = lastPageOf(sel)
-  if (page) pagePref(vaultId).save(page)
+  if (page) pagePref(getActiveWorkspaceId()).save(page)
 }
 
 function exists(page: NavSelection): boolean {
@@ -75,8 +78,10 @@ function exists(page: NavSelection): boolean {
   }
 }
 
-/** The remembered page, or null when none / it no longer exists. */
-export function loadLastPage(vaultId: string): NavSelection | null {
-  const page = pagePref(vaultId).load()
-  return page && exists(page) ? page : null
+/** The page the open vault starts on: the one chosen in Settings, or the last one. */
+export function startPage(): NavSelection {
+  const choice = defaultPagePref.load()
+  if (choice !== 'last') return { kind: choice }
+  const last = pagePref(getActiveWorkspaceId()).load()
+  return last && exists(last) ? last : { kind: 'schematic' }
 }

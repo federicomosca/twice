@@ -1,4 +1,4 @@
-type ChipOption<T extends string | boolean> = {
+export type ChipOption<T extends string | boolean> = {
   value: T
   label: string
   title?: string

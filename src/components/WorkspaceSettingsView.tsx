@@ -1,6 +1,11 @@
-import { useState, type ReactNode } from 'react'
-import { countVaultSwitchData } from '../db/vaultConfig'
-import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
+import { useState } from 'react'
+import { useApp } from '../app/AppContext'
+import {
+  countVaultSwitchData,
+  getWorkspaceEntityConfig,
+  updateWorkspaceEntityConfig,
+  type HidingSwitch,
+} from '../db/vaultConfig'
 import {
   IconExport,
   IconImport,
@@ -9,171 +14,79 @@ import {
 import { ConfirmDialog } from './ConfirmDialog'
 import { ManualTemplatesSection } from './ManualTemplatesSection'
 import { PaneBackNav } from './PaneBackNav'
-import { SettingsChipGroup } from './SettingsChips'
 import { SettingsPageActions, SettingsSectionCard, SettingsSections, useSectionDraft } from './settingsSection'
-import {
-  AutoBackupSection,
-  useAutoBackupDraft,
-  VaultSettingsBackupSection,
-} from './VaultBackupSection'
+import { AutoBackupSection, useAutoBackupDraft } from './AutoBackupSection'
+import { SettingsFileSection } from './SettingsFileSection'
 import { DashboardSection, PeopleSection, useTeamDraft } from './TeamSection'
+import { ToggleRow } from './ToggleRow'
 import { VaultEncryptSection } from './VaultEncryptSection'
 import { VaultSecurityStatus } from './VaultSecurityStatus'
+import { WorkspacesView } from './WorkspacesView'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'
 
-type Props = {
-  workspaceName: string
-  entity: WorkspaceEntityConfig
-  busy?: boolean
-  /** The vault list, shown as the first section. */
-  vaultsSection: ReactNode
-  onChangeEntityConfig: (
-    patch: Partial<WorkspaceEntityConfig>,
-  ) => void
-  onBack: () => void
-  backLabel?: string
-  onExport?: () => void
-  onImport?: () => void
-  /** Encryption was turned on or off: the lock of the app follows it. */
-  onEncryptionChange: () => void
-  /** Reload settings after a restore from a settings backup file. */
-  onSettingsRestored?: () => void
-  onFlash?: (message: string, openPath?: string) => void
-}
+type VaultSwitch =
+  | HidingSwitch
+  | 'tema_custom_stage'
+  | 'tema_custom_type'
+  | 'item_custom_stage'
+  | 'item_custom_type'
+type SwitchRow<Key = VaultSwitch> = { key: Key; label: string; hint: string }
 
-type ProjectDraft = {
-  project_urls: boolean
-  project_local_paths: boolean
-  project_documents: boolean
-}
+const PROJECT_SWITCHES: SwitchRow<HidingSwitch>[] = [
+  { key: 'project_urls', label: 'URLs', hint: 'Web links on the project page.' },
+  { key: 'project_local_paths', label: 'Local paths', hint: 'Folders on this PC.' },
+  { key: 'project_documents', label: 'Documents', hint: 'Files attached to the project.' },
+]
 
-type CustomDraft = {
-  tema_custom_stage: boolean
-  tema_custom_type: boolean
-  item_custom_stage: boolean
-  item_custom_type: boolean
-}
+const TOPIC_SWITCHES: SwitchRow<HidingSwitch>[] = [
+  { key: 'tema_due_dates', label: 'Due dates', hint: 'Start and due dates, shown in Calendar.' },
+  { key: 'tema_priority', label: 'Priority', hint: 'Priority on Topics, inherited by new Items.' },
+]
 
-type TemaDraft = {
-  tema_due_dates: boolean
-  tema_priority: boolean
-}
+const CUSTOM_SWITCHES: SwitchRow[] = [
+  { key: 'tema_custom_stage', label: 'Topic · custom stage', hint: 'Free-text stage on Topics.' },
+  { key: 'tema_custom_type', label: 'Topic · custom type', hint: 'Free-text type on Topics.' },
+  {
+    key: 'item_custom_stage',
+    label: 'Item · custom stage',
+    hint: 'Free-text stage on Items, and the Custom column on the Pipeline.',
+  },
+  { key: 'item_custom_type', label: 'Item · custom type', hint: 'Free-text type on Items.' },
+]
 
-/** One label + short caption on the left, On / Off on the right. */
-function ToggleRow({
-  label,
-  hint,
-  value,
-  disabled,
-  onChange,
-}: {
-  label: string
-  hint?: string
-  value: boolean
-  disabled?: boolean
-  onChange: (on: boolean) => void
-}) {
-  return (
-    <div className="workspaces-nav-toggle-row">
-      <div className="workspaces-nav-toggle-copy">
-        <span className="workspaces-nav-toggle-label">{label}</span>
-        {hint ? (
-          <span className="muted small workspaces-nav-toggle-hint">{hint}</span>
-        ) : null}
-      </div>
-      <SettingsChipGroup
-        label={label}
-        value={value}
-        disabled={disabled}
-        onChange={onChange}
-        options={
-          [
-            { value: true, label: tr('On') },
-            { value: false, label: tr('Off') },
-          ] as const
-        }
-      />
-    </div>
-  )
-}
+const SWITCHES = [...PROJECT_SWITCHES, ...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]
 
-/**
- * Settings for the active vault — features, nav, and Project / Tema
- * toggles. Entity label tables live on Properties Editor.
- */
-export function WorkspaceSettingsView({
-  workspaceName,
-  entity,
-  busy = false,
-  vaultsSection,
-  onChangeEntityConfig,
-  onBack,
-  backLabel = 'Home',
-  onExport,
-  onImport,
-  onEncryptionChange,
-  onSettingsRestored,
-  onFlash,
-}: Props) {
+/** Settings of the open vault. What its properties are called is in the Properties Editor. */
+export function WorkspaceSettingsView() {
+  const { vault, refresh } = useApp()
+  const { busy } = vault
+  const entity = getWorkspaceEntityConfig()
 
-  const savedProject: ProjectDraft = {
-    project_urls: entity.project_urls,
-    project_local_paths: entity.project_local_paths,
-    project_documents: entity.project_documents,
-  }
-  const savedTema: TemaDraft = {
-    tema_due_dates: entity.tema_due_dates,
-    tema_priority: entity.tema_priority,
-  }
-  const savedCustom: CustomDraft = {
-    tema_custom_stage: entity.tema_custom_stage,
-    tema_custom_type: entity.tema_custom_type,
-    item_custom_stage: entity.item_custom_stage,
-    item_custom_type: entity.item_custom_type,
-  }
-  const custom = useSectionDraft(savedCustom)
   const auto = useAutoBackupDraft()
   const team = useTeamDraft()
-  const project = useSectionDraft(savedProject)
-  const tema = useSectionDraft(savedTema)
+  const switches = useSectionDraft(
+    Object.fromEntries(SWITCHES.map(({ key }) => [key, entity[key]])) as Record<VaultSwitch, boolean>,
+  )
+  const changed = (rows: SwitchRow[]) => rows.some(({ key }) => switches.draft[key] !== entity[key])
 
-  const entityDirty = project.dirty || tema.dirty || custom.dirty
-  const pageDirty = entityDirty || auto.dirty || team.dirty
   const commitPage = () => {
-    if (entityDirty) {
-      // One patch for every entity section: separate saves would overwrite each other.
-      const patch = {
-        ...project.draft,
-        ...tema.draft,
-        ...custom.draft,
-      }
-      if (project.dirty) project.save(() => {})
-      if (tema.dirty) tema.save(() => {})
-      if (custom.dirty) custom.save(() => {})
-      onChangeEntityConfig(patch)
+    if (switches.dirty) {
+      switches.save(updateWorkspaceEntityConfig)
+      refresh()
     }
     if (auto.dirty) auto.save()
     if (team.dirty) team.save()
   }
   /** Switches being turned off that would hide saved data, waiting for a yes. */
   const [hiding, setHiding] = useState<string | null>(null)
-  const hiddenData = () => {
-    const switches = [
-      ['project_urls', tr('URLs')],
-      ['project_local_paths', tr('Local paths')],
-      ['project_documents', tr('Documents')],
-      ['tema_due_dates', tr('Due dates')],
-      ['tema_priority', tr('Priority')],
-    ] as const
-    const draft = { ...project.draft, ...tema.draft }
-    return switches
-      .filter(([key]) => entity[key] && !draft[key])
-      .map(([key, label]) => ({ label, count: countVaultSwitchData(key) }))
+  const hiddenData = () =>
+    [...PROJECT_SWITCHES, ...TOPIC_SWITCHES]
+      .filter(({ key }) => entity[key] && !switches.draft[key])
+      .map(({ key, label }) => ({ label: tr(label), count: countVaultSwitchData(key) }))
       .filter((s) => s.count > 0)
       .map((s) => `${s.label}: ${s.count}`)
       .join(', ')
-  }
   // Nothing is saved while a chosen folder is missing or wrong.
   const savePage = async () => {
     if (!(await auto.checkFolder()) || !(await team.checkFolder())) return
@@ -182,61 +95,22 @@ export function WorkspaceSettingsView({
     else commitPage()
   }
   const cancelPage = () => {
-    project.cancel()
-    tema.cancel()
-    custom.cancel()
+    switches.cancel()
     auto.cancel()
     team.cancel()
   }
 
-  const projectToggles: Array<{
-    key: 'project_urls' | 'project_local_paths' | 'project_documents'
-    label: string
-    hint: string
-  }> = [
-    {
-      key: 'project_urls',
-      label: tr('URLs'),
-      hint: tr('Web links on the project page.'),
-    },
-    {
-      key: 'project_local_paths',
-      label: tr('Local paths'),
-      hint: tr('Folders on this PC.'),
-    },
-    {
-      key: 'project_documents',
-      label: tr('Documents'),
-      hint: tr('Files attached to the project.'),
-    },
-  ]
-
-  const customToggles: Array<{
-    key: keyof CustomDraft
-    label: string
-    hint: string
-  }> = [
-    {
-      key: 'tema_custom_stage',
-      label: tr('Topic · custom stage'),
-      hint: tr('Free-text stage on Topics.'),
-    },
-    {
-      key: 'tema_custom_type',
-      label: tr('Topic · custom type'),
-      hint: tr('Free-text type on Topics.'),
-    },
-    {
-      key: 'item_custom_stage',
-      label: tr('Item · custom stage'),
-      hint: tr('Free-text stage on Items, and the Custom column on the Pipeline.'),
-    },
-    {
-      key: 'item_custom_type',
-      label: tr('Item · custom type'),
-      hint: tr('Free-text type on Items.'),
-    },
-  ]
+  const switchRows = (rows: SwitchRow[]) =>
+    rows.map(({ key, label, hint }) => (
+      <ToggleRow
+        key={key}
+        label={tr(label)}
+        hint={tr(hint)}
+        value={switches.draft[key]}
+        disabled={busy}
+        onChange={(on) => switches.setDraft({ ...switches.draft, [key]: on })}
+      />
+    ))
 
   return (
     <div className="pane workspaces-pane workspace-settings-pane">
@@ -245,8 +119,6 @@ export function WorkspaceSettingsView({
           <PaneBackNav
             kind={tr('Vault settings')}
             kindIcon={<IconWorkspaceSettings className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
           />
           <div className="page-title">
             <h1>{tr('Vault settings')}</h1>
@@ -261,79 +133,29 @@ export function WorkspaceSettingsView({
             id: 'vaults',
             label: tr('Vaults'),
             instant: true,
-            content: vaultsSection,
+            content: <WorkspacesView />,
           },
           {
             id: 'project',
             label: tr('Project'),
-            dirty: project.dirty,
+            dirty: changed(PROJECT_SWITCHES),
             content: (
-              <SettingsSectionCard
-                title={tr('Project Settings')}
-                showActions={false}
-                hideHeading
-              >
-                {projectToggles.map((row) => (
-                  <ToggleRow
-                    key={row.key}
-                    label={row.label}
-                    hint={row.hint}
-                    value={Boolean(project.draft[row.key])}
-                    disabled={busy}
-                    onChange={(on) =>
-                      project.setDraft({ ...project.draft, [row.key]: on })
-                    }
-                  />
-                ))}
+              <SettingsSectionCard title={tr('Project Settings')} hideHeading>
+                {switchRows(PROJECT_SWITCHES)}
               </SettingsSectionCard>
             ),
           },
           {
             id: 'tema',
             label: tr('Topic & Item'),
-            dirty: tema.dirty || custom.dirty,
+            dirty: changed([...TOPIC_SWITCHES, ...CUSTOM_SWITCHES]),
             content: (
               <>
-                <SettingsSectionCard
-                  title={tr('Topic Settings')}
-                  showActions={false}
-                  hideHeading
-                >
-                  <ToggleRow
-                    label={tr('Due dates')}
-                    hint={tr('Start and due dates, shown in Calendar.')}
-                    value={tema.draft.tema_due_dates}
-                    disabled={busy}
-                    onChange={(on) =>
-                      tema.setDraft({ ...tema.draft, tema_due_dates: on })
-                    }
-                  />
-                  <ToggleRow
-                    label={tr('Priority')}
-                    hint={tr('Priority on Topics, inherited by new Items.')}
-                    value={tema.draft.tema_priority}
-                    disabled={busy}
-                    onChange={(on) =>
-                      tema.setDraft({ ...tema.draft, tema_priority: on })
-                    }
-                  />
+                <SettingsSectionCard title={tr('Topic Settings')} hideHeading>
+                  {switchRows(TOPIC_SWITCHES)}
                 </SettingsSectionCard>
-                <SettingsSectionCard
-                  title={tr('Custom stage & type')}
-                  showActions={false}
-                >
-                  {customToggles.map((row) => (
-                    <ToggleRow
-                      key={row.key}
-                      label={row.label}
-                      hint={row.hint}
-                      value={custom.draft[row.key]}
-                      disabled={busy}
-                      onChange={(on) =>
-                        custom.setDraft({ ...custom.draft, [row.key]: on })
-                      }
-                    />
-                  ))}
+                <SettingsSectionCard title={tr('Custom stage & type')}>
+                  {switchRows(CUSTOM_SWITCHES)}
                 </SettingsSectionCard>
               </>
             ),
@@ -348,16 +170,12 @@ export function WorkspaceSettingsView({
             id: 'team',
             label: tr('Team'),
             dirty: team.dirty,
-            content: onFlash ? (
+            content: (
               <>
-                <PeopleSection busy={busy} onFlash={onFlash} controller={team} />
-                <DashboardSection
-                  busy={busy}
-                  onFlash={onFlash}
-                  controller={team}
-                />
+                <PeopleSection controller={team} />
+                <DashboardSection controller={team} />
               </>
-            ) : null,
+            ),
           },
           {
             id: 'security',
@@ -366,15 +184,11 @@ export function WorkspaceSettingsView({
             content: (
               <>
                 <VaultSecurityStatus />
-                <SettingsSectionCard
-                  title={tr('Encrypt data')}
-                  showActions={false}
-                  hideHeading
-                >
+                <SettingsSectionCard title={tr('Encrypt data')} hideHeading>
                   <VaultEncryptSection
-                    workspaceName={workspaceName}
+                    workspaceName={vault.active.name}
                     busy={busy}
-                    onEncryptionChange={onEncryptionChange}
+                    onEncryptionChange={refresh}
                   />
                 </SettingsSectionCard>
               </>
@@ -384,55 +198,39 @@ export function WorkspaceSettingsView({
             id: 'data',
             label: tr('Data'),
             dirty: auto.dirty,
-            content:
-              onSettingsRestored && onFlash ? (
-                <>
-                  <VaultSettingsBackupSection
-                    busy={busy}
-                    onSettingsRestored={onSettingsRestored}
-                    onFlash={onFlash}
-                  />
-                  <AutoBackupSection
-                    busy={busy}
-                    onFlash={onFlash}
-                    controller={auto}
-                  />
-                <SettingsSectionCard
-                  title={tr('Import / Export')}
-                  showActions={false}
-                >
-                  <div className="workspaces-io-actions">
-                    {onExport ? (
-                      <button
-                        type="button"
-                        className="ghost"
-                        disabled={busy}
-                        onClick={onExport}
-                      >
-                        <IconExport className="kind-icon" />
-                        {tr('Export')}
-                      </button>
-                    ) : null}
-                    {onImport ? (
-                      <button
-                        type="button"
-                        className="ghost"
-                        disabled={busy}
-                        onClick={onImport}
-                      >
-                        <IconImport className="kind-icon" />
-                        {tr('Import')}
-                      </button>
-                    ) : null}
-                  </div>
-                </SettingsSectionCard>
-                </>
-              ) : null,
+            content: (
+              <>
+                <SettingsFileSection />
+                <AutoBackupSection controller={auto} />
+              <SettingsSectionCard title={tr('Import / Export')}>
+                <div className="workspaces-io-actions">
+                  <button
+                    type="button"
+                    className="ghost"
+                    disabled={busy}
+                    onClick={() => void vault.exportFile()}
+                  >
+                    <IconExport className="kind-icon" />
+                    {tr('Export')}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost"
+                    disabled={busy}
+                    onClick={vault.importFile}
+                  >
+                    <IconImport className="kind-icon" />
+                    {tr('Import')}
+                  </button>
+                </div>
+              </SettingsSectionCard>
+              </>
+            ),
           },
         ]}
       />
       <SettingsPageActions
-        dirty={pageDirty}
+        dirty={switches.dirty || auto.dirty || team.dirty}
         busy={busy}
         onSave={() => void savePage()}
         onCancel={cancelPage}

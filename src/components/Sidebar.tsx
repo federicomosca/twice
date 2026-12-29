@@ -1,542 +1,62 @@
-import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
+import type { ReactNode } from 'react'
+import { useApp } from '../app/AppContext'
+import type { NavSelection } from '../db/types'
+import { projectsViewPref } from '../lib/appPrefs'
+import { tr } from '../lib/i18n/tr'
+import { BrandMark } from './BrandMark'
 import {
-  useEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-  type DragEvent,
-} from 'react'
-import { compareHotProjects } from '../db/projects'
-import { getWorkspaceEntityConfig } from '../db/vaultConfig'
-import type {
-  NavSelection,
-  TreeAccount,
-  TreeProject,
-} from '../db/types'
-
-import {
-  IconAccount,
   IconBook,
   IconCalendar,
-  IconItem,
-  IconPenLine,
-  IconPipeline,
-  IconProject,
-  IconQuickItems,
-  IconSal,
-  IconCollapse,
   IconDocument,
-  IconExpand,
-  IconPlus,
+  IconPenLine,
   IconPickup,
+  IconPipeline,
   IconPortfolio,
+  IconPropertiesEditor,
+  IconSal,
   IconSettings,
   IconSidebarToggle,
-  IconTema,
   IconTimeline,
-  IconTreeCollapsed,
-  IconTreeExpanded,
   IconUpdateAvailable,
   IconWorkspaceSettings,
-  IconPropertiesEditor,
 } from './KindIcons'
-import { BrandMark } from './BrandMark'
 import { LiveCopyIndicator } from './LiveCopyIndicator'
-import { RailVaultPicker } from './RailVaultPicker'
+import { ProjectTree } from './ProjectTree'
 import { ShellTimer } from './ShellTimer'
-import { ListPriorityMark } from './PriorityMark'
-import {
-  isTemaComplete,
-  isTemaListPriorityActive,
-  itemVisualStatus,
-  temaStatusRowClass,
-} from '../lib/itemStatus'
-import { compareTemiInProject } from '../lib/itemSort'
-import { tr } from '../lib/i18n/tr'
-import type { ProjectsView } from '../lib/appPrefs'
-
-type FlatProject = TreeProject
-
-type AccountProjectGroup = {
-  id: string
-  name: string
-  color: string
-  projects: FlatProject[]
-}
+import { SidebarVault } from './SidebarVault'
 
 type Props = {
-  tree: TreeAccount[]
-  /** Projects with no Account. */
-  unassignedProjects?: TreeProject[]
-  selection: NavSelection
-  /** The view the Portfolio button opens. */
-  projectsView: ProjectsView
-  onSelect: (sel: NavSelection) => void
-  /** Opens dedicated New project page (optional Account prefill). */
-  onCreateProject: (accountId?: string) => void
-  onCreateTema: (projectId: string) => void
-  onCreateItem: (projectId: string, temaId: string | null) => void
-  onMoveItem?: (itemId: string, projectId: string, temaId: string | null) => void
-  /** Opens Notes (today’s Daily Note page). */
-  onOpenNotes?: () => void
-  /** Opens today’s SAL directly (sidebar SAL icon). */
-  onOpenTodaySal?: () => void
-  /** When set, show a discreet update badge next to Settings. */
-  updateAvailableVersion?: string | null
-  onUpdateAvailableClick?: () => void
-  /** Active vault settings — gates additional nav + accounts tree. */
-  /** Vault picker; `vaults` is set only when there can be more than one. */
-  vaults?: { id: string; name: string }[]
-  activeVaultId?: string
-  vaultBusy?: boolean
-  onSwitchVault?: (id: string) => void
-  onCreateVault?: () => void
-  onToggleCollapse?: () => void
-  /** Icons only: no project tree. */
-  rail?: boolean
-  /** Refresh the app after the shell timer changes data. */
-  onTimerChanged?: () => void
-  onFlash?: (message: string, openPath?: string) => void
+  /** Icons only: the narrow sidebar. */
+  rail: boolean
+  onToggleCollapse: () => void
+  /** Shows a badge that offers this version. */
+  newVersion?: string
+  onNewVersion: () => void
 }
 
-const NEW_VAULT = '__new__'
+export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Props) {
+  const { page, open, openNotes, openTodaySal } = useApp()
 
-function itemIconClass(status: string): string {
-  if (status === 'done_pending') return 'kind-icon item-icon done_pending'
-  if (status === 'done') return 'kind-icon item-icon done'
-  if (status === 'suspended') return 'kind-icon item-icon suspended'
-  if (status === 'in_progress') return 'kind-icon item-icon in_progress'
-  return 'kind-icon item-icon todo'
-}
-
-function ItemStatusIcon({ status }: { status: string }) {
-  return <IconItem className={itemIconClass(status)} status={status} />
-}
-
-function Chevron({ open }: { open: boolean }) {
-  const Icon = open ? IconTreeExpanded : IconTreeCollapsed
-  return <Icon className={`chevron kind-icon ${open ? 'open' : ''}`} />
-}
-
-/** Visual Account groups with projects A–Z inside each (Account stays an attribute). */
-function groupProjectsByAccount(tree: TreeAccount[]): AccountProjectGroup[] {
-  return tree
-    .map((account) => ({
-      id: account.id,
-      name: account.name,
-      color: account.color,
-      projects: [...account.projects].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-      ),
-    }))
-    .filter((group) => group.projects.length > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-}
-
-function collectProjectTreeIds(projects: FlatProject[]): string[] {
-  const ids: string[] = []
-  for (const project of projects) {
-    ids.push(project.id)
-    for (const tema of project.temi) ids.push(tema.id)
-  }
-  return ids
-}
-
-/** Open todos under Temi or Quick Items — drives Hot group ordering. */
-function projectHasOpenTodos(project: FlatProject): boolean {
-  if (project.looseItems.some((item) => item.status === 'todo')) return true
-  return project.temi.some((tema) =>
-    tema.items.some((item) => item.status === 'todo'),
+  /** A button lit while one of `kinds` is on screen. */
+  const navButton = (
+    className: string,
+    label: string,
+    icon: ReactNode,
+    kinds: NavSelection['kind'][],
+    onClick: () => void,
+  ) => (
+    <button
+      type="button"
+      className={`${className} ${kinds.includes(page.kind) ? 'active' : ''}`.trim()}
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+    >
+      {icon}
+    </button>
   )
-}
-
-/**
- * Hot sidebar order: projects with ≥1 todo first (manual hot_sort_order),
- * then Hot with zero todos at the bottom of the Hot group.
- */
-function compareHotSidebarProjects(a: FlatProject, b: FlatProject): number {
-  const aOpen = projectHasOpenTodos(a)
-  const bOpen = projectHasOpenTodos(b)
-  if (aOpen !== bOpen) return aOpen ? -1 : 1
-  return compareHotProjects(a, b)
-}
-
-type ProjectBranchProps = {
-  project: FlatProject
-  expanded: (id: string) => boolean
-  toggle: (id: string) => void
-  isSel: (kind: NavSelection['kind'], id?: string) => boolean
-  selectAndToggle: (kind: 'project' | 'tema', id: string) => void
-  dropTarget: string | null
-  setDropTarget: (id: string | null) => void
-  onDropProject: (e: DragEvent, projectId: string) => void
-  onDropTema: (e: DragEvent, projectId: string, temaId: string) => void
-  onSelect: (sel: NavSelection) => void
-  onCreateTema: (projectId: string) => void
-  onCreateItem: (projectId: string, temaId: string | null) => void
-}
-
-function ProjectBranch({
-  project,
-  expanded,
-  toggle,
-  isSel,
-  selectAndToggle,
-  dropTarget,
-  setDropTarget,
-  onDropProject,
-  onDropTema,
-  onSelect,
-  onCreateTema,
-  onCreateItem,
-}: ProjectBranchProps) {
-  const projectOpen = expanded(project.id)
-  const projectDrop = dropTarget === `project:${project.id}`
-  const entity = getWorkspaceEntityConfig()
-  /** Temi with ≥1 todo first, then the same ranking as items (same as Project page). */
-  const sortedTemi = useMemo(
-    () => [...project.temi].sort(compareTemiInProject),
-    [project.temi],
-  )
-  // Finished work leaves the sidebar (still reachable from the Project page,
-  // Pickup, search…). The Tema / item being viewed stays until you move away.
-  const visibleTemi = sortedTemi.filter(
-    (tema) =>
-      !isTemaComplete(tema.items) ||
-      isSel('tema', tema.id) ||
-      tema.items.some((item) => isSel('item', item.id)),
-  )
-  const visibleLooseItems = project.looseItems.filter(
-    (item) => item.status !== 'done' || isSel('item', item.id),
-  )
-  return (
-    <div className="tree-project">
-      <div
-        className={`tree-row ${projectDrop ? 'drop-target' : ''}`}
-        onDragOver={(e) => {
-          if (acceptInProject(e, project.id)) setDropTarget(`project:${project.id}`)
-        }}
-        onDragLeave={() => setDropTarget(null)}
-        onDrop={(e) => onDropProject(e, project.id)}
-      >
-        <button
-          type="button"
-          className="ghost tiny twisty"
-          title={projectOpen ? tr('Collapse') : tr('Expand')}
-          onClick={() => toggle(project.id)}
-        >
-          <Chevron open={projectOpen} />
-        </button>
-        <button
-          type="button"
-          className={`tree-btn project ${isSel('project', project.id) ? 'active' : ''}`}
-          onClick={() => selectAndToggle('project', project.id)}
-        >
-          <IconProject className="kind-icon" />
-          <span className="tree-label">{project.name}</span>
-        </button>
-        <button
-          type="button"
-          className="ghost tiny"
-          title={tr('New topic')}
-          aria-label={tr('New topic')}
-          onClick={() => onCreateTema(project.id)}
-        >
-          <IconPlus className="kind-icon" />
-        </button>
-      </div>
-
-      {projectOpen && (
-        <div className="tree-children level-1">
-          {visibleTemi.map((tema) => {
-            const temaOpen = expanded(tema.id)
-            const temaDrop = dropTarget === `tema:${tema.id}`
-            return (
-              <div key={tema.id} className="tree-cluster">
-                <div
-                  className={`tree-row ${temaDrop ? 'drop-target' : ''}`}
-                  onDragOver={(e) => {
-                    if (acceptInProject(e, project.id)) setDropTarget(`tema:${tema.id}`)
-                  }}
-                  onDragLeave={() => setDropTarget(null)}
-                  onDrop={(e) => onDropTema(e, project.id, tema.id)}
-                >
-                  <button
-                    type="button"
-                    className="ghost tiny twisty"
-                    title={temaOpen ? tr('Collapse') : tr('Expand')}
-                    onClick={() => toggle(tema.id)}
-                  >
-                    <Chevron open={temaOpen} />
-                  </button>
-                  <button
-                    type="button"
-                    className={`tree-btn cluster ${temaStatusRowClass(tema.items)} ${isSel('tema', tema.id) ? 'active' : ''}`.trim()}
-                    onClick={() => selectAndToggle('tema', tema.id)}
-                  >
-                    <IconTema className="kind-icon" />
-                    <ListPriorityMark
-                      priority={tema.priority}
-                      enabled={entity.tema_priority}
-                      active={isTemaListPriorityActive(tema.items)}
-                    />
-                    <span className="tree-label">
-                      {tema.title}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="ghost tiny"
-                    title={tr('New Item')}
-                    aria-label={tr('New Item')}
-                    onClick={() => onCreateItem(project.id, tema.id)}
-                  >
-                    <IconPlus className="kind-icon" />
-                  </button>
-                </div>
-                {temaOpen && (
-                  <div className="tree-children level-2">
-                    {tema.items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`tree-btn item ${isSel('item', item.id) ? 'active' : ''}`}
-                        draggable
-                        onDragStart={(e) => {
-                          dragItemInProject(e, item.id, project.id)
-                        }}
-                        onClick={() =>
-                          onSelect({ kind: 'item', id: item.id })
-                        }
-                      >
-                        <ItemStatusIcon
-                          status={itemVisualStatus(item)}
-                        />
-                        <span className="item-title">{item.title}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )
-          })}
-
-          <div
-            className={`tree-cluster ${dropTarget === `quick:${project.id}` ? 'drop-target' : ''}`}
-            onDragOver={(e) => {
-              if (acceptInProject(e, project.id)) setDropTarget(`quick:${project.id}`)
-            }}
-            onDragLeave={() => setDropTarget(null)}
-            onDrop={(e) => onDropProject(e, project.id)}
-          >
-            <div className="tree-row">
-              <span className="tree-row-spacer" aria-hidden />
-              <span className="tree-btn cluster tree-loose-label">
-                <IconQuickItems className="kind-icon" />
-                <span className="tree-label">{tr('Quick Items')}</span>
-              </span>
-              <button
-                type="button"
-                className="ghost tiny"
-                title={tr('New Quick Item')}
-                aria-label={tr('New Quick Item')}
-                onClick={() => onCreateItem(project.id, null)}
-              >
-                <IconPlus className="kind-icon" />
-              </button>
-            </div>
-            {visibleLooseItems.length > 0 ? (
-              <div className="tree-children level-2">
-                {visibleLooseItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`tree-btn item ${isSel('item', item.id) ? 'active' : ''}`}
-                    draggable
-                    onDragStart={(e) => {
-                      dragItemInProject(e, item.id, project.id)
-                    }}
-                    onClick={() =>
-                      onSelect({ kind: 'item', id: item.id })
-                    }
-                  >
-                    <ItemStatusIcon
-                      status={itemVisualStatus(item)}
-                    />
-                    <span className="item-title">{item.title}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-export function Sidebar({
-  tree,
-  unassignedProjects = [],
-  selection,
-  projectsView,
-  onSelect,
-  onCreateProject,
-  onCreateTema,
-  onCreateItem,
-  onMoveItem,
-  onOpenNotes,
-  onOpenTodaySal,
-  updateAvailableVersion,
-  onUpdateAvailableClick,
-  vaults,
-  activeVaultId,
-  vaultBusy = false,
-  onSwitchVault,
-  onCreateVault,
-  onToggleCollapse,
-  rail = false,
-  onTimerChanged,
-  onFlash,
-}: Props) {
-  /** Only explicitly true ids are open — default / missing = collapsed (startup safe). */
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
-  const [dropTarget, setDropTarget] = useState<string | null>(null)
-  const allProjects = useMemo(
-    () => [...tree.flatMap((account) => account.projects), ...unassignedProjects],
-    [tree, unassignedProjects],
-  )
-  const hotProjects = useMemo(
-    () =>
-      allProjects
-        .filter((project) => project.hot)
-        .sort(compareHotSidebarProjects),
-    [allProjects],
-  )
-  /** Hot projects live only under Hot (one row each), not again under Account. */
-  const accountGroups = useMemo(() => {
-    return groupProjectsByAccount(tree)
-      .map((group) => ({
-        ...group,
-        projects: group.projects.filter((project) => !project.hot),
-      }))
-      .filter((group) => group.projects.length > 0)
-  }, [tree])
-  const unassignedNonHot = useMemo(() => {
-    return unassignedProjects
-      .filter((project) => !project.hot)
-      .sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-      )
-  }, [unassignedProjects])
-  const projects = useMemo(
-    () => [
-      ...hotProjects,
-      ...accountGroups.flatMap((group) => group.projects),
-      ...unassignedNonHot,
-    ],
-    [hotProjects, accountGroups, unassignedNonHot],
-  )
-  const allIds = useMemo(() => collectProjectTreeIds(projects), [projects])
-
-  const expanded = (id: string) => expandedIds[id] === true
-
-  const toggle = (id: string) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
-
-  const collapseIds = (ids: string[]) => {
-    setExpandedIds((prev) => {
-      const next = { ...prev }
-      for (const id of ids) delete next[id]
-      return next
-    })
-  }
-
-  const expandIds = (ids: string[]) => {
-    setExpandedIds((prev) => {
-      const next = { ...prev }
-      for (const id of ids) next[id] = true
-      return next
-    })
-  }
-
-  // Reveal ancestors only when the current selection is nested (not on cold start).
-  useEffect(() => {
-    if (selection.kind === 'tema') {
-      for (const p of projects) {
-        if (p.temi.some((t) => t.id === selection.id)) {
-          expandIds([p.id])
-          return
-        }
-      }
-    }
-    if (selection.kind === 'item') {
-      for (const p of projects) {
-        if (p.looseItems.some((i) => i.id === selection.id)) {
-          expandIds([p.id])
-          return
-        }
-        for (const t of p.temi) {
-          if (t.items.some((i) => i.id === selection.id)) {
-            expandIds([p.id, t.id])
-            return
-          }
-        }
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selection, projects])
-
-  const collapseAll = () => collapseIds(allIds)
-  const expandAll = () => expandIds(allIds)
-
-  const isSel = (kind: NavSelection['kind'], id?: string) => {
-    if (selection.kind !== kind) return false
-    if (
-      kind === 'home' ||
-      kind === 'updates' ||
-      kind === 'schematic' ||
-      kind === 'pipeline' ||
-      kind === 'calendar' ||
-      kind === 'timeline' ||
-      kind === 'settings' ||
-      kind === 'workspace-settings' ||
-      kind === 'properties-editor' ||
-      kind === 'workspaces' ||
-      kind === 'notes' ||
-      kind === 'lessons' ||
-      kind === 'sals' ||
-      kind === 'accounts' ||
-      kind === 'projects' ||
-      kind === 'archive' ||
-      kind === 'new-project'
-    ) {
-      return true
-    }
-    return 'id' in selection && selection.id === id
-  }
-
-  const selectAndToggle = (kind: 'project' | 'tema', id: string) => {
-    onSelect({ kind, id })
-    toggle(id)
-  }
-
-  const onDropProject = (e: DragEvent, projectId: string) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDropTarget(null)
-    const itemId = draggedItemId(e)
-    if (itemId) onMoveItem?.(itemId, projectId, null)
-  }
-
-  const onDropTema = (e: DragEvent, projectId: string, temaId: string) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDropTarget(null)
-    const itemId = draggedItemId(e)
-    if (itemId) onMoveItem?.(itemId, projectId, temaId)
-  }
+  const small = navButton.bind(null, 'nav-icon-btn')
+  const large = navButton.bind(null, 'side-icon-btn')
 
   return (
     <aside className={`sidebar${rail ? ' rail' : ''}`}>
@@ -544,14 +64,14 @@ export function Sidebar({
         <div className="brand-leading">
           <button
             type="button"
-            className={`ghost brand-home ${isSel('home') ? 'active' : ''}`}
-            onClick={() => onSelect({ kind: 'home' })}
+            className={`ghost brand-home ${page.kind === 'home' ? 'active' : ''}`}
+            onClick={() => open({ kind: 'home' })}
             title={tr('TWICE — cut once')}
             aria-label={tr('Home')}
           >
             <BrandMark />
           </button>
-          {onToggleCollapse && !rail ? (
+          {rail ? null : (
             <button
               type="button"
               className="nav-icon-btn"
@@ -562,319 +82,54 @@ export function Sidebar({
             >
               <IconSidebarToggle />
             </button>
-          ) : null}
+          )}
         </div>
         <div className="brand-nav">
-          {updateAvailableVersion ? (
+          {newVersion ? (
             <button
               type="button"
               className="nav-icon-btn update-available-btn"
-              onClick={onUpdateAvailableClick}
-              title={tr('Update available: v{0}', updateAvailableVersion)}
-              aria-label={tr('Update available: version {0}', updateAvailableVersion)}
+              onClick={onNewVersion}
+              title={tr('Update available: v{0}', newVersion)}
+              aria-label={tr('Update available: version {0}', newVersion)}
             >
               <IconUpdateAvailable />
             </button>
           ) : null}
-          <button
-            type="button"
-            className={`nav-icon-btn ${
-              selection.kind === 'properties-editor' ? 'active' : ''
-            }`}
-            onClick={() => onSelect({ kind: 'properties-editor' })}
-            title={tr('Properties Editor')}
-            aria-label={tr('Properties Editor')}
-          >
-            <IconPropertiesEditor />
-          </button>
-          <button
-            type="button"
-            className={`nav-icon-btn ${
-              selection.kind === 'workspace-settings' ? 'active' : ''
-            }`}
-            onClick={() => onSelect({ kind: 'workspace-settings' })}
-            title={tr('Vault settings')}
-            aria-label={tr('Vault settings')}
-          >
-            <IconWorkspaceSettings />
-          </button>
-          <button
-            type="button"
-            className={`nav-icon-btn ${selection.kind === 'settings' ? 'active' : ''}`}
-            onClick={() => onSelect({ kind: 'settings' })}
-            title={tr('Settings')}
-            aria-label={tr('Settings')}
-          >
-            <IconSettings />
-          </button>
+          {small(tr('Properties Editor'), <IconPropertiesEditor />, ['properties-editor'], () =>
+            open({ kind: 'properties-editor' }),
+          )}
+          {small(tr('Vault settings'), <IconWorkspaceSettings />, ['workspace-settings'], () =>
+            open({ kind: 'workspace-settings' }),
+          )}
+          {small(tr('Settings'), <IconSettings />, ['settings'], () => open({ kind: 'settings' }))}
         </div>
       </div>
 
-      {vaults && rail ? (
-        <RailVaultPicker
-          vaults={vaults}
-          activeId={activeVaultId}
-          busy={vaultBusy}
-          label={tr('Switch vault')}
-          createLabel={tr('+ Create new vault')}
-          onSwitch={onSwitchVault}
-          onCreate={onCreateVault}
-        />
-      ) : null}
-      {vaults && !rail ? (
-        <label className="sidebar-vault">
-          <span className="sidebar-vault-caption">{tr('Vault')}</span>
-          <select
-            className="sidebar-vault-select"
-            value={activeVaultId}
-            disabled={vaultBusy}
-            aria-label={tr('Switch vault')}
-            title={tr('Switch vault')}
-            onChange={(e) => {
-              // Controlled: it keeps showing the open vault until the switch.
-              if (e.target.value === NEW_VAULT) onCreateVault?.()
-              else onSwitchVault?.(e.target.value)
-            }}
-          >
-            {vaults.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-            <option value={NEW_VAULT}>{tr('+ Create new vault')}</option>
-          </select>
-        </label>
-      ) : null}
+      <SidebarVault rail={rail} />
 
       <div className="sidebar-timer">
-        <ShellTimer
-          variant="row"
-          handlesConflicts
-          onChanged={onTimerChanged}
-          onFlash={onFlash}
-          onOpenItem={(id) => onSelect({ kind: 'item', id })}
-          onOpenTema={(id) => onSelect({ kind: 'tema', id })}
-        />
+        <ShellTimer variant="row" />
       </div>
 
-      <div
-        className="sidebar-nav-grid"
-        role="navigation"
-        aria-label={tr('Primary')}
-      >
-        {/*
-          3×3 shortcuts, always all of them:
-          Time | Pipeline | Calendar / Books | Progress | Notes / Documents | Projects | Pickup
-        */}
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'timeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'timeline' })} title={tr('Time')}            aria-label={tr('Time')}          >            <IconTimeline />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'pipeline' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'pipeline' })} title={tr('Pipeline')}            aria-label={tr('Pipeline')}          >            <IconPipeline />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'calendar' ? 'active' : ''            }`}            onClick={() => onSelect({ kind: 'calendar' })} title={tr('Calendar')}            aria-label={tr('Calendar')}          >            <IconCalendar />          </button>
-          <button            type="button"            className={`side-icon-btn ${              selection.kind === 'lessons' || selection.kind === 'lesson'                ? 'active'                : ''            }`}            onClick={() => onSelect({ kind: 'lessons' })} title={tr('Books')} aria-label={tr('Books')}          >            <IconBook />          </button>
-        <button
-          type="button"
-          className={`side-icon-btn ${
-            selection.kind === 'sals' || selection.kind === 'sal' ? 'active' : ''
-          }`}
-          onClick={() =>
-            onOpenTodaySal ? onOpenTodaySal() : onSelect({ kind: 'sals' })
-          }
-          title={tr('Progress')}
-          aria-label={tr('Progress')}
-        >
-          <IconSal />
-        </button>
-        <button
-          type="button"
-          className={`side-icon-btn ${
-            selection.kind === 'notes' || selection.kind === 'note'
-              ? 'active'
-              : ''
-          }`}
-          onClick={() => onOpenNotes?.()}
-          disabled={!onOpenNotes}
-          title={tr('Notes')}
-          aria-label={tr('Notes')}
-        >
-          <IconPenLine />
-        </button>
-        <button
-          type="button"
-          className={`side-icon-btn ${isSel('documents') ? 'active' : ''}`}
-          onClick={() => onSelect({ kind: 'documents' })}
-          title={tr('Documents')}
-          aria-label={tr('Documents')}
-        >
-          <IconDocument />
-        </button>
-        <button
-          type="button"
-          className={`side-icon-btn ${
-            selection.kind === 'projects' || selection.kind === 'accounts' ? 'active' : ''
-          }`}
-          onClick={() => onSelect({ kind: projectsView })}
-          title={tr('Portfolio')}
-          aria-label={tr('Portfolio')}
-        >
-          <IconPortfolio />
-        </button>
-        <button
-          type="button"
-          className={`side-icon-btn ${isSel('schematic') ? 'active' : ''}`}
-          onClick={() => onSelect({ kind: 'schematic' })}
-          title={tr('Pickup')}
-          aria-label={tr('Pickup')}
-        >
-          <IconPickup />
-        </button>
+      <div className="sidebar-nav-grid" role="navigation" aria-label={tr('Primary')}>
+        {large(tr('Time'), <IconTimeline />, ['timeline'], () => open({ kind: 'timeline' }))}
+        {large(tr('Pipeline'), <IconPipeline />, ['pipeline'], () => open({ kind: 'pipeline' }))}
+        {large(tr('Calendar'), <IconCalendar />, ['calendar'], () => open({ kind: 'calendar' }))}
+        {large(tr('Books'), <IconBook />, ['lessons', 'lesson'], () => open({ kind: 'lessons' }))}
+        {large(tr('Progress'), <IconSal />, ['sals', 'sal'], openTodaySal)}
+        {large(tr('Notes'), <IconPenLine />, ['notes', 'note'], openNotes)}
+        {large(tr('Documents'), <IconDocument />, ['documents'], () =>
+          open({ kind: 'documents' }),
+        )}
+        {large(tr('Portfolio'), <IconPortfolio />, ['projects', 'accounts'], () =>
+          open({ kind: projectsViewPref.load() }),
+        )}
+        {large(tr('Pickup'), <IconPickup />, ['schematic'], () => open({ kind: 'schematic' }))}
       </div>
 
-      <div className="sidebar-toolbar">
-            <button
-              type="button"
-              className={`sidebar-label sidebar-label-btn${
-                selection.kind === 'projects' ? ' active' : ''
-              }`}
-              onClick={() => onSelect({ kind: 'projects' })}
-              title={tr('Projects')}
-            >
-              {tr('Projects')}
-            </button>
-            <div className="toolbar-actions">
-              <button
-                type="button"
-                className="ghost tiny-icon"
-                onClick={collapseAll}
-                title={tr('Collapse all')}
-                aria-label={tr('Collapse all')}
-              >
-                <IconCollapse className="toolbar-icon" />
-              </button>
-              <button
-                type="button"
-                className="ghost tiny-icon"
-                onClick={expandAll}
-                title={tr('Expand all')}
-                aria-label={tr('Expand all')}
-              >
-                <IconExpand className="toolbar-icon" />
-              </button>
-              <button
-                type="button"
-                className={`ghost add-action sidebar-add-project tiny-icon${
-                  selection.kind === 'new-project' ? ' active' : ''
-                }`}
-                onClick={() => onCreateProject()}
-                title={tr('New project')}
-                aria-label={tr('New project')}
-              >
-                <IconPlus className="toolbar-icon" />
-              </button>
-            </div>
-          </div>
-
-          <nav className="tree">
-            {projects.length === 0 && (
-              <p className="empty-hint">
-                {tr('No projects yet. Use + Project to create one.')}
-              </p>
-            )}
-            {hotProjects.length > 0 && (
-              <div className="tree-account-group tree-hot-group">
-                <div className="tree-account-heading tree-hot-heading">
-                  <span className="tree-account-heading-label">{tr('HOT')}</span>
-                </div>
-                {hotProjects.map((project) => (
-                  <ProjectBranch
-                    key={`hot-${project.id}`}
-                    project={project}
-                    expanded={expanded}
-                    toggle={toggle}
-                    isSel={isSel}
-                    selectAndToggle={selectAndToggle}
-                    dropTarget={dropTarget}
-                    setDropTarget={setDropTarget}
-                    onDropProject={onDropProject}
-                    onDropTema={onDropTema}
-                    onSelect={onSelect}
-                    onCreateTema={onCreateTema}
-                    onCreateItem={onCreateItem}
-                  />
-                ))}
-              </div>
-            )}
-            {accountGroups.map((group) => (
-              <div key={group.id} className="tree-account-group">
-                <div
-                  className="tree-account-heading"
-                  style={
-                    {
-                      ['--account-color']: group.color,
-                    } as CSSProperties
-                  }
-                >
-                  <span
-                    className="tree-account-dot"
-                    style={{ background: group.color }}
-                    aria-hidden
-                  />
-                  <IconAccount className="kind-icon tree-account-heading-icon" />
-                  <span className="tree-account-heading-label">
-                    {group.name}
-                  </span>
-                </div>
-                {group.projects.map((project) => (
-                  <ProjectBranch
-                    key={project.id}
-                    project={project}
-                    expanded={expanded}
-                    toggle={toggle}
-                    isSel={isSel}
-                    selectAndToggle={selectAndToggle}
-                    dropTarget={dropTarget}
-                    setDropTarget={setDropTarget}
-                    onDropProject={onDropProject}
-                    onDropTema={onDropTema}
-                    onSelect={onSelect}
-                    onCreateTema={onCreateTema}
-                    onCreateItem={onCreateItem}
-                  />
-                ))}
-              </div>
-            ))}
-            {unassignedNonHot.length > 0 && (
-              <div className="tree-account-group">
-                <div className="tree-account-heading">
-                  <IconProject className="kind-icon tree-account-heading-icon" />
-                  <span className="tree-account-heading-label">{tr('No account')}</span>
-                </div>
-                {unassignedNonHot.map((project) => (
-                  <ProjectBranch
-                    key={project.id}
-                    project={project}
-                    expanded={expanded}
-                    toggle={toggle}
-                    isSel={isSel}
-                    selectAndToggle={selectAndToggle}
-                    dropTarget={dropTarget}
-                    setDropTarget={setDropTarget}
-                    onDropProject={onDropProject}
-                    onDropTema={onDropTema}
-                    onSelect={onSelect}
-                    onCreateTema={onCreateTema}
-                    onCreateItem={onCreateItem}
-                  />
-                ))}
-              </div>
-            )}
-            <button
-              type="button"
-              className={`tree-archive-link ${isSel('archive') ? 'active' : ''}`}
-              onClick={() => onSelect({ kind: 'archive' })}
-            >{tr('Archive')}</button>
-          </nav>
-      <LiveCopyIndicator
-        onOpen={() => onSelect({ kind: 'workspace-settings' })}
-      />
+      <ProjectTree />
+      <LiveCopyIndicator onOpen={() => open({ kind: 'workspace-settings' })} />
     </aside>
   )
 }

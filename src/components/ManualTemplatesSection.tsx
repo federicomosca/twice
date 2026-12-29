@@ -8,8 +8,9 @@ import {
   type TemplateContent,
 } from '../db/manualTemplates'
 import { tr } from '../lib/i18n/tr'
+import { DeleteButton } from './DeleteButton'
 import { ConfirmDialog } from './ConfirmDialog'
-import { IconPlus, IconTrash } from './KindIcons'
+import { IconPlus } from './KindIcons'
 import { NotesEditor } from './NotesEditor'
 
 /** The templates of Knowledge of this vault: saved as they are typed. */
@@ -55,15 +56,10 @@ export function ManualTemplatesSection() {
                   changed()
                 }}
               />
-              <button
-                type="button"
-                className="ghost danger icon-action"
-                title={tr('Delete')}
-                aria-label={`${tr('Delete')} · ${template.name}`}
+              <DeleteButton
+                label={`${tr('Delete')} · ${template.name}`}
                 onClick={() => setDeleting(template)}
-              >
-                <IconTrash className="kind-icon" />
-              </button>
+              />
             </div>
             {open === template.id ? (
               <div className="manual-template-body">
@@ -89,15 +85,10 @@ export function ManualTemplatesSection() {
                         placeholder={tr('Area name')}
                         onChange={(e) => setArea(at, { title: e.target.value })}
                       />
-                      <button
-                        type="button"
-                        className="ghost danger icon-action"
-                        title={tr('Delete')}
-                        aria-label={`${tr('Delete')} · ${area.title}`}
+                      <DeleteButton
+                        label={`${tr('Delete')} · ${area.title}`}
                         onClick={() => change(template, { areas: areas.filter((_, i) => i !== at) })}
-                      >
-                        <IconTrash className="kind-icon" />
-                      </button>
+                      />
                     </div>
                     <NotesEditor
                       rows={3}

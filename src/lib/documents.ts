@@ -24,11 +24,11 @@ export function formatSize(bytes: number): string {
 /** Import files from the computer; returns how many. The reasons of the others are shown. */
 export async function importFiles(
   place: DocumentPlace,
-  files: FileList | null,
-  onFlash: (message: string) => void = () => {},
+  files: File[],
+  onFlash: (message: string) => void,
 ): Promise<number> {
   let imported = 0
-  for (const file of Array.from(files ?? [])) {
+  for (const file of files) {
     if (file.size > MAX_DOCUMENT_BYTES) {
       onFlash(
         tr('“{0}” is too large (max {1} MB)', file.name, Math.round(MAX_DOCUMENT_BYTES / (1024 * 1024))),

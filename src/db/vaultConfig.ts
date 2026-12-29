@@ -57,10 +57,11 @@ export function countProjectSectionData(
   )
 }
 
+/** The vault switches that hide data when they are turned off. */
+export type HidingSwitch = ProjectSectionKey | 'tema_due_dates' | 'tema_priority'
+
 /** What turning a vault switch off would hide. Projects with their own choice keep it. */
-export function countVaultSwitchData(
-  key: ProjectSectionKey | 'tema_due_dates' | 'tema_priority',
-): number {
+export function countVaultSwitchData(key: HidingSwitch): number {
   if (key === 'tema_due_dates' || key === 'tema_priority') {
     const where =
       key === 'tema_due_dates'

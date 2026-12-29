@@ -10,7 +10,7 @@ export function VaultSecurityStatus() {
     idleMinutes ? `after ${idleMinutes} min of inactivity` : null,
   ].filter(Boolean)
   return (
-    <SettingsSectionCard title={tr('Status')} showActions={false}>
+    <SettingsSectionCard title={tr('Status')}>
       <ul className="muted small">
         <li>{tr('Encryption:')}{' '}
           {encrypted ? tr('on') : tr('off, the vault can be read without a password')}

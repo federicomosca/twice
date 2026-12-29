@@ -1,4 +1,6 @@
 import type { ItemPriority } from '../db/types'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
+import { isTemaListPriorityActive } from '../lib/itemStatus'
 import { IconPriority1, IconPriority2, IconPriority3 } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 
@@ -32,29 +34,27 @@ export function PriorityMark({
   )
 }
 
-type ListPriorityProps = {
-  priority?: ItemPriority | null
-  /** Vault settings: Item/Tema priority on. */
-  enabled?: boolean
-  /** False when the entity is done/suspended (or a Tema with only those). */
-  active?: boolean
-  className?: string
-}
-
 /**
- * List diamond only for priority 1. Levels 2/3 stay on the Item / Tema page.
+ * The diamond of a Topic in a list: only for priority 1, and (given its Items)
+ * not once they are all done or suspended.
  */
-export function ListPriorityMark({
+export function TemaPriorityMark({
   priority,
-  enabled = true,
-  active = true,
-  className,
-}: ListPriorityProps) {
-  if (!enabled || !active || priority !== 1) return null
+  items,
+}: {
+  priority: ItemPriority
+  items?: { status: string }[]
+}) {
+  if (
+    priority !== 1 ||
+    !getWorkspaceEntityConfig().tema_priority ||
+    (items && !isTemaListPriorityActive(items))
+  ) {
+    return null
+  }
   return (
     <PriorityMark
-      className={className ?? 'priority-mark status-priority-diamond list-priority-mark'}
-      size={12}
+      className="priority-mark status-priority-diamond list-priority-mark"
       level={1}
       title={tr('Priority 1')}
     />

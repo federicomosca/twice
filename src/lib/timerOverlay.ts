@@ -1,38 +1,18 @@
-import {
-  entrySubject,
-  getAnyRunningTimer,
-} from '../db/timeAndActivity'
 import { tryDesktop } from './desktop'
-import { loadTimerSession } from './timerSession'
-import { loadDraft } from './draftTimer'
+import { currentTimer } from './timer'
 
-type TimerOverlayState = 'running' | 'paused' | 'none'
+type Overlay = 'running' | 'paused' | 'none'
 
-let lastState: TimerOverlayState | null = null
-let inflight: Promise<unknown> | null = null
+let shown: Overlay | null = null
+let pending: Promise<unknown> = Promise.resolve()
 
-/** Derive overlay from DB + pause session and push to the Windows taskbar. */
-export function syncTimerTaskbarOverlay(): void {
-  let state: TimerOverlayState = 'none'
-  try {
-    const running = getAnyRunningTimer()
-    if (running && entrySubject(running)) {
-      state = 'running'
-    } else {
-      const draft = loadDraft()
-      if (draft) {
-        state = draft.runningSince ? 'running' : 'paused'
-      } else {
-        const session = loadTimerSession()
-        if (session?.status === 'paused') state = 'paused'
-      }
-    }
-  } catch {
-    state = 'none'
-  }
-
-  if (state === lastState) return
-  lastState = state
-  const run = () => tryDesktop('set_timer_taskbar_overlay', { state })
-  inflight = (inflight ?? Promise.resolve()).then(run, run)
+/** Show on the taskbar icon whether the timer is running or paused. */
+export function syncTimerOverlay(): void {
+  const timer = currentTimer()
+  const state = !timer ? 'none' : timer.running ? 'running' : 'paused'
+  if (state === shown) return
+  shown = state
+  // One after the other, so that the last one wins.
+  const send = () => tryDesktop('set_timer_taskbar_overlay', { state })
+  pending = pending.then(send, send)
 }

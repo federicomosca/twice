@@ -1,0 +1,61 @@
+import { isWorkspaceEncrypted } from '../../db/client'
+import { IDLE_MINUTES } from '../../lib/appPrefs'
+import { isDesktopApp } from '../../lib/desktop'
+import { tr } from '../../lib/i18n/tr'
+import { listWorkspaces } from '../../lib/workspaces'
+import { SettingsChipGroup } from '../SettingsChips'
+import type { SectionProps } from './prefsDraft'
+import { ChoiceBlock, onOff, SettingBlock } from './SettingBlock'
+
+export function SecuritySettings({ draft, patch }: SectionProps) {
+  const { autoLock } = draft
+  return (
+    <>
+      <SettingBlock title={tr('Status')}>
+        <ul className="muted small">
+          {listWorkspaces().map((w) => (
+            <li key={w.id}>
+              {w.name}: {isWorkspaceEncrypted(w.id) ? tr('encrypted') : tr('not encrypted')}
+            </li>
+          ))}
+        </ul>
+        <p className="muted small">{tr('Encryption and password are set in each vault’s settings, under Security.')}</p>
+      </SettingBlock>
+      {isDesktopApp() ? (
+        <SettingBlock
+          title={tr('Automatic lock')}
+          hint={tr('Applies to every encrypted vault. Vaults without encryption do not lock.')}
+        >
+          <label className="vault-backup-row">
+            <input
+              type="checkbox"
+              checked={autoLock.onWindowsLock}
+              onChange={(e) =>
+                patch({ autoLock: { ...autoLock, onWindowsLock: e.target.checked } })
+              }
+            />
+            <span>{tr('Lock when Windows locks')}</span>
+          </label>
+          <p className="muted small">{tr('Lock after this long without using the PC:')}</p>
+          <SettingsChipGroup
+            label={tr('Lock after inactivity')}
+            value={String(autoLock.idleMinutes)}
+            onChange={(minutes) =>
+              patch({ autoLock: { ...autoLock, idleMinutes: Number(minutes) } })
+            }
+            options={IDLE_MINUTES.map((m) => ({
+              value: String(m),
+              label: m === 0 ? tr('Never') : tr('{0} min', m),
+            }))}
+          />
+        </SettingBlock>
+      ) : null}
+      <ChoiceBlock
+        title={tr('Encrypt the all-vaults export')}
+        value={draft.exportAllEncrypt}
+        onChange={(exportAllEncrypt) => patch({ exportAllEncrypt })}
+        options={onOff()}
+      />
+    </>
+  )
+}

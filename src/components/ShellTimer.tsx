@@ -1,257 +1,153 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import { useApp } from '../app/AppContext'
+import { getOpenVaultId } from '../db/client'
 import { getItem } from '../db/items'
 import { getProject } from '../db/projects'
+import { lastWorkedItemId, type TimeSubject } from '../db/timeAndActivity'
 import { getTema } from '../db/topics'
-import {
-  createTimeEntry,
-  lastWorkedItemId,
-  deleteTimeEntry,
-  entrySubject,
-  getAnyRunningTimer,
-  startTimer,
-  stopTimer,
-  timeEntryMs,
-  type TimeEntry,
-  type TimeSubject,
-} from '../db/timeAndActivity'
-import {
-  clearDraft,
-  draftElapsedMs,
-  draftRecordFields,
-  loadDraft,
-  onDraftChange,
-  pauseDraft,
-  registerDraftConflictResolver,
-  resumeDraft,
-  setDraftItem,
-  startDraft,
-} from '../lib/draftTimer'
-import { signalTimerActivity } from '../lib/idleTrackingNudge'
-import { syncTimerTaskbarOverlay } from '../lib/timerOverlay'
-import {
-  clearTimerSession,
-  loadTimerSession,
-  markSessionPaused,
-  markSessionRunning,
-  beginRunningSession,
-} from '../lib/timerSession'
-import { dropResumeOffer, resumeOfferFor } from '../lib/resumeOffer'
-import { getOpenVaultId } from '../db/client'
-import { ConfirmDialog } from './ConfirmDialog'
-import { Dialog } from './Dialog'
-import { ItemPickerDialog } from './ItemPickerDialog'
-import { IconClose, IconPause, IconTracking, IconTrash } from './KindIcons'
-import { tr } from '../lib/i18n/tr'
+import type { Item } from '../db/types'
+import { useTimer } from '../hooks/useTimer'
 import { formatElapsedLong } from '../lib/duration'
+import { tr } from '../lib/i18n/tr'
+import { dropResumeOffer, resumeOfferFor } from '../lib/resumeOffer'
+import {
+  discardTimer,
+  onFreeTimerInTheWay,
+  pauseTimer,
+  resumeTimer,
+  saveFreeOn,
+  startFree,
+  startOn,
+  stopLinked,
+} from '../lib/timer'
+import { IconClose, IconPause, IconTracking, IconTrash } from './KindIcons'
+import { ShellTimerDialogs, type TimerQuestion } from './ShellTimerDialogs'
 
-type Props = {
-  /** `row` in the sidebar, `pill` in the top strip when the sidebar is collapsed. */
-  variant: 'row' | 'pill'
-  onChanged?: () => void
-  onFlash?: (message: string, openPath?: string) => void
-  onOpenItem?: (id: string) => void
-  onOpenTema?: (id: string) => void
-  /** The single instance that answers “a free timer is open” prompts. */
-  handlesConflicts?: boolean
+/** What the timer is on: its name, and where it is. */
+function describe({ kind, id }: TimeSubject): { title: string; context: string } {
+  if (kind === 'tema') {
+    const tema = getTema(id)
+    const project = tema && getProject(tema.project_id)
+    return { title: tema?.title.trim() || tr('Topic'), context: project?.name ?? '' }
+  }
+  const item = getItem(id)
+  if (!item) return { title: tr('Item'), context: '' }
+  const tema = item.tema_id ? getTema(item.tema_id) : null
+  const place = [getProject(item.project_id)?.name, tema?.title ?? tr('Quick Items')]
+  return { title: item.title.trim() || tr('Item'), context: place.filter(Boolean).join(' › ') }
 }
 
-type View =
-  | { kind: 'idle'; offer?: { itemId: string; title: string } }
-  | {
-      kind: 'draft'
-      running: boolean
-      elapsedMs: number
-      itemId: string | null
-      itemTitle: string
-      context: string
-    }
-  | {
-      kind: 'linked'
-      running: boolean
-      elapsedMs: number
-      subject: TimeSubject
-      title: string
-      context: string
-      entry: TimeEntry | null
-    }
-
-function describeSubject(subject: TimeSubject): { title: string; context: string } {
-  if (subject.kind === 'item') {
-    const item = getItem(subject.id)
-    const project = item ? getProject(item.project_id) : null
-    const tema = item?.tema_id ? getTema(item.tema_id) : null
-    return {
-      title: item?.title?.trim() || tr('Item'),
-      context: [project?.name, tema?.title ?? (item ? tr('Quick Items') : '')]
-        .filter(Boolean)
-        .join(' › '),
-    }
-  }
-  const tema = getTema(subject.id)
-  const project = tema ? getProject(tema.project_id) : null
-  return { title: tema?.title?.trim() || tr('Topic'), context: project?.name ?? '' }
-}
-
-function describeDraftItem(itemId: string | null): { itemTitle: string; context: string } {
-  if (!itemId || !getItem(itemId)) return { itemTitle: '', context: '' }
-  const d = describeSubject({ kind: 'item', id: itemId })
-  return { itemTitle: d.title, context: d.context }
-}
-
-function readView(now: number): View {
-  try {
-    return readViewUnsafe(now)
-  } catch {
-    // Vault not loaded yet (start-up, workspace switch, locked).
-    return { kind: 'idle' }
-  }
-}
-
-/** The Item to propose for Resume while nothing is being tracked. */
-function readOffer(vaultId: string): View {
-  const itemId = resumeOfferFor(vaultId, lastWorkedItemId)
-  const item = itemId ? getItem(itemId) : null
-  if (!item || item.status !== 'in_progress') return { kind: 'idle' }
-  return {
-    kind: 'idle',
-    offer: { itemId: item.id, title: item.title.trim() || tr('Item') },
-  }
-}
-
-function readViewUnsafe(now: number): View {
-  const entry = getAnyRunningTimer()
-  const subject = entry ? entrySubject(entry) : null
-  const session = loadTimerSession()
-  if (entry && subject) {
-    const accumulated =
-      session && session.kind === subject.kind && session.id === subject.id
-        ? session.accumulatedMs
-        : 0
-    return {
-      kind: 'linked',
-      running: true,
-      elapsedMs: accumulated + timeEntryMs(entry, now),
-      subject,
-      entry,
-      ...describeSubject(subject),
-    }
-  }
-  const draft = loadDraft()
-  if (draft) {
-    return {
-      kind: 'draft',
-      running: Boolean(draft.runningSince),
-      elapsedMs: draftElapsedMs(draft, now),
-      itemId: draft.itemId,
-      ...describeDraftItem(draft.itemId),
-    }
-  }
-  if (session?.status === 'paused') {
-    const subj: TimeSubject = { kind: session.kind, id: session.id }
-    return {
-      kind: 'linked',
-      running: false,
-      elapsedMs: session.accumulatedMs,
-      subject: subj,
-      entry: null,
-      ...describeSubject(subj),
-    }
-  }
+/** The Item to go on with, proposed when a vault opens and until any timer starts. */
+function useResumeOffer(tracking: boolean): { item: Item | null; dismiss: () => void } {
+  const [, setDismissed] = useState(false)
   const vaultId = getOpenVaultId()
-  return vaultId ? readOffer(vaultId) : { kind: 'idle' }
-}
+  useEffect(() => {
+    if (vaultId && tracking) dropResumeOffer(vaultId)
+  }, [vaultId, tracking])
 
-type Dialog =
-  | { type: 'save' }
-  | { type: 'assign' }
-  | { type: 'discard' }
-  | { type: 'conflict'; proceed: () => void; picking: boolean }
+  const id = vaultId && !tracking ? resumeOfferFor(vaultId, lastWorkedItemId) : null
+  const item = id ? getItem(id) : null
+  return {
+    item: item?.status === 'in_progress' ? item : null,
+    dismiss: () => {
+      if (vaultId) dropResumeOffer(vaultId)
+      setDismissed(true)
+    },
+  }
+}
 
 /**
- * The always-visible time tracker (Clockify-style). Starts a free timer that
- * is tied to an item only when saved, and shows/controls any timer started
- * from an item or Tema page.
+ * The timer always at hand: a `row` in the sidebar, a `pill` on top when the
+ * sidebar shows icons only. It starts a free timer, and controls any other.
  */
-export function ShellTimer({
-  variant,
-  onChanged,
-  onFlash,
-  onOpenItem,
-  onOpenTema,
-  handlesConflicts = false,
-}: Props) {
-  const [now, setNow] = useState(() => Date.now())
-  const [, setRev] = useState(0)
-  const [dialog, setDialog] = useState<Dialog | null>(null)
+export function ShellTimer({ variant }: { variant: 'row' | 'pill' }) {
+  const { open, refresh, flash } = useApp()
+  const timer = useTimer()
+  const offer = useResumeOffer(timer !== null)
+  const [question, setQuestion] = useState<TimerQuestion | null>(null)
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000)
-    const bump = () => {
-      setNow(Date.now())
-      setRev((n) => n + 1)
-    }
-    window.addEventListener('twice:timer-activity', bump)
-    const off = onDraftChange(bump)
-    return () => {
-      window.clearInterval(id)
-      window.removeEventListener('twice:timer-activity', bump)
-      off()
-    }
-  }, [])
+  // The sidebar is always there: it is the one that asks.
+  useEffect(
+    () =>
+      variant === 'row'
+        ? onFreeTimerInTheWay((proceed) => setQuestion({ type: 'inTheWay', proceed }))
+        : undefined,
+    [variant],
+  )
 
-  useEffect(() => {
-    if (!handlesConflicts) return
-    registerDraftConflictResolver((proceed) =>
-      setDialog({ type: 'conflict', proceed, picking: false }),
+  const act = (change: () => void) => () => {
+    change()
+    refresh()
+  }
+
+  const saveOn = (itemId: string): boolean => {
+    const time = formatElapsedLong(timer?.elapsedMs ?? 0)
+    const saved = saveFreeOn(itemId)
+    flash(
+      saved
+        ? tr('Saved {0} on “{1}”', time, getItem(itemId)?.title ?? tr('Item'))
+        : tr('Could not save the time record'),
     )
-    return () => registerDraftConflictResolver(null)
-  }, [handlesConflicts])
-
-  const view = readView(now)
-  const offer = view.kind === 'idle' ? view.offer : undefined
-
-  // Any timer ends the proposal made when the vault was opened.
-  useEffect(() => {
-    const vaultId = getOpenVaultId()
-    if (vaultId && view.kind !== 'idle') dropResumeOffer(vaultId)
-  }, [view.kind])
-
-  const changed = () => {
-    syncTimerTaskbarOverlay()
-    signalTimerActivity()
-    setNow(Date.now())
-    onChanged?.()
+    if (saved) refresh()
+    return saved
   }
 
-  const resumeOffered = () => {
-    if (!offer) return
-    const subject: TimeSubject = { kind: 'item', id: offer.itemId }
-    startTimer(subject)
-    beginRunningSession(subject)
-    changed()
+  const save = () => {
+    if (timer?.kind !== 'free') return act(stopLinked)()
+    pauseTimer()
+    if (timer.elapsedMs < 1000) {
+      flash(tr('Nothing to save: the timer had no time'))
+      act(discardTimer)()
+    } else if (timer.itemId && getItem(timer.itemId)) {
+      saveOn(timer.itemId)
+    } else {
+      setQuestion({ type: 'save' })
+    }
   }
 
-  const dismissOffer = () => {
-    const vaultId = getOpenVaultId()
-    if (vaultId) dropResumeOffer(vaultId)
-    setRev((n) => n + 1)
-  }
+  const subject: TimeSubject | null =
+    timer?.kind === 'linked'
+      ? timer.subject
+      : timer?.itemId && getItem(timer.itemId)
+        ? { kind: 'item', id: timer.itemId }
+        : null
+  const { title, context } = subject ? describe(subject) : { title: '', context: '' }
 
-  const offerRow = offer ? (
+  const time = (
+    <span className={`shell-timer-time${timer ? '' : ' muted'}`}>
+      {formatElapsedLong(timer?.elapsedMs ?? 0)}
+    </span>
+  )
+  const start = (
+    <button
+      type="button"
+      className="shell-timer-btn primary record"
+      onClick={act(startFree)}
+      title={tr('Start timer')}
+      aria-label={tr('Start timer')}
+    >
+      <IconTracking className="kind-icon" />
+    </button>
+  )
+  const proposal = offer.item ? (
     <>
       <button
         type="button"
         className="linkish shell-timer-label"
-        onClick={() => onOpenItem?.(offer.itemId)}
-        title={offer.title}
+        onClick={() => open({ kind: 'item', id: offer.item!.id })}
+        title={offer.item.title}
       >
-        {offer.title}
+        {offer.item.title}
       </button>
-      <button type="button" className="shell-timer-resume" onClick={resumeOffered}>{tr('Resume')}</button>
+      <button
+        type="button"
+        className="shell-timer-resume"
+        onClick={act(() => startOn({ kind: 'item', id: offer.item!.id }))}
+      >{tr('Resume')}</button>
       <button
         type="button"
         className="shell-timer-btn"
-        onClick={dismissOffer}
+        onClick={offer.dismiss}
         title={tr('Dismiss')}
         aria-label={tr('Dismiss')}
       >
@@ -260,333 +156,130 @@ export function ShellTimer({
     </>
   ) : null
 
-  const startFree = () => {
-    const running = getAnyRunningTimer()
-    if (running) stopTimer(running.id)
-    clearTimerSession()
-    startDraft()
-    changed()
-  }
+  const linkedTitle =
+    timer?.kind === 'linked' ? (
+      <button
+        type="button"
+        className="linkish shell-timer-label"
+        onClick={() => open(timer.subject)}
+        title={variant === 'pill' ? context || title : title}
+      >
+        {title}
+      </button>
+    ) : null
 
-  const pause = () => {
-    if (view.kind === 'draft') {
-      pauseDraft()
-    } else if (view.kind === 'linked' && view.entry) {
-      const segment = timeEntryMs(view.entry, Date.now())
-      const session = loadTimerSession()
-      const base =
-        session && session.kind === view.subject.kind && session.id === view.subject.id
-          ? session.accumulatedMs
-          : 0
-      stopTimer(view.entry.id)
-      markSessionPaused(view.subject, base + segment)
-    }
-    changed()
-  }
-
-  const resume = () => {
-    if (view.kind === 'draft') {
-      resumeDraft()
-    } else if (view.kind === 'linked' && !view.running) {
-      const accumulated = loadTimerSession()?.accumulatedMs ?? 0
-      startTimer(view.subject)
-      markSessionRunning(view.subject, accumulated)
-    }
-    changed()
-  }
-
-  /** Linked: stop = save. Draft: ask which item gets the time. */
-  const save = () => {
-    if (view.kind === 'linked') {
-      if (view.entry) stopTimer(view.entry.id)
-      clearTimerSession()
-      changed()
-      return
-    }
-    if (view.kind !== 'draft') return
-    const draft = pauseDraft()
-    if (!draft || draft.accumulatedMs < 1000) {
-      clearDraft()
-      onFlash?.(tr('Nothing to save: the timer had no time'))
-      changed()
-      return
-    }
-    if (draft.itemId && getItem(draft.itemId)) {
-      saveDraftOnItem(draft.itemId)
-      return
-    }
-    setDialog({ type: 'save' })
-  }
-
-  const saveDraftOnItem = (itemId: string): boolean => {
-    const draft = loadDraft()
-    if (!draft) return false
-    const record = createTimeEntry({ kind: 'item', id: itemId }, draftRecordFields(draft))
-    if (!record) {
-      onFlash?.(tr('Could not save the time record'))
-      return false
-    }
-    clearDraft()
-    onFlash?.(tr('Saved {0} on “{1}”', formatElapsedLong(draft.accumulatedMs), getItem(itemId)?.title ?? tr('Item')))
-    changed()
-    return true
-  }
-
-  const discard = () => {
-    if (view.kind === 'draft') clearDraft()
-    else if (view.kind === 'linked') {
-      if (view.entry) deleteTimeEntry(view.entry.id)
-      clearTimerSession()
-    }
-    changed()
-  }
-
-  const openSubject = () => {
-    if (view.kind !== 'linked') return
-    if (view.subject.kind === 'item') onOpenItem?.(view.subject.id)
-    else onOpenTema?.(view.subject.id)
-  }
-
-  const closeDialog = () => setDialog(null)
-
-  const dialogs: ReactNode = (
+  const pauseLabel = timer?.running ? tr('Pause') : tr('Resume')
+  const saveLabel = timer?.kind === 'free' ? tr('Save on an Item') : tr('Stop and save')
+  const dot = <span className={`shell-timer-dot ${timer?.running ? 'live' : 'paused'}`} aria-hidden />
+  const controls = timer ? (
     <>
-      {dialog?.type === 'save' && view.kind === 'draft' ? (
-        <ItemPickerDialog
-          title={tr('Which Item gets this time?')}
-          subtitle={formatElapsedLong(view.elapsedMs)}
-          confirmHint={tr('Cancel keeps the timer paused: nothing is lost.')}
-          onPick={(id) => {
-            if (saveDraftOnItem(id)) closeDialog()
-          }}
-          onCancel={closeDialog}
-        />
-      ) : null}
-      {dialog?.type === 'assign' ? (
-        <ItemPickerDialog
-          title={tr('Track this time on…')}
-          onPick={(id) => {
-            setDraftItem(id)
-            closeDialog()
-          }}
-          onCancel={closeDialog}
-        />
-      ) : null}
-      {dialog?.type === 'discard' ? (
-        <ConfirmDialog
-          title={view.kind === 'draft' ? tr('Discard this timer?') : tr('Delete the running record?')}
-          message={
-            view.kind === 'draft'
-              ? tr('The {0} tracked so far will be lost.', formatElapsedLong(view.kind === 'draft' ? view.elapsedMs : 0))
-              : tr('The record being tracked will be deleted.')
-          }
-          confirmLabel={tr('Discard')}
-          onCancel={closeDialog}
-          onConfirm={() => {
-            closeDialog()
-            discard()
-          }}
-        />
-      ) : null}
-      {dialog?.type === 'conflict' && !dialog.picking ? (
-        <Dialog
-          alert
-          title={tr('A free timer is running')}
-          message={
-            (view.kind === 'draft'
-              ? tr('{0} are not on any Item yet. ', formatElapsedLong(view.elapsedMs))
-              : '') + tr('Save them on an item or discard them, then the new timer starts.')
-          }
-          onClose={closeDialog}
-          onSubmit={() => {
-            pauseDraft()
-            setDialog({ ...dialog, picking: true })
-          }}
-          actions={
-            <>
-              <button type="button" className="ghost" onClick={closeDialog}>
-                {tr('Cancel')}
-              </button>
-              <button
-                type="button"
-                className="ghost danger"
-                onClick={() => {
-                  closeDialog()
-                  clearDraft()
-                  changed()
-                  dialog.proceed()
-                }}
-              >
-                {tr('Discard and start')}
-              </button>
-              <button type="submit">{tr('Save on an Item…')}</button>
-            </>
-          }
-        />
-      ) : null}
-      {dialog?.type === 'conflict' && dialog.picking ? (
-        <ItemPickerDialog
-          title={tr('Which Item gets this time?')}
-          subtitle={view.kind === 'draft' ? formatElapsedLong(view.elapsedMs) : undefined}
-          confirmHint={tr('After saving, the new timer starts.')}
-          onPick={(id) => {
-            const proceed = dialog.proceed
-            if (saveDraftOnItem(id)) {
-              closeDialog()
-              proceed()
-            }
-          }}
-          onCancel={closeDialog}
-        />
+      <button
+        type="button"
+        className="shell-timer-btn"
+        onClick={act(timer.running ? pauseTimer : resumeTimer)}
+        title={pauseLabel}
+        aria-label={pauseLabel}
+      >
+        {timer.running ? <IconPause className="kind-icon" /> : <IconTracking className="kind-icon" />}
+      </button>
+      <button
+        type="button"
+        className="shell-timer-btn primary"
+        onClick={save}
+        title={saveLabel}
+        aria-label={saveLabel}
+      >
+        {timer.kind === 'free' ? '✓' : '■'}
+      </button>
+      {timer.kind === 'free' || timer.running ? (
+        <button
+          type="button"
+          className="shell-timer-btn danger"
+          onClick={() => setQuestion({ type: 'discard' })}
+          title={tr('Discard')}
+          aria-label={tr('Discard')}
+        >
+          <IconTrash className="kind-icon" />
+        </button>
       ) : null}
     </>
-  )
+  ) : null
 
-  const time = formatElapsedLong(view.kind === 'idle' ? 0 : view.elapsedMs)
-  const live = view.kind !== 'idle' && view.running
-  const dotClass = `shell-timer-dot${live ? ' live' : view.kind === 'idle' ? ' idle' : ' paused'}`
-
-  const buttons = (
+  const pill = timer ? (
     <>
-      {view.kind !== 'idle' ? (
+      {dot}
+      {time}
+      {linkedTitle ?? (
+        <button
+          type="button"
+          className="shell-timer-chip"
+          onClick={() => setQuestion({ type: 'assign' })}
+          title={subject ? context : tr('Choose the Item')}
+        >
+          {title || tr('No Item — choose')}
+        </button>
+      )}
+      {controls}
+    </>
+  ) : (
+    <>
+      {start}
+      {proposal ?? (
         <>
-          <button
-            type="button"
-            className="shell-timer-btn"
-            onClick={view.running ? pause : resume}
-            title={view.running ? tr('Pause') : tr('Resume')}
-            aria-label={view.running ? tr('Pause') : tr('Resume')}
-          >
-            {view.running ? <IconPause className="kind-icon" /> : <IconTracking className="kind-icon" />}
-          </button>
-          <button
-            type="button"
-            className="shell-timer-btn primary"
-            onClick={save}
-            title={view.kind === 'draft' ? tr('Save on an Item') : tr('Stop and save')}
-            aria-label={view.kind === 'draft' ? tr('Save on an Item') : tr('Stop and save')}
-          >
-            {view.kind === 'draft' ? '✓' : '■'}
-          </button>
-          {view.kind === 'draft' || view.running ? (
-            <button
-              type="button"
-              className="shell-timer-btn danger"
-              onClick={() => setDialog({ type: 'discard' })}
-              title={tr('Discard')}
-              aria-label={tr('Discard')}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
-          ) : null}
+          <span className="muted small">{tr('Start timer')}</span>
+          {time}
         </>
-      ) : null}
+      )}
     </>
   )
 
-  if (variant === 'pill') {
-    return (
-      <>
-        <div className="shell-timer pill" role="group" aria-label={tr('Time tracker')}>
-          {view.kind === 'idle' ? (
-            <>
-              <button
-                type="button"
-                className="shell-timer-btn primary record"
-                onClick={startFree}
-                title={tr('Start timer')}
-                aria-label={tr('Start timer')}
-              >
-                <IconTracking className="kind-icon" />
-              </button>
-              {offerRow ?? (
-                <>
-                  <span className="muted small">{tr('Start timer')}</span>
-                  <span className="shell-timer-time muted">{time}</span>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <span className={dotClass} aria-hidden />
-              <span className="shell-timer-time">{time}</span>
-              {view.kind === 'linked' ? (
-                <button type="button" className="linkish shell-timer-label" onClick={openSubject} title={view.context || view.title}>
-                  {view.title}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="shell-timer-chip"
-                  onClick={() => setDialog({ type: 'assign' })}
-                  title={view.itemId ? view.context : tr('Choose the Item')}
-                >
-                  {view.itemTitle || tr('No Item — choose')}
-                </button>
-              )}
-              {buttons}
-            </>
-          )}
-        </div>
-        {dialogs}
-      </>
-    )
-  }
+  const row = timer ? (
+    <>
+      <div className="shell-timer-line">
+        {dot}
+        {time}
+        {linkedTitle ?? <span className="shell-timer-label" />}
+        {controls}
+      </div>
+      <div className="shell-timer-sub muted small">
+        {timer.kind === 'linked' ? (
+          context
+        ) : (
+          <button
+            type="button"
+            className="shell-timer-assign"
+            onClick={() => setQuestion({ type: 'assign' })}
+          >
+            {subject ? [title, context].filter(Boolean).join(' · ') : tr('No Item yet — choose one')}
+          </button>
+        )}
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="shell-timer-line">
+        {start}
+        <span className="shell-timer-idle-label muted small">{tr('Start timer')}</span>
+        {time}
+      </div>
+      {proposal ? <div className="shell-timer-line">{proposal}</div> : null}
+    </>
+  )
 
   return (
     <>
-      <div className="shell-timer row" role="group" aria-label={tr('Time tracker')}>
-        {view.kind === 'idle' ? (
-          <div className="shell-timer-line">
-            <button
-              type="button"
-              className="shell-timer-btn primary record"
-              onClick={startFree}
-              title={tr('Start timer')}
-              aria-label={tr('Start timer')}
-            >
-              <IconTracking className="kind-icon" />
-            </button>
-            <span className="shell-timer-idle-label muted small">{tr('Start timer')}</span>
-            <span className="shell-timer-time muted">{time}</span>
-          </div>
-        ) : null}
-        {offerRow ? <div className="shell-timer-line">{offerRow}</div> : null}
-        {view.kind === 'idle' ? null : (
-          <>
-            <div className="shell-timer-line">
-              <span className={dotClass} aria-hidden />
-              <span className="shell-timer-time">{time}</span>
-              {view.kind === 'linked' ? (
-                <button type="button" className="linkish shell-timer-label" onClick={openSubject} title={view.title}>
-                  {view.title}
-                </button>
-              ) : (
-                <span className="shell-timer-label" />
-              )}
-              {buttons}
-            </div>
-            <div className="shell-timer-sub muted small">
-              {view.kind === 'draft' ? (
-                <button
-                  type="button"
-                  className="shell-timer-assign"
-                  onClick={() => setDialog({ type: 'assign' })}
-                >
-                  {view.itemId
-                    ? `${view.itemTitle}${view.context ? ` · ${view.context}` : ''}`
-                    : tr('No Item yet — choose one')}
-                </button>
-              ) : (
-                view.context
-              )}
-            </div>
-          </>
-        )}
+      <div className={`shell-timer ${variant}`} role="group" aria-label={tr('Time tracker')}>
+        {variant === 'pill' ? pill : row}
       </div>
-      {dialogs}
+      {question ? (
+        <ShellTimerDialogs
+          question={question}
+          timer={timer}
+          onAsk={setQuestion}
+          onSaveOn={saveOn}
+          onDiscard={act(discardTimer)}
+        />
+      ) : null}
     </>
   )
 }
-
-

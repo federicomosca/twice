@@ -1,3 +1,4 @@
+import { useApp } from '../app/AppContext'
 import {
   inheritsPeople,
   listAssigneeIds,
@@ -9,10 +10,7 @@ import { IconDashboard } from './KindIcons'
 import { useDashboardPref } from './TeamSection'
 import { tr } from '../lib/i18n/tr'
 
-type Props = {
-  /** People changed: re-read them. */
-  onChanged?: () => void
-} & ({ kind: 'item'; owner: Item } | { kind: 'tema'; owner: Tema })
+type Props = { kind: 'item'; owner: Item } | { kind: 'tema'; owner: Tema }
 
 /** On / off the dashboard, among the page actions. Shows with its Team setting. */
 export function DashboardToggle({
@@ -41,7 +39,8 @@ export function DashboardToggle({
 
 /** Properties row “people”, shown once there are colleagues. */
 export function TeamRows(props: Props) {
-  const { kind, owner, onChanged } = props
+  const { kind, owner } = props
+  const { refresh } = useApp()
   const people = listPeople()
   const assigned = listAssigneeIds(kind, owner.id)
   const hasColleagues = people.some((p) => !p.is_me)
@@ -59,7 +58,7 @@ export function TeamRows(props: Props) {
       for (const id of shown) setAssignee(kind, owner.id, id, true)
     }
     setAssignee(kind, owner.id, personId, on)
-    onChanged?.()
+    refresh()
   }
 
   if (!hasColleagues) return null

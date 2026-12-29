@@ -1,45 +1,24 @@
+import { useApp } from '../app/AppContext'
 import { isActiveVaultEncrypted, isWorkspaceEncrypted } from '../db/client'
 import { isDesktopApp } from '../lib/desktop'
-import type { WorkspaceMeta } from '../lib/workspaces'
-import { IconPlus, IconRename, IconTrash } from './KindIcons'
+import { DeleteButton } from './DeleteButton'
+import { IconPlus, IconRename } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
-import type { WorkspaceMode } from '../lib/appPrefs'
-
-type Props = {
-  workspaces: WorkspaceMeta[]
-  activeId: string
-  busy?: boolean
-  /** single (default) hides create/switch; multi shows full vault list. */
-  workspaceMode?: WorkspaceMode
-  onSwitch: (id: string) => void
-  onCreate: () => void
-  onRename: (id: string) => void
-  onDelete: (id: string) => void
-  onOpenImportExport?: () => void
-}
+import { usePref } from '../hooks/usePref'
+import { workspaceModePref } from '../lib/appPrefs'
 
 /**
  * Vaults — the first section of Vault settings: pick the active one, create,
  * rename, delete. Encryption and Export / Import have their own sections.
  */
-export function WorkspacesView({
-  workspaces,
-  activeId,
-  busy = false,
-  workspaceMode = 'single',
-  onSwitch,
-  onCreate,
-  onRename,
-  onDelete,
-  onOpenImportExport,
-}: Props) {
-  const multi = workspaceMode === 'multi'
-  const active =
-    workspaces.find((w) => w.id === activeId) ?? workspaces[0] ?? null
-  const listed = multi ? workspaces : active ? [active] : []
-  const canDelete = multi && workspaces.length > 1
+export function WorkspacesView() {
+  const { vault, page } = useApp()
+  const { vaults, active, busy } = vault
+  const [mode] = usePref(workspaceModePref)
+  const multi = mode === 'multi'
+  const listed = multi ? vaults : [active]
+  const canDelete = multi && vaults.length > 1
   const desktop = isDesktopApp()
-
   const encrypted = isActiveVaultEncrypted()
 
   return (
@@ -50,7 +29,7 @@ export function WorkspacesView({
             type="button"
             className="add-action"
             disabled={busy}
-            onClick={onCreate}
+            onClick={() => vault.showDialog({ type: 'create' })}
           >
             <IconPlus className="kind-icon" />
             {tr('Vault')}
@@ -63,49 +42,35 @@ export function WorkspacesView({
           <>{tr('Each vault is a separate local store')}{desktop ? tr(' under AppData') : tr(' in this browser')}. Switch below, or
             create another for a clean vault. Delete asks you to type the name
             {encrypted ? tr(' and the encryption password') : ''}. Export / Import
-            moves the active vault as a <code>.b64</code>{tr(' dump')}{onOpenImportExport ? (
-              <>
-                {' '}
-                (
+            moves the active vault as a <code>.b64</code>{tr(' dump')}{' '}(
                 <button
                   type="button"
                   className="linkish"
-                  onClick={onOpenImportExport}
+                  onClick={() => vault.showDialog({ type: 'importExport' })}
                 >
                   {tr('Import / Export')}
                 </button>
                 ).
-              </>
-            ) : (
-              ` (${tr('Vault settings')}).`
-            )}
           </>
         ) : (
           <>
             {tr('Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.')}{tr(' Export / Import moves this vault as a')}{' '}
-            <code>.b64</code>{tr(' dump')}{onOpenImportExport ? (
-              <>
-                {' '}
-                (
+            <code>.b64</code>{tr(' dump')}{' '}(
                 <button
                   type="button"
                   className="linkish"
-                  onClick={onOpenImportExport}
+                  onClick={() => vault.showDialog({ type: 'importExport' })}
                 >
                   {tr('Import / Export')}
                 </button>
                 ).
-              </>
-            ) : (
-              ` (${tr('Vault settings')}).`
-            )}
           </>
         )}
       </p>
 
       <p className="workspaces-active muted small">
         {tr('Active')}:{' '}
-        <strong>{active?.name ?? tr('Vault')}</strong>
+        <strong>{active.name}</strong>
       </p>
 
       <section
@@ -119,7 +84,7 @@ export function WorkspacesView({
           aria-label={tr('Vaults')}
         >
           {listed.map((w) => {
-            const selected = w.id === activeId
+            const selected = w.id === active.id
             const vaultEncrypted =
               selected ? encrypted : isWorkspaceEncrypted(w.id)
             return (
@@ -135,7 +100,7 @@ export function WorkspacesView({
                   disabled={busy || (!multi && selected)}
                   onClick={() => {
                     if (!multi) return
-                    if (!selected) onSwitch(w.id)
+                    if (!selected) void vault.switchTo(w.id, page)
                   }}
                 >
                   <span className="workspace-switcher-item-name">{w.name}</span>
@@ -158,20 +123,19 @@ export function WorkspacesView({
                     title={tr('Rename “{0}”', w.name)}
                     aria-label={tr('Rename vault {0}', w.name)}
                     disabled={busy}
-                    onClick={() => onRename(w.id)}
+                    onClick={() => vault.showDialog({ type: 'rename', vault: w })}
                   >
                     <IconRename className="kind-icon" />
                   </button>
                   {multi ? (
-                    <button
-                      type="button"
-                      className="ghost danger icon-action workspace-switcher-action"
+                    <DeleteButton
+                      className="workspace-switcher-action"
                       title={
                         canDelete
                           ? tr('Delete “{0}”', w.name)
                           : tr('Cannot delete the last vault')
                       }
-                      aria-label={
+                      label={
                         canDelete
                           ? tr('Delete vault {0}', w.name)
                           : tr('Cannot delete the last vault')
@@ -179,11 +143,9 @@ export function WorkspacesView({
                       disabled={busy || !canDelete}
                       onClick={() => {
                         if (!canDelete) return
-                        onDelete(w.id)
+                        vault.askDelete(w)
                       }}
-                    >
-                      <IconTrash className="kind-icon" />
-                    </button>
+                    />
                   ) : null}
                 </div>
               </div>

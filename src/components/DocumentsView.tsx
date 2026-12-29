@@ -1,14 +1,17 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import { useApp } from '../app/AppContext'
 import {
   deleteDocument,
   getDocument,
   linkLooseDocument,
   listDocumentArchive,
 } from '../db/documents'
-import type { ArchivedDocument, NavSelection } from '../db/types'
+import type { ArchivedDocument } from '../db/types'
 import { formatSize, importFiles, openDocument } from '../lib/documents'
 import { formatDate } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
+import { pickFiles } from '../lib/pickFiles'
+import { DeleteButton } from './DeleteButton'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DocumentTargetDialog } from './DocumentTargetDialog'
 import {
@@ -18,17 +21,10 @@ import {
   IconPlus,
   IconProject,
   IconTema,
-  IconTrash,
+  
 } from './KindIcons'
 import { PageHelp } from './PageHelp'
 import { PaneBackNav } from './PaneBackNav'
-
-type Props = {
-  onBack: () => void
-  backLabel?: string
-  onOpen: (sel: NavSelection) => void
-  onFlash?: (message: string) => void
-}
 
 const ICONS = {
   loose: IconDocument,
@@ -42,28 +38,24 @@ const ICONS = {
  * Every imported document of the vault in one place. Files can be deleted here;
  * loose ones are also imported and linked here.
  */
-export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
+export function DocumentsView() {
+  const { open, refresh, flash } = useApp()
   const [query, setQuery] = useState('')
   const [linking, setLinking] = useState<ArchivedDocument | null>(null)
   const [deleting, setDeleting] = useState<ArchivedDocument | null>(null)
   const [dragging, setDragging] = useState(false)
-  /** The list is read from the vault on each render: this asks for one. */
-  const [, setRevision] = useState(0)
-  const reload = () => setRevision((n) => n + 1)
-  const inputRef = useRef<HTMLInputElement>(null)
 
-  const pickFiles = async (files: FileList | null) => {
-    const imported = await importFiles({ kind: 'loose' }, files, onFlash)
-    if (inputRef.current) inputRef.current.value = ''
+  const importDocuments = async (files: File[]) => {
+    const imported = await importFiles({ kind: 'loose' }, files, flash)
     if (imported === 0) return
     // A search would hide what was just imported.
     setQuery('')
-    reload()
+    refresh()
   }
 
-  const open = (doc: ArchivedDocument) => {
+  const openFile = (doc: ArchivedDocument) => {
     const full = getDocument(doc.source, doc.id)
-    if (full) void openDocument(full, onFlash)
+    if (full) void openDocument(full, flash)
   }
 
   const all = listDocumentArchive()
@@ -99,7 +91,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
               type="button"
               className="list-row-open"
               title={tr('Open with default app')}
-              onClick={() => open(doc)}
+              onClick={() => openFile(doc)}
             >
               <IconDocument className="kind-icon" />
               <span className="list-row-name">{doc.name}</span>
@@ -121,22 +113,14 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
                 className="ghost doc-origin"
                 title={tr('Go to {0}', doc.owner_title)}
                 onClick={() =>
-                  onOpen({ kind: doc.source as 'project' | 'tema' | 'item' | 'note', id: doc.owner_id })
+                  open({ kind: doc.source as 'project' | 'tema' | 'item' | 'note', id: doc.owner_id })
                 }
               >
                 <Icon className="kind-icon" />
                 <span>{doc.owner_title}</span>
               </button>
             )}
-            <button
-              type="button"
-              className="ghost danger icon-action"
-              title={tr('Delete')}
-              aria-label={tr('Delete {0}', doc.name)}
-              onClick={() => setDeleting(doc)}
-            >
-              <IconTrash className="kind-icon" />
-            </button>
+            <DeleteButton label={tr('Delete {0}', doc.name)} onClick={() => setDeleting(doc)} />
           </li>
         )
       })}
@@ -160,7 +144,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
         if (!e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
         setDragging(false)
-        void pickFiles(e.dataTransfer.files)
+        void importDocuments(Array.from(e.dataTransfer.files))
       }}
     >
       <header className="pane-header">
@@ -168,8 +152,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           <PaneBackNav
             kind={tr('Documents')}
             kindIcon={<IconDocument className="kind-icon" />}
-            backLabel={backLabel}
-            onBack={onBack}
+            fallback={{ kind: 'schematic' }}
           />
           <div className="page-title">
             <h1>{tr('Documents')}</h1>
@@ -180,16 +163,11 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           <button
             type="button"
             className="add-action"
-            onClick={() => inputRef.current?.click()}
+            onClick={() =>
+              pickFiles((files) => void importDocuments(files), { multiple: true })
+            }
           >
             <IconPlus className="kind-icon" />{tr('Import')}</button>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            hidden
-            onChange={(e) => void pickFiles(e.target.files)}
-          />
         </div>
       </header>
 
@@ -250,8 +228,8 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           onPick={(target) => {
             linkLooseDocument(linking.id, target)
             setLinking(null)
-            reload()
-            onFlash?.(tr('Linked to {0}', target.title))
+            refresh()
+            flash(tr('Linked to {0}', target.title))
           }}
         />
       ) : null}
@@ -269,7 +247,7 @@ export function DocumentsView({ onBack, backLabel, onOpen, onFlash }: Props) {
           onConfirm={() => {
             deleteDocument(deleting.source, deleting.id)
             setDeleting(null)
-            reload()
+            refresh()
           }}
         />
       ) : null}

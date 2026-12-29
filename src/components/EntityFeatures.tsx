@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useApp } from '../app/AppContext'
 import { documentsOn, listDocuments, setDocumentsOn } from '../db/documents'
 import { linksOn, listEntityLinks, setLinksOn } from '../db/links'
 import type { DocumentOwnerKind } from '../db/types'
@@ -7,25 +8,20 @@ import { ConfirmDialog } from './ConfirmDialog'
 
 type Key = 'url' | 'path' | 'documents'
 
-type Props = {
-  ownerKind: DocumentOwnerKind
-  ownerId: string
-  onChanged?: () => void
-}
-
 /** The switches of a Topic or an Item: which sections its page shows. */
-export function EntityFeatures({ ownerKind, ownerId, onChanged }: Props) {
+export function EntityFeatures({ owner }: { owner: { kind: DocumentOwnerKind; id: string } }) {
+  const { refresh } = useApp()
   /** A section with saved data, waiting to be turned off. */
   const [hiding, setHiding] = useState<{ key: Key; label: string; count: number } | null>(null)
   const set = (key: Key, value: boolean) => {
-    if (key === 'documents') setDocumentsOn(ownerKind, ownerId, value)
-    else setLinksOn(ownerKind, ownerId, key, value)
-    onChanged?.()
+    if (key === 'documents') setDocumentsOn(owner.kind, owner.id, value)
+    else setLinksOn(owner.kind, owner.id, key, value)
+    refresh()
   }
   const options = [
-    { key: 'url' as const, label: tr('URLs'), on: linksOn(ownerKind, ownerId, 'url') },
-    { key: 'path' as const, label: tr('Local paths'), on: linksOn(ownerKind, ownerId, 'path') },
-    { key: 'documents' as const, label: tr('Documents'), on: documentsOn(ownerKind, ownerId) },
+    { key: 'url' as const, label: tr('URLs'), on: linksOn(owner.kind, owner.id, 'url') },
+    { key: 'path' as const, label: tr('Local paths'), on: linksOn(owner.kind, owner.id, 'path') },
+    { key: 'documents' as const, label: tr('Documents'), on: documentsOn(owner.kind, owner.id) },
   ]
 
   /** A section with saved data asks before it is hidden. */
@@ -33,8 +29,8 @@ export function EntityFeatures({ ownerKind, ownerId, onChanged }: Props) {
     const count = value
       ? 0
       : key === 'documents'
-        ? listDocuments({ kind: ownerKind, id: ownerId }).length
-        : listEntityLinks(ownerKind, ownerId, key).length
+        ? listDocuments(owner).length
+        : listEntityLinks(owner.kind, owner.id, key).length
     if (count === 0) {
       set(key, value)
       return

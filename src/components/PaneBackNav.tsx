@@ -1,20 +1,19 @@
 import type { ReactNode } from 'react'
+import { useApp } from '../app/AppContext'
+import type { NavSelection } from '../db/types'
 import { tr } from '../lib/i18n/tr'
+import { navTitle } from '../lib/navLabel'
 import type { PageHelpId } from '../lib/pageHelp'
 import { PageHelp } from './PageHelp'
 
-type PaneCrumb = {
-  label: string
-  onClick?: () => void
-}
+type PaneCrumb = { label: string; page: NavSelection }
 
 type Props = {
   /** Entity kind shown in the header, e.g. Tema / Project / Item. Omit when the title says it. */
   kind?: string
   kindIcon?: ReactNode
-  /** Destination name for the back control (omit with onBack to hide) */
-  backLabel?: string
-  onBack?: () => void
+  /** Where Back goes when this is the first page opened. */
+  fallback?: NavSelection
   /** Parent path above the title (Account › Project …) */
   crumbs?: PaneCrumb[]
   /** Shows the “?” of this page next to the kind label. */
@@ -28,25 +27,22 @@ type Props = {
 export function PaneBackNav({
   kind,
   kindIcon,
-  backLabel,
-  onBack,
+  fallback = { kind: 'home' },
   crumbs = [],
   help,
 }: Props) {
-  const showBack = Boolean(onBack && backLabel)
+  const { open, back, previous } = useApp()
   return (
     <div className="pane-back-nav">
-      {showBack ? (
-        <button type="button" className="pane-back" onClick={onBack}>
-          <span className="pane-back-arrow" aria-hidden>
-            ←
-          </span>
-          <span className="pane-back-text">
-            <span className="pane-back-hint">{tr('Back to')}</span>
-            <span className="pane-back-label">{backLabel}</span>
-          </span>
-        </button>
-      ) : null}
+      <button type="button" className="pane-back" onClick={() => back(fallback)}>
+        <span className="pane-back-arrow" aria-hidden>
+          ←
+        </span>
+        <span className="pane-back-text">
+          <span className="pane-back-hint">{tr('Back to')}</span>
+          <span className="pane-back-label">{navTitle(previous ?? fallback)}</span>
+        </span>
+      </button>
 
       {kind || help || crumbs.length > 0 ? (
         <div className="pane-context">
@@ -66,17 +62,13 @@ export function PaneBackNav({
                       /
                     </span>
                   ) : null}
-                  {crumb.onClick ? (
-                    <button
-                      type="button"
-                      className="pane-crumb"
-                      onClick={crumb.onClick}
-                    >
-                      {crumb.label}
-                    </button>
-                  ) : (
-                    <span className="pane-crumb current">{crumb.label}</span>
-                  )}
+                                    <button
+                    type="button"
+                    className="pane-crumb"
+                    onClick={() => open(crumb.page)}
+                  >
+                    {crumb.label}
+                  </button>
                 </span>
               ))}
             </nav>

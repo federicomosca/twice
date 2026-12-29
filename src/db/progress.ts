@@ -1,4 +1,5 @@
 /** The Progress page (tables `sals` and `sal_entries`): one day, one tile per project. */
+import { treeProjects } from '../lib/tree'
 import type { SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { tr } from '../lib/i18n/tr'
@@ -6,7 +7,7 @@ import { mergeSalPhasePatch, resolveSalPhase, salPhaseFlags } from '../lib/salPh
 import { getDatabase, persistDatabase } from './client'
 import { listTree, listUnassignedTreeProjects } from './projects'
 import { allRows, bool, nowIso } from './rows'
-import { ACCOUNT_COLORS, type Sal, type SalEntry, type TreeProject } from './types'
+import { ACCOUNT_COLORS, type Sal, type SalEntry } from './types'
 
 function mapSal(r: Record<string, SqlValue>): Sal {
   return {
@@ -294,15 +295,10 @@ export function listSalEntries(salId: string): SalEntry[] {
 export function syncSalEntries(salId: string): SalEntry[] {
   const existing = listSalEntries(salId)
   const byProject = new Map(existing.map((e) => [e.project_id, e]))
-  const tree = listTree()
-  const unassigned = listUnassignedTreeProjects()
   let order = existing.length
   let i = 0
-  const ensure = (project: TreeProject, colorHint?: string) => {
-    if (byProject.has(project.id)) return
-    const color =
-      colorHint || ACCOUNT_COLORS[i % ACCOUNT_COLORS.length]
-    i += 1
+  for (const { project, account } of treeProjects(listTree(), listUnassignedTreeProjects())) {
+    if (byProject.has(project.id)) continue
     insertSalEntry(salId, {
       project_id: project.id,
       hot: project.hot,
@@ -311,17 +307,10 @@ export function syncSalEntries(salId: string): SalEntry[] {
       uat: false,
       in_production: false,
       notes: '',
-      color,
+      color: account?.color || ACCOUNT_COLORS[i % ACCOUNT_COLORS.length],
       sort_order: order++,
     })
-  }
-  for (const account of tree) {
-    for (const project of account.projects) {
-      ensure(project, account.color)
-    }
-  }
-  for (const project of unassigned) {
-    ensure(project)
+    i += 1
   }
   persistDatabase()
   return listSalEntries(salId)
