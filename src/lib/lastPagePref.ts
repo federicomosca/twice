@@ -1,5 +1,8 @@
 import type { NavSelection } from '../db/types'
-import { getAccount, getItem, getProject, getTema } from '../db/queries'
+import { getAccount } from '../db/accounts'
+import { getItem } from '../db/items'
+import { getProject } from '../db/projects'
+import { getTema } from '../db/topics'
 
 /**
  * “Open at start: Last page” — the last page visited, remembered per vault.

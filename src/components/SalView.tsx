@@ -1,18 +1,11 @@
 import { useMemo } from 'react'
-import {
-  getLatestTemaForProject,
-  getProject,
-  listSalEntries,
-  listSals,
-  setProjectHot,
-  setProjectOnline,
-  syncSalEntries,
-  updateSalEntry,
-} from '../db/queries'
+import { listSalEntries, listSals, syncSalEntries, updateSalEntry } from '../db/progress'
+import { getProject, setProjectHot, setProjectOnline } from '../db/projects'
+import { getLatestTemaForProject } from '../db/topics'
 import type { Sal, SalEntry, TreeAccount } from '../db/types'
 import { salTitle } from '../lib/salTitle'
-import { getWorkspaceEntityConfig } from '../db/queries'
-import { getProjectConfig } from '../db/queries'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
+import { getProjectConfig } from '../db/vaultConfig'
 import { salPhaseAvailable, salPhaseLabel, type SalPhase } from '../lib/salPhase'
 import { NotesEditor } from './NotesEditor'
 import { PaneBackNav } from './PaneBackNav'

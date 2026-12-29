@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { listItemsForProject } from '../db/items'
 import {
   addItemRelation,
   deleteItemRelation,
   listItemRelations,
-  listItemsForProject,
   updateItemRelationMode,
-} from '../db/queries'
+} from '../db/relations'
 import type { Item, ItemRelation, ItemRelationMode } from '../db/types'
 import {
   IconBlocks,

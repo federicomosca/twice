@@ -2,9 +2,8 @@
  * The URLs, local paths and documents of a whole project: its own, and those of
  * its Topics and Items. Each one stays where it was added.
  */
-import type { BindParams } from 'sql.js'
 import { tr } from '../lib/i18n/tr'
-import { getDatabase } from './client'
+import { allRows } from './rows'
 
 export type ResourceKind = 'url' | 'path' | 'doc'
 
@@ -22,18 +21,6 @@ export type ProjectResource = {
   at: string
 }
 
-function rows(sql: string, params: BindParams): Record<string, unknown>[] {
-  const stmt = getDatabase().prepare(sql)
-  try {
-    stmt.bind(params)
-    const out: Record<string, unknown>[] = []
-    while (stmt.step()) out.push(stmt.getAsObject())
-    return out
-  } finally {
-    stmt.free()
-  }
-}
-
 /** The owners of one project, to join anything owned against them. */
 const OWNERS = `
   WITH owners(kind, id, title, level) AS (
@@ -44,7 +31,7 @@ const OWNERS = `
 
 /** Project first, then Topics, then Items; in each, the oldest first. */
 export function listProjectResources(projectId: string): ProjectResource[] {
-  return rows(
+  return allRows(
     `${OWNERS}
      SELECT l.id, l.link_kind AS kind, o.kind AS owner, o.id AS owner_id,
             o.title AS owner_title, l.title, l.value, o.level, l.created_at AS at
@@ -85,13 +72,13 @@ export const resourceOwnerLabel = (r: Pick<ProjectResource, 'owner' | 'owner_tit
 function projectOf(kind: string, ownerId: string): string | null {
   if (kind === 'project') return ownerId
   const table = kind === 'tema' ? 'temi' : 'items'
-  const row = rows(`SELECT project_id FROM ${table} WHERE id = :id`, { ':id': ownerId })[0]
+  const row = allRows(`SELECT project_id FROM ${table} WHERE id = :id`, { ':id': ownerId })[0]
   return row ? String(row.project_id) : null
 }
 
 /** Where else in its project the address of this link already is, if anywhere. */
 export function duplicateOfLink(linkId: string): ProjectResource | null {
-  const link = rows(`SELECT * FROM entity_links WHERE id = :id`, { ':id': linkId })[0]
+  const link = allRows(`SELECT * FROM entity_links WHERE id = :id`, { ':id': linkId })[0]
   if (!link || !String(link.value).trim()) return null
   const projectId = projectOf(String(link.owner_kind), String(link.owner_id))
   if (!projectId) return null
@@ -114,7 +101,7 @@ export function findSameDocument(
   const projectId = projectOf(owner, ownerId)
   if (!projectId) return null
   const ids = new Set(
-    rows(
+    allRows(
       `SELECT id FROM project_documents WHERE content_b64 = :c
        UNION ALL SELECT id FROM entity_documents WHERE content_b64 = :c`,
       { ':c': contentB64 },

@@ -11,7 +11,7 @@ g.localStorage = {
 g.window = { dispatchEvent: () => true }
 
 const client = await import('./client.ts')
-const q = await import('./queries.ts')
+const q = await import('../test/queries.ts')
 const m = await import('./manual.ts')
 const t = await import('./manualTemplates.ts')
 const { createWorkspace } = await import('../lib/workspaces.ts')

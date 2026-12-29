@@ -1,7 +1,7 @@
 import { acceptInProject, dragItemInProject, draggedItemId } from '../lib/dnd'
 import { useState, useLayoutEffect, useRef } from 'react'
 import type { Account, Item, Project, Tema } from '../db/types'
-import { getProjectConfig, getWorkspaceEntityConfig } from '../db/queries'
+import { getProjectConfig, getWorkspaceEntityConfig } from '../db/vaultConfig'
 import {
   formatTrackedDuration,
   sumTrackedMsForTema,
@@ -21,7 +21,8 @@ import {
 } from '../lib/temaNotesOpenPref'
 import { linkSections } from '../db/linkSections'
 import { manualPagesCiting } from '../db/manual'
-import { EntityDocuments } from './EntityDocuments'
+import { documentsOn } from '../db/documents'
+import { DocumentsSection } from './DocumentsSection'
 import { EntityFeatures } from './EntityFeatures'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemListSortControls } from './ItemListSortControls'
@@ -476,13 +477,14 @@ export function TemaView({
         onFlash={onFlash}
       />
 
-      <EntityDocuments
-        ownerKind="tema"
-        ownerId={tema.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
+      {documentsOn('tema', tema.id) ? (
+        <DocumentsSection
+          place={{ kind: 'tema', id: tema.id }}
+          tick={linksTick}
+          onChanged={onLinksChanged}
+          onFlash={onFlash}
+        />
+      ) : null}
 
     </div>
   )

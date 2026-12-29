@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { listTree, listUnassignedTreeProjects } from '../db/queries'
+import { listTree, listUnassignedTreeProjects } from '../db/projects'
 import type { Item, TreeProject } from '../db/types'
 import { StatusMark } from './StatusMark'
 import { tr } from '../lib/i18n/tr'

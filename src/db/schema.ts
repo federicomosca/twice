@@ -1,6 +1,9 @@
+/**
+ * The tables of a vault. To change them, see `upgrade.ts`.
+ * Old names stay in the tables: "tema" is a Topic, "sal" is Progress,
+ * "lesson" is a page of Books, "manual" is the Knowledge of a project.
+ */
 export const SCHEMA_SQL = `
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS accounts (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL UNIQUE,
@@ -24,33 +27,12 @@ CREATE TABLE IF NOT EXISTS projects (
   hot_sort_order INTEGER NOT NULL DEFAULT 0,
   online INTEGER NOT NULL DEFAULT 0,
   archived INTEGER NOT NULL DEFAULT 0,
-  /** Legacy CRM flag — kept for old dumps; app uses project_type + config_json. */
+  /** crm and project_type: not used any more. */
   crm INTEGER NOT NULL DEFAULT 1,
-  /** Stable type id (software_dev, crm_delivery, …). */
   project_type TEXT NOT NULL DEFAULT 'software_dev',
-  /** Editable template config JSON (stages, types, statuses, artifacts, dims). */
+  /** What the project decides for itself, as JSON (ProjectOverrides). */
   config_json TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
-);
-
-/** Customizable labels for project type picklist (builtin + user). */
-CREATE TABLE IF NOT EXISTS project_type_defs (
-  id TEXT PRIMARY KEY,
-  label_en TEXT NOT NULL,
-  label_it TEXT NOT NULL,
-  sort_order INTEGER NOT NULL DEFAULT 0,
-  builtin INTEGER NOT NULL DEFAULT 0
-);
-
-/** Saved project configuration templates (builtin per type + user "save as"). */
-CREATE TABLE IF NOT EXISTS project_templates (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  project_type TEXT NOT NULL,
-  builtin INTEGER NOT NULL DEFAULT 0,
-  config_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS temi (
@@ -72,6 +54,12 @@ CREATE TABLE IF NOT EXISTS temi (
   due_at TEXT,
   /** 1 = kept off the team dashboard; new items inherit it. */
   dashboard_hidden INTEGER NOT NULL DEFAULT 0,
+  /** Sections shown on the page; NULL = no choice yet (documentsOn, linksOn). */
+  documents_on INTEGER,
+  urls_on INTEGER,
+  paths_on INTEGER,
+  /** 1 = do not propose it for Knowledge again. */
+  manual_skipped INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT ''
 );
@@ -106,6 +94,10 @@ CREATE TABLE IF NOT EXISTS items (
   due_at TEXT,
   /** 1 = kept off the team dashboard. */
   dashboard_hidden INTEGER NOT NULL DEFAULT 0,
+  /** Sections shown on the page; NULL = no choice yet (documentsOn, linksOn). */
+  documents_on INTEGER,
+  urls_on INTEGER,
+  paths_on INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -366,10 +358,7 @@ CREATE TABLE IF NOT EXISTS loose_documents (
   created_at TEXT NOT NULL
 );
 
-/**
- * Per-vault workspace settings (single row id=1).
- * Time-track / accounts / additional nav toggles + entity config JSON.
- */
+/** The choices of the vault: one row. Only entity_config_json is still used. */
 CREATE TABLE IF NOT EXISTS workspace_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   show_time_tracking INTEGER NOT NULL DEFAULT 1,
@@ -381,5 +370,33 @@ CREATE TABLE IF NOT EXISTS workspace_settings (
   nav_accounts INTEGER NOT NULL DEFAULT 1,
   nav_calendar INTEGER NOT NULL DEFAULT 1,
   entity_config_json TEXT NOT NULL DEFAULT ''
+);
+
+INSERT OR IGNORE INTO workspace_settings (id) VALUES (1);
+
+/** Steps already done by the versions before user_version (see upgrade.ts). */
+CREATE TABLE IF NOT EXISTS schema_flags (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+/* Not used any more: an older version still needs them to open the vault. */
+
+CREATE TABLE IF NOT EXISTS project_type_defs (
+  id TEXT PRIMARY KEY,
+  label_en TEXT NOT NULL,
+  label_it TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  builtin INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS project_templates (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  project_type TEXT NOT NULL,
+  builtin INTEGER NOT NULL DEFAULT 0,
+  config_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 `

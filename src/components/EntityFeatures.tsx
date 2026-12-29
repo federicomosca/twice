@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import {
-  documentsOn,
-  linksOn,
-  listEntityDocuments,
-  listEntityLinks,
-  setDocumentsOn,
-  setLinksOn,
-} from '../db/queries'
+import { documentsOn, listDocuments, setDocumentsOn } from '../db/documents'
+import { linksOn, listEntityLinks, setLinksOn } from '../db/links'
 import type { DocumentOwnerKind } from '../db/types'
 import { tr } from '../lib/i18n/tr'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -39,7 +33,7 @@ export function EntityFeatures({ ownerKind, ownerId, onChanged }: Props) {
     const count = value
       ? 0
       : key === 'documents'
-        ? listEntityDocuments(ownerKind, ownerId).length
+        ? listDocuments({ kind: ownerKind, id: ownerId }).length
         : listEntityLinks(ownerKind, ownerId, key).length
     if (count === 0) {
       set(key, value)

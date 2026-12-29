@@ -1,6 +1,8 @@
 /** Finding accounts, projects, Items, notes… by name. */
 import { listManualFields, listAllManualPages, listProjectsWithManual } from '../db/manual'
-import { listLessons, listPastDailyNotes, listSals } from '../db/queries'
+import { listLessons } from '../db/books'
+import { listPastDailyNotes } from '../db/notes'
+import { listSals } from '../db/progress'
 import type {
   Item,
   NavSelection,

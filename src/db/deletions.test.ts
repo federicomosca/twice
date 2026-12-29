@@ -4,7 +4,7 @@ import { beforeEach, test } from 'node:test'
 import { resetDesktop } from '../test/fakeDesktop.ts'
 
 const client = await import('./client.ts')
-const q = await import('./queries.ts')
+const q = await import('../test/queries.ts')
 const manual = await import('./manual.ts')
 const people = await import('./people.ts')
 const time = await import('./timeAndActivity.ts')
@@ -69,10 +69,10 @@ function fill() {
     q.addEntityLink('project', project.id, 'url', 'https://example.com')
     q.addEntityLink('tema', tema.id, 'url', 'https://example.com')
     q.addEntityLink('item', inTema.id, 'path', 'C:\\work')
-    q.importProjectDocument({ ...file, project_id: project.id })
-    q.importNoteDocument({ ...file, note_id: note.id })
-    q.importEntityDocument({ ...file, owner_kind: 'tema', owner_id: tema.id })
-    q.importEntityDocument({ ...file, owner_kind: 'item', owner_id: inTema.id })
+    q.addDocument({ kind: 'project', id: project.id }, file)
+    q.addDocument({ kind: 'note', id: note.id }, file)
+    q.addDocument({ kind: 'tema', id: tema.id }, file)
+    q.addDocument({ kind: 'item', id: inTema.id }, file)
     people.setAssignee('tema', tema.id, me.id, true)
     people.setAssignee('item', inTema.id, me.id, true)
     const day = { started_at: '2026-03-02T09:00:00', ended_at: '2026-03-02T10:00:00' }

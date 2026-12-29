@@ -1,4 +1,4 @@
-import { linksOn } from './queries'
+import { linksOn } from './links'
 import type { DocumentOwnerKind } from './types'
 
 /** Which link blocks a Topic or an Item shows. */

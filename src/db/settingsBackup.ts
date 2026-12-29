@@ -5,7 +5,7 @@ import {
   type WorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
 import { tr } from '../lib/i18n/tr'
-import { getWorkspaceEntityConfig } from './queries'
+import { getWorkspaceEntityConfig } from './vaultConfig'
 
 const FORMAT = 'twice-vault-settings'
 const FORMAT_VERSION = 1

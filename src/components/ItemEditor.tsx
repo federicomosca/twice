@@ -13,10 +13,11 @@ import {
   getWorkspaceEntityConfig,
   listArtifactTags,
   rememberArtifactTag,
-} from '../db/queries'
+} from '../db/vaultConfig'
 import { optionLabel } from '../lib/workspaceEntityConfig'
 import { linkSections } from '../db/linkSections'
-import { EntityDocuments } from './EntityDocuments'
+import { documentsOn } from '../db/documents'
+import { DocumentsSection } from './DocumentsSection'
 import { EntityFeatures } from './EntityFeatures'
 import { EntityLinksSection } from './EntityLinksSection'
 import { ItemRelationsSection } from './ItemRelationsSection'
@@ -494,13 +495,14 @@ export function ItemEditor({
         onFlash={onFlash}
       />
 
-      <EntityDocuments
-        ownerKind="item"
-        ownerId={item.id}
-        tick={linksTick}
-        onChanged={onLinksChanged}
-        onFlash={onFlash}
-      />
+      {documentsOn('item', item.id) ? (
+        <DocumentsSection
+          place={{ kind: 'item', id: item.id }}
+          tick={linksTick}
+          onChanged={onLinksChanged}
+          onFlash={onFlash}
+        />
+      ) : null}
 
 
       {releasePromptOpen ? (

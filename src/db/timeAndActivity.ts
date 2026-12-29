@@ -2,6 +2,7 @@ import type { BindParams, SqlValue } from 'sql.js'
 import { v4 as uuid } from 'uuid'
 import { localStampOf } from '../lib/calendarDates'
 import { getDatabase, persistDatabase } from './client'
+import { allRows, nowIso } from './rows'
 
 export type TimeSubjectKind = 'item' | 'tema'
 
@@ -19,17 +20,6 @@ export type TimeEntry = {
   note: string
 }
 
-
-function allRows(sql: string, params: BindParams = {}): Record<string, SqlValue>[] {
-  const db = getDatabase()
-  const stmt = db.prepare(sql)
-  stmt.bind(params)
-  const rows: Record<string, SqlValue>[] = []
-  while (stmt.step()) rows.push(stmt.getAsObject())
-  stmt.free()
-  return rows
-}
-
 function mapTime(r: Record<string, SqlValue>): TimeEntry {
   return {
     id: String(r.id),
@@ -39,10 +29,6 @@ function mapTime(r: Record<string, SqlValue>): TimeEntry {
     ended_at: r.ended_at == null ? null : String(r.ended_at),
     note: String(r.note ?? ''),
   }
-}
-
-function nowIso(): string {
-  return new Date().toISOString().slice(0, 19)
 }
 
 function subjectActivityItemId(subject: TimeSubject): string | null {
@@ -419,73 +405,29 @@ export function formatTrackedDuration(ms: number): string {
   return `${s}s`
 }
 
-export function sumTrackedMsForTema(temaId: string, now = Date.now()): number {
-  const ids = allRows(`SELECT id FROM items WHERE tema_id = :tid`, {
-    ':tid': temaId,
-  }).map((r) => String(r.id))
-  const idSet = new Set(ids)
-  const rows = allRows(`SELECT * FROM time_entries`).map(mapTime)
-  let total = 0
-  for (const entry of rows) {
-    if (entry.tema_id === temaId) {
-      total += timeEntryMs(entry, now)
-      continue
-    }
-    if (entry.item_id && idSet.has(entry.item_id)) {
-      total += timeEntryMs(entry, now)
-    }
-  }
-  return total
+function sumTracked(where: string, id: string): number {
+  return allRows(`SELECT * FROM time_entries WHERE ${where}`, { ':id': id })
+    .map(mapTime)
+    .reduce((total, entry) => total + timeEntryMs(entry), 0)
 }
 
-export function sumTrackedMsForProject(projectId: string, now = Date.now()): number {
-  const itemIds = allRows(`SELECT id FROM items WHERE project_id = :pid`, {
-    ':pid': projectId,
-  }).map((r) => String(r.id))
-  const temaIds = allRows(`SELECT id FROM temi WHERE project_id = :pid`, {
-    ':pid': projectId,
-  }).map((r) => String(r.id))
-  const itemSet = new Set(itemIds)
-  const temaSet = new Set(temaIds)
-  const rows = allRows(`SELECT * FROM time_entries`).map(mapTime)
-  let total = 0
-  for (const entry of rows) {
-    if (entry.item_id && itemSet.has(entry.item_id)) {
-      total += timeEntryMs(entry, now)
-      continue
-    }
-    if (entry.tema_id && temaSet.has(entry.tema_id)) {
-      total += timeEntryMs(entry, now)
-    }
-  }
-  return total
+export function sumTrackedMsForTema(temaId: string): number {
+  return sumTracked(`tema_id = :id OR item_id IN (SELECT id FROM items WHERE tema_id = :id)`, temaId)
 }
 
-export function sumTrackedMsForAccount(accountId: string, now = Date.now()): number {
-  const itemIds = allRows(
-    `SELECT i.id FROM items i
-     JOIN projects p ON p.id = i.project_id
-     WHERE p.account_id = :aid`,
-    { ':aid': accountId },
-  ).map((r) => String(r.id))
-  const temaIds = allRows(
-    `SELECT t.id FROM temi t
-     JOIN projects p ON p.id = t.project_id
-     WHERE p.account_id = :aid`,
-    { ':aid': accountId },
-  ).map((r) => String(r.id))
-  const itemSet = new Set(itemIds)
-  const temaSet = new Set(temaIds)
-  const rows = allRows(`SELECT * FROM time_entries`).map(mapTime)
-  let total = 0
-  for (const entry of rows) {
-    if (entry.item_id && itemSet.has(entry.item_id)) {
-      total += timeEntryMs(entry, now)
-      continue
-    }
-    if (entry.tema_id && temaSet.has(entry.tema_id)) {
-      total += timeEntryMs(entry, now)
-    }
-  }
-  return total
+export function sumTrackedMsForProject(projectId: string): number {
+  return sumTracked(
+    `item_id IN (SELECT id FROM items WHERE project_id = :id)
+     OR tema_id IN (SELECT id FROM temi WHERE project_id = :id)`,
+    projectId,
+  )
+}
+
+export function sumTrackedMsForAccount(accountId: string): number {
+  const projects = `SELECT id FROM projects WHERE account_id = :id`
+  return sumTracked(
+    `item_id IN (SELECT id FROM items WHERE project_id IN (${projects}))
+     OR tema_id IN (SELECT id FROM temi WHERE project_id IN (${projects}))`,
+    accountId,
+  )
 }

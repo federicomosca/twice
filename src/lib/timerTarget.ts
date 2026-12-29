@@ -1,4 +1,5 @@
-import { getItem, getTema } from '../db/queries'
+import { getItem } from '../db/items'
+import { getTema } from '../db/topics'
 import {
   entrySubject,
   getAnyRunningTimer,

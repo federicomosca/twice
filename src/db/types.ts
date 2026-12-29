@@ -107,10 +107,9 @@ export type ItemRelation = {
   created_at: string
 }
 
-/** File imported into a project — content stays in the local vault. */
-export type ProjectDocument = {
+/** A file imported into the vault. */
+export type VaultDocument = {
   id: string
-  project_id: string
   name: string
   mime: string
   content_b64: string
@@ -118,25 +117,21 @@ export type ProjectDocument = {
   created_at: string
 }
 
-/** File imported into a note — content stays in the local vault. */
+export type NewDocument = Pick<VaultDocument, 'name' | 'content_b64' | 'size_bytes'> & {
+  mime?: string
+}
+
+/** Where a document is; loose = imported from the Documents page, not linked yet. */
+export type DocumentPlace =
+  | { kind: 'project' | 'tema' | 'item' | 'note'; id: string }
+  | { kind: 'loose' }
+
 export type DocumentOwnerKind = 'tema' | 'item'
-
-export type EntityDocument = {
-  id: string
-  owner_kind: DocumentOwnerKind
-  owner_id: string
-  name: string
-  mime: string
-  content_b64: string
-  size_bytes: number
-  created_at: string
-}
 
 /** One row of the Documents page: where a file is, without its content. */
 export type ArchivedDocument = {
   id: string
-  /** 'loose' = imported from the Documents page and not linked yet. */
-  source: 'loose' | 'project' | 'tema' | 'item' | 'note'
+  source: DocumentPlace['kind']
   owner_id: string
   owner_title: string
   /** Null for loose documents and those of a note. */
@@ -148,15 +143,6 @@ export type ArchivedDocument = {
   created_at: string
 }
 
-export type LooseDocument = {
-  id: string
-  name: string
-  mime: string
-  content_b64: string
-  size_bytes: number
-  created_at: string
-}
-
 /** Where a loose document can be moved. */
 export type DocumentTarget = {
   kind: 'project' | 'tema' | 'item' | 'note'
@@ -164,16 +150,6 @@ export type DocumentTarget = {
   title: string
   /** Project (and Topic) it sits in; empty for projects and notes. */
   context: string
-}
-
-export type NoteDocument = {
-  id: string
-  note_id: string
-  name: string
-  mime: string
-  content_b64: string
-  size_bytes: number
-  created_at: string
 }
 
 export type Sal = {

@@ -1,14 +1,12 @@
 /** How an internal link looks, and where its name comes from. */
 import type { NodeViewRenderer } from '@tiptap/core'
-import {
-  getAccount,
-  getItem,
-  getLesson,
-  getNote,
-  getProject,
-  getSal,
-  getTema,
-} from '../../db/queries'
+import { getAccount } from '../../db/accounts'
+import { getLesson } from '../../db/books'
+import { getItem } from '../../db/items'
+import { getNote } from '../../db/notes'
+import { getSal } from '../../db/progress'
+import { getProject } from '../../db/projects'
+import { getTema } from '../../db/topics'
 import { tr } from '../i18n/tr'
 import { entityLabel, entityNames, type EntityKind } from './entityLink'
 

@@ -12,7 +12,7 @@ g.localStorage = {
 g.window = { dispatchEvent: () => true }
 
 const client = await import('./client.ts')
-const q = await import('./queries.ts')
+const q = await import('../test/queries.ts')
 const { createWorkspace } = await import('../lib/workspaces.ts')
 
 beforeEach(async () => {
@@ -60,11 +60,11 @@ test('the vault switch and a move leave existing children alone', () => {
 
 test('the archive lists every document and deletions take their files along', () => {
   const { project, tema, item } = tree('P')
-  q.importProjectDocument({ project_id: project.id, ...file })
-  q.importEntityDocument({ owner_kind: 'tema', owner_id: tema.id, ...file })
-  q.importEntityDocument({ owner_kind: 'item', owner_id: item.id, ...file })
+  q.addDocument({ kind: 'project', id: project.id }, file)
+  q.addDocument({ kind: 'tema', id: tema.id }, file)
+  q.addDocument({ kind: 'item', id: item.id }, file)
   const note = q.createNote('N')
-  q.importNoteDocument({ note_id: note.id, ...file })
+  q.addDocument({ kind: 'note', id: note.id }, file)
 
   assert.deepEqual(
     q.listDocumentArchive().map((d) => d.source).sort(),
@@ -85,10 +85,10 @@ test('a loose document moves where it is linked, turning Documents on there', ()
   const added = q.createItem({ project_id: project.id, title: 'new' })
 
   const link = (kind: 'project' | 'tema' | 'item', id: string) => {
-    const doc = q.importLooseDocument(file)
+    const doc = q.addDocument({ kind: 'loose' }, file)
     assert.equal(q.listDocumentArchive().filter((d) => d.source === 'loose').length, 1)
     q.linkLooseDocument(doc.id, { kind, id })
-    assert.equal(q.getLooseDocument(doc.id), null)
+    assert.equal(q.getDocument('loose', doc.id), null)
   }
   link('item', added.id)
   assert.equal(q.documentsOn('item', added.id), true)

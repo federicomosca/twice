@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { listDocumentTargets } from '../db/queries'
+import { listDocumentTargets } from '../db/documents'
 import type { DocumentTarget } from '../db/types'
 import { tr } from '../lib/i18n/tr'
 import { IconItem, IconPenLine, IconProject, IconTema } from './KindIcons'

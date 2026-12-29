@@ -1,12 +1,11 @@
 import { useMemo } from 'react'
 import {
-  getWorkspaceEntityConfig,
   listSchematicPickup,
-  moveHotProject,
-  setProjectHot,
   type SchematicGroup,
   type SchematicTemaSection,
-} from '../db/queries'
+} from '../db/pickup'
+import { moveHotProject, setProjectHot } from '../db/projects'
+import { getWorkspaceEntityConfig } from '../db/vaultConfig'
 import { IconPlus, IconTema } from './KindIcons'
 import { temaStatusRowClass } from '../lib/itemStatus'
 import { ListPriorityMark } from './PriorityMark'

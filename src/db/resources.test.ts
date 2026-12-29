@@ -11,7 +11,7 @@ g.localStorage = {
 g.window = { dispatchEvent: () => true }
 
 const client = await import('./client.ts')
-const q = await import('./queries.ts')
+const q = await import('../test/queries.ts')
 const res = await import('./resources.ts')
 const { createWorkspace } = await import('../lib/workspaces.ts')
 
@@ -38,7 +38,7 @@ test('a project gathers what is on its Topics and Items, and spots copies', () =
   client.getDatabase().run(`UPDATE entity_links SET created_at = '2030' WHERE id = '${first.id}'`)
   assert.equal(res.duplicateOfLink(first.id)?.id, copy.id)
   assert.equal(res.duplicateOfLink(copy.id), null)
-  q.importProjectDocument({ project_id: project.id, name: 'a.txt', content_b64: 'aGk=', size_bytes: 2 })
+  q.addDocument({ kind: 'project', id: project.id }, { name: 'a.txt', content_b64: 'aGk=', size_bytes: 2 })
   assert.equal(res.findSameDocument('item', item.id, 'aGk=')?.owner, 'project')
   assert.equal(res.findSameDocument('item', item.id, 'bm8='), null)
 })

@@ -121,67 +121,71 @@ import { useIdleFlashMinutes } from './hooks/useIdleFlashMinutes'
 import {
   syncTimerTaskbarOverlay,
 } from './lib/timerOverlay'
+import { createAccount, deleteAccount, getAccount, updateAccount } from './db/accounts'
 import {
-  countProjectChildren,
-  countTemaChildren,
-  createAccount,
-  createItem,
   createLesson,
-  createNote,
-  createProject,
-  createTema,
-  deleteAccount,
-  deleteItem,
   createBook,
   deleteBook,
   deleteLesson,
   listBooks,
   renameBook,
   setBookColor,
-  deleteNote,
-  deleteProject,
-  deleteSal,
-  deleteTema,
-  getAccount,
-  getItem,
   getLesson,
-  getNote,
-  getOrCreateTodaySal,
-  getProject,
-  getProjectConfig,
-  updateProjectSectionFlags,
-  getSal,
-  getTema,
-  getTodayOfficeDay,
-  getWorkspaceEntityConfig,
   listLessons,
-  updateWorkspaceEntityConfig,
-  isCalendarDailyNoteTitle,
-  listPastDailyNotes,
-  listTemiForProject,
-  rollDailyNoteIfNeeded,
-  saveTodayDailyNoteBody,
-  listTree,
-  listUnassignedTreeProjects,
   markItemAsLesson,
   copyNoteToLesson,
-  addItemRelation,
+  updateLesson,
+} from './db/books'
+import {
+  createItem,
+  deleteItem,
+  getItem,
   moveItem,
   setItemOrder,
-  listArchivedProjects,
   listItemsForProject,
+  updateItem,
+} from './db/items'
+import {
+  createNote,
+  deleteNote,
+  getNote,
+  isCalendarDailyNoteTitle,
+  listPastDailyNotes,
+  rollDailyNoteIfNeeded,
+  saveTodayDailyNoteBody,
+  updateNote,
+} from './db/notes'
+import { getTodayOfficeDay, upsertOfficeArrival } from './db/officeDays'
+import { deleteSal, getOrCreateTodaySal, getSal } from './db/progress'
+import {
+  countProjectChildren,
+  createProject,
+  deleteProject,
+  getProject,
+  listTree,
+  listUnassignedTreeProjects,
+  listArchivedProjects,
   moveProject,
   setProjectArchived,
   setProjectHot,
-  updateAccount,
-  updateItem,
-  updateLesson,
-  updateNote,
   updateProject,
+} from './db/projects'
+import { addItemRelation } from './db/relations'
+import {
+  countTemaChildren,
+  createTema,
+  deleteTema,
+  getTema,
+  listTemiForProject,
   updateTema,
-  upsertOfficeArrival,
   topicClosed,
-} from './db/queries'
+} from './db/topics'
+import {
+  getProjectConfig,
+  updateProjectSectionFlags,
+  getWorkspaceEntityConfig,
+  updateWorkspaceEntityConfig,
+} from './db/vaultConfig'
 import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
 import { formatOfficeDuration } from './lib/officeHoursPref'
 import {
