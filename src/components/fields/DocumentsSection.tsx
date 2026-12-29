@@ -26,7 +26,7 @@ export function DocumentsSection({ place }: { place: DocumentPlace & { id: strin
   return (
     <section className="moc-section project-docs-section" aria-label={tr('Documents')}>
       <div className="section-head">
-        <h2>{tr('Documents')}</h2>
+        <h2 className="entity-links-title">{tr('Documents')}</h2>
         <AddButton onClick={importInto}>{tr('Import')}</AddButton>
       </div>
       {docs.length === 0 ? (

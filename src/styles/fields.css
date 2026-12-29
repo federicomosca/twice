@@ -266,8 +266,12 @@ button.repo-open-link.entity-link-open:hover {
 
 /* In a narrow window the choices speak for themselves. */
 @media (max-width: 860px) {
-  .state-strip .prop-key {
+  .state-strip:not(.date-strip) .prop-key {
     display: none;
+  }
+
+  .state-strip.date-strip {
+    flex-grow: 1;
   }
 
   .state-strip .check {
@@ -351,9 +355,8 @@ button.repo-open-link.entity-link-open:hover {
   color: var(--muted);
 }
 
-/* The due date shares its row with the tracker. */
-/* Sized by the row, not by what is in it: the time comes and goes. */
-.state-strip.due-strip {
+/* A date shares its row. Sized by the row, not by what is in it: the time comes and goes. */
+.state-strip.date-strip {
   flex: 0 1 21.5rem;
   flex-wrap: nowrap;
   gap: 0.6rem;
@@ -361,11 +364,11 @@ button.repo-open-link.entity-link-open:hover {
   justify-content: flex-start;
 }
 
-.due-strip .prop-val {
+.date-strip .prop-val {
   flex-wrap: nowrap;
 }
 
-.due-strip .prop-val input {
+.date-strip input {
   width: auto;
   height: 1.8rem;
   padding: 0 0.4rem;

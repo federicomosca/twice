@@ -12,15 +12,17 @@ import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
 import { IconArchive, IconClock, IconKnowledge, IconProject } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
+import { ProjectAccountButton } from './ProjectAccountButton'
 import { ProjectItems } from './ProjectItems'
-import { PropRow } from '../fields/PropRow'
-import { RecordFoot } from '../fields/RecordFoot'
+import { RecordDates, RecordSections } from '../fields/RecordFoot'
+import { SectionSwitches } from '../fields/SectionSwitches'
 import { RecordHeader } from '../common/PageHeader'
 
 /** The page of a project. */
 export function ProjectView({ project }: { project: Project }) {
-  const { tree, open, replace, refresh, flash, askDelete } = useApp()
+  const { open, replace, refresh, flash, askDelete } = useApp()
   const account = project.account_id ? getAccount(project.account_id) : null
+  const owner = { kind: 'project', id: project.id } as const
   const parent: NavSelection = account
     ? { kind: 'account', id: account.id }
     : { kind: 'projects' }
@@ -74,6 +76,7 @@ export function ProjectView({ project }: { project: Project }) {
                 flash(project.hot ? tr('Unmarked Hot') : tr('Marked Hot'))
               }}
             >{tr('HOT')}</button>
+            <ProjectAccountButton project={project} />
             {project.archived ? (
               <button type="button" className="ghost" onClick={() => archive(false)}>
                 {tr('Unarchive')}
@@ -98,10 +101,21 @@ export function ProjectView({ project }: { project: Project }) {
         <div className="project-tracked" title={tr('Tracked time')}>
           <IconClock className="kind-icon" />
           <span className="tracked-total" aria-label={tr('Tracked time')}>
-            {formatTrackedDuration(trackedMs({ kind: 'project', id: project.id }))}
+            {formatTrackedDuration(trackedMs(owner))}
           </span>
         </div>
-        <BookLinks about={{ kind: 'project', id: project.id }} />
+        <SectionSwitches owner={owner} />
+      </div>
+      <div className="state-row">
+        <label className="state-strip date-strip">
+          <span className="prop-key">{tr('start')}</span>
+          <input
+            type="date"
+            value={project.start_date?.slice(0, 10) ?? ''}
+            onChange={(e) => update({ start_date: e.target.value || null })}
+          />
+        </label>
+        <BookLinks about={owner} />
         <button
           type="button"
           className="knowledge-open"
@@ -110,37 +124,7 @@ export function ProjectView({ project }: { project: Project }) {
           <IconKnowledge className="kind-icon" />{tr('Knowledge')}</button>
       </div>
 
-      <section className="props" aria-label={tr('Properties')}>
-        <div className="props-head">
-          <span>{tr('Properties')}</span>
-        </div>
-        <PropRow name={tr('account')} label={tr('Account')} className="project-field-row">
-          <select
-            value={project.account_id ?? ''}
-            aria-label={tr('Project account')}
-            onChange={(e) => {
-              update({ account_id: e.target.value || null })
-              flash(e.target.value ? tr('Account updated') : tr('Account cleared'))
-            }}
-          >
-            <option value="">{tr('— None —')}</option>
-            {tree.accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </PropRow>
-        <PropRow name={tr('start')} label={tr('Start')} className="project-field-row">
-          <input
-            type="date"
-            aria-label={tr('Start')}
-            value={project.start_date?.slice(0, 10) ?? ''}
-            onChange={(e) => update({ start_date: e.target.value || null })}
-          />
-        </PropRow>
-      </section>
-
+      <RecordSections owner={owner} />
       <ProjectItems projectId={project.id} />
       <NotesField
         value={project.summary}
@@ -148,7 +132,7 @@ export function ProjectView({ project }: { project: Project }) {
         onChange={(summary) => update({ summary })}
       />
 
-      <RecordFoot kind="project" record={project} />
+      <RecordDates record={project} />
     </div>
   )
 }

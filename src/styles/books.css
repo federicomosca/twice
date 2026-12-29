@@ -251,7 +251,6 @@
   margin: 0 0 0 auto;
 }
 
-.tracked-row > .book-links + .knowledge-open,
 .tracked-row > .book-links + .topic-knowledge {
   margin-left: 0;
 }
@@ -314,7 +313,11 @@
   --book-color: var(--accent);
 }
 
-/* On a project it stays as tall as the Knowledge button beside it. */
-.project-pane .book-links .knowledge-open {
-  min-height: 2.2rem;
+/* On a project: the start date takes what the buttons leave, all of one height. */
+.project-pane .date-strip {
+  flex: 1 1 12rem;
+}
+
+.project-pane .book-links {
+  align-items: stretch;
 }

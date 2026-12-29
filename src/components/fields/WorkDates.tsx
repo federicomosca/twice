@@ -65,7 +65,7 @@ export function DueStrip({ due, max = null, onChange }: DueStripProps) {
   }
 
   return (
-    <section className="state-strip due-strip" aria-label={tr('Due date')}>
+    <section className="state-strip date-strip" aria-label={tr('Due date')}>
       <div className="prop-key">{tr('due')}</div>
       <div className="prop-val">
         <input

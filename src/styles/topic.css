@@ -95,12 +95,49 @@
   gap: 0.4rem;
 }
 
-/* Topic: Documents has the same frame as URLs and Local paths. */
-:is(.topic-pane, .item-pane) .project-docs-section {
+/* Documents has the same frame as URLs and Local paths. */
+.project-docs-section {
   margin: 0 0 1.1rem;
   padding: 0.6rem 0.75rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+/* On a project they come before the Topics: one line each while they are empty. */
+.project-pane .entity-links-section {
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+}
+
+.project-pane .project-docs-section {
+  margin: 0 0 0.8rem;
+}
+
+.project-pane .project-docs-section > .section-head h2 {
+  font-size: 0.78rem;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-block: 0.25rem;
+}
+
+/* Its title, the hint, the button. */
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) > .section-head {
+  display: contents;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section) > .empty-hint {
+  order: 1;
+  flex: 1;
+  margin: 0;
+}
+
+.project-pane :is(.entity-links-block, .project-docs-section) > .empty-hint ~ *,
+.project-pane :is(.entity-links-block, .project-docs-section):has(> .empty-hint) .section-head > button {
+  order: 2;
 }
 
 /* The sections of a Topic, as on/off buttons. */

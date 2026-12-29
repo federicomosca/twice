@@ -418,7 +418,7 @@ button.shell-timer-chip {
   font-size: 0.75rem;
 }
 
-/* Tracked time on the left, Knowledge at the end of the same row. */
+/* Tracked time on the left, what the page offers at the end of the same row. */
 .tracked-row {
   display: flex;
   align-items: center;
@@ -427,8 +427,7 @@ button.shell-timer-chip {
   margin: 0 0 0.8rem;
 }
 
-.tracked-row > .knowledge-open,
-.tracked-row .topic-knowledge {
+.tracked-row :is(.feature-buttons, .topic-knowledge) {
   margin-left: auto;
 }
 

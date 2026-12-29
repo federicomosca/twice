@@ -127,26 +127,3 @@
   flex: 0 0 auto;
 }
 
-/* Project: its fields are no taller than the other property rows. */
-.project-pane .props .project-field-row {
-  padding-block: 0.2rem;
-}
-
-.project-pane .props .project-field-row :is(select, input) {
-  height: 1.6rem;
-  padding-block: 0;
-  border-color: transparent;
-  font-size: 0.8rem;
-}
-
-/* The date sits under the select above it: same start of the text, same place of the icon. */
-.project-pane .props .project-field-row input[type='date'] {
-  padding-left: 0.69rem;
-  padding-right: 0.1rem;
-}
-
-/* Arrow and calendar a little in from the right: the arrow of a select follows its
-   border, not its padding. */
-.project-pane .props .project-field-row :is(select, input) {
-  border-right-width: 0.45rem;
-}
