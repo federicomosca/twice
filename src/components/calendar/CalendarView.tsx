@@ -3,8 +3,8 @@ import { useApp } from '../../app/AppContext'
 import { listOfficeDaysBetween } from '../../db/officeDays'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
 import {
-  datedEntries,
-  entriesByDay,
+  dueEntries,
+  entriesBetween,
   monthGrid,
   monthLabel,
   monthStart,
@@ -19,7 +19,7 @@ import { PeriodNav } from '../time/PeriodNav'
 import { PageHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
-/** The dated Topics and Items and the office hours of a month. */
+/** What is due and the office hours of a month. */
 export function CalendarView() {
   const { tree, tick, create } = useApp()
   const today = formatLocalDay()
@@ -27,8 +27,8 @@ export function CalendarView() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
 
   const topicDates = getVaultEntityConfig().topic_due_dates
-  const dated = useMemo(() => datedEntries(tree, topicDates), [tree, topicDates])
-  const entries = useMemo(() => entriesByDay(dated), [dated])
+  const entries = useMemo(() => dueEntries(tree, topicDates), [tree, topicDates])
+  const byDay = useMemo(() => Map.groupBy(entries, ({ due }) => due), [entries])
   const days = useMemo(() => monthGrid(month), [month])
   const office = useMemo(() => {
     void tick
@@ -41,9 +41,11 @@ export function CalendarView() {
     setSelectedDay(null)
   }
 
-  const ofDay = selectedDay ? entries.get(selectedDay) : undefined
-  const listed =
-    ofDay ?? (selectedDay ? [] : dated.filter((e) => e.days.some((day) => day.startsWith(month))))
+  const listed = entriesBetween(
+    entries,
+    selectedDay ?? `${month}-01`,
+    selectedDay ?? `${month}-31`,
+  )
 
   return (
     <div className="pane">
@@ -79,7 +81,7 @@ export function CalendarView() {
         days={days}
         today={today}
         selectedDay={selectedDay}
-        entries={entries}
+        entries={byDay}
         office={office}
         onSelect={(day) => setSelectedDay((prev) => (prev === day ? null : day))}
       />
@@ -115,8 +117,8 @@ export function CalendarView() {
         {listed.length === 0 ? (
           <p className="empty-hint">
             {selectedDay
-              ? tr('No Topics or Items dated on this day.')
-              : tr('No Topics or Items with dates in this month.')}
+              ? tr('Nothing due or in progress on this day.')
+              : tr('Nothing due or in progress in this month.')}
           </p>
         ) : (
           <CalendarEntryList entries={listed} />

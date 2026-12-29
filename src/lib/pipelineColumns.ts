@@ -12,15 +12,3 @@ export function visiblePipelineColumns(
     ? ['development', 'testing', 'production', 'custom']
     : ['development', 'testing', 'production']
 }
-
-/**
- * Items still keeping a Topic open: not done, or to release and not yet in
- * production. At zero the Topic is closed and leaves Production.
- */
-export function topicItemsToGo(
-  items: { status: string; to_release: boolean; stage: string | null }[],
-): number {
-  return items.filter(
-    (i) => i.status !== 'done' || (i.to_release && i.stage !== 'production'),
-  ).length
-}

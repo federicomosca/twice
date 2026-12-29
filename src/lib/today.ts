@@ -1,4 +1,4 @@
-/** What is late or due soon, and how Home writes its days. */
+/** What is late or due soon, and how its days are written. */
 import type { Item, Topic, Tree } from '../db/types'
 import { languagePref } from './appPrefs'
 import { normalizeCalendarDay } from './calendarDates'
@@ -28,6 +28,10 @@ export function daysAfter(day: string, n: number): string {
   return formatLocalDay(new Date(y, m - 1, d + n))
 }
 
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / (24 * 60 * 60 * 1000)
+}
+
 /** Still open after the day it was due. */
 export function isLate({ status, due_at }: Pick<Item, 'status' | 'due_at'>): boolean {
   const day = normalizeCalendarDay(due_at)
@@ -54,13 +58,27 @@ export function listDue(tree: Tree, until: string, withTopics: boolean): DueEntr
   return due.sort((a, b) => compareDates(a.day, b.day) || compareText(a.title, b.title))
 }
 
-/** `Yesterday`, `Today`, `Tomorrow`, `Thu 31` in the next days, else `dec 14`. */
+/** `14 dec` */
+export function shortDay(day: string): string {
+  return `${Number(day.slice(8))} ${monthAbbr(Number(day.slice(5, 7)) - 1)}`
+}
+
+/** How far a due date is: `due today`, `3 days left`, `1 day late`. */
+export function timeLeft(due: string, today: string): string {
+  const days = daysBetween(today, due)
+  if (days === 0) return tr('due today')
+  if (days === 1) return tr('due tomorrow')
+  if (days === -1) return tr('1 day late')
+  return days > 0 ? tr('{0} days left', days) : tr('{0} days late', -days)
+}
+
+/** `Yesterday`, `Today`, `Tomorrow`, `Thu 31` in the next days, else `14 dec`. */
 export function nearDay(day: string, today: string): string {
   if (day === daysAfter(today, -1)) return tr('Yesterday')
   if (day === today) return tr('Today')
   if (day === daysAfter(today, 1)) return tr('Tomorrow')
+  if (day < today || day > daysAfter(today, 7)) return shortDay(day)
   const [y, m, d] = day.split('-').map(Number)
-  if (day < today || day > daysAfter(today, 7)) return `${monthAbbr(m - 1)} ${d}`
   return `${tr(WEEKDAYS[(new Date(y, m - 1, d).getDay() + 6) % 7])} ${d}`
 }
 

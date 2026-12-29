@@ -71,10 +71,10 @@ export function CalendarGrid(props: Props) {
   )
 }
 
-function dayLabel(day: string, dated: number, markers: OfficeMarker[]): string {
-  if (dated + markers.length === 0) return formatDate(day)
+function dayLabel(day: string, due: number, markers: OfficeMarker[]): string {
+  if (due + markers.length === 0) return formatDate(day)
   const office = markers.length ? tr(', office {0}', markers.map((m) => m.kind).join(' ')) : ''
-  return tr('{0}, {1} dated{2}', formatDate(day), dated, office)
+  return tr('{0}, {1} due{2}', formatDate(day), due, office)
 }
 
 function DayEntries({ entries }: { entries: CalendarEntry[] }) {

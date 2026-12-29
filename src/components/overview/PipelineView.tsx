@@ -4,11 +4,8 @@ import type { Item, Tree } from '../../db/types'
 import { updateItem } from '../../db/items'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
 import { acceptToStage, dragItemToStage, draggedItemId } from '../../lib/dnd'
-import {
-  topicItemsToGo,
-  visiblePipelineColumns,
-  type PipelineColumn,
-} from '../../lib/pipelineColumns'
+import { topicItemsToGo } from '../../lib/itemStatus'
+import { visiblePipelineColumns, type PipelineColumn } from '../../lib/pipelineColumns'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { IconTopic } from '../common/KindIcons'
 import { ItemIcon } from '../common/StatusMark'
