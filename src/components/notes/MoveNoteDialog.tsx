@@ -59,7 +59,7 @@ export function MoveNoteDialog({ note, onClose }: Props) {
     >
       <div className="move-tabs">
         {tab(true, tr('Into a Book'), IconBook)}
-        {tab(false, tr('Into a Knowledge'), IconKnowledge)}
+        {tab(false, tr('Into Knowledge'), IconKnowledge)}
       </div>
       {toBook ? (
         <>

@@ -916,7 +916,7 @@ export const IT: Record<string, string> = {
   'Move': 'Sposta',
   'Move “{0}”': 'Sposta “{0}”',
   'Into a Book': 'In un Libro',
-  'Into a Knowledge': 'In un Manuale',
+  'Into Knowledge': 'In un Manuale',
   'Its documents go to the project.': 'I suoi documenti vanno nel progetto.',
   'Note moved': 'Nota spostata',
   'just type. Press **New note** when something deserves a note of its own.': 'scrivi e basta. Premi **Nuova nota** quando qualcosa merita una nota sua.',
