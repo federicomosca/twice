@@ -880,7 +880,7 @@ export const IT: Record<string, string> = {
   'Where do I write this down?': 'Dove me lo segno?',
   'Today’s note is always open. Your other notes are listed below it.': 'La nota di oggi è sempre aperta. Le altre note sono elencate sotto.',
   'Haven’t I solved this before?': 'Ma questo non l’avevo già risolto?',
-  'What you learnt, one page per problem, collected in Books.': 'Quello che hai imparato, una pagina per problema, raccolto in Libri.',
+  'What you learnt and want to find again, by subject: each Book gathers its pages, in chapters if you like.': 'Quello che hai imparato e vuoi ritrovare, per argomento: ogni Libro raccoglie le sue pagine, se vuoi in capitoli.',
   'add a Book and press **+** for a page. **Move to…** on a note and the book button on an Item or a Topic bring their text here.': 'aggiungi un Libro e premi **+** per una pagina. **Sposta in…** su una nota e il pulsante con il libro su un Item o un Topic portano qui il loro testo.',
   'Who do I work for?': 'Per chi lavoro?',
   'Your clients. Each account holds its own projects.': 'I tuoi clienti. Ogni account contiene i suoi progetti.',

@@ -1,4 +1,4 @@
-/** The quick search finds notes and pages of Books by their text too. */
+/** The quick search finds what is written in a record, not only its name. */
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 
@@ -44,4 +44,16 @@ test('the address of a link is not text', () => {
   q.createNote('Plan', 'See [Server](twice://topic/abc)')
   assert.deepEqual(search('server'), ['Plan'])
   assert.deepEqual(search('topic'), [])
+})
+
+test('the notes of accounts, projects, Topics and Items are found, after what was kept', () => {
+  const account = q.createAccount('A')
+  q.updateAccount(account.id, { notes: 'proxy' })
+  const project = q.createProject({ account_id: account.id, name: 'P' })
+  q.updateProject(project.id, { summary: 'proxy' })
+  q.createTopic(project.id, 'T', 'proxy')
+  const item = q.createItem({ project_id: project.id, title: 'I' })
+  q.updateItem(item.id, { body: 'proxy' })
+  q.createBookPage({ title: 'B', body: 'proxy' })
+  assert.deepEqual(search('proxy'), ['B', 'A', 'P', 'T', 'I'])
 })
