@@ -51,6 +51,7 @@ type RecordHeaderProps = BackProps & {
   /** Of the title field, for screen readers. */
   titleLabel: string
   onRename: (title: string) => void
+  beforeTitle?: ReactNode
   /** The title is only a placeholder: typing replaces it. */
   selectTitle?: boolean
   help: PageHelpId
@@ -62,6 +63,7 @@ export function RecordHeader({
   title,
   titleLabel,
   onRename,
+  beforeTitle,
   selectTitle,
   help,
   actions,
@@ -71,12 +73,15 @@ export function RecordHeader({
     <header className="pane-header">
       <div>
         <BackNav {...back} help={help} />
-        <TitleInput
-          value={title}
-          aria-label={titleLabel}
-          selectOnMount={selectTitle}
-          onChange={onRename}
-        />
+        <div className="record-title">
+          {beforeTitle}
+          <TitleInput
+            value={title}
+            aria-label={titleLabel}
+            selectOnMount={selectTitle}
+            onChange={onRename}
+          />
+        </div>
       </div>
       <div className="pane-actions">{actions}</div>
     </header>

@@ -7,42 +7,6 @@
   flex-wrap: wrap;
 }
 
-.props-side > .props-mini {
-  margin: 0;
-  overflow: visible;
-}
-
-.props-side .props-mini .prop-row {
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-}
-
-/* The tag field takes the width of the small box, not its own. */
-.props-side .props-mini .artifact-tag-input {
-  flex: 1 1 100%;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.props-side .props-mini .artifact-tag-input input {
-  width: 100%;
-}
-
-/* A little more room in the artifact box; the tracker gets what is left. */
-.props-side .props-mini .prop-row.prop-row {
-  padding: 0.65rem 0.85rem;
-}
-
-.props-side .timer-row.timer-row {
-  gap: 0.4rem;
-}
-
-.props-side > .timer-section {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 /* Status icons in lists — SVG (same as sidebar IconItem) */
 .stage-badge {
   margin-left: 0.3rem;
@@ -184,34 +148,16 @@
   flex: 0 0 auto;
 }
 
-/* Item: the Topic picker is no taller than the other property rows. */
-.item-pane .props .item-topic-row,
+/* Project: its fields are no taller than the other property rows. */
 .project-pane .props .project-field-row {
   padding-block: 0.2rem;
 }
 
-.item-pane .props .item-topic-row select,
 .project-pane .props .project-field-row :is(select, input) {
   height: 1.6rem;
   padding-block: 0;
   border-color: transparent;
   font-size: 0.8rem;
-}
-
-/* Item: the artifact stands out as a field, not as a button: a lighter
-   surface, its name in the label style. Same size. */
-.item-pane .props-side > .props-mini {
-  border-color: var(--line-strong);
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-.item-pane .props-mini label.prop-key {
-  color: var(--ink-soft);
-}
-
-.item-pane .props-mini .artifact-tag-input input {
-  border-color: var(--line-strong);
-  background: var(--paper);
 }
 
 /* The date sits under the select above it: same start of the text, same place of the icon. */

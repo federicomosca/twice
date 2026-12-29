@@ -9,19 +9,25 @@ import type { Topic } from '../../db/types'
 import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
-import { topicHasPriority, topicStatusIconClass } from '../../lib/itemStatus'
+import {
+  topicHasPriority,
+  topicStatus,
+  topicStatusIconClass,
+  topicStatusRowClass,
+} from '../../lib/itemStatus'
+import { optionLabel } from '../../lib/vaultEntityConfig'
 import { BookLinks } from '../fields/BookLinks'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
-import { ItemTypeIcon } from '../common/ItemTypeIcon'
 import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
-import { PriorityRow } from '../fields/PriorityRow'
+import { PriorityButton } from '../fields/PriorityButton'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
 import { DashboardToggle, TeamRows } from '../fields/TeamRows'
 import { TopicItems } from './TopicItems'
 import { DueRow, StartEndDates } from '../fields/WorkDates'
+import { TypeButton, TypeRow } from '../fields/TypeField'
 import { TimeTracker } from '../time/TimeTracker'
 import { TrackedTile } from '../time/TrackedTile'
 import { RecordHeader } from '../common/PageHeader'
@@ -40,12 +46,37 @@ export function TopicView({ topic }: { topic: Topic }) {
   const config = getProjectConfig(project)
   const vaultConfig = getVaultEntityConfig()
   const citedIn = knowledgePagesCiting(topic.id)
+  /** It follows from the Items: here it is only read. */
+  const status = topicStatus(items)
+  const statusLabel =
+    status === 'done_pending'
+      ? tr('To release')
+      : status
+        ? optionLabel(config.statuses.find((s) => s.id === status), status)
+        : tr('No Items')
+
+  const type = {
+    id: topic.id,
+    value: topic.topic_type,
+    options: config.item_types,
+    allowCustom: vaultConfig.topic_custom_type,
+    onChange: (topic_type: string | null) => onChange({ topic_type }),
+  }
 
   return (
     <div className="pane topic-pane">
       <RecordHeader
         title={topic.title}
         titleLabel={tr('Topic title')}
+        beforeTitle={
+          vaultConfig.topic_priority && topicHasPriority(items) ? (
+            <PriorityButton
+              options={config.priorities}
+              value={topic.priority}
+              onChange={(priority) => onChange({ priority })}
+            />
+          ) : null
+        }
         onRename={(title) => onChange({ title })}
         kind={tr('Topic')}
         help="topic"
@@ -108,22 +139,13 @@ export function TopicView({ topic }: { topic: Topic }) {
         </div>
       </div>
 
-      <div className="props-split">
-        <section className="props" aria-label={tr('Properties')}>
-          <div className="props-head">
-            <span>{tr('Properties')}</span>
-          </div>
-          <PropRow name={tr('type')} label={tr('Type')}>
-            <CustomOptionRadios
-              name={`topic-type-${topic.id}`}
-              value={topic.topic_type}
-              options={config.item_types}
-              allowCustom={vaultConfig.topic_custom_type}
-              onChange={(topic_type) => onChange({ topic_type })}
-              iconFor={(id) => <ItemTypeIcon type={id} />}
-            />
+      <div className="state-row">
+        <TypeButton {...type} />
+        <section className="state-strip" aria-label={tr('Status and stage')}>
+          <PropRow name={tr('status')} label={tr('Status')}>
+            <strong className={`topic-status ${topicStatusRowClass(items)}`}>{statusLabel}</strong>
           </PropRow>
-          <PropRow name={tr('stage')} label={tr('Stage')} className="topic-stage-row">
+          <PropRow name={tr('stage')} label={tr('Stage')}>
             <CustomOptionRadios
               name={`topic-stage-${topic.id}`}
               value={topic.stage}
@@ -132,15 +154,16 @@ export function TopicView({ topic }: { topic: Topic }) {
               onChange={(stage) => onChange({ stage })}
             />
           </PropRow>
+        </section>
+      </div>
+
+      <div className="props-split">
+        <section className="props" aria-label={tr('Properties')}>
+          <div className="props-head">
+            <span>{tr('Properties')}</span>
+          </div>
+          <TypeRow {...type} />
           <TeamRows kind="topic" owner={topic} />
-          {vaultConfig.topic_priority && topicHasPriority(items) ? (
-            <PriorityRow
-              id={topic.id}
-              options={config.priorities}
-              value={topic.priority}
-              onChange={(priority) => onChange({ priority })}
-            />
-          ) : null}
           {vaultConfig.topic_due_dates ? (
             <DueRow due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
           ) : null}

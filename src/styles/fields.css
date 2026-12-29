@@ -135,13 +135,22 @@ button.repo-open-link.entity-link-open:hover {
 
 .props-split > .props {
   flex: 1 1 26rem;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   margin: 0;
 }
 
-/* As tall as the Properties: its own content, a long log too, does not count. */
+/* Few rows share the height of the tracker beside them. */
+.props-split > .props > .prop-row {
+  flex: 1 0 auto;
+}
+
+/* As tall as the Properties: its own content, a long log too, does not count.
+   With few Properties it keeps the room for its buttons. */
 .props-split > .timer-section {
   flex: 0 1 17rem;
+  min-height: 8.6rem;
   display: flex;
   flex-direction: column;
   contain: size;
@@ -149,23 +158,6 @@ button.repo-open-link.entity-link-open:hover {
 
 @container (max-width: 43.75rem) {
   .props-split > .timer-section {
-    flex-basis: 100%;
-    contain: none;
-  }
-}
-
-/* Item: the artifact in a small box of their own, over the tracker. */
-.props-split > .props-side {
-  flex: 0 1 17rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 0;
-  contain: size;
-}
-
-@container (max-width: 43.75rem) {
-  .props-split > .props-side {
     flex-basis: 100%;
     contain: none;
   }
@@ -197,15 +189,148 @@ button.repo-open-link.entity-link-open:hover {
   align-items: center;
 }
 
-.item-priority-option {
-  display: inline-flex;
-  align-items: center;
+/* The type, then status and stage: over the other properties, they change the most. */
+.state-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
 }
 
-.item-priority-option .priority-mark {
-  width: 0.95rem;
-  height: 0.95rem;
-  margin-right: 0.2rem;
+/* As tall as the row beside it, and of the same make. */
+.type-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  width: 4.6rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.type-button:hover {
+  border-color: var(--line-strong);
+}
+
+.type-button.empty {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+}
+
+.type-button .kind-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.type-button span {
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.state-strip {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.state-strip .prop-row {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+}
+
+.state-strip .prop-val {
+  gap: 0.15rem;
+}
+
+.state-strip .topic-status {
+  color: var(--status);
+  font-size: 0.82rem;
+}
+
+/* A choice is a pill: its radio is there for the keyboard, but not seen. */
+.state-strip .check {
+  position: relative;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.state-strip .check:hover {
+  color: var(--ink);
+}
+
+.state-strip .check:has(> input:checked) {
+  --on: var(--status, var(--accent));
+  color: var(--status, var(--ink));
+  font-weight: 600;
+  border-color: var(--on);
+  background: color-mix(in srgb, var(--on) 12%, transparent);
+}
+
+.state-strip .check:has(> input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.state-strip .check > input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.record-title > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The mark starts where the texts under it do. */
+.priority-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 0 0 -0.3rem;
+  padding: 0;
+  border-radius: 8px;
+}
+
+/* In a narrow window the choices speak for themselves. */
+@media (max-width: 860px) {
+  .state-strip .prop-key {
+    display: none;
+  }
+
+  .state-strip .check {
+    padding-inline: 0.45rem;
+  }
+}
+
+.state-strip .custom-option-input {
+  position: relative;
 }
 
 /* Obsidian-like property rows */
@@ -324,10 +449,6 @@ button.repo-open-link.entity-link-open:hover {
 
 .custom-option-input:disabled {
   opacity: 0.45;
-}
-
-.props .topic-stage-row .prop-key {
-  font-weight: 600;
 }
 
 .topic-notes-field {
