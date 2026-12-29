@@ -45,8 +45,8 @@ export function monthGrid(month: string): string[] {
   return Array.from({ length: 42 }, (_, i) => formatLocalDay(new Date(y, m - 1, 1 - weekday + i)))
 }
 
-/** Every dated Topic and Item, by end (or start) date. */
-export function datedEntries(tree: Tree): CalendarEntry[] {
+/** Every dated Item, and Topic if the vault shows their dates, by end (or start) date. */
+export function datedEntries(tree: Tree, withTopics: boolean): CalendarEntry[] {
   const out: (CalendarEntry & { sortDay: string })[] = []
   for (const { project, account } of treeProjects(tree)) {
     const common = (record: Item | Topic) => ({
@@ -59,7 +59,9 @@ export function datedEntries(tree: Tree): CalendarEntry[] {
       accountName: account?.name ?? '',
       accountColor: account?.color ?? '#5c6b7a',
     })
-    for (const topic of project.topics) out.push({ kind: 'topic', items: topic.items, ...common(topic) })
+    for (const topic of withTopics ? project.topics : []) {
+      out.push({ kind: 'topic', items: topic.items, ...common(topic) })
+    }
     for (const { item } of projectItems(project)) {
       out.push({ kind: 'item', status: item.status, ...common(item) })
     }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import { listOfficeDaysBetween } from '../../db/officeDays'
+import { getVaultEntityConfig } from '../../db/vaultConfig'
 import {
   datedEntries,
   entriesByDay,
@@ -25,7 +26,8 @@ export function CalendarView() {
   const [month, setMonth] = useState(() => today.slice(0, 7))
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
 
-  const dated = useMemo(() => datedEntries(tree), [tree])
+  const topicDates = getVaultEntityConfig().topic_due_dates
+  const dated = useMemo(() => datedEntries(tree, topicDates), [tree, topicDates])
   const entries = useMemo(() => entriesByDay(dated), [dated])
   const days = useMemo(() => monthGrid(month), [month])
   const office = useMemo(() => {
@@ -87,9 +89,11 @@ export function CalendarView() {
           <strong>{selectedDay ? formatDate(selectedDay) : monthLabel(month)}</strong>
           {selectedDay ? (
             <div className="cal-day-head-actions">
-              <AddButton onClick={() => create({ type: 'topic', dueAt: selectedDay })}>
-                {tr('New Topic')}
-              </AddButton>
+              {topicDates ? (
+                <AddButton onClick={() => create({ type: 'topic', dueAt: selectedDay })}>
+                  {tr('New Topic')}
+                </AddButton>
+              ) : null}
               <AddButton onClick={() => create({ type: 'item', dueAt: selectedDay })}>
                 {tr('New Item')}
               </AddButton>
