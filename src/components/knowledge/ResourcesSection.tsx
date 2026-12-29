@@ -7,7 +7,7 @@ import {
   type ProjectResource,
   type ResourceKind,
 } from '../../db/resources'
-import { openExternalUrl, revealInFolder } from '../../db/desktopStore'
+import { openExternalUrl, revealInFolder } from '../../vault/desktopStore'
 import type { Project } from '../../db/types'
 import { openDocument } from '../../lib/documents'
 import { useImportFiles } from '../fields/useImportFiles'

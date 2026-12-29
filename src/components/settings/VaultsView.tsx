@@ -1,5 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { isActiveVaultEncrypted, isVaultEncrypted } from '../../db/client'
+import { isVaultEncrypted } from '../../vault/password'
 import { isDesktopApp } from '../../lib/desktop'
 import { DeleteButton } from '../common/DeleteButton'
 import { IconRename } from '../common/KindIcons'
@@ -20,7 +20,7 @@ export function VaultsView() {
   const listed = multi ? vaults : [active]
   const canDelete = multi && vaults.length > 1
   const desktop = isDesktopApp()
-  const encrypted = isActiveVaultEncrypted()
+  const encrypted = isVaultEncrypted()
 
   return (
     <>

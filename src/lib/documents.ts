@@ -1,6 +1,6 @@
 import { fromBase64, toBase64 } from './base64'
 import { downloadFile } from './saveFile'
-import { openVaultDocument } from '../db/desktopStore'
+import { openVaultDocument } from '../vault/desktopStore'
 import { isDesktopApp } from './desktop'
 import { MAX_DOCUMENT_BYTES, addDocument } from '../db/documents'
 import { findSameDocument, resourceOwnerLabel } from '../db/resources'

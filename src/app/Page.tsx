@@ -30,7 +30,6 @@ import { getNote, isTodayNote } from '../db/notes'
 import { getProgressReport } from '../db/progress'
 import { getProject } from '../db/projects'
 import { getTopic } from '../db/topics'
-import type { UpdateCheckResult } from '../lib/appUpdater'
 import { useApp } from './AppContext'
 
 /** A page about one record, new for each; nothing if the record does not exist. */
@@ -42,7 +41,7 @@ function show<T extends { id: string }>(
 }
 
 /** The page on screen. */
-export function Page({ onUpdateCheck }: { onUpdateCheck: (result: UpdateCheckResult) => void }) {
+export function Page({ onUpdateCheck }: { onUpdateCheck: (newVersion: string | null) => void }) {
   const { page } = useApp()
   switch (page.kind) {
     case 'home':

@@ -3,13 +3,14 @@
  * read-only page to a folder colleagues can open. The page is plain text even
  * when the vault is encrypted, so only the fields below ever reach it.
  */
-import { flushPersist, getOpenVaultId, subscribeVaultSaved } from './client'
-import { queueDashboard, removeDashboard, writeDashboard } from './desktopStore'
+import { flushPersist, subscribeVaultSaved } from '../vault/saveVault'
+import { getOpenVault } from '../vault/current'
+import { queueDashboard, removeDashboard, writeDashboard } from '../vault/desktopStore'
 import { isDesktopApp } from '../lib/desktop'
 import { listPeople, readAssignees } from './people'
 import { readTree } from './tree'
 import { getVaultEntityConfig } from './vaultConfig'
-import { vaultQueue } from './vaultQueue'
+import { vaultQueue } from '../vault/vaultQueue'
 import {
   renderDashboard,
   type DashboardData,
@@ -28,7 +29,7 @@ import type { LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/errors'
 import { signal } from '../lib/signal'
-import { getActiveVaultId } from '../lib/vaults'
+import { getActiveVaultId } from '../vault/registry'
 import { tr } from '../lib/i18n/tr'
 import type { AppLanguage } from '../lib/appPrefs'
 
@@ -134,7 +135,7 @@ function report(
 /** Hand the current page to the desktop side, which also writes it on quit. */
 async function queue(vaultId: string): Promise<boolean> {
   // Only the open vault can be read; the others keep the page queued earlier.
-  if (getOpenVaultId() !== vaultId) return false
+  if (getOpenVault()?.id !== vaultId) return false
   const { folder, filename, language } = dashboardPref.load(vaultId)
   try {
     if (!folder.trim()) throw new Error(tr('Choose the shared folder'))

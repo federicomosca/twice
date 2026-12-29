@@ -1,5 +1,5 @@
 import { vaultPref } from './vaultPref'
-import { loadVaultRegistry } from './vaults'
+import { loadVaultRegistry } from '../vault/registry'
 
 /** Live copy of one vault. The folder is shared with the automatic backup. */
 type LiveCopy = {

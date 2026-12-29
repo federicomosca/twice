@@ -1,4 +1,4 @@
-import { saveExportBytes, saveExportFile } from '../db/desktopStore'
+import { saveExportBytes, saveExportFile } from '../vault/desktopStore'
 import { isDesktopApp } from './desktop'
 
 /**

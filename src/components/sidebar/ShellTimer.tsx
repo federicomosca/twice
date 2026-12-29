@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { getOpenVaultId } from '../../db/client'
+import { currentVaultId } from '../../vault/current'
 import { getItem } from '../../db/items'
 import { getProject } from '../../db/projects'
 import { lastWorkedItemId, type TimeSubject } from '../../db/time'
@@ -40,7 +40,7 @@ function describe({ kind, id }: TimeSubject): { title: string; context: string }
 /** The Item to go on with, proposed when a vault opens and until any timer starts. */
 function useResumeOffer(tracking: boolean): { item: Item | null; dismiss: () => void } {
   const [, setDismissed] = useState(false)
-  const vaultId = getOpenVaultId()
+  const vaultId = currentVaultId()
   useEffect(() => {
     if (vaultId && tracking) dropResumeOffer(vaultId)
   }, [vaultId, tracking])

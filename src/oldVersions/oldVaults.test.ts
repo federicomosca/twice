@@ -32,7 +32,7 @@ const columns = (db: Database, table: string) =>
 
 function openOld(version: string): Database {
   const db = new SQL.Database()
-  db.run(readFileSync(new URL(`../test/oldVaults/${version}.sql`, import.meta.url), 'utf8'))
+  db.run(readFileSync(new URL(`./samples/${version}.sql`, import.meta.url), 'utf8'))
   return db
 }
 

@@ -47,7 +47,6 @@ pub fn run() {
             files::get_data_dir,
             files::folder_state,
             files::create_folder,
-            get_app_version,
             live_copy::save_live_copy,
             live_copy::queue_live_copy,
             live_copy::cancel_live_copy,
@@ -86,7 +85,7 @@ pub fn run() {
 fn start(app: &mut App) -> tauri::Result<()> {
     let app = app.handle();
     log::record_panics(app.clone());
-    log::write(app, "INFO", &format!("TWICE {} starting", get_app_version()));
+    log::write(app, "INFO", concat!("TWICE ", env!("CARGO_PKG_VERSION"), " starting"));
     window::add_tray_icon(app)?;
     #[cfg(windows)]
     {
@@ -98,9 +97,4 @@ fn start(app: &mut App) -> tauri::Result<()> {
     // Left behind by a crash.
     documents::remove_opened(app);
     Ok(())
-}
-
-#[tauri::command]
-fn get_app_version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
 }

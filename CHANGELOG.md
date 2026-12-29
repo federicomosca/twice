@@ -1,10 +1,7 @@
 # Changelog
 
-All notable changes to TWICE are documented here. The in-app **What’s new** screen reads the structured copy in `src/lib/changelogData.ts` — keep both in sync when cutting a release.
-
-Source: https://github.com/federicomosca/twice
-
-Format: newest first. Versions are semver without a leading `v`.
+All notable changes to TWICE, newest first. Made from `src/changelog.json` with
+`npm run changelog`: change them there.
 
 ## 3.3.0 — 2026-12-29
 
@@ -149,8 +146,8 @@ New icons with more contrast, and a timer you cannot mistake for Pickup.
 
 Every page always on, one automatic lock for the app, and you choose your working day.
 
-- **Added** Choose how long your working day lasts, in hours and minutes: in Settings, and for a single day when Twice asks when you arrived.
-- **Added** Choose after how long without a timer the taskbar flashes, from 1 to 60 minutes. It was 23 minutes; now it is 30 unless you change it.
+- **New** Choose how long your working day lasts, in hours and minutes: in Settings, and for a single day when Twice asks when you arrived.
+- **New** Choose after how long without a timer the taskbar flashes, from 1 to 60 minutes. It was 23 minutes; now it is 30 unless you change it.
 - **Improved** Every page is always on. The feature switches of each vault are gone, and pages you had turned off are back with their data.
 - **Improved** Automatic lock is set once, in Settings under Security, for every encrypted vault. It starts from the strictest of your vaults.
 - **Improved** The logo in the sidebar looks like the button it is.
@@ -173,13 +170,13 @@ A new logo and app icon.
 
 Drag and drop, a Production column on the Pipeline, a new welcome page and help on every page.
 
-- **Added** Drag an Item onto a Topic or onto Quick Items, on the project page and in the sidebar, or onto another status on the Topic page. It stays inside its project. Inside a status, dragging sets your own order.
-- **Added** Pipeline has a Production column: drag a component to the next stage. Each Topic there shows how many Items are still to go, and leaves when all are done and released.
+- **New** Drag an Item onto a Topic or onto Quick Items, on the project page and in the sidebar, or onto another status on the Topic page. It stays inside its project. Inside a status, dragging sets your own order.
+- **New** Pipeline has a Production column: drag a component to the next stage. Each Topic there shows how many Items are still to go, and leaves when all are done and released.
 - **Fixed** Drag and drop now works in the desktop app.
 - **Improved** On the project page, URLs, local paths and documents are chosen from one list, Additional features.
 - **Improved** Custom stage and custom type are off by default; turn them on in the vault settings.
-- **Added** A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.
-- **Added** A “?” next to the title of each page says what the page is for and how to start. A green dot marks the ones you have not opened yet.
+- **New** A welcome page on the first launch: choose English or Italian, then create your first project, look around with sample data, or import a vault.
+- **New** A “?” next to the title of each page says what the page is for and how to start. A green dot marks the ones you have not opened yet.
 - **Improved** The guided tour is gone: you explore the pages in the order you like, and Home lists what each one is for.
 - **Improved** When you close the last “?” you had not opened yet, Twice offers to turn them all off. You can change this at any time in Settings.
 - **Improved** A new vault starts empty. The sample data is there only if you ask for it.
@@ -189,9 +186,9 @@ Drag and drop, a Production column on the Pipeline, a new welcome page and help 
 
 A new Time page, Books, a clearer light theme, and a fix for encrypted vaults.
 
-- **Added** Time page rebuilt around a donut chart by account, project or topic: click a slice to go down to the Items. Copy the report as text, or export it as CSV or PDF.
-- **Added** Learn is now Books: pages in square cards, two to a row, each Book with its own colour, sortable.
-- **Added** Alt+. makes a bullet list in a note.
+- **New** Time page rebuilt around a donut chart by account, project or topic: click a slice to go down to the Items. Copy the report as text, or export it as CSV or PDF.
+- **New** Learn is now Books: pages in square cards, two to a row, each Book with its own colour, sortable.
+- **New** Alt+. makes a bullet list in a note.
 - **Improved** Clearer light theme in sage tints, with visible borders; stronger icons and Item dots, thin scrollbars, a new topic icon.
 - **Improved** HOT projects glow in two corners on Pickup and Progress.
 - **Improved** A day of Progress is named after its date. Fewer captions and labels, a click on the month name picks a date, and the timer panel left the Time page: the timer stays in the sidebar.
@@ -202,11 +199,11 @@ A new Time page, Books, a clearer light theme, and a fix for encrypted vaults.
 
 A new note editor, links between your elements, Italian, and new shortcuts.
 
-- **Added** New note editor: Markdown formats as you type, nested lists, checkboxes, bold, italic, code and web links, a / menu, and brackets or quotes around a selection. Ctrl+D deletes a line, Ctrl+Shift+D clears its formatting.
-- **Added** Code blocks with language colouring and a copy button: type three backticks. A backslash writes a Markdown sign as it is.
-- **Added** Type [[ in a note to link an account, project, topic, Item, note, lesson or day of Progress. The link follows renames and is struck through when its target is deleted.
-- **Added** Italian: choose it in Settings and press Save.
-- **Added** Relate Items to each other (related, depends on, blocks), resume the last Item when a vault opens, and copy the settings of another vault into a new one.
+- **New** New note editor: Markdown formats as you type, nested lists, checkboxes, bold, italic, code and web links, a / menu, and brackets or quotes around a selection. Ctrl+D deletes a line, Ctrl+Shift+D clears its formatting.
+- **New** Code blocks with language colouring and a copy button: type three backticks. A backslash writes a Markdown sign as it is.
+- **New** Type [[ in a note to link an account, project, topic, Item, note, lesson or day of Progress. The link follows renames and is struck through when its target is deleted.
+- **New** Italian: choose it in Settings and press Save.
+- **New** Relate Items to each other (related, depends on, blocks), resume the last Item when a vault opens, and copy the settings of another vault into a new one.
 - **Improved** New shortcuts: Alt+B goes to the timer, Alt+R renames the page, Alt+D opens Calendar, Alt+U Pickup, Alt+P Pipeline; in a note Alt+C adds, ticks and removes a checkbox. The bullet list shortcut is gone: type - and a space. Shortcuts you changed yourself stay.
 - **Improved** Archive is laid out like Projects. Item, topic and project pages glow in two opposite corners.
 - **Improved** Export PDF moved from the settings to the team dashboard page itself.
@@ -229,10 +226,10 @@ Clearer Projects and Accounts pages.
 
 Vault lock and password change, configurable shortcuts, a narrow-window sidebar, and Tema renamed to Topic.
 
-- **Added** Lock an encrypted vault with the round button at the bottom right. In Vault settings → Security it can also lock when Windows locks, or after 1 to 60 minutes of inactivity.
-- **Added** Change the password of an encrypted vault from Vault settings → Security. After encrypting or changing password, TWICE offers to delete the older backups, which still open without the new password.
-- **Added** Keyboard shortcuts can be changed in Settings → Shortcuts. They moved there from Home; a combination already in use can be swapped.
-- **Added** In a narrow window the sidebar shrinks to a column of buttons, with the timer floating next to it.
+- **New** Lock an encrypted vault with the round button at the bottom right. In Vault settings → Security it can also lock when Windows locks, or after 1 to 60 minutes of inactivity.
+- **New** Change the password of an encrypted vault from Vault settings → Security. After encrypting or changing password, TWICE offers to delete the older backups, which still open without the new password.
+- **New** Keyboard shortcuts can be changed in Settings → Shortcuts. They moved there from Home; a combination already in use can be swapped.
+- **New** In a narrow window the sidebar shrinks to a column of buttons, with the timer floating next to it.
 - **Improved** Tema is now called Topic throughout the app. Your data does not change.
 - **Improved** Vault settings are organised in Security (encryption and lock) and Data (backup, import and export). The “live copy” is now called “live backup”.
 - **Improved** If the backup folder you chose does not exist, TWICE asks whether to create it.
@@ -247,7 +244,7 @@ Vault lock and password change, configurable shortcuts, a narrow-window sidebar,
 
 PDF export of the team dashboard, Items shown there by default, and Items that inherit their Tema’s due date.
 
-- **Added** Export the team dashboard as a PDF from Vault settings → Team: it opens the print dialog, where you choose “Save as PDF”.
+- **New** Export the team dashboard as a PDF from Vault settings → Team: it opens the print dialog, where you choose “Save as PDF”.
 - **Improved** The team dashboard now shows every To do, In progress and Suspended Item by default, plus those finished in the last 7 days. Press “Hide from dashboard” on an Item or a Tema to keep it off. Existing vaults now show all their Items.
 - **Improved** A new Item takes the due date of its Tema, unless you give it its own.
 - **Improved** “Release” and “Hide from dashboard” are now on/off buttons without captions, instead of checkboxes.
@@ -260,9 +257,9 @@ Safer vault files, a live copy in your backup folder, and a read-only dashboard 
 - **Fixed** A vault file that is locked, empty or damaged is no longer replaced by an older copy or the demo data. TWICE stops at start-up, leaves the file untouched and explains what to do.
 - **Fixed** When a save fails, a banner stays on screen until your changes are saved, with Try again and Export a copy. Switching vaults is blocked meanwhile, so unsaved changes are not dropped.
 - **Fixed** Importing a damaged file no longer replaces the open vault, and exporting all vaults names those it could not read.
-- **Added** Vault settings → Backup: “Keep a live copy” mirrors the vault file to your backup folder about 30 seconds after a change (a few minutes for large vaults). The sidebar shows the time of the last copy, and a banner tells you if it fails. Off by default.
-- **Added** Vault settings → Team: a small address book of colleagues. Temi and items can be assigned to one or more people.
-- **Added** Vault settings → Team: an optional read-only page for colleagues, written to a shared folder such as OneDrive. It lists only the items you tick as “on dashboard”, never notes, documents or hours. It is not encrypted, even if the vault is. Off by default.
+- **New** Vault settings → Backup: “Keep a live copy” mirrors the vault file to your backup folder about 30 seconds after a change (a few minutes for large vaults). The sidebar shows the time of the last copy, and a banner tells you if it fails. Off by default.
+- **New** Vault settings → Team: a small address book of colleagues. Temi and items can be assigned to one or more people.
+- **New** Vault settings → Team: an optional read-only page for colleagues, written to a shared folder such as OneDrive. It lists only the items you tick as “on dashboard”, never notes, documents or hours. It is not encrypted, even if the vault is. Off by default.
 - **Improved** The Inter font is now included in the app, so TWICE no longer contacts Google at start-up.
 - **Improved** TWICE is now open source under the MIT license. The license and the third-party notices are installed next to the program.
 
@@ -273,9 +270,9 @@ New icons, grouped Accounts and Projects, a restyled Project page, “Last page�
 - **Improved** New look for icons: one outline style on a shared grid, same concepts (hammer, box, clock…). The Hot flame is larger.
 - **Improved** Accounts and Projects lists are grouped by account: account cards with project chips, and projects listed under their account with Temi count and tracked time.
 - **Improved** Project page restyled: Temi / open / tracked numbers on top, a soft settings strip and section titles in the account colour.
-- **Added** Settings → Open at start: new “Last page” option reopens the Tema, item, project or account you left (per vault); falls back to Pickup if it no longer exists.
+- **New** Settings → Open at start: new “Last page” option reopens the Tema, item, project or account you left (per vault); falls back to Pickup if it no longer exists.
 - **Improved** Home “Features” is now “How it works”: a numbered list built from the tutorial steps, hiding disabled features. “Replay tutorial” is removed from Settings.
-- **Added** Vault settings → Features: “Keep core features only” removes Time, Pipeline, Calendar, Learn and Accounts from the console; SAL, Notes, Projects and Pickup fill a 2×2 grid. The individual toggles are shown blocked.
+- **New** Vault settings → Features: “Keep core features only” removes Time, Pipeline, Calendar, Learn and Accounts from the console; SAL, Notes, Projects and Pickup fill a 2×2 grid. The individual toggles are shown blocked.
 - **Improved** Custom stage and Custom type are now four toggles: Tema stage, Tema type, Item stage and Item type.
 - **Improved** Vault settings sections are now Features, Project, Tema & item, Data (import/export and encryption) and Backup. Short captions added to Settings and Vault settings.
 
@@ -283,10 +280,10 @@ New icons, grouped Accounts and Projects, a restyled Project page, “Last page�
 
 Always-visible time tracker, cleaner sidebar, restyled settings and the TWICE rename.
 
-- **Added** Time tracker always visible: a row under the logo (a pill at the top when the sidebar is collapsed) starts a free timer without choosing an item. Pause and resume; save it on any item from the row itself or when you stop. Timers started from an item or Tema show up there too.
+- **New** Time tracker always visible: a row under the logo (a pill at the top when the sidebar is collapsed) starts a free timer without choosing an item. Pause and resume; save it on any item from the row itself or when you stop. Timers started from an item or Tema show up there too.
 - **Improved** The sidebar hides finished work: a Tema whose items are all Done and Done Quick Items leave it (still reachable from the Project page, Pickup, Pipeline, Calendar and search). The Tema or item you are viewing stays until you move away.
 - **Improved** A Tema with no items is shown grey, like a finished one, and stays in the sidebar.
-- **Added** Vault settings: Custom stage and Custom type can be switched off, hiding the free-text option on Temi and items. Values already set stay visible.
+- **New** Vault settings: Custom stage and Custom type can be switched off, hiding the free-text option on Temi and items. Values already set stay visible.
 - **Improved** Settings, Vault settings and Properties are reorganised: an index on the left shows one section at a time, descriptions and captions are gone, and each page has a single Cancel / Save pair.
 - **Improved** The collapse-sidebar button gets a soft glow when the sidebar is closed, and the logo button is round.
 - **Improved** The app is now called TWICE everywhere: new application identifier (it.dogs.twice), file names and storage keys. Your data and preferences are migrated automatically on first start; the previous folder is left untouched as a copy. Old exports and backups can still be imported.
@@ -295,7 +292,7 @@ Always-visible time tracker, cleaner sidebar, restyled settings and the TWICE re
 
 Item relations, grouped time log, release component, Pickup cleanup and backups.
 
-- **Added** Relations between items: link two items of the same project as related, or as a dependency (depends on / blocks). “New related item” creates the item already linked.
+- **New** Relations between items: link two items of the same project as related, or as a dependency (depends on / blocks). “New related item” creates the item already linked.
 - **Improved** On a Tema, the time log is grouped by item (Tema-only entries get their own group). Groups start closed, show a total, and are ordered by latest activity.
 - **Improved** Flagging an item “to release” asks for the component name, stored as the item’s artifact. Pipeline shows it as a chip in place of the title. The artifact field is now always available.
 - **Improved** Done items are ordered by completion time (newest first), unaffected by later changes such as a stage move. Other items are ordered by last modification.
@@ -304,8 +301,8 @@ Item relations, grouped time log, release component, Pickup cleanup and backups.
 - **Improved** “Mark as lesson” is now just the book icon (tooltip “Learnt something”), on the item page and in Notes.
 - **Improved** Removed “Make it a Tema” from the item page.
 - **Improved** Item lists no longer show the priority badge; priority stays a property on the item page. The badge remains on Temi (when high).
-- **Added** Vault settings backup: export and restore navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates from Workspace settings.
-- **Added** Automatic backup (desktop): daily or weekly copy of the active vault at start-up and while the app is open, keeping the newest N copies in a folder you choose. Encrypted vaults stay encrypted.
+- **New** Vault settings backup: export and restore navigation toggles, stages, types, statuses, artifacts, priorities, project types and templates from Workspace settings.
+- **New** Automatic backup (desktop): daily or weekly copy of the active vault at start-up and while the app is open, keeping the newest N copies in a folder you choose. Encrypted vaults stay encrypted.
 
 ## 1.4.9 — 2026-12-21
 
@@ -381,13 +378,13 @@ Guided tour, Pipeline for components to release, new soft look.
 
 Link names, markdown lists on Enter, Tema status colors, in-progress first, datetime due, product name TWICE, fixed Properties columns, shared Tema/Item time log.
 
-- **New** URLs and local paths accept a custom **Name**; Open still uses the URL/path.
+- **New** URLs and local paths accept a custom Name; Open still uses the URL/path.
 - **Improved** Properties Editor only edits labels for the fixed stage, type, status, and priority columns. Tema and Item can use a Custom free-text stage or type; new items inherit both from the Tema. Pipeline is Sviluppo / Collaudo / Produzione plus Custom. Artifacts are vault-wide tags with autocomplete.
-- **Improved** Typing `- ` or `1. ` then Enter in notes creates a real list.
+- **Improved** Typing - or 1. then Enter in notes creates a real list.
 - **Improved** Tema icons use item status color: todo red, in progress blue, suspended orange, all done gray.
 - **Improved** Item lists order in progress above to do.
 - **Improved** Start and end are datetimes. Due is a date with an optional time (stored as datetime; midnight when time is off).
-- **Improved** Product name is **TWICE**.
+- **Improved** Product name is TWICE.
 - **Improved** Time tracked on an Item is also on the parent Tema log, labeled with the Item title. Start on the Tema is unallocated Tema time.
 - **Improved** Properties Editor can add, rename, and remove artifact tags.
 
@@ -402,7 +399,7 @@ Tema and item start/end auto, due manual, Tema Properties grid.
 
 Project start from first time track, Tema two-date rollback, item start/end auto, type badges.
 
-- **Improved** Project start date is the local day of the first time track on any Tema or Item in that project (set once; not overwritten later).
+- **Improved** Project start date is the local day of the first time track on any Tema or Item in that project (set once).
 - **Improved** Tema keeps the v1.1.2 editable start + due pair. Item start is read-only (first time track); end is set when marked Done.
 - **Improved** Pickup and sidebar show type badges only on Temi. Item type stays in Properties. Type badges use ink, not accent green.
 
@@ -413,7 +410,7 @@ Item status radios, item calendar dates, create from Calendar, type inherit on c
 - **Improved** Item status in Properties is mutually exclusive radios (To do / In progress / Suspended / Done). Lists and Pickup keep status circles.
 - **New** Items have the same start + due calendar dates as Tema, in Properties under end. Calendar shows items and Temi on those days.
 - **New** After selecting a day on Calendar, add a Tema or an Item with dates prefilled from that day.
-- **Improved** A typed Tema still defaults type on **new** items only. Changing Tema type does not rewrite existing items.
+- **Improved** A typed Tema still defaults type on new items only. Changing Tema type does not rewrite existing items.
 
 ## 1.1.2 — 2026-12-15
 
@@ -440,7 +437,7 @@ Vault settings entity tables, idle-flash toggle, per-project sections, and expor
 - **Improved** Types are exactly four (Analysis, Bug fix, CR, Evo), shared by Tema and Item; new items inherit Tema type.
 - **Improved** Priority labels (3 min → 2 → 1 max) are editable and shared by Tema and Item. Artifacts remain add/remove tags.
 - **Improved** Stage label edits apply on Tema, Pipeline, and SAL radios.
-- **Improved** Single-vault mode hides **Manage vaults…** in Vault settings. Sections have borders.
+- **Improved** Single-vault mode hides Manage vaults… in Vault settings. Sections have borders.
 - **New** Encrypt data restored on Vault settings (per vault). App Settings Encrypt data wraps Export all vaults.
 - **New** Project page toggles URLs / Local paths / Documents per project (defaults from Vault settings).
 - **Improved** Vault settings: Save and Cancel per section; headings Project / Tema / Item Editor.
@@ -456,41 +453,41 @@ Vault settings entity tables, idle-flash toggle, per-project sections, and expor
 
 Batch Dec 12-h: Vault settings polish, artifact categories, project section toggles.
 
-- **Improved** Vault settings button has a new vault icon (`currentColor`).
+- **Improved** Vault settings button has a new vault icon (currentColor).
 - **Improved** Tema due-dates and priority toggles show labels beside the chips.
-- **New** Vault settings **Project** section: toggles for URLs, Local paths, Documents.
+- **New** Vault settings Project section: toggles for URLs, Local paths, and Documents.
 - **Improved** Feature toggle order: Time tracking → Pipeline → Learn → Accounts → Calendar.
-- **New** Artifact **categories** CRUD (Frontend/Backend etc.) with editable labels; artifacts assignable to a category.
-- **Improved** Sidebar **+ Project** is icon-only Plus (no Project label).
-- **Improved** Project page URL **Open** control matches Local paths Open.
+- **New** Artifact categories CRUD (Frontend/Backend etc.) with editable labels; artifacts assignable to a category.
+- **Improved** Sidebar + Project is icon-only Plus (no Project label).
+- **Improved** Project page URL Open control matches Local paths Open.
 
 ## 1.0.5 — 2026-12-12
 
 Batch Dec 12-g: Vault rename, 3×3 core/additional Home grid, Vault settings polish.
 
-- **Improved** Rename **Workspace → Vault** in UI (Vaults, Create new vault, Vault settings).
-- **Improved** Home **3×3**: additional Time | Pipeline | Calendar / Learn | … / Account | …; core bottom-right SAL | Notes / Projects | Pickup. No Workspace tile.
-- **Improved** Vault settings: manage vaults at top; labeled feature toggles; Tema vs Item; labels-only config (incl. Item artifacts); remove empty Project section.
+- **Improved** Rename Workspace → Vault in UI (Vaults, Create new vault, Vault settings).
+- **Improved** Home 3×3: additional Time | Pipeline | Calendar / Learn | … / Account | …; core bottom-right SAL | Notes / Projects | Pickup. No Workspace tile.
+- **Improved** Vault settings: manage vaults at top; labeled feature toggles; Tema vs Item sections; labels-only config (including Item artifacts); remove empty Project section.
 - **Improved** New vault dialog EN descriptions for Pipeline / Time / Learn / Account / Calendar.
-- **Improved** SAL phase label **THINK** (all caps).
+- **Improved** SAL phase label THINK (all caps).
 
 ## 1.0.4 — 2026-12-12
 
 Batch Dec 12-f: 3×3 Home grid, workspace entity config, no Templates / Mixed.
 
-- **New** Workspace settings **Project / Tema / Item** entity config (stages, types, statuses, due dates, Tema priority).
-- **Improved** Restore **3×3** Home shortcuts grid; disabled tiles stay visible (grey, non-clickable); icon size pre-2×.
+- **New** Workspace settings Project / Tema / Item entity config (stages, types, statuses, due dates, Tema priority).
+- **Improved** Restore 3×3 Home shortcuts grid; disabled tiles stay visible (grey); icon size pre-2×.
 - **Improved** Logo → Home; brand chrome: workspace picklist | workspace settings | app Settings.
-- **Removed** Templates page and project Type/Templates model; no Mixed Tema type.
-- **Improved** Projects list Hot badge red; project tiles transparent like Account; hide Account on project when Accounts off.
+- **Improved** Projects list Hot badge red; project tiles transparent like Account.
+- **Fixed** Removed Templates page and project Type model; no Mixed Tema type.
 
 ## 1.0.3 — 2026-12-12
 
 Batch Dec 12-e: Templates page, vertical nav rail, SAL Think, English-only UI.
 
-- **New** Dedicated **Templates** page (brand button) — edit / add / delete standard and custom templates; project page picks type only.
+- **New** Dedicated Templates page (brand button) — edit / add / delete standard and custom templates; project page picks type only.
 - **New** Vertical collapsible primary-nav rail in the sidebar (real column, default open).
-- **New** SAL stage **Think** (with DEV / UAT / in production).
+- **New** SAL stage Think (with DEV / UAT / in production).
 - **Improved** Nav icons at 2×; Hot flame replaces project icon; box icon instead of folder.
 - **Improved** English-only UI; Settings one column; Time/Account one toggle for feature + nav.
 - **Improved** New-workspace dialog toggle descriptions; URL Open via desktop shell; per-vault encryption badges.
@@ -500,72 +497,72 @@ Batch Dec 12-e: Templates page, vertical nav rail, SAL Think, English-only UI.
 Notes multi-filters + import, path/Tema/template polish, and Home / workspace / Settings layout.
 
 - **New** Notes list multi-kind filters (Knowledge, Question, Quick, Daily) and local file import on notes.
-- **Improved** Path Open control visibility; Tema URL spacing; discoverable **New template** in project and workspace settings.
+- **Improved** Path Open control visibility; Tema URL spacing; discoverable New template in project and workspace settings.
 - **Improved** Home core nav row; workspace create/import in settings; app Settings two-column layout; encrypt remains workspace-only.
 
 ## 1.0.1 — 2026-12-12
 
-Post-1.0.0 UX and updater polish. Repo is **public**.
+Post-1.0.0 UX and updater polish. Repo is public.
 
-- **New** **Projects** list page as always-on core nav (IconProjects), analogous to Accounts.
-- **New** Workspace settings button left of app Settings; multi-mode workspace picklist next to the logo (includes **+ New workspace**).
+- **New** Projects list page as always-on core nav (IconProjects), analogous to Accounts.
+- **New** Workspace settings button left of app Settings; multi-mode workspace picklist next to the logo (includes + New workspace).
 - **Improved** Check for updates works on the public repo without a GitHub token.
 
 ## 1.0.0 — 2026-12-12
 
-**First stable** release of Measure Twice (daily-use milestone). Ships the Dec 12-c batch on the 0.1.x trail.
+First stable release of Measure Twice (daily-use milestone). Ships the Dec 12-c batch on the 0.1.x trail.
 
-- **New** First stable **1.0.0** signed Windows build.
-- **New** Quick notes stored as kind `quick` (distinct from daily).
-- **New** Office arrival prompt defaults to **off** (unset prefs treated as off).
-- **New** Startup / default open page is a Settings **picklist**.
-- **New** Dedicated **New project** page with a clear **+ Project** entry point.
+- **New** First stable 1.0.0 signed Windows build.
+- **New** Quick notes stored as kind quick (distinct from daily).
+- **New** Office arrival prompt defaults to off (unset prefs treated as off).
+- **New** Startup / default open page is a Settings picklist.
+- **New** Dedicated New project page with a clear + Project entry point.
 - **New** Per-workspace settings: default templates, time track on/off, accounts on/off; workspaces may have no Accounts.
 - **New** Core vs additional nav (core: SAL, Pickup, Notes); additional toggles per workspace; multi-workspace picklist next to the logo.
 - **New** Project template editor is discoverable in workspace settings.
 - **Improved** Uploaded project documents and local paths open from the app (OS default / Explorer).
-- **Fix** Markdown export on desktop.
-- **Removed** Pipeline drag-to-change-stage (change stage on the Tema page).
+- **Fixed** Markdown export on desktop.
+- **Improved** Pipeline drag-to-change-stage removed (change stage on the Tema page).
 
 ## 0.1.15 — 2026-12-12
 
 Quick notes kind, workspace settings/nav, add-project page, open docs/paths, and Pipeline drag removed.
 
-- **New** Quick notes stored as kind `quick` (distinct from daily).
-- **New** Office arrival prompt defaults to **off** (unset prefs treated as off).
-- **New** Startup / default open page is a Settings **picklist**.
-- **New** Dedicated **New project** page with a clear **+ Project** entry point.
+- **New** Quick notes stored as kind quick (distinct from daily).
+- **New** Office arrival prompt defaults to off (unset prefs treated as off).
+- **New** Startup / default open page is a Settings picklist.
+- **New** Dedicated New project page with a clear + Project entry point.
 - **New** Per-workspace settings: default templates, time track on/off, accounts on/off; workspaces may have no Accounts.
 - **New** Core vs additional nav (core: SAL, Pickup, Notes); additional toggles per workspace; multi-workspace picklist next to the logo.
 - **New** Project template editor is discoverable in workspace settings.
 - **Improved** Uploaded project documents and local paths open from the app (OS default / Explorer).
-- **Fix** Markdown export on desktop.
-- **Removed** Pipeline drag-to-change-stage (change stage on the Tema page).
+- **Fixed** Markdown export on desktop.
+- **Improved** Pipeline drag-to-change-stage removed (change stage on the Tema page).
 
 ## 0.1.14 — 2026-12-12
 
 Settings i18n (IT default), workspace mode, project types/templates, Notes filters, and project links/import.
 
-- **New** Settings language English | Italian (**default Italian**).
+- **New** Settings language English | Italian (default Italian).
 - **New** Workspace mode: mono (default) | multi.
 - **New** Settings: disable office arrival prompt entirely; choose default open page on launch.
 - **New** Settings: show/hide time-tracking UI.
 - **New** Projects: optional Account; multiple URLs (+ Add) and local paths (open in Explorer); import documents into a project.
-- **New** Notes filters: Knowledge, Questions, both, or neither (daily + generic only); **Daily → Quick note** early save.
+- **New** Notes filters: Knowledge, Questions, both, or neither (daily + generic only); Daily → Quick note early save.
 - **New** Project types (ex CRM flag) with customizable labels + editable templates (status/type/artifact/priority).
-- **Fix** Pipeline drag of Temi between stage columns.
+- **Fixed** Pipeline drag of Temi between stage columns.
 - **Improved** README cleanup for the current product.
 
 ## 0.1.13 — 2026-12-12
 
 Notes question / knowledge→lesson, Think stage + Pipeline drag, tray close, idle nudge, and UX polish.
 
-- **New** Notes can be marked as **question** (list filter); knowledge and question are mutually exclusive.
-- **New** Knowledge notes: **Mark as lesson** copies into Learn and leaves Notes.
-- **New** Tema stage **Think** (default for new Temi); Pipeline shows Think | DEV | UAT and drag between columns updates stage.
+- **New** Notes can be marked as question (list filter); knowledge and question are mutually exclusive.
+- **New** Knowledge notes: Mark as lesson copies into Learn and leaves Notes.
+- **New** Tema stage Think (default for new Temi); Pipeline shows Think | DEV | UAT and drag between columns updates stage.
 - **New** Close to system tray / background (first close asks; preference in Settings).
 - **New** Idle tracking nudge: after 23 minutes with no timer, taskbar icon flashes 5 times (no toast).
-- **New** Dedicated **Updates** page from Home; SAL history entries can be deleted.
+- **New** Dedicated Updates page from Home; SAL history entries can be deleted.
 - **Improved** Settings preference toggles are compact chips (not tiles).
 - **Improved** Office arrival prompt only on weekdays (Mon–Fri); Calendar can still set weekends.
 - **Improved** Sidebar Hot group: projects with open todos stay on top; Hot with zero todos sinks to the bottom.
@@ -573,44 +570,44 @@ Notes question / knowledge→lesson, Think stage + Pipeline drag, tray close, id
 
 ## 0.1.12 — 2026-12-11
 
-GitHub repo rename to `measure-twice`; updater endpoints and release URLs follow.
+GitHub repo rename to measure-twice; updater endpoints and release URLs follow.
 
-- **Improved** Auto-updater and docs point at the renamed GitHub repository (ex `mtco`).
+- **Improved** Auto-updater and docs point at the renamed GitHub repository (ex mtco).
 - **Improved** In-app release page / updater asset URLs use the new repository.
 
 ## 0.1.11 — 2026-12-11
 
 Workspaces page, note editor polish, timer UX, and local-time fixes.
 
-- **New** Dedicated **Workspaces** page for vault create/switch/rename/delete (sidebar opens the page, not a modal).
-- **New** **Home** shows a chronological **Updates** log from the in-app changelog (same source as What’s new).
-- **New** Collapsible **H1–H3** headers in all note editors (fold gutter).
-- **New** Note task checkboxes render as interactive UI (`[ ]` / `[x]`); **Alt+B** inserts a real checkbox.
-- **New** Export confirmation pill includes an **Open** link to the download path/folder.
-- **New** Active timer strip on the **Time** page (pause/resume/stop + link to item/Tema).
-- **Improved** CRM Artifact **BACKEND** / **FRONTEND** picklist groups are clearer.
-- **Improved** Timer Windows taskbar overlay colors (red recording / orange paused); **Alt+T** opens Time.
+- **New** Dedicated Workspaces page for vault create/switch/rename/delete (sidebar opens the page, not a modal).
+- **New** Home shows a chronological Updates log from the in-app changelog (same source as What’s new).
+- **New** Collapsible H1–H3 headers in all note editors (fold gutter).
+- **New** Note task checkboxes render as interactive UI ([ ] / [x]); Alt+B inserts a real checkbox.
+- **New** Export confirmation pill includes an Open link to the download path/folder.
+- **New** Active timer strip on the Time page (pause/resume/stop + link to item/Tema).
+- **Improved** CRM Artifact BACKEND / FRONTEND picklist groups are clearer.
+- **Improved** Timer Windows taskbar overlay colors (red recording / orange paused); Alt+T opens Time.
 - **Improved** Learn list is an ordered (numbered) list.
-- **Improved** Pickup **+ New Tema** aligns with Tema title indent.
-- **Fix** Workspace delete confirmation matches the name case-insensitively.
-- **Fix** Office arrival / Calendar in–out times stay on local wall-clock (not UTC).
+- **Improved** Pickup + New Tema aligns with Tema title indent.
+- **Fixed** Workspace delete confirmation matches the name case-insensitively.
+- **Fixed** Office arrival / Calendar in–out times stay on local wall-clock (not UTC).
 
 ## 0.1.10 — 2026-12-11
 
 Measure Twice rename, Home from logo, timer pause, Pickup HOT reorder, and a large UX polish batch.
 
-- **New** Product UI renamed to **Measure Twice**; logo opens **Home** with shortcuts and a short feature overview.
-- **New** Settings **Open on create** (on/off) — new records open their page only when enabled.
+- **New** Product UI renamed to Measure Twice; logo opens Home with shortcuts and a short feature overview.
+- **New** Settings Open on create (on/off) — new records open their page only when enabled.
 - **New** Delete workspace requires typing the name (and password if encrypted).
-- **New** CRM Artifact picklist grouped Backend/Frontend, plus **App (Visual Studio)**.
+- **New** CRM Artifact picklist grouped Backend/Frontend, plus App (Visual Studio).
 - **Improved** UI timestamps use the local timezone in `2026 may 05` (+ time) format.
-- **New** Pickup: clickable Temi, **+ New Tema**, **Alt+P** opens Pickup; Hot blocks reorder ↑/↓ and sync to the sidebar.
-- **New** Nav stack **Alt+←/→**; quick switcher **Alt+E**; editor **Alt+B** checkbox, **Alt+U/O** lists, **Alt+↑/↓** move line.
-- **New** Optional Tema type including **Mixed**; item/Tema **Analysis** type.
-- **Improved** Empty Daily Notes are not persisted; Notes list **Daily** badge and **Knowledge** filter chip.
+- **New** Pickup: clickable Temi, + New Tema, Alt+P opens Pickup; Hot blocks reorder ↑/↓ and sync to the sidebar.
+- **New** Nav stack Alt+←/→; quick switcher Alt+E; editor Alt+B checkbox, Alt+U/O lists, Alt+↑/↓ move line.
+- **New** Optional Tema type including Mixed; item/Tema Analysis type.
+- **Improved** Empty Daily Notes are not persisted; Notes list Daily badge and Knowledge filter chip.
 - **New** Office arrival prompt on first open of the day; Calendar in/out markers (+9h expected leave) — markers only, no auto time track.
 - **New** Timer pause/resume with seconds; track on Tema; distinct Windows taskbar overlay when running vs paused.
-- **Improved** Account detail project tiles transparent; Tema **Suspended** above **Done**; list priority badge only when priority=1.
+- **Improved** Account detail project tiles transparent; Tema Suspended above Done; list priority badge only when priority=1.
 - **New** Item list sort (priority/type/status/created/modified/name, asc/desc) on Tema and Project pages.
 - **Improved** SAL project title hover is a subtle underline (no dark pill).
 
@@ -618,13 +615,13 @@ Measure Twice rename, Home from logo, timer pause, Pickup HOT reorder, and a lar
 
 Workspaces, Calendar, priority diamonds, What’s new, and optional vault encryption.
 
-- **New** Post-update **What’s new** screen from the in-repo changelog.
-- **New** Tema due dates and **Calendar** view (SVG Repo calendar icon).
-- **New** Workspace rename/delete; sidebar **Workspace** as a 9th 3×3 grid button (Calendar in the grid).
-- **New** Item priority levels **1|2|3** with diamond SVG icons (default 2); lists sort priority → stage → time → name.
-- **New** Settings **Encrypt data** — local vault PBKDF2 + AES-GCM (password required for unlock/export/import).
+- **New** Post-update What’s new screen from the in-repo changelog.
+- **New** Tema due dates and Calendar view (SVG Repo calendar icon).
+- **New** Workspace rename/delete; sidebar Workspace as a 9th 3×3 grid button (Calendar in the grid).
+- **New** Item priority levels 1|2|3 with diamond SVG icons (default 2); lists sort priority → stage → time → name.
+- **New** Settings Encrypt data — local vault PBKDF2 + AES-GCM (password for unlock/export/import).
 - **Improved** Item CRM Artifact is a picklist (not radio) on CRM projects.
-- **Fix** Time Month grid weekday header column alignment.
+- **Fixed** Time Month grid weekday header column alignment.
 - **Improved** Top-left brand logo is decorative only (no longer navigates to Workspace).
 
 ## 0.1.8 — 2026-12-04
@@ -639,7 +636,7 @@ CRM Artifact on items; Temi with open work float to the top.
 
 In-app updater download fix for private GitHub Releases.
 
-- **Fix** Updater sends Authorization only (no Accept override) so signed installers download correctly with a PAT.
+- **Fixed** Updater sends Authorization only (no Accept override) so signed installers download correctly with a PAT.
 
 ## 0.1.6 — 2026-12-04
 

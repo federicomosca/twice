@@ -1,6 +1,6 @@
 import { useApp } from '../../app/AppContext'
 import { refreshDashboard } from '../../db/dashboard'
-import { revealInFolder } from '../../db/desktopStore'
+import { revealInFolder } from '../../vault/desktopStore'
 import { useDashboardPref } from '../../hooks/useDashboardPref'
 import { useMissingFolder } from '../../hooks/useMissingFolder'
 import type { AppLanguage } from '../../lib/appPrefs'

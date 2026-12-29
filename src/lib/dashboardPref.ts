@@ -2,7 +2,7 @@ import type { AppLanguage } from './appPrefs'
 import { autoBackupPref } from './autoBackupPref'
 import { liveCopyPref } from './liveCopyPref'
 import { vaultPref } from './vaultPref'
-import { loadVaultRegistry } from './vaults'
+import { loadVaultRegistry } from '../vault/registry'
 
 /** Team dashboard of one vault: a read-only page in a shared folder. */
 export type Dashboard = {

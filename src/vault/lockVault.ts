@@ -1,11 +1,13 @@
-import { flushPersist, getPersistError, persistDatabase } from './client'
+import { flushPersist, saveVault } from './saveVault'
 import { clearOpenedDocuments } from './desktopStore'
 import { tr } from '../lib/i18n/tr'
 
+/** The editors that save when they are left do it now. */
+const leaveEditor = () => (document.activeElement as HTMLElement | null)?.blur()
+
 /** Save what is being typed too, before the page goes away. */
 export async function saveLatestChanges(): Promise<void> {
-  // Editors that save on blur do it now.
-  ;(document.activeElement as HTMLElement | null)?.blur()
+  leaveEditor()
   await flushPersist()
 }
 
@@ -15,10 +17,9 @@ export async function saveLatestChanges(): Promise<void> {
  * latest changes cannot be saved.
  */
 export async function lockVault(): Promise<void> {
-  persistDatabase()
-  await saveLatestChanges()
-  const error = getPersistError()
-  if (error) throw new Error(tr('Not locked, changes are not saved: {0}', error))
+  leaveEditor()
+  const failure = await saveVault()
+  if (failure !== null) throw new Error(tr('Not locked, changes are not saved: {0}', failure))
   await clearOpenedDocuments()
   window.location.reload()
 }

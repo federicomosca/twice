@@ -5,7 +5,7 @@ import {
 } from 'react'
 import { Editor } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
-import { openExternalUrl } from '../../db/desktopStore'
+import { openExternalUrl } from '../../vault/desktopStore'
 import { codeBlockView } from '../../lib/editor/codeBlockView'
 import {
   escapeCharacter,
@@ -303,7 +303,6 @@ export function NotesEditor({
     >
       <div
         ref={host}
-       
         style={{ '--note-height': `${Math.max(rows, 3) * 1.45}rem` } as object}
       />
 

@@ -5,7 +5,7 @@
 import { appendCrashLog } from '../lib/crashLog'
 import { invokeDesktop, isDesktopApp } from '../lib/desktop'
 import { VaultUnreadableError, errorDetail } from '../lib/errors'
-import { vaultFolderName } from '../lib/vaults'
+import { vaultFolderName } from './registry'
 
 /** Run a command. A failure is written in the log and thrown with its reason. */
 async function run<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {

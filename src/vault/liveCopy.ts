@@ -3,7 +3,7 @@
  * chosen for backups. The desktop side copies the saved file as it is on disk,
  * so an encrypted vault stays encrypted. Dated backups are separate files.
  */
-import { flushPersist, subscribeVaultSaved } from './client'
+import { flushPersist, subscribeVaultSaved } from './saveVault'
 import { cancelLiveCopy, queueLiveCopy, saveLiveCopy } from './desktopStore'
 import { vaultQueue } from './vaultQueue'
 import { isDesktopApp } from '../lib/desktop'
@@ -11,7 +11,7 @@ import { autoBackupPref } from '../lib/autoBackupPref'
 import { liveCopyPref } from '../lib/liveCopyPref'
 import { errorDetail } from '../lib/errors'
 import { signal } from '../lib/signal'
-import { getActiveVaultId, loadVaultRegistry } from '../lib/vaults'
+import { getActiveVaultId, loadVaultRegistry } from './registry'
 
 const MB = 1024 * 1024
 export const RETRY_MS = 60_000

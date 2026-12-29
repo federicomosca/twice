@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { resetDesktop } from '../test/fakeDesktop.ts'
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
-const { createVault } = await import('../lib/vaults.ts')
+const { createVault } = await import('../vault/registry.ts')
 
 beforeEach(async () => {
   await client.flushPersist()
   resetDesktop()
-  await client.switchDatabaseVault(createVault('Test').id, { welcomeIfEmpty: false })
+  await client.openDatabase(createVault('Test').id)
 })
 
 /** A Progress of an earlier day, with one tile. */

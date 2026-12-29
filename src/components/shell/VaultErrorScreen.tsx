@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { getDesktopVaultDir, revealInFolder } from '../../db/desktopStore'
+import { getDesktopVaultDir, revealInFolder } from '../../vault/desktopStore'
 import { quitDesktopApp } from '../../lib/closeToTray'
 import {
   getActiveVault,
   listVaults,
   setActiveVaultId,
-} from '../../lib/vaults'
+} from '../../vault/registry'
 import { tr } from '../../lib/i18n/tr'
 
 /** Start-up stop: the vault is there but unreadable, and was not touched. */

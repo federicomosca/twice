@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { revealInFolder } from '../db/desktopStore'
+import { revealInFolder } from '../vault/desktopStore'
 import { tr } from '../lib/i18n/tr'
 
 type Flash = { message: string; path?: string }

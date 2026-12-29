@@ -1,6 +1,7 @@
 /**
- * The names used up to 3.2.0, and what they are now. A vault, or a file of
- * vault settings, saved by an older version is given the new ones once.
+ * The names used up to 3.2.0, and what they are now. You do not need it to
+ * understand the app: a vault, or a file of vault settings, saved by an older
+ * version is given the new names once.
  */
 import type { Database } from 'sql.js'
 import { parseJsonObject } from '../lib/vaultEntityConfig'

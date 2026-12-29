@@ -14,7 +14,12 @@ registerHooks({
     }
     if (specifier.startsWith('.') && context.parentURL) {
       const candidate = new URL(`${specifier}.ts`, context.parentURL)
-      if (existsSync(candidate)) return nextResolve(candidate.href, context)
+      if (existsSync(candidate)) {
+        // A test that starts the app again (`?launch=2`) has its own copy of the vault.
+        const launch = new URL(context.parentURL).search
+        if (launch && candidate.pathname.includes('/src/vault/')) candidate.search = launch
+        return nextResolve(candidate.href, context)
+      }
     }
     return nextResolve(specifier, context)
   },

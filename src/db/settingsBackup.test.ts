@@ -4,9 +4,9 @@ import { test } from 'node:test'
 import '../test/fakeDesktop.ts'
 
 test('settings go to a file and come back; other files are refused', async () => {
-  const client = await import('./client.ts')
-  const { createVault } = await import('../lib/vaults.ts')
-  await client.switchDatabaseVault(createVault('A').id, { welcomeIfEmpty: false })
+  const client = await import('../test/client.ts')
+  const { createVault } = await import('../vault/registry.ts')
+  await client.openDatabase(createVault('A').id)
   const q = await import('../test/queries.ts')
   const { buildSettingsBackup, parseSettingsBackup } = await import('./settingsBackup.ts')
   q.updateVaultEntityConfig({ artifact_tags: ['API'], topic_priority: false })

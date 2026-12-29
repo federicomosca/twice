@@ -5,8 +5,8 @@ import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
 import { OfficeArrivalDialog } from '../components/calendar/OfficeArrivalDialog'
 import { getOfficeDay, saveOfficeArrival } from '../db/officeDays'
 import { usePref } from '../hooks/usePref'
-import type { useUpdateAvailable } from '../hooks/useUpdateAvailable'
 import { closeBehaviorPref, officeArrivalPref } from '../lib/appPrefs'
+import { installAppUpdate } from '../lib/appUpdater'
 import {
   clearDesktopCloseAsk,
   CLOSE_REQUESTED_EVENT,
@@ -14,6 +14,7 @@ import {
   quitDesktopApp,
 } from '../lib/closeToTray'
 import { formatMinutes } from '../lib/duration'
+import { errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
 import { defaultOfficeArrival, isWeekdayLocal } from '../lib/officeArrival'
 import {
@@ -23,6 +24,7 @@ import {
   pageHelpPref,
 } from '../lib/pageHelp'
 import { useApp } from './AppContext'
+import { APP_VERSION } from '../lib/releases'
 
 /** The first time the window is closed: stay next to the clock, or quit? */
 export function CloseWindowPrompt() {
@@ -111,16 +113,21 @@ export function HelpFarewellPrompt() {
 }
 
 /** “Install the new version?”, from the badge in the sidebar. */
-export function UpdatePrompt({
-  update: { available, installing, install },
-  onClose,
-}: {
-  update: ReturnType<typeof useUpdateAvailable>
-  onClose: () => void
-}) {
+export function UpdatePrompt({ version, onClose }: { version: string; onClose: () => void }) {
   const { flash } = useApp()
+  const [installing, setInstalling] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (!available) return null
+
+  const install = () => {
+    setInstalling(true)
+    setError(null)
+    flash(tr('Downloading and installing…'))
+    // Then the app starts again.
+    installAppUpdate().catch((err) => {
+      setInstalling(false)
+      setError(errorDetail(err))
+    })
+  }
 
   return (
     <ConfirmDialog
@@ -128,7 +135,7 @@ export function UpdatePrompt({
       message={
         error
           ? tr('Install failed: {0}', error)
-          : tr('Version {0} is ready (you have {1}). Download and install now? The app will relaunch when finished.', available.version, available.currentVersion)
+          : tr('Version {0} is ready (you have {1}). Download and install now? The app will relaunch when finished.', version, APP_VERSION)
       }
       confirmLabel={
         installing ? tr('Installing…') : error ? tr('Try again') : tr('Download & install')
@@ -139,12 +146,7 @@ export function UpdatePrompt({
         if (!installing) onClose()
       }}
       onConfirm={() => {
-        if (installing) return
-        setError(null)
-        flash(tr('Downloading and installing…'))
-        void install().then((result) => {
-          if (!result.ok) setError(result.message)
-        })
+        if (!installing) install()
       }}
     />
   )

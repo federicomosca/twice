@@ -13,7 +13,7 @@ Twice è una pagina web (React) dentro una finestra di Windows (Tauri). Un **vau
  src/db             le query sul vault aperto
         │  persistDatabase(): salva poco dopo ogni modifica
         ▼
- src/db/client.ts   il vault in memoria, il salvataggio, la password
+ src/vault          il vault come file: aprirlo, salvarlo, la password, le copie
         │  comandi per nome, tramite src/lib/desktop.ts
         ▼
  src-tauri/src      Rust: file, backup, finestra, Windows
@@ -37,7 +37,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Pickup, Pipeline | `pickup`, `pipeline` | nessuna, leggono gli Item |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
-Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Restano solo dove servono a leggere i dati di allora: `src/db/oldNames.ts` per i vault, `src/lib/migrateLegacyStorage.ts` per le preferenze. Sono rimasti anche la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
+Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Restano solo in `src/oldVersions`, dove servono a leggere i dati di allora. Sono rimasti anche la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
 
 La gerarchia è Account → Project → Topic → Item. L’account può mancare.
 
@@ -49,26 +49,54 @@ La gerarchia è Account → Project → Topic → Item. L’account può mancare
 | `src/app/` | tutto ciò che sta intorno alle pagine: navigazione, scorciatoie, cambio di vault, finestre |
 | `src/components/` | le pagine, una cartella per area; `common`, `fields` e `dialogs` sono i pezzi usati da più pagine |
 | `src/db/` | le tabelle e le query, un file per argomento |
-| `src/lib/` | la logica senza interfaccia: timer, date, preferenze, cifratura, esportazioni |
+| `src/vault/` | il vault come file: apertura, salvataggio, password, copie di sicurezza |
+| `src/lib/` | la logica senza interfaccia: timer, date, preferenze, esportazioni |
 | `src/hooks/` | la logica di `lib` in forma utile ai componenti |
 | `src/styles/` | gli stili, un file per area |
+| `src/changelog.json` | le novità di ogni versione, in inglese e in italiano |
+| `src/oldVersions/` | la conversione dei dati salvati da versioni vecchie: non serve studiarla |
 | `src-tauri/src/` | la parte Rust, un modulo per area |
 | `src/test/`, `*.test.ts` | i test, accanto a ciò che provano |
 
 ## In che ordine leggerlo
 
-Una decina di file bastano a capire il resto. Nell’ordine:
+Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il resto e per fare quasi ogni modifica.
+
+### Prima tappa: come è fatta l’app
 
 1. `src/db/schema.ts`: le tabelle. Dice di che cosa è fatta l’app.
-2. `src/db/rows.ts`: le poche funzioni con cui si legge e si scrive ogni tabella (`allRows`, `oneRow`, `insertRow`, `updateRow`, `deleteRow`…). Poi `src/db/items.ts`: come le usa un argomento. Gli altri file di `src/db` seguono lo stesso schema. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
+2. `src/db/rows.ts`: le poche funzioni con cui si legge e si scrive ogni tabella (`allRows`, `oneRow`, `insertRow`, `updateRow`, `deleteRow`…). Poi `src/db/items.ts`: come le usa un argomento.
 3. `src/App.tsx`, poi `src/app/Shell.tsx`: dall’avvio al vault aperto.
 4. `src/app/AppContext.ts`: che cosa può chiedere una pagina all’app (`open`, `refresh`, `flash`, `create`…).
 5. `src/app/Page.tsx`: l’elenco di tutte le pagine.
 6. `src/components/item/ItemEditor.tsx`: una pagina intera, fatta con i pezzi comuni.
-7. `src/app/useItemActions.ts`: che cosa succede quando cambi un Item.
-8. `src/lib/timer.ts`: il timer, tutto in un file.
-9. `src/db/client.ts`: apertura, salvataggio e password. È il file più delicato: leggilo quando il resto ti è chiaro.
-10. `src/db/desktopStore.ts` e `src-tauri/src/lib.rs`: il confine con Rust, visto dai due lati.
+7. `src/app/useItemActions.ts` e `src/app/useRefresh.ts`: che cosa succede quando cambi un Item.
+
+### Seconda tappa: il vault
+
+È la parte più delicata, perché un errore qui può costare i dati. Leggila quando la prima ti è chiara.
+
+1. `src/vault/current.ts`: il vault aperto, che le query raggiungono con `getDatabase`.
+2. `src/vault/openVault.ts`: come si apre un vault e come si passa a un altro.
+3. `src/vault/saveVault.ts`: quando e come si salva.
+4. `src/vault/password.ts`, poi `crypto.ts`: la password e la cifratura.
+5. `src/vault/desktopStore.ts` e `src-tauri/src/lib.rs`: il confine con Rust, visto dai due lati.
+6. `src/vault/upgrade.ts`: come un vault riceve le tabelle nuove.
+
+### Quando ti serve
+
+- **Una pagina:** cercala in `src/app/Page.tsx` e parti dal suo componente.
+- **Una query:** gli altri file di `src/db` seguono lo schema di `items.ts`. L’ordine degli elenchi è tutto in `src/lib/sort.ts`.
+- **Il timer:** `src/lib/timer.ts`, tutto in un file.
+- **Le preferenze:** `src/lib/pref.ts` e l’elenco in `src/lib/appPrefs.ts`.
+- **I backup:** `autoBackup.ts` (copie datate) e `liveCopy.ts` (copia sempre aggiornata), in `src/vault`.
+- **Le esportazioni:** `timePdf.ts`, `knowledgeOdt.ts` e `dashboardHtml.ts`, in `src/lib`. Ognuna sta per conto suo.
+
+### Mai, se non per curiosità
+
+- `src/oldVersions`: gira una volta sola, su dati salvati da versioni vecchie.
+- `src/lib/i18n/it.ts` e `src/changelog.json`: solo testi.
+- `src/db/seed.ts`: i dati di esempio.
 
 ## Il giro di una modifica
 
@@ -77,7 +105,7 @@ Che cosa succede quando segni un Item come fatto:
 1. `ItemEditor` chiama `change(item, { status: 'done' })` di `useItemActions`.
 2. `updateItem` in `src/db/items.ts` decide che cosa cambia (la data di fine, la priorità…) e lo scrive con `updateRow`, che chiede anche il salvataggio.
 3. `refresh()` fa rileggere il vault: `readTree` (`src/db/tree.ts`) legge in una volta progetti, Topic e Item, poi la pagina e la barra laterale si ridisegnano con i dati nuovi. Non ci sono copie dei dati da tenere allineate.
-4. Poco dopo, `client.ts` salva il vault intero, cifrato se ha una password.
+4. Poco dopo, `src/vault/saveVault.ts` salva il vault intero, cifrato se ha una password.
 5. Nell’app per Windows il salvataggio arriva a `save_db_dump` in `src-tauri/src/vault.rs`. Il file nuovo è scritto accanto al vecchio e poi lo sostituisce, così un errore non lascia un vault a metà.
 
 Da qui la regola principale: **dopo aver scritto nel vault, chiama `refresh()`**.
@@ -88,11 +116,11 @@ Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma
 
 ### Aggiungere una proprietà agli Item
 
-1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS` solo se bisogna anche convertire dati già salvati.
+1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `src/vault/upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS` (`src/oldVersions/vaultSteps.ts`) solo se bisogna anche convertire dati già salvati.
 2. Aggiungila al tipo `Item` in `types.ts` e a `ItemPatch` in `items.ts`. Serve anche in `mapItem` solo se va convertita, come i sì e no, che nel vault sono 1 e 0.
 3. Mostrala in `ItemEditor.tsx` con un `PropRow`.
 
-Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `oldNames.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
+Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `src/oldVersions/names.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
 
 Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo.
 
@@ -127,7 +155,7 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 
 ## Regole da non rompere
 
-- **Un vault che non si legge non è un vault vuoto.** Se il file c’è ma non si apre, l’app lo dice e non lo sovrascrive. Vale in `client.ts` e in `vault.rs`.
+- **Un vault che non si legge non è un vault vuoto.** Se il file c’è ma non si apre, l’app lo dice e non lo sovrascrive. Vale in `openVault.ts` e in `vault.rs`.
 - **I file si scrivono solo con `replace_file`** (Rust), che non lascia mai un file a metà.
 - **La password non si salva mai.** La chiave resta in memoria finché il vault è aperto. Senza password i dati non si recuperano.
 - **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
@@ -146,6 +174,11 @@ npm run tauri:dev   # l’app per Windows, in prova (serve Rust)
 
 Per i test di Rust: `cargo test --lib` dentro `src-tauri`, dopo un `npm run build`. Su GitHub gli stessi controlli partono a ogni pull request.
 
-I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `oldVaults.test.ts` (i vault vecchi si aprono ancora) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `client.ts`, `schema.ts` o `upgrade.ts`, devono passare.
+I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `oldVaults.test.ts` (i vault vecchi si aprono ancora) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `schema.ts` o un file di `src/vault`, devono passare.
 
-Per una nuova versione: aggiorna il numero in `package.json`, `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json` (con i rispettivi file di lock), scrivi le novità in `CHANGELOG.md`, `changelogData.ts` e `i18n/changelogIt.ts`, poi crea il tag `v…`.
+Per una nuova versione:
+
+1. Aggiorna il numero in `package.json`, `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json`, con i rispettivi file di lock.
+2. Scrivi le novità in `src/changelog.json`, in inglese e in italiano, e lancia `npm run changelog`: riscrive `CHANGELOG.md`. L’app le legge dallo stesso file.
+3. Lancia `npm test`: un test segnala se i numeri non coincidono o se manca un testo.
+4. Crea il tag `v…`.

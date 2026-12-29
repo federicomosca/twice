@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { disk, failing, launch, resetDesktop, storage } from '../test/fakeDesktop.ts'
 
-type Client = typeof import('./client.ts')
+type Client = typeof import('../test/client.ts')
 
 function addAccount(client: Client, name: string): void {
   client
@@ -36,12 +36,6 @@ async function savedVault(): Promise<string> {
 
 /** Where older versions kept a second copy of the vault. */
 const COPY = 'twice.vault.default.sqlite.v5'
-
-/** Forget the keys, which live in memory only, as closing the app does. */
-async function forgetKeys(): Promise<void> {
-  const { clearSessionKey } = await import('../lib/vaultCrypto.ts')
-  clearSessionKey('default')
-}
 
 beforeEach(resetDesktop)
 
@@ -173,7 +167,7 @@ test('unsaved changes keep the vault open instead of switching', async () => {
   await client.openDatabase()
   failing.write = 'disk full'
   addAccount(client, 'unsaved')
-  await assert.rejects(client.switchDatabaseVault('other'), /disk full/)
+  await assert.rejects(client.openDatabase('other'), /disk full/)
   assert.ok(hasAccount(client, 'unsaved'))
 })
 
@@ -182,7 +176,7 @@ test('switching to an unreadable vault keeps the current one open', async () => 
   disk.set('other', 'AAAA')
   const client = await launch()
   await client.openDatabase()
-  await assert.rejects(client.switchDatabaseVault('other'), {
+  await assert.rejects(client.openDatabase('other'), {
     name: 'VaultUnreadableError',
   })
   addAccount(client, 'after')
@@ -202,7 +196,6 @@ test('a new password opens the vault and the old one does not', async () => {
   await assert.rejects(client.changeVaultPassword('wrong', 'new'), /Wrong password/)
   await client.changeVaultPassword('old', 'new')
 
-  await forgetKeys()
   const again = await launch()
   await again.openDatabase()
   await assert.rejects(again.unlockVaultWithPassword('old'), /Wrong password/)
@@ -219,7 +212,6 @@ test('a password change that cannot be saved keeps the old one', async () => {
   await assert.rejects(client.changeVaultPassword('old', 'new'), /disk full/)
   failing.write = null
 
-  await forgetKeys()
   const again = await launch()
   await again.openDatabase()
   await again.unlockVaultWithPassword('old')
@@ -233,7 +225,6 @@ test('an encrypted vault still locks, unlocks and saves', async () => {
   await client.enableVaultEncryption('secret')
   assert.match(disk.get('default')!, /^\{/)
 
-  await forgetKeys()
   const again = await launch()
   assert.equal((await again.openDatabase()).locked, true)
   await again.unlockVaultWithPassword('secret')
@@ -255,22 +246,22 @@ test('turning encryption off leaves a readable vault with its data', async () =>
 
 test('each vault keeps its own data', async () => {
   await savedVault()
-  const { createVault } = await import('../lib/vaults.ts')
+  const { createVault } = await import('./registry.ts')
   const client = await launch()
   await client.openDatabase()
   const other = createVault('Other').id
-  await client.switchDatabaseVault(other, { welcomeIfEmpty: false })
+  await client.openDatabase(other)
   assert.ok(!hasAccount(client, 'mine'))
   addAccount(client, 'theirs')
-  await client.switchDatabaseVault('default')
+  await client.openDatabase('default')
   assert.ok(hasAccount(client, 'mine'))
   assert.ok(!hasAccount(client, 'theirs'))
-  await client.switchDatabaseVault(other)
+  await client.openDatabase(other)
   assert.ok(hasAccount(client, 'theirs'))
 })
 
 test('a vault id is never the folder above', async () => {
-  const { vaultFolderName } = await import('../lib/vaults.ts')
+  const { vaultFolderName } = await import('./registry.ts')
   assert.equal(vaultFolderName('..'), '__')
   assert.equal(vaultFolderName('../a'), '.._a')
   assert.equal(vaultFolderName('3f2a-9c.1'), '3f2a-9c.1')
@@ -324,14 +315,14 @@ test('encryption that cannot be saved stays off', async () => {
   await client.openDatabase()
   failing.write = 'disk full'
   await assert.rejects(client.enableVaultEncryption('secret'), /disk full/)
-  assert.ok(!client.isActiveVaultEncrypted())
+  assert.ok(!client.isVaultEncrypted())
 })
 
 test('unlocking a vault with an older, weaker key makes a stronger one', async () => {
   await savedVault()
   const client = await launch()
   await client.openDatabase()
-  const crypto = await import('../lib/vaultCrypto.ts')
+  const crypto = await import('./crypto.ts')
   await client.flushPersist()
   const weak = await crypto.createCryptoFromPassword('secret', 1000)
   disk.set('default', await crypto.encryptPlainDump(client.exportDatabaseBase64(), weak.key, weak.meta))
@@ -346,7 +337,6 @@ test('unlocking a vault with an older, weaker key makes a stronger one', async (
     assert.equal(iterations(), write ? 1000 : crypto.PBKDF2_ITERATIONS)
     failing.write = null
     await again.flushPersist()
-    await forgetKeys()
   }
   const last = await launch()
   assert.equal((await last.openDatabase()).locked, true)
@@ -354,7 +344,7 @@ test('unlocking a vault with an older, weaker key makes a stronger one', async (
 })
 
 test('a file cannot ask for endless work to check its password', async () => {
-  const crypto = await import('../lib/vaultCrypto.ts')
+  const crypto = await import('./crypto.ts')
   const { key, meta } = await crypto.createCryptoFromPassword('secret', 1000)
   const file = JSON.parse(await crypto.encryptPlainDump('', key, meta))
   assert.throws(() => crypto.parseEncryptedVaultBlob(JSON.stringify({ ...file, iterations: 1e12 })))

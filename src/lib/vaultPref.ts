@@ -1,5 +1,5 @@
 import { jsonPref, withDefaults } from './pref'
-import { getActiveVaultId } from './vaults'
+import { getActiveVaultId } from '../vault/registry'
 
 /**
  * Settings about one vault kept on this computer, because they hold folders and

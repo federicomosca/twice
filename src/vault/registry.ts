@@ -1,6 +1,6 @@
-import { nowIso } from './formatDate'
-import { tr } from './i18n/tr'
-import { byName } from './sort'
+import { nowIso } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
+import { byName } from '../lib/sort'
 
 /** Registry of local vaults. App-level; not inside any vault DB. */
 const VAULT_REGISTRY_KEY = 'twice.workspaces.v1'

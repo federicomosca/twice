@@ -10,16 +10,16 @@ g.localStorage = {
 }
 g.window = { dispatchEvent: () => true }
 
-const client = await import('./client.ts')
+const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const m = await import('./knowledge.ts')
 const t = await import('./knowledgeTemplates.ts')
-const { createVault } = await import('../lib/vaults.ts')
+const { createVault } = await import('../vault/registry.ts')
 
 beforeEach(async () => {
   storage.clear()
   const meta = createVault('Test')
-  await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
+  await client.openDatabase(meta.id)
 })
 
 test('a template keeps the chosen names, not what is written in them', () => {

@@ -1,7 +1,7 @@
 /** The choices kept on this computer, as older versions wrote them. */
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { renameStoredNames } from './migrateLegacyStorage.ts'
+import { renameStoredNames } from './storedNames.ts'
 
 function useStorage(entries: [string, string][]): Map<string, string> {
   const store = new Map(entries)

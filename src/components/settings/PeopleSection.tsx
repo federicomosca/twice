@@ -1,5 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { openExternalUrl } from '../../db/desktopStore'
+import { openExternalUrl } from '../../vault/desktopStore'
 import { newPerson } from '../../db/people'
 import type { Person } from '../../db/types'
 import { errorDetail } from '../../lib/errors'

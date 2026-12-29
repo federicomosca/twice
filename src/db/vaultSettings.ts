@@ -3,7 +3,8 @@ import {
   parseVaultEntityConfig,
   type VaultEntityConfig,
 } from '../lib/vaultEntityConfig'
-import { getOpenVaultId, readVaultRow } from './client'
+import { currentVaultId } from '../vault/current'
+import { readVaultRow } from '../vault/openVault'
 import { getVaultEntityConfig } from './vaultConfig'
 
 export async function readVaultSettings(
@@ -11,7 +12,7 @@ export async function readVaultSettings(
   password?: string,
 ): Promise<VaultEntityConfig> {
   let config: VaultEntityConfig
-  if (vaultId === getOpenVaultId()) {
+  if (vaultId === currentVaultId()) {
     config = getVaultEntityConfig()
   } else {
     const row = await readVaultRow(
