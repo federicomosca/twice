@@ -106,10 +106,6 @@ button.pickup-topic-heading.pickup-topic-link {
   font: inherit;
 }
 
-button.pickup-topic-link:hover {
-  color: var(--accent);
-}
-
 /* Same horizontal indent as Topic titles (not nested under items). */
 .pickup-new-topic {
   width: 100%;
