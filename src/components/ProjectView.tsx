@@ -13,7 +13,7 @@ import {
   sumTrackedMsForTema,
 } from '../db/timeAndActivity'
 import type { ItemListSortPref } from '../lib/itemListSortPref'
-import type { ProjectConfig } from '../lib/projectConfig'
+import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import {
   countProjectSectionData,
   getWorkspaceEntityConfig,
@@ -70,16 +70,12 @@ type Props = {
   onOpenManual: () => void
   onUnarchive?: () => void
   onToggleHot?: () => void
-  projectConfig: ProjectConfig
+  projectConfig: WorkspaceEntityConfig
   onNameChange: (name: string) => void
   onNotesChange: (summary: string) => void
   onStartDateChange: (startDate: string) => void
   /** null clears Account. */
   onAccountChange: (accountId: string | null) => void
-  /** When false, hide tracked totals (workspace settings). */
-  showTimeTrackingUi?: boolean
-  /** When false, hide Account field (solo workspace). */
-  accountsEnabled?: boolean
   /** Vault settings: show URLs on the project page. */
   showUrls?: boolean
   /** Vault settings: show local paths on the project page. */
@@ -127,8 +123,6 @@ export function ProjectView({
   onNotesChange,
   onStartDateChange,
   onAccountChange,
-  showTimeTrackingUi = true,
-  accountsEnabled = true,
   showUrls = true,
   showLocalPaths = true,
   showDocuments = true,
@@ -258,38 +252,34 @@ export function ProjectView({
       </header>
 
       <div className="tracked-row">
-        {showTimeTrackingUi ? (
-          <div className="project-tracked" title={tr('Tracked time')}>
-            <IconClock className="kind-icon" />
-            <span className="tracked-total" aria-label={tr('Tracked time')}>
-              {formatTrackedDuration(projectTrackedMs)}
-            </span>
-          </div>
-        ) : null}
+        <div className="project-tracked" title={tr('Tracked time')}>
+          <IconClock className="kind-icon" />
+          <span className="tracked-total" aria-label={tr('Tracked time')}>
+            {formatTrackedDuration(projectTrackedMs)}
+          </span>
+        </div>
         <button type="button" className="manual-open" onClick={onOpenManual}>
           <IconManual className="kind-icon" />{tr('Knowledge')}</button>
       </div>
 
       <div className="meta-row meta-row-edit">
-        {accountsEnabled ? (
-          <label className="inline-field">
-            <span>{tr('Account')}</span>
-            <select
-              value={project.account_id ?? ''}
-              aria-label={tr('Project account')}
-              onChange={(e) =>
-                onAccountChange(e.target.value ? e.target.value : null)
-              }
-            >
-              <option value="">{tr('— None —')}</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        <label className="inline-field">
+          <span>{tr('Account')}</span>
+          <select
+            value={project.account_id ?? ''}
+            aria-label={tr('Project account')}
+            onChange={(e) =>
+              onAccountChange(e.target.value ? e.target.value : null)
+            }
+          >
+            <option value="">{tr('— None —')}</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="inline-field">
           <span>{tr('Start')}</span>
           <input
@@ -435,9 +425,7 @@ export function ProjectView({
                     </strong>
                     <span>
                       {tema.items.length}{' '}
-                      {tema.items.length === 1 ? tr('item') : tr('items')} · {open}{tr(' open')}{showTimeTrackingUi
-                        ? tr(' · tracked {0}', formatTrackedDuration(temaMs))
-                        : ''}
+                      {tema.items.length === 1 ? tr('item') : tr('items')} · {open}{tr(' open')}{tr(' · tracked {0}', formatTrackedDuration(temaMs))}
                     </span>
                   </button>
                 </div>

@@ -1,48 +1,26 @@
-/** Settings of a vault, to copy them into a new one. Never writes to the source. */
+/** The choices of a vault, to copy them into a new one. Never writes to the source. */
 import {
   parseWorkspaceEntityConfig,
-  serializeWorkspaceEntityConfig,
+  type WorkspaceEntityConfig,
 } from '../lib/workspaceEntityConfig'
 import { getOpenVaultId, readVaultRow } from './client'
-import {
-  DEFAULT_WORKSPACE_SETTINGS,
-  getWorkspaceSettings,
-  mapWorkspaceSettings,
-} from './queries'
-import type { WorkspaceSettings } from './types'
-
-export type CopiedSettings = {
-  settings: WorkspaceSettings
-}
+import { getWorkspaceEntityConfig } from './queries'
 
 export async function readVaultSettings(
   workspaceId: string,
   password?: string,
-): Promise<CopiedSettings> {
-  let settings: WorkspaceSettings
+): Promise<WorkspaceEntityConfig> {
+  let config: WorkspaceEntityConfig
   if (workspaceId === getOpenVaultId()) {
-    settings = getWorkspaceSettings()
+    config = getWorkspaceEntityConfig()
   } else {
     const row = await readVaultRow(
       workspaceId,
-      'SELECT * FROM workspace_settings WHERE id = 1',
+      'SELECT entity_config_json FROM workspace_settings WHERE id = 1',
       password,
     )
-    settings = row
-      ? mapWorkspaceSettings(row)
-      : { ...DEFAULT_WORKSPACE_SETTINGS }
+    config = parseWorkspaceEntityConfig(String(row?.entity_config_json ?? ''))
   }
-  const config = parseWorkspaceEntityConfig(settings.entity_config_json)
-  return {
-    settings: {
-      ...settings,
-      // Points at a row of the source vault.
-      default_project_template_id: null,
-      // Artifact names come from the source vault's work, not its settings.
-      entity_config_json: serializeWorkspaceEntityConfig({
-        ...config,
-        artifact_tags: [],
-      }),
-    },
-  }
+  // Artifact names come from the source vault's work, not its settings.
+  return { ...config, artifact_tags: [] }
 }

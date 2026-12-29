@@ -17,24 +17,24 @@ export function seedDatabase(db: Database): void {
   db.run(
     `INSERT INTO projects (
       id, account_id, name, summary, start_date, end_date, gitlab_url,
-      hot, hot_sort_order, online, archived, crm, project_type, config_json, created_at
+      hot, hot_sort_order, online, archived, crm, config_json, created_at
     ) VALUES
       ('prj-caa', 'acc-nord', 'Digital Campaign',
         'Campaign portal and digital channel integration.',
         '2026-09-01', NULL, 'https://gitlab.example.com/nordcoop/campagna-digitale',
-        0, 0, 0, 0, 1, 'software_dev', '', :now),
+        0, 0, 0, 0, 1, '', :now),
       ('prj-crm', 'acc-blu', 'CRM Marketing',
         'Marketing module on Dynamics — discovery and demo.',
         '2026-12-01', NULL, NULL,
-        1, 0, 0, 0, 1, 'crm_delivery', '', :now),
+        1, 0, 0, 0, 1, '', :now),
       ('prj-tim', 'acc-agri', 'TIM Integration',
         'Customer master sync toward TIM.',
         '2026-06-15', NULL, 'https://gitlab.example.com/agriverde/tim-sync',
-        0, 0, 0, 0, 1, 'integration', '', :now),
+        0, 0, 0, 0, 1, '{"sal_phases":false}', :now),
       ('prj-iso', 'acc-int', 'ISO Certification',
         'Internal project: documentation and audit.',
         '2026-01-10', NULL, NULL,
-        0, 0, 0, 0, 0, 'compliance', '', :now)`,
+        0, 0, 0, 0, 0, '{"sal_phases":false}', :now)`,
     { ':now': now },
   )
 

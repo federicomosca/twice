@@ -57,7 +57,7 @@ export function combineDue(
   return `${d}T${hm}:00`
 }
 
-export function parseLocalCalendarDateTime(
+function parseLocalCalendarDateTime(
   value: string | null | undefined,
 ): Date | null {
   const n = normalizeCalendarDateTime(value)

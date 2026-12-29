@@ -44,8 +44,7 @@ import { WorkspacesView } from './components/WorkspacesView'
 import { WorkspaceSettingsView } from './components/WorkspaceSettingsView'
 import { PropertiesEditorView } from './components/PropertiesEditorView'
 import {
-  parseWorkspaceEntityConfig,
-  serializeWorkspaceEntityConfig,
+  defaultWorkspaceEntityConfig,
   type WorkspaceEntityConfig,
 } from './lib/workspaceEntityConfig'
 import { loadLastPage, saveLastPage } from './lib/lastPagePref'
@@ -120,7 +119,6 @@ import { startIdleTrackingNudge } from './lib/idleTrackingNudge'
 import { useIdleTaskbarFlash } from './hooks/useIdleTaskbarFlash'
 import { useIdleFlashMinutes } from './hooks/useIdleFlashMinutes'
 import {
-  setTimerTaskbarOverlay,
   syncTimerTaskbarOverlay,
 } from './lib/timerOverlay'
 import {
@@ -132,7 +130,6 @@ import {
   createNote,
   createProject,
   createTema,
-  DEFAULT_WORKSPACE_SETTINGS,
   deleteAccount,
   deleteItem,
   createBook,
@@ -156,7 +153,7 @@ import {
   getSal,
   getTema,
   getTodayOfficeDay,
-  getWorkspaceSettings,
+  getWorkspaceEntityConfig,
   listLessons,
   updateWorkspaceEntityConfig,
   isCalendarDailyNoteTitle,
@@ -182,10 +179,7 @@ import {
   updateNote,
   updateProject,
   updateTema,
-  updateWorkspaceSettings,
   upsertOfficeArrival,
-  workspaceShowsAccountsNav,
-  workspaceShowsTimeNav,
   topicClosed,
 } from './db/queries'
 import { defaultOfficeArrival, isWeekdayLocal } from './lib/officeArrival'
@@ -193,14 +187,12 @@ import { formatOfficeDuration } from './lib/officeHoursPref'
 import {
   defaultPageSelection,
   loadDefaultPagePref,
-  saveDefaultPagePref,
 } from './lib/defaultPagePref'
 import type {
   NavSelection,
   TemaStage,
   TreeAccount,
   TreeProject,
-  WorkspaceSettings,
 } from './db/types'
 import { useI18n } from './hooks/useI18n'
 import { useOfficeArrivalPrompt } from './hooks/useOfficeArrivalPrompt'
@@ -223,7 +215,7 @@ import { ShellTimer } from './components/ShellTimer'
 import { timerTarget } from './lib/timerTarget'
 import { EntityLinksContext } from './lib/entityLinksContext'
 import { buildHits, rankHits } from './lib/quickSearch'
-import { readVaultSettings, type CopiedSettings } from './db/vaultSettings'
+import { readVaultSettings } from './db/vaultSettings'
 import { VaultErrorScreen } from './components/VaultErrorScreen'
 import type { ItemStatus } from './db/types'
 import { useBoolPref } from './hooks/useBoolPref'
@@ -250,49 +242,10 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${tr(n === 1 ? one : many)}`
 }
 
-function resolveStartupSelection(
-  rawSettings?: WorkspaceSettings,
-): NavSelection {
-  const settings = rawSettings
-  let page = loadDefaultPagePref()
-  if (page === 'last') {
-    const last = loadLastPage(getActiveWorkspaceId())
-    if (last && (!settings || selectionAllowedBySettings(last, settings))) {
-      return last
-    }
-    page = 'schematic'
-  }
-  if (settings) {
-    if (page === 'timeline' && !workspaceShowsTimeNav(settings)) {
-      page = 'schematic'
-    }
-    if (page === 'pipeline' && !settings.nav_pipeline) page = 'schematic'
-    if (page === 'lessons' && !settings.nav_learn) page = 'schematic'
-    if (page === 'accounts' && !workspaceShowsAccountsNav(settings)) {
-      page = 'schematic'
-    }
-    if (page === 'calendar' && !settings.nav_calendar) page = 'schematic'
-  }
-  return defaultPageSelection(page)
-}
-
-function selectionAllowedBySettings(
-  sel: NavSelection,
-  settings: WorkspaceSettings,
-): boolean {
-  if (sel.kind === 'timeline' || sel.kind === 'item') {
-    /* item always ok; timeline needs time nav */
-  }
-  if (sel.kind === 'timeline') return workspaceShowsTimeNav(settings)
-  if (sel.kind === 'pipeline') return settings.nav_pipeline
-  if (sel.kind === 'lessons' || sel.kind === 'lesson') {
-    return settings.nav_learn
-  }
-  if (sel.kind === 'accounts' || sel.kind === 'account') {
-    return workspaceShowsAccountsNav(settings)
-  }
-  if (sel.kind === 'calendar') return settings.nav_calendar
-  return true
+function startupSelection(): NavSelection {
+  const page = loadDefaultPagePref()
+  if (page !== 'last') return defaultPageSelection(page)
+  return loadLastPage(getActiveWorkspaceId()) ?? { kind: 'schematic' }
 }
 
 /**
@@ -332,14 +285,7 @@ export default function App() {
   useEffect(() => {
     void applyStoredOpenAtLogin()
   }, [])
-  // Stored vault settings; `workspaceSettings` below is what the app obeys
-  // (with “core features only” every additional feature is off).
-  const [rawWorkspaceSettings, setWorkspaceSettings] =
-    useState<WorkspaceSettings>(() => ({ ...DEFAULT_WORKSPACE_SETTINGS }))
-  const workspaceSettings = rawWorkspaceSettings
-  const showTimeTrackingUi = workspaceSettings.show_time_tracking
-  const showTimeNav = workspaceShowsTimeNav(workspaceSettings)
-  const showAccountsNav = workspaceShowsAccountsNav(workspaceSettings)
+  const [entityConfig, setEntityConfig] = useState(defaultWorkspaceEntityConfig)
   const [projectsView, setProjectsView] = useState(loadProjectsView)
   // The Topic whose piece of Knowledge is being asked for.
   const [manualAsk, setManualAsk] = useState<{ temaId: string; closing: boolean } | null>(null)
@@ -348,7 +294,6 @@ export default function App() {
       if (shouldAskForManual(temaId)) setManualAsk({ temaId, closing: true })
     }
   }, [])
-  const accountsEnabled = workspaceSettings.accounts_enabled
   const { officeArrivalPrompt } = useOfficeArrivalPrompt()
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -369,7 +314,7 @@ export default function App() {
     [],
   )
   const [selection, setSelection] = useState<NavSelection>(() =>
-    resolveStartupSelection(),
+    startupSelection(),
   )
   // The overlay sidebar belongs to the page it was opened on: choosing closes it.
   const [flyoutOn, setFlyoutOn] = useState<NavSelection | null>(null)
@@ -447,47 +392,9 @@ export default function App() {
   const refresh = useCallback(() => {
     setTree(listTree())
     setUnassignedProjects(listUnassignedTreeProjects())
-    try {
-      setWorkspaceSettings(getWorkspaceSettings())
-    } catch {
-      /* db not ready */
-    }
+    setEntityConfig(getWorkspaceEntityConfig())
     setTick((t) => t + 1)
   }, [])
-
-  const applyWorkspaceSettingsPatch = useCallback(
-    (patch: Partial<WorkspaceSettings>) => {
-      const next = updateWorkspaceSettings(patch)
-      setWorkspaceSettings(next)
-      setTick((t) => t + 1)
-      const page = loadDefaultPagePref()
-      if (page === 'timeline' && !workspaceShowsTimeNav(next)) {
-        saveDefaultPagePref('schematic')
-      }
-      if (page === 'accounts' && !workspaceShowsAccountsNav(next)) {
-        saveDefaultPagePref('schematic')
-      }
-      if (page === 'pipeline' && !next.nav_pipeline) {
-        saveDefaultPagePref('schematic')
-      }
-      if (page === 'lessons' && !next.nav_learn) {
-        saveDefaultPagePref('schematic')
-      }
-      if (page === 'calendar' && !next.nav_calendar) {
-        saveDefaultPagePref('schematic')
-      }
-      if (
-        !selectionAllowedBySettings(
-          selectionRef.current,
-          next,
-        )
-      ) {
-        setSelection({ kind: 'schematic' })
-        selectionRef.current = { kind: 'schematic' }
-      }
-    },
-    [],
-  )
 
   const reloadWorkspaceUi = useCallback(
     (workspaceId: string, nextNav?: NavSelection) => {
@@ -498,14 +405,8 @@ export default function App() {
       setNavHistoryLen(0)
       setTree(listTree())
       setUnassignedProjects(listUnassignedTreeProjects())
-      let settings = DEFAULT_WORKSPACE_SETTINGS
-      try {
-        settings = getWorkspaceSettings()
-      } catch {
-        /* ignore */
-      }
-      setWorkspaceSettings(settings)
-      const nav = nextNav ?? resolveStartupSelection(settings)
+      setEntityConfig(getWorkspaceEntityConfig())
+      const nav = nextNav ?? startupSelection()
       selectionRef.current = nav
       setSelection(nav)
       setDialog(null)
@@ -541,7 +442,6 @@ export default function App() {
     (patch: Partial<WorkspaceEntityConfig>) => {
       try {
         updateWorkspaceEntityConfig(patch)
-        setWorkspaceSettings(getWorkspaceSettings())
         refresh()
       } catch (err) {
         showFlash(
@@ -595,35 +495,17 @@ export default function App() {
     [activeWorkspaceId, reloadWorkspaceUi, showFlash, workspaceBusy],
   )
 
-  /** Settings taken from another vault. */
-  const applyCopiedSettings = useCallback(
-    (copy: CopiedSettings | null) => {
-      if (!copy) return
-      const config = parseWorkspaceEntityConfig(
-        copy.settings.entity_config_json,
-      )
-      applyWorkspaceSettingsPatch({
-        default_project_template_id: null,
-        entity_config_json: serializeWorkspaceEntityConfig({
-          ...config,
-          core_only: false,
-        }),
-      })
-    },
-    [applyWorkspaceSettingsPatch],
-  )
-
   const handleCreateWorkspace = useCallback(
     async (
       name: string,
-      copy: CopiedSettings | null,
+      copy: WorkspaceEntityConfig | null,
     ) => {
       if (workspaceBusy) return
       setWorkspaceDialogOpen(false)
       setWorkspaceBusy(true)
       try {
         const meta = await createAndOpenVault(name)
-        applyCopiedSettings(copy)
+        if (copy) updateWorkspaceEntityConfig(copy)
         reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
         showFlash(tr('Created vault “{0}”', meta.name))
       } catch (e) {
@@ -636,7 +518,6 @@ export default function App() {
       }
     },
     [
-      applyCopiedSettings,
       reloadWorkspaceUi,
       showFlash,
       workspaceBusy,
@@ -645,7 +526,7 @@ export default function App() {
 
   /** Choices of “create and import”, applied again over the imported file. */
   const pendingCreateRef = useRef<{
-    copy: CopiedSettings | null
+    copy: WorkspaceEntityConfig | null
   } | null>(null)
 
 const handleRenameWorkspace = useCallback(
@@ -758,7 +639,7 @@ const handleRenameWorkspace = useCallback(
   const dismissWhatsNew = useCallback((payload: WhatsNewPayload) => {
     saveLastSeenWhatsNewVersion(payload.currentVersion)
     setWhatsNew(null)
-    const next = resolveStartupSelection()
+    const next = startupSelection()
     selectionRef.current = next
     setSelection(next)
   }, [])
@@ -855,9 +736,8 @@ const handleRenameWorkspace = useCallback(
         }
         setTree(listTree())
         setUnassignedProjects(listUnassignedTreeProjects())
-        const settings = getWorkspaceSettings()
-        setWorkspaceSettings(settings)
-        const start = resolveStartupSelection(settings)
+        setEntityConfig(getWorkspaceEntityConfig())
+        const start = startupSelection()
         selectionRef.current = start
         setSelection(start)
         setLocked(false)
@@ -931,23 +811,12 @@ const handleRenameWorkspace = useCallback(
 
   // Idle nudge: the time set in Settings without an active timer → taskbar flashes 5× (no toast).
   useEffect(() => {
-    if (!ready || locked || !showTimeTrackingUi || !idleTaskbarFlash) return
+    if (!ready || locked || !idleTaskbarFlash) return
     return startIdleTrackingNudge({ idleMs: idleFlashMinutes * 60 * 1000 })
-  }, [ready, locked, showTimeTrackingUi, idleTaskbarFlash, idleFlashMinutes])
+  }, [ready, locked, idleTaskbarFlash, idleFlashMinutes])
 
-  // Leave disabled pages / clear tray overlay when workspace settings change.
-  useEffect(() => {
-    if (showTimeTrackingUi) {
-      syncTimerTaskbarOverlay()
-    } else {
-      setTimerTaskbarOverlay('none')
-    }
-    if (!selectionAllowedBySettings(selectionRef.current, workspaceSettings)) {
-      const next = resolveStartupSelection(workspaceSettings)
-      selectionRef.current = next
-      setSelection(next)
-    }
-  }, [showTimeTrackingUi, workspaceSettings])
+  // The timer shown on the taskbar icon follows the open vault.
+  useEffect(syncTimerTaskbarOverlay, [tick])
 
   // First open of a local weekday: prompt for office arrival (markers only).
   // Settings can disable the prompt entirely (not only weekends).
@@ -989,7 +858,7 @@ const handleRenameWorkspace = useCallback(
     const onClosed = () => {
       // Let a click that closed the help finish before the notice covers it.
       timer = window.setTimeout(() => {
-        if (isHelpFarewellDue(workspaceSettings)) setHelpFarewellOpen(true)
+        if (isHelpFarewellDue()) setHelpFarewellOpen(true)
       }, 250)
     }
     window.addEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
@@ -997,7 +866,7 @@ const handleRenameWorkspace = useCallback(
       window.clearTimeout(timer)
       window.removeEventListener(PAGE_HELP_CLOSED_EVENT, onClosed)
     }
-  }, [workspaceSettings])
+  }, [])
 
   const answerHelpFarewell = (turnOff: boolean) => {
     markHelpFarewellShown()
@@ -1137,7 +1006,7 @@ const handleRenameWorkspace = useCallback(
     (fileName: string, encrypted: boolean) => {
       const pending = pendingCreateRef.current
       if (pending) {
-        applyCopiedSettings(pending.copy)
+        if (pending.copy) updateWorkspaceEntityConfig(pending.copy)
         pendingCreateRef.current = null
       }
       refresh()
@@ -1158,8 +1027,6 @@ const handleRenameWorkspace = useCallback(
       showFlash(bits.join(' · '))
     },
     [
-      applyCopiedSettings,
-      applyWorkspaceSettingsPatch,
       refresh,
       replaceNav,
       showFlash,
@@ -1220,7 +1087,7 @@ const handleRenameWorkspace = useCallback(
   const handleCreateWorkspaceImport = useCallback(
     (
       name: string,
-      copy: CopiedSettings | null,
+      copy: WorkspaceEntityConfig | null,
     ) => {
       if (workspaceBusy) return
       pendingCreateRef.current = { copy }
@@ -1229,7 +1096,7 @@ const handleRenameWorkspace = useCallback(
         setWorkspaceBusy(true)
         try {
           const meta = await createAndOpenVault(name)
-          applyCopiedSettings(copy)
+          if (copy) updateWorkspaceEntityConfig(copy)
           reloadWorkspaceUi(meta.id, { kind: 'workspace-settings' })
           showFlash(tr('Created vault “{0}” — pick a dump to import', meta.name))
           openImportPicker()
@@ -1245,7 +1112,6 @@ const handleRenameWorkspace = useCallback(
       })()
     },
     [
-      applyCopiedSettings,
       openImportPicker,
       reloadWorkspaceUi,
       showFlash,
@@ -1309,43 +1175,31 @@ const handleRenameWorkspace = useCallback(
       quickSwitcherOpen ||
       importExportOpen,
     onCreate: (action) => {
-      if (action.type === 'account' && !accountsEnabled) {
-        showFlash(tr('Accounts are disabled for this vault'))
-        return
-      }
       setDialog(action)
     },
     onFlash: showFlash,
     onSal: openTodaySal,
-    onLessons: workspaceSettings.nav_learn
-      ? () => navigate({ kind: 'lessons' })
-      : undefined,
+    onLessons: () => navigate({ kind: 'lessons' }),
     onQuickNote: openNotes,
-    onCalendar: workspaceSettings.nav_calendar
-      ? () => navigate({ kind: 'calendar' })
-      : undefined,
+    onCalendar: () => navigate({ kind: 'calendar' }),
     onHome: () => navigate({ kind: 'home' }),
     onDocuments: () => navigate({ kind: 'documents' }),
     onPortfolio: () =>
-      navigate({ kind: showAccountsNav ? projectsView : 'projects' }),
+      navigate({ kind: projectsView }),
     onKnowledge: (id) => navigate({ kind: 'manual', id }),
-    onTime: showTimeNav ? () => navigate({ kind: 'timeline' }) : undefined,
-    onGoToTimer: workspaceSettings.show_time_tracking
-      ? () => {
-          const target = timerTarget()
-          if (target === 'free-without-item') {
-            showFlash(tr('The timer has no Item yet'))
-          } else if (!target) {
-            showFlash(tr('No timer to go to'))
-          } else {
-            navigate({ kind: target.kind, id: target.id })
-          }
+    onTime: () => navigate({ kind: 'timeline' }),
+    onGoToTimer: () => {
+        const target = timerTarget()
+        if (target === 'free-without-item') {
+          showFlash(tr('The timer has no Item yet'))
+        } else if (!target) {
+          showFlash(tr('No timer to go to'))
+        } else {
+          navigate({ kind: target.kind, id: target.id })
         }
-      : undefined,
+      },
     onPickup: () => navigate({ kind: 'schematic' }),
-    onPipeline: workspaceSettings.nav_pipeline
-      ? () => navigate({ kind: 'pipeline' })
-      : undefined,
+    onPipeline: () => navigate({ kind: 'pipeline' }),
     onQuickSwitcher: () => {
       if (dialog != null || deletePrompt != null || importExportOpen) {
         return
@@ -1417,14 +1271,14 @@ const handleRenameWorkspace = useCallback(
     () => ({
       search: (query: string) =>
         rankHits(
-          buildHits(tree, unassignedProjects, accountsEnabled),
+          buildHits(tree, unassignedProjects),
           query,
           8,
         ),
       open: navigate,
       tick,
     }),
-    [tree, unassignedProjects, accountsEnabled, navigate, tick],
+    [tree, unassignedProjects, navigate, tick],
   )
 
   function handleCreateConfirm(value: string, parent?: CreateParent) {
@@ -1435,9 +1289,7 @@ const handleRenameWorkspace = useCallback(
       refresh()
       if (openCreated) navigate({ kind: 'account', id: acc.id })
     } else if (dialog.type === 'project') {
-      const aid = accountsEnabled
-        ? (parent?.accountId ?? dialog.accountId ?? null)
-        : null
+      const aid = parent?.accountId ?? dialog.accountId ?? null
       const prj = createProject({ account_id: aid, name: value })
       refresh()
       if (openCreated) navigate({ kind: 'project', id: prj.id })
@@ -1643,7 +1495,7 @@ const handleRenameWorkspace = useCallback(
           <IconSidebarToggle expand />
         </button>
       ) : null}
-      {rail && !flyout && workspaceSettings.show_time_tracking ? (
+      {rail && !flyout ? (
         <div className="shell-timer-pill-wrap">
           <ShellTimer
             variant="pill"
@@ -1655,7 +1507,7 @@ const handleRenameWorkspace = useCallback(
         </div>
       ) : null}
       <Sidebar
-        projectsView={showAccountsNav ? projectsView : 'projects'}
+        projectsView={projectsView}
         onTimerChanged={refresh}
         onFlash={showFlash}
         rail={rail && !flyout}
@@ -1679,7 +1531,6 @@ const handleRenameWorkspace = useCallback(
         onOpenTodaySal={openTodaySal}
         updateAvailableVersion={availableUpdate?.version ?? null}
         onUpdateAvailableClick={() => setUpdatePromptOpen(true)}
-        workspaceSettings={workspaceSettings}
         vaults={workspaceMode === 'multi' ? workspaces : undefined}
         activeVaultId={activeWorkspaceId}
         vaultBusy={workspaceBusy}
@@ -1702,8 +1553,6 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'home' && (
           <HomeView
             onOpenUpdates={() => navigate({ kind: 'updates' })}
-            showTimeTrackingUi={showTimeTrackingUi}
-            workspaceSettings={workspaceSettings}
           />
         )}
 
@@ -1781,7 +1630,7 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'pipeline' && workspaceSettings.nav_pipeline && (
+        {selection.kind === 'pipeline' && (
           <PipelineView
             tree={tree}
             unassignedProjects={unassignedProjects}
@@ -1793,7 +1642,7 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'calendar' && workspaceSettings.nav_calendar && (
+        {selection.kind === 'calendar' && (
           <CalendarView
             tree={tree}
             unassignedProjects={unassignedProjects}
@@ -1823,11 +1672,10 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'timeline' && showTimeNav && (
+        {selection.kind === 'timeline' && (
           <TimelineView
             tree={tree}
             unassignedProjects={unassignedProjects}
-            accountsEnabled={accountsEnabled}
             backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onOpenProject={(id) => navigate({ kind: 'project', id })}
@@ -1843,7 +1691,6 @@ const handleRenameWorkspace = useCallback(
             backLabel={historyBackLabel ?? tr('Home')}
             onBack={() => goBack(() => replaceNav({ kind: 'home' }))}
             onUpdateCheckResult={reportFromSettings}
-            workspaceSettings={workspaceSettings}
           />
         )}
 
@@ -1852,7 +1699,7 @@ const handleRenameWorkspace = useCallback(
           <WorkspaceSettingsView
             key={activeWorkspaceId}
             workspaceName={getActiveWorkspace().name}
-            settings={rawWorkspaceSettings}
+            entity={entityConfig}
             busy={workspaceBusy}
             onChangeEntityConfig={applyEntityConfig}
             backLabel={historyBackLabel ?? tk('nav.home')}
@@ -1896,7 +1743,6 @@ const handleRenameWorkspace = useCallback(
             />
             }
             onSettingsRestored={() => {
-              setWorkspaceSettings(getWorkspaceSettings())
               refresh()
             }}
             onFlash={showFlash}
@@ -1906,7 +1752,7 @@ const handleRenameWorkspace = useCallback(
         {selection.kind === 'properties-editor' && (
           <PropertiesEditorView
             key={activeWorkspaceId}
-            settings={workspaceSettings}
+            entity={entityConfig}
             busy={workspaceBusy}
             onChangeEntityConfig={applyEntityConfig}
             backLabel={historyBackLabel ?? tk('nav.home')}
@@ -1955,18 +1801,16 @@ const handleRenameWorkspace = useCallback(
               })
             }}
             onMarkAsLesson={
-              workspaceSettings.nav_learn
-                ? () => {
-                    const note = getNote(selection.id)
-                    if (!note) return
-                    const lesson = copyNoteToLesson(note)
-                    refresh()
-                    showFlash(tr('Page created — the note stays in Notes'))
-                    if (loadOpenOnCreatePref()) {
-                      navigate({ kind: 'lesson', id: lesson.id })
-                    }
+              () => {
+                  const note = getNote(selection.id)
+                  if (!note) return
+                  const lesson = copyNoteToLesson(note)
+                  refresh()
+                  showFlash(tr('Page created — the note stays in Notes'))
+                  if (loadOpenOnCreatePref()) {
+                    navigate({ kind: 'lesson', id: lesson.id })
                   }
-                : undefined
+                }
             }
             onChange={(patch) => {
               const current = getNote(selection.id)
@@ -1989,7 +1833,7 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'lessons' && workspaceSettings.nav_learn && (
+        {selection.kind === 'lessons' && (
           <LessonsListView
             onOpenManual={(id) => navigate({ kind: 'manual', id })}
             lessons={lessons}
@@ -2022,7 +1866,6 @@ const handleRenameWorkspace = useCallback(
         )}
 
         {selection.kind === 'lesson' &&
-          workspaceSettings.nav_learn &&
           getLesson(selection.id) && (
           <LessonEditorView
             lesson={getLesson(selection.id)!}
@@ -2053,7 +1896,7 @@ const handleRenameWorkspace = useCallback(
           />
         )}
 
-        {selection.kind === 'accounts' && showAccountsNav && (
+        {selection.kind === 'accounts' && (
           <AccountsListView
             tree={tree}
             onBack={() => goBack(() => replaceNav({ kind: 'schematic' }))}
@@ -2065,7 +1908,6 @@ const handleRenameWorkspace = useCallback(
               updateAccount(id, { color })
               refresh()
             }}
-            showTimeTrackingUi={showTimeTrackingUi}
           />
         )}
 
@@ -2086,9 +1928,7 @@ const handleRenameWorkspace = useCallback(
             onOpen={(id) => navigate({ kind: 'project', id })}
             onOpenManual={(id) => navigate({ kind: 'manual', id })}
             onCreate={() => navigate({ kind: 'new-project' })}
-            onSwitchView={showAccountsNav ? switchProjectsView : undefined}
-            showAccounts={accountsEnabled}
-            showTimeTrackingUi={showTimeTrackingUi}
+            onSwitchView={switchProjectsView}
           />
         )}
 
@@ -2119,24 +1959,21 @@ const handleRenameWorkspace = useCallback(
               refresh()
               showFlash(tr('Project restored'))
             }}
-            showAccounts={accountsEnabled}
-            showTimeTrackingUi={showTimeTrackingUi}
           />
         )}
 
         {selection.kind === 'new-project' && (
           <NewProjectView
-            key={`${selection.accountId ?? ''}:${accountsEnabled ? 'a' : 'n'}`}
+            key={`${selection.accountId ?? ''}`}
             accounts={tree}
-            accountsEnabled={accountsEnabled}
             initialAccountId={
-              accountsEnabled ? selection.accountId ?? '' : ''
+              selection.accountId ?? ''
             }
             onBack={() => goBack(() => replaceNav({ kind: 'projects' }))}
             backLabel={historyBackLabel ?? tk('nav.portfolio')}
             onCreate={({ name, accountId }) => {
               const prj = createProject({
-                account_id: accountsEnabled ? accountId : null,
+                account_id: accountId,
                 name,
               })
               refresh()
@@ -2150,7 +1987,6 @@ const handleRenameWorkspace = useCallback(
         )}
 
         {selection.kind === 'account' &&
-          showAccountsNav &&
           selectedAccount && (
           <AccountView
             account={selectedAccount}
@@ -2183,7 +2019,6 @@ const handleRenameWorkspace = useCallback(
                 accountId: selectedAccount.id,
               })
             }
-            showTimeTrackingUi={showTimeTrackingUi}
           />
         )}
 
@@ -2204,7 +2039,7 @@ const handleRenameWorkspace = useCallback(
             onBack={() =>
               goBack(() =>
                 replaceNav(
-                  accountsEnabled && projectBundle.account
+                  projectBundle.account
                     ? { kind: 'account', id: projectBundle.account.id }
                     : { kind: 'projects' },
                 ),
@@ -2212,12 +2047,11 @@ const handleRenameWorkspace = useCallback(
             }
             backLabel={
               historyBackLabel ??
-              (accountsEnabled ? projectBundle.account?.name : undefined) ??
+              projectBundle.account?.name ??
               tk('nav.projects')
             }
-            accountsEnabled={accountsEnabled}
             onOpenAccount={
-              accountsEnabled && projectBundle.account
+              projectBundle.account
                 ? () =>
                     navigate({
                       kind: 'account',
@@ -2286,7 +2120,6 @@ const handleRenameWorkspace = useCallback(
               refresh()
               showFlash(accountId ? tr('Account updated') : tr('Account cleared'))
             }}
-            showTimeTrackingUi={showTimeTrackingUi}
             {...(() => {
               const cfg = getProjectConfig(projectBundle.project)
               return {
@@ -2383,7 +2216,6 @@ const handleRenameWorkspace = useCallback(
               refresh()
             }}
             onTimeChanged={refresh}
-            showTimeTrackingUi={showTimeTrackingUi}
             linksTick={tick}
             onLinksChanged={refresh}
             onFlash={showFlash}
@@ -2412,9 +2244,7 @@ const handleRenameWorkspace = useCallback(
               })
             }
             onOpenAccount={
-              accountsEnabled
-                ? (id) => navigate({ kind: 'account', id })
-                : undefined
+              (id) => navigate({ kind: 'account', id })
             }
             backLabel={historyBackLabel ?? undefined}
             onBack={() =>
@@ -2468,7 +2298,6 @@ const handleRenameWorkspace = useCallback(
               refresh()
             }}
             onTimeChanged={refresh}
-            showTimeTrackingUi={showTimeTrackingUi}
           />
         )}
           </>
@@ -2637,12 +2466,12 @@ const handleRenameWorkspace = useCallback(
           }
           allowEmptyUseInitial={dialog.type === 'note'}
           accountOptions={
-            dialog.type === 'project' && accountsEnabled
+            dialog.type === 'project'
               ? tree.map((a) => ({ id: a.id, name: a.name }))
               : undefined
           }
           initialAccountId={
-            dialog.type === 'project' && accountsEnabled
+            dialog.type === 'project'
               ? dialog.accountId ?? ''
               : undefined
           }
@@ -2758,7 +2587,6 @@ const handleRenameWorkspace = useCallback(
           tree={tree}
           unassignedProjects={unassignedProjects}
           tick={tick}
-          accountsEnabled={accountsEnabled}
           onOpen={navigate}
           onClose={() => setQuickSwitcherOpen(false)}
         />

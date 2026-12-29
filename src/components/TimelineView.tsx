@@ -28,8 +28,6 @@ import { PaneBackNav } from './PaneBackNav'
 type Props = {
   tree: TreeAccount[]
   unassignedProjects?: TreeProject[]
-  /** When false, there is no Account level (solo workspace). */
-  accountsEnabled?: boolean
   onOpenProject: (projectId: string) => void
   onOpenItem?: (itemId: string) => void
   onOpenTema?: (temaId: string) => void
@@ -114,7 +112,6 @@ function indexTree(tree: TreeAccount[], unassigned: TreeProject[]) {
 export function TimelineView({
   tree,
   unassignedProjects = [],
-  accountsEnabled = true,
   onOpenProject,
   onOpenItem,
   onOpenTema,
@@ -138,7 +135,7 @@ export function TimelineView({
     return () => window.removeEventListener('twice:timer-activity', reload)
   }, [])
 
-  const group: TimeGroup = !accountsEnabled && pref.group === 'account' ? 'project' : pref.group
+  const { group } = pref
   const { start, end } = periodBounds(pref.period, anchor)
   const startMs = start.getTime()
   const endMs = end.getTime()
@@ -360,7 +357,7 @@ export function TimelineView({
 
       <div className="time-group-row">
         <div className="timeline-mode-bar" role="tablist" aria-label={tr('Group by')}>
-          {GROUPS.filter((g) => accountsEnabled || g.id !== 'account').map((g) => (
+          {GROUPS.map((g) => (
             <button
               key={g.id}
               type="button"

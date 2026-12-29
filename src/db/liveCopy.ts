@@ -22,7 +22,7 @@ export const RETRY_MS = 60_000
  * Wait between a change and its copy. Every copy makes the drive upload the
  * whole file, so large vaults (attached documents) are copied less often.
  */
-export function liveCopyDelay(bytes: number): number {
+function liveCopyDelay(bytes: number): number {
   if (bytes < 5 * MB) return 30_000
   if (bytes < 25 * MB) return 2 * 60_000
   return 5 * 60_000

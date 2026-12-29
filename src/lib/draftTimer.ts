@@ -22,7 +22,7 @@ function keyFor(workspaceId: string): string {
   return `twice.draftTimer.v1.${workspaceId}`
 }
 
-export function isoNow(): string {
+function isoNow(): string {
   return new Date().toISOString().slice(0, 19)
 }
 

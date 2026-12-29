@@ -2,7 +2,7 @@
 
 export type ChangelogKind = 'feature' | 'fix' | 'improvement'
 
-export type ChangelogItem = {
+type ChangelogItem = {
   kind: ChangelogKind
   text: string
 }

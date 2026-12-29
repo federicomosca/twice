@@ -2,7 +2,7 @@ import type { TimeSubject, TimeSubjectKind } from '../db/timeAndActivity'
 
 const STORAGE_KEY = 'twice.timerSession.v1'
 
-export type TimerSessionStatus = 'running' | 'paused'
+type TimerSessionStatus = 'running' | 'paused'
 
 export type TimerSession = {
   kind: TimeSubjectKind
@@ -42,7 +42,7 @@ export function loadTimerSession(): TimerSession | null {
   }
 }
 
-export function saveTimerSession(session: TimerSession | null): void {
+function saveTimerSession(session: TimerSession | null): void {
   try {
     if (!session) {
       localStorage.removeItem(STORAGE_KEY)

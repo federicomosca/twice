@@ -1,291 +1,199 @@
-import {
-  canonicalItemStatuses,
-  canonicalItemTypes,
-  canonicalStages,
-  parseProjectConfig,
-  pinLabeledOptions,
-  pinPriorities,
-  softwareDevConfig,
-  type LabeledOption,
-  type PriorityOption,
-  type ProjectConfig,
-} from './projectConfig'
-
 /**
- * Workspace-scoped entity config (replaces per-project Templates).
- * Stages/types live on Tema; statuses on Item; Project has section toggles.
+ * The choices of a vault about its Projects, Topics and Items: the names of
+ * stages, types, statuses and priorities, and which sections are shown. Kept as
+ * JSON in `workspace_settings.entity_config_json`; a project can override some
+ * of them in `projects.config_json`.
  */
+import { tr } from './i18n/tr'
+import { loadLanguagePref } from './languagePref'
+
+export type LabeledOption = {
+  id: string
+  label_en: string
+  label_it: string
+}
+
+export type PriorityOption = {
+  value: 1 | 2 | 3
+  label_en: string
+  label_it: string
+}
+
 export type WorkspaceEntityConfig = {
+  /** Stages of Topics and Items. */
   stages: LabeledOption[]
-  /** Tema / item types — never includes Mixed. */
+  /** Types of Topics and Items. */
   item_types: LabeledOption[]
   statuses: LabeledOption[]
+  /** From the lowest (3) to the highest (1). */
   priorities: PriorityOption[]
-  /** Legacy picklist (unused in UI; kept for old JSON). */
-  artifact_categories: LabeledOption[]
-  artifacts: LabeledOption[]
-  /** Vault-wide artifact tags for autocomplete. */
+  /** Artifact names offered while typing. */
   artifact_tags: string[]
-  /** Show Tema start + due date fields + Calendar markers. */
+  /** Show Topic start + due dates, also on the Calendar. */
   tema_due_dates: boolean
-  /** Show Tema priority; new items inherit it (still editable). */
+  /** Show Topic priority; new Items inherit it. */
   tema_priority: boolean
-  /** Offer the free-text “Custom” stage / type, separately for Temi and items. */
+  /** Offer the free-text “Custom” stage / type. */
   tema_custom_stage: boolean
   tema_custom_type: boolean
   item_custom_stage: boolean
   item_custom_type: boolean
-  /** Keep core features only: the additional ones are switched off and hidden. */
-  core_only: boolean
-  /** Project page: URLs section. */
+  /** Sections of the project page. */
   project_urls: boolean
-  /** Project page: Local paths section. */
   project_local_paths: boolean
-  /** Project page: Documents section. */
   project_documents: boolean
-  dimensions: ProjectConfig['dimensions']
+  /** Choose the phase on the project's Progress tile. */
   sal_phases: boolean
-  show_repository: boolean
+}
+
+/** What a project can decide for itself; undefined = as the vault. */
+export type ProjectOverrides = Partial<
+  Pick<
+    WorkspaceEntityConfig,
+    'project_urls' | 'project_local_paths' | 'project_documents' | 'sal_phases'
+  >
+>
+
+const DEFAULTS: WorkspaceEntityConfig = {
+  stages: [
+    { id: 'sviluppo', label_en: 'Development', label_it: 'Sviluppo' },
+    { id: 'collaudo', label_en: 'UAT', label_it: 'Collaudo' },
+    { id: 'produzione', label_en: 'Production', label_it: 'Produzione' },
+  ],
+  item_types: [
+    { id: 'bug_fix', label_en: 'Bug fix', label_it: 'Bug fix' },
+    { id: 'cr', label_en: 'CR', label_it: 'CR' },
+    { id: 'evo', label_en: 'Evolutiva', label_it: 'Evolutiva' },
+  ],
+  statuses: [
+    { id: 'in_progress', label_en: 'In progress', label_it: 'In progress' },
+    { id: 'todo', label_en: 'To do', label_it: 'To do' },
+    { id: 'suspended', label_en: 'Suspended', label_it: 'Suspended' },
+    { id: 'done', label_en: 'Done', label_it: 'Done' },
+  ],
+  priorities: [
+    { value: 3, label_en: 'Low', label_it: 'Low' },
+    { value: 2, label_en: 'Normal', label_it: 'Normal' },
+    { value: 1, label_en: 'High', label_it: 'High' },
+  ],
+  artifact_tags: [],
+  tema_due_dates: true,
+  tema_priority: true,
+  tema_custom_stage: false,
+  tema_custom_type: false,
+  item_custom_stage: false,
+  item_custom_type: false,
+  project_urls: true,
+  project_local_paths: true,
+  project_documents: true,
+  sal_phases: true,
 }
 
 export function defaultWorkspaceEntityConfig(): WorkspaceEntityConfig {
-  const base = softwareDevConfig()
-  return {
-    stages: base.stages,
-    item_types: base.item_types,
-    statuses: base.statuses,
-    priorities: base.priorities,
-    artifact_categories: [],
-    artifacts: [],
-    artifact_tags: [],
-    tema_due_dates: true,
-    tema_priority: true,
-    tema_custom_stage: false,
-    tema_custom_type: false,
-    item_custom_stage: false,
-    item_custom_type: false,
-    core_only: false,
-    project_urls: true,
-    project_local_paths: true,
-    project_documents: true,
-    dimensions: {
-      ...base.dimensions,
-      type: true,
-      status: true,
-      priority: true,
-    },
-    sal_phases: base.sal_phases,
-    show_repository: base.show_repository,
-  }
+  return structuredClone(DEFAULTS)
 }
 
-function asBool(v: unknown, fallback: boolean): boolean {
-  if (typeof v === 'boolean') return v
-  if (v === 0 || v === '0' || v === 'false') return false
-  if (v === 1 || v === '1' || v === 'true') return true
-  return fallback
-}
-
-/** Parse workspace entity_config_json; fall back to software-dev defaults. */
-export function parseWorkspaceEntityConfig(
-  raw: unknown,
-): WorkspaceEntityConfig {
-  const fallback = defaultWorkspaceEntityConfig()
-  let obj: Record<string, unknown> | null = null
-  if (typeof raw === 'string') {
-    const t = raw.trim()
-    if (!t) return fallback
-    try {
-      obj = JSON.parse(t) as Record<string, unknown>
-    } catch {
-      return fallback
-    }
-  } else if (raw && typeof raw === 'object') {
-    obj = raw as Record<string, unknown>
-  } else {
-    return fallback
-  }
-
-  // Reuse project-config parser for lists/dims, then layer Tema / Project flags.
-  const asProject = parseProjectConfig(obj, 'software_dev')
-  const catsRaw = obj.artifact_categories
-  let artifact_categories = fallback.artifact_categories
-  if (Array.isArray(catsRaw)) {
-    const parsed: LabeledOption[] = []
-    for (const row of catsRaw) {
-      if (!row || typeof row !== 'object') continue
-      const r = row as Record<string, unknown>
-      const id = String(r.id ?? '').trim()
-      if (!id) continue
-      parsed.push({
-        id,
-        label_en: String(r.label_en ?? r.label ?? id),
-        label_it: String(r.label_it ?? r.label_en ?? r.label ?? id),
-      })
-    }
-    if (parsed.length) artifact_categories = parsed
-  } else {
-    // Derive categories from artifact.group when not stored yet.
-    const seen = new Set<string>()
-    const derived: LabeledOption[] = []
-    for (const a of asProject.artifacts) {
-      const gid = (a.group || '').trim()
-      if (!gid || seen.has(gid)) continue
-      seen.add(gid)
-      const known = fallback.artifact_categories.find((c) => c.id === gid)
-      derived.push(
-        known ?? {
-          id: gid,
-          label_en: gid.charAt(0).toUpperCase() + gid.slice(1),
-          label_it: gid.charAt(0).toUpperCase() + gid.slice(1),
-        },
-      )
-    }
-    if (derived.length) artifact_categories = derived
-  }
-
-  const tagsRaw = obj.artifact_tags
-  const artifact_tags: string[] = []
-  const seenTags = new Set<string>()
-  const pushTag = (raw: string) => {
-    const t = raw.trim()
-    if (!t) return
-    const key = t.toLowerCase()
-    if (seenTags.has(key)) return
-    seenTags.add(key)
-    artifact_tags.push(t)
-  }
-  if (Array.isArray(tagsRaw)) {
-    for (const row of tagsRaw) pushTag(String(row ?? ''))
-  }
-  if (!artifact_tags.length) {
-    for (const a of asProject.artifacts) pushTag(a.id)
-  }
-
-  return {
-    stages: pinLabeledOptions(asProject.stages, canonicalStages()),
-    item_types: pinLabeledOptions(
-      asProject.item_types.filter((t) => t.id !== 'mixed'),
-      canonicalItemTypes(),
-    ),
-    statuses: pinLabeledOptions(asProject.statuses, canonicalItemStatuses()),
-    priorities: pinPriorities(asProject.priorities),
-    artifact_categories,
-    artifacts: [],
-    artifact_tags,
-    tema_due_dates: asBool(obj.tema_due_dates, fallback.tema_due_dates),
-    tema_priority: asBool(obj.tema_priority, fallback.tema_priority),
-    // `custom_stage` / `custom_type` were one switch for Temi and items.
-    tema_custom_stage: asBool(
-      obj.tema_custom_stage,
-      asBool(obj.custom_stage, fallback.tema_custom_stage),
-    ),
-    tema_custom_type: asBool(
-      obj.tema_custom_type,
-      asBool(obj.custom_type, fallback.tema_custom_type),
-    ),
-    item_custom_stage: asBool(
-      obj.item_custom_stage,
-      asBool(obj.custom_stage, fallback.item_custom_stage),
-    ),
-    item_custom_type: asBool(
-      obj.item_custom_type,
-      asBool(obj.custom_type, fallback.item_custom_type),
-    ),
-    core_only: asBool(obj.core_only, fallback.core_only),
-    project_urls: asBool(obj.project_urls, fallback.project_urls),
-    project_local_paths: asBool(
-      obj.project_local_paths,
-      fallback.project_local_paths,
-    ),
-    project_documents: asBool(
-      obj.project_documents,
-      fallback.project_documents,
-    ),
-    dimensions: {
-      ...asProject.dimensions,
-      type: true,
-      status: true,
-    },
-    sal_phases: asProject.sal_phases,
-    show_repository: asProject.show_repository,
-  }
-}
-
-export function serializeWorkspaceEntityConfig(
-  config: WorkspaceEntityConfig,
+/** The name to show, in the language of the app. */
+export function optionLabel(
+  opt: Pick<LabeledOption, 'label_en' | 'label_it'> | null | undefined,
+  id?: string,
 ): string {
-  return JSON.stringify(config)
+  if (!opt) return id ?? ''
+  const { label_en: en, label_it: it } = opt
+  if (loadLanguagePref() !== 'it') return en || it || id || ''
+  // Several built-in options carry English in both fields: translate those.
+  if (it && it !== en) return it
+  // A name given by the user, not the Pipeline page.
+  if (en === 'Pipeline') return en
+  return (en && tr(en)) || id || ''
 }
 
-/** ProjectConfig view used by existing getProjectConfig callers. */
-export function projectConfigFromEntity(
-  entity: WorkspaceEntityConfig,
-): ProjectConfig {
-  return {
-    dimensions: entity.dimensions,
-    sal_phases: entity.sal_phases,
-    show_repository: entity.show_repository,
-    stages: entity.stages,
-    item_types: entity.item_types,
-    statuses: entity.statuses,
-    artifacts: [],
-    priorities: entity.priorities,
-    project_urls: entity.project_urls,
-    project_local_paths: entity.project_local_paths,
-    project_documents: entity.project_documents,
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** The object in a JSON text; empty when there is none. */
+export function parseJsonObject(text: string): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(text)
+    return isObject(value) ? value : {}
+  } catch {
+    return {}
   }
 }
 
-/** Seed entity config from a legacy project/template config snapshot. */
-export function entityConfigFromLegacyProjectConfig(
-  raw: unknown,
-  typeId = 'software_dev',
-): WorkspaceEntityConfig {
-  const parsed = parseProjectConfig(raw, typeId)
-  const fallback = defaultWorkspaceEntityConfig()
-  const seen = new Set<string>()
-  const derived: LabeledOption[] = []
-  for (const a of parsed.artifacts) {
-    const gid = (a.group || '').trim()
-    if (!gid || seen.has(gid)) continue
-    seen.add(gid)
-    const known = fallback.artifact_categories.find((c) => c.id === gid)
-    derived.push(
-      known ?? {
-        id: gid,
-        label_en: gid.charAt(0).toUpperCase() + gid.slice(1),
-        label_it: gid.charAt(0).toUpperCase() + gid.slice(1),
-      },
-    )
+function asBool(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/**
+ * The fixed options with the names in `saved`. Options are recognised by `key`;
+ * unknown ones, from older versions, are left out.
+ */
+function withSavedLabels<T extends LabeledOption | PriorityOption>(
+  options: T[],
+  saved: unknown,
+  key: keyof T,
+): T[] {
+  const rows = Array.isArray(saved) ? saved.filter(isObject) : []
+  return options.map((option) => {
+    const row = rows.find((r) => r[key as string] === option[key])
+    const en = String(row?.label_en || option.label_en)
+    return {
+      ...option,
+      label_en: en,
+      label_it: String(row?.label_it || row?.label_en || option.label_it),
+    }
+  })
+}
+
+/** Trimmed, without repetitions (case does not count). */
+function uniqueTags(tags: unknown[]): string[] {
+  const byKey = new Map<string, string>()
+  for (const tag of tags) {
+    const text = String(tag ?? '').trim()
+    if (text && !byKey.has(text.toLowerCase())) byKey.set(text.toLowerCase(), text)
   }
+  return [...byKey.values()]
+}
+
+/** Read the stored JSON; what is missing or wrong takes the default. */
+export function parseWorkspaceEntityConfig(text: string): WorkspaceEntityConfig {
+  const saved = parseJsonObject(text)
+  const flag = (key: keyof WorkspaceEntityConfig, older?: string): boolean =>
+    asBool(saved[key]) ?? asBool(older && saved[older]) ?? (DEFAULTS[key] as boolean)
+  const list = (value: unknown) => (Array.isArray(value) ? value : [])
+  const tags = uniqueTags(list(saved.artifact_tags))
   return {
-    stages: pinLabeledOptions(parsed.stages, canonicalStages()),
-    item_types: pinLabeledOptions(
-      parsed.item_types.filter((t) => t.id !== 'mixed'),
-      canonicalItemTypes(),
-    ),
-    statuses: pinLabeledOptions(parsed.statuses, canonicalItemStatuses()),
-    priorities: pinPriorities(parsed.priorities),
-    artifact_categories: [],
-    artifacts: [],
-    artifact_tags: parsed.artifacts.map((a) => a.id).filter(Boolean),
-    tema_due_dates: true,
-    tema_priority: parsed.dimensions.priority,
-    tema_custom_stage: false,
-    tema_custom_type: false,
-    item_custom_stage: false,
-    item_custom_type: false,
-    core_only: false,
-    project_urls: true,
-    project_local_paths: true,
-    project_documents: true,
-    dimensions: {
-      ...parsed.dimensions,
-      type: true,
-      status: true,
-    },
-    sal_phases: parsed.sal_phases,
-    show_repository: parsed.show_repository,
+    stages: withSavedLabels(DEFAULTS.stages, saved.stages, 'id'),
+    item_types: withSavedLabels(DEFAULTS.item_types, saved.item_types, 'id'),
+    statuses: withSavedLabels(DEFAULTS.statuses, saved.statuses, 'id'),
+    priorities: withSavedLabels(DEFAULTS.priorities, saved.priorities, 'value'),
+    // Older versions had a list of artifacts, each with its id.
+    artifact_tags: tags.length
+      ? tags
+      : uniqueTags(list(saved.artifacts).filter(isObject).map((a) => a.id)),
+    tema_due_dates: flag('tema_due_dates'),
+    tema_priority: flag('tema_priority'),
+    // `custom_stage` / `custom_type` were one switch for Topics and Items.
+    tema_custom_stage: flag('tema_custom_stage', 'custom_stage'),
+    tema_custom_type: flag('tema_custom_type', 'custom_type'),
+    item_custom_stage: flag('item_custom_stage', 'custom_stage'),
+    item_custom_type: flag('item_custom_type', 'custom_type'),
+    project_urls: flag('project_urls'),
+    project_local_paths: flag('project_local_paths'),
+    project_documents: flag('project_documents'),
+    sal_phases: flag('sal_phases'),
+  }
+}
+
+/** Read what a project decides for itself (`projects.config_json`). */
+export function parseProjectOverrides(text: string): ProjectOverrides {
+  const saved = parseJsonObject(text)
+  return {
+    project_urls: asBool(saved.project_urls),
+    project_local_paths: asBool(saved.project_local_paths),
+    project_documents: asBool(saved.project_documents),
+    sal_phases: asBool(saved.sal_phases),
   }
 }

@@ -1,17 +1,16 @@
 import { tr } from '../lib/i18n/tr'
-import { useMemo, useState } from 'react'
-import type { WorkspaceSettings } from '../db/types'
+import { useState } from 'react'
 import {
   optionLabel,
   type LabeledOption,
   type PriorityOption,
-} from '../lib/projectConfig'
+  type WorkspaceEntityConfig,
+} from '../lib/workspaceEntityConfig'
 import {
   applyArtifactTagCatalog,
   listArtifactTags,
   type ArtifactTagEdit,
 } from '../db/queries'
-import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
 import { IconPlus, IconPropertiesEditor, IconTrash } from './KindIcons'
 import { PaneBackNav } from './PaneBackNav'
@@ -103,7 +102,6 @@ function rowsToLabeled(
       id: row.logicalName,
       label_en: same ? prev.label_en : row.label,
       label_it: same ? prev.label_it : row.label,
-      group: prev?.group,
     }
   })
 }
@@ -222,7 +220,7 @@ type EntityConfigPatch = {
 }
 
 type Props = {
-  settings: WorkspaceSettings
+  entity: WorkspaceEntityConfig
   busy?: boolean
   onChangeEntityConfig: (patch: EntityConfigPatch) => void
   onBack: () => void
@@ -234,17 +232,13 @@ type Props = {
  * priorities). Opened from Vault settings.
  */
 export function PropertiesEditorView({
-  settings,
+  entity,
   busy = false,
   onChangeEntityConfig,
   onBack,
   backLabel = tr('Vault settings'),
 }: Props) {
   const { t } = useI18n()
-  const entity = useMemo(
-    () => parseWorkspaceEntityConfig(settings.entity_config_json),
-    [settings.entity_config_json],
-  )
 
   const saved: PropsDraft = {
     stages: entity.stages,

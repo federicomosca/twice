@@ -45,7 +45,7 @@ export function monthAbbr(monthIndex: number): string {
 }
 
 /** `2026 may 05` / `2026 mag 05` from local calendar parts (language-aware). */
-export function formatYmdParts(year: number, monthIndex: number, day: number): string {
+function formatYmdParts(year: number, monthIndex: number, day: number): string {
   const mon = monthAbbr(monthIndex)
   return `${year} ${mon} ${String(day).padStart(2, '0')}`
 }

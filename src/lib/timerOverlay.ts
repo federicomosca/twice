@@ -6,7 +6,7 @@ import { isDesktopApp } from '../db/desktopStore'
 import { loadTimerSession } from './timerSession'
 import { loadDraft } from './draftTimer'
 
-export type TimerOverlayState = 'running' | 'paused' | 'none'
+type TimerOverlayState = 'running' | 'paused' | 'none'
 
 type TauriInternals = {
   invoke: <T>(
@@ -62,10 +62,4 @@ export function syncTimerTaskbarOverlay(): void {
     await applyOverlay(state)
   }
   inflight = (inflight ?? Promise.resolve()).then(run, run)
-}
-
-/** Explicit set (tests / forced clear). Browser Vite: no-op. */
-export function setTimerTaskbarOverlay(state: TimerOverlayState): void {
-  lastState = state
-  void applyOverlay(state)
 }

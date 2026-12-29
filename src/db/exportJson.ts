@@ -1,13 +1,5 @@
-import { listTree } from './queries'
 import { exportVaultFileContent } from './client'
 
-export type WorkspaceExport = {
-  exported_at: string
-  organization: string
-  accounts: ReturnType<typeof listTree>
-  time_entries: Array<Record<string, unknown>>
-  activity_events: Array<Record<string, unknown>>
-}
 
 /** Export plaintext `.b64` or encrypted `.twiceenc.json` depending on vault crypto. */
 export async function exportWorkspaceDumpAsync(): Promise<{

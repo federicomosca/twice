@@ -18,7 +18,7 @@ export type LiveCopyPref = {
   lastError: string | null
 }
 
-export const DEFAULT_LIVE_COPY: LiveCopyPref = {
+const DEFAULT_LIVE_COPY: LiveCopyPref = {
   enabled: false,
   stem: '',
   lastCopyAt: null,

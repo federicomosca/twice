@@ -7,12 +7,12 @@ import { tr } from './i18n/tr'
 
 // Format constants of already-encrypted vaults: never rename (the app's old
 // name is baked into existing files).
-export const VAULT_ENC_MAGIC = 'MTCOENC1' as const
+const VAULT_ENC_MAGIC = 'MTCOENC1' as const
 /** OWASP's advice for SHA-256; vaults with fewer are upgraded when unlocked. */
 export const PBKDF2_ITERATIONS = 600_000
 /** A file asking for more would only freeze the app. */
 const MAX_ITERATIONS = 10_000_000
-export const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
+const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
 
 export type VaultCryptoMeta = {
   version: 1

@@ -15,10 +15,10 @@ export type AutoBackupPref = {
   lastError: string | null
 }
 
-export const DEFAULT_KEEP = 7
-export const MAX_KEEP = 99
+const DEFAULT_KEEP = 7
+const MAX_KEEP = 99
 
-export const DEFAULT_AUTO_BACKUP: AutoBackupPref = {
+const DEFAULT_AUTO_BACKUP: AutoBackupPref = {
   enabled: false,
   frequency: 'daily',
   folder: '',

@@ -5,7 +5,7 @@ const LAST_SEEN_KEY = 'twice.whatsNew.lastSeenVersion'
 /** Set just before downloadAndInstall so the relaunch knows the prior build. */
 const PENDING_FROM_KEY = 'twice.whatsNew.pendingFrom'
 /** Dev/screenshot: `twice.whatsNew.demo=1` forces the page. */
-export const WHATS_NEW_DEMO_KEY = 'twice.whatsNew.demo'
+const WHATS_NEW_DEMO_KEY = 'twice.whatsNew.demo'
 
 export type WhatsNewPayload = {
   currentVersion: string
@@ -13,7 +13,7 @@ export type WhatsNewPayload = {
   entries: ChangelogEntry[]
 }
 
-export function loadLastSeenWhatsNewVersion(): string | null {
+function loadLastSeenWhatsNewVersion(): string | null {
   try {
     const v = localStorage.getItem(LAST_SEEN_KEY)
     return v ? normalizeVersion(v) : null
@@ -40,7 +40,7 @@ export function markWhatsNewPendingFrom(previousVersion: string): void {
   }
 }
 
-export function consumeWhatsNewPendingFrom(): string | null {
+function consumeWhatsNewPendingFrom(): string | null {
   try {
     const v = localStorage.getItem(PENDING_FROM_KEY)
     if (!v) return null
@@ -51,7 +51,7 @@ export function consumeWhatsNewPendingFrom(): string | null {
   }
 }
 
-export function isWhatsNewDemoForced(): boolean {
+function isWhatsNewDemoForced(): boolean {
   try {
     return localStorage.getItem(WHATS_NEW_DEMO_KEY) === '1'
   } catch {
@@ -63,7 +63,7 @@ export function isWhatsNewDemoForced(): boolean {
  * Changelog entries newer than `afterVersion` up to and including `currentVersion`.
  * If `afterVersion` is null, only the current version entry (first launch of that build).
  */
-export function notesSince(
+function notesSince(
   currentVersion: string,
   afterVersion: string | null,
 ): ChangelogEntry[] {

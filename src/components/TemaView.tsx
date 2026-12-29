@@ -9,12 +9,12 @@ import {
 import { formatDateTime } from '../lib/formatDate'
 import {
   isTemaListPriorityActive,
-  TEMA_STATUS_GROUP_ORDER,
+  ITEM_STATUS_LIST_ORDER,
   temaStatusIconClass,
 } from '../lib/itemStatus'
 import { moveInOrder, sortListedItems } from '../lib/itemSort'
 import type { ItemListSortPref } from '../lib/itemListSortPref'
-import { optionLabel } from '../lib/projectConfig'
+import { optionLabel } from '../lib/workspaceEntityConfig'
 import {
   loadTemaNotesOpenPref,
   saveTemaNotesOpenPref,
@@ -73,7 +73,6 @@ type Props = {
     >,
   ) => void
   onTimeChanged?: () => void
-  showTimeTrackingUi?: boolean
   linksTick?: number
   onLinksChanged?: () => void
   onFlash?: (message: string) => void
@@ -99,7 +98,6 @@ export function TemaView({
   onDelete,
   onChange,
   onTimeChanged,
-  showTimeTrackingUi = true,
   linksTick,
   onLinksChanged,
   onFlash,
@@ -113,7 +111,7 @@ export function TemaView({
     entity.tema_priority && isTemaListPriorityActive(items)
   const trackedMs = sumTrackedMsForTema(tema.id)
   const statusOpts = temaCfg.statuses
-  const groups = TEMA_STATUS_GROUP_ORDER.map((status) => {
+  const groups = ITEM_STATUS_LIST_ORDER.map((status) => {
     const opt = statusOpts.find((s) => s.id === status)
     return {
       status,
@@ -206,18 +204,16 @@ export function TemaView({
         </div>
       </header>
       <div className="tracked-row">
-        {showTimeTrackingUi ? (
-          <div
-            className="tema-tracked-tile"
-            title={tr('Tracked time')}
-            aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
-          >
-            <IconTimeline className="kind-icon tema-tracked-clock" />
-            <span className="tracked-total">
-              {formatTrackedDuration(trackedMs)}
-            </span>
-          </div>
-        ) : null}
+        <div
+          className="tema-tracked-tile"
+          title={tr('Tracked time')}
+          aria-label={tr('Tracked time {0}', formatTrackedDuration(trackedMs))}
+        >
+          <IconTimeline className="kind-icon tema-tracked-clock" />
+          <span className="tracked-total">
+            {formatTrackedDuration(trackedMs)}
+          </span>
+        </div>
         {entity.tema_due_dates ? (
           <div className="tema-dates">
             <CalendarDateFields
@@ -251,25 +247,23 @@ export function TemaView({
           <div className="props-head">
             <span>{tr('Properties')}</span>
           </div>
-          {temaCfg.dimensions.type ? (
-            <div
-              className="prop-row tema-type-row"
-              role="radiogroup"
-              aria-label={tr('Type')}
-            >
-              <div className="prop-key">{tr('type')}</div>
-              <div className="prop-val">
-                <CustomOptionRadios
-                  name={`tema-type-${tema.id}`}
-                  value={tema.tema_type === 'mixed' ? null : tema.tema_type}
-                  options={typeOpts}
-                  allowCustom={entity.tema_custom_type}
-                  onChange={(tema_type) => onChange({ tema_type })}
-                  iconFor={(id) => <TemaTypeIcon type={id} />}
-                />
-              </div>
+          <div
+            className="prop-row tema-type-row"
+            role="radiogroup"
+            aria-label={tr('Type')}
+          >
+            <div className="prop-key">{tr('type')}</div>
+            <div className="prop-val">
+              <CustomOptionRadios
+                name={`tema-type-${tema.id}`}
+                value={tema.tema_type === 'mixed' ? null : tema.tema_type}
+                options={typeOpts}
+                allowCustom={entity.tema_custom_type}
+                onChange={(tema_type) => onChange({ tema_type })}
+                iconFor={(id) => <TemaTypeIcon type={id} />}
+              />
             </div>
-          ) : null}
+          </div>
           <div className="prop-row tema-stage-row" role="group" aria-label={tr('Stage')}>
             <div className="prop-key">{tr('stage')}</div>
             <div className="prop-val">
@@ -324,13 +318,11 @@ export function TemaView({
             />
           ) : null}
         </section>
-        {showTimeTrackingUi ? (
-          <TimeTracker
-            subject={{ kind: 'tema', id: tema.id }}
-            logPopup
-            onTimeChanged={onTimeChanged}
-          />
-        ) : null}
+        <TimeTracker
+          subject={{ kind: 'tema', id: tema.id }}
+          logPopup
+          onTimeChanged={onTimeChanged}
+        />
       </div>
       <div className="tema-items">
         <div className="item-list-sort-bar">

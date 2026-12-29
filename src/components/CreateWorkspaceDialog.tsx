@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CopiedSettings } from '../db/vaultSettings'
+import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { isWorkspaceEncrypted } from '../db/client'
 import { getSessionKey } from '../lib/vaultCrypto'
 import type { WorkspaceMeta } from '../lib/workspaces'
@@ -10,10 +10,10 @@ import { tr } from '../lib/i18n/tr'
 type Props = {
   busy?: boolean
   vaults: WorkspaceMeta[]
-  loadSettings: (id: string, password?: string) => Promise<CopiedSettings>
+  loadSettings: (id: string, password?: string) => Promise<WorkspaceEntityConfig>
   onCancel: () => void
-  onCreate: (name: string, copy: CopiedSettings | null) => void
-  onImport: (name: string, copy: CopiedSettings | null) => void
+  onCreate: (name: string, copy: WorkspaceEntityConfig | null) => void
+  onImport: (name: string, copy: WorkspaceEntityConfig | null) => void
 }
 
 /** New workspace — name, settings to copy, create or import. */
@@ -35,7 +35,7 @@ export function CreateWorkspaceDialog({
   }, [])
 
   const [sourceId, setSourceId] = useState('')
-  const [copy, setCopy] = useState<CopiedSettings | null>(null)
+  const [copy, setCopy] = useState<WorkspaceEntityConfig | null>(null)
   const [password, setPassword] = useState('')
   const [copyError, setCopyError] = useState('')
   /** The latest choice: an older, slower read must not replace it. */

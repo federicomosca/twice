@@ -1,10 +1,10 @@
 import type { CrmArtifact } from '../db/types'
 
-export type CrmArtifactGroupId = 'backend' | 'frontend'
+type CrmArtifactGroupId = 'backend' | 'frontend'
 
-export type CrmArtifactOption = { value: CrmArtifact; label: string }
+type CrmArtifactOption = { value: CrmArtifact; label: string }
 
-export type CrmArtifactGroup = {
+type CrmArtifactGroup = {
   id: CrmArtifactGroupId
   /**
    * Optgroup label in the Artifact picklist.
@@ -18,7 +18,7 @@ export type CrmArtifactGroup = {
  * Dynamics CRM artifact kinds for the Item Artifact picklist (English UI labels),
  * grouped BACKEND | FRONTEND.
  */
-export const CRM_ARTIFACT_GROUPS: CrmArtifactGroup[] = [
+const CRM_ARTIFACT_GROUPS: CrmArtifactGroup[] = [
   {
     id: 'backend',
     label: 'BACKEND',
@@ -47,7 +47,7 @@ export const CRM_ARTIFACT_GROUPS: CrmArtifactGroup[] = [
 ]
 
 /** Flat list derived from groups (lookup / parse). */
-export const CRM_ARTIFACTS: CrmArtifactOption[] = CRM_ARTIFACT_GROUPS.flatMap(
+const CRM_ARTIFACTS: CrmArtifactOption[] = CRM_ARTIFACT_GROUPS.flatMap(
   (g) => g.artifacts,
 )
 

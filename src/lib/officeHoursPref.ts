@@ -1,7 +1,7 @@
 /** Time between office arrival and the expected leave marker, in minutes. */
 const KEY = 'twice.officeMinutes.v1'
 
-export const DEFAULT_OFFICE_MINUTES = 9 * 60
+const DEFAULT_OFFICE_MINUTES = 9 * 60
 
 export function loadOfficeMinutesPref(): number {
   try {

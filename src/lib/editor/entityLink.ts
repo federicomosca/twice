@@ -4,7 +4,7 @@
  */
 import { Node, type NodeViewRenderer } from '@tiptap/core'
 
-export const ENTITY_KINDS = [
+const ENTITY_KINDS = [
   'account',
   'project',
   'tema',

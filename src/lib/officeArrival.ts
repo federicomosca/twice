@@ -2,7 +2,7 @@ import { formatDate, formatLocalDay } from './formatDate'
 import { loadOfficeMinutesPref } from './officeHoursPref'
 
 /** Local wall-clock ISO `YYYY-MM-DDTHH:MM:SS` (no Z, no UTC shift). */
-export function localDateTimeIso(date = new Date()): string {
+function localDateTimeIso(date = new Date()): string {
   const yyyy = date.getFullYear()
   const mm = String(date.getMonth() + 1).padStart(2, '0')
   const dd = String(date.getDate()).padStart(2, '0')
@@ -117,7 +117,7 @@ export function normalizeOfficeArrivalInput(value: string): string {
  * Office arrival used to run `fromDatetimeLocalValue` in the dialog and again
  * in upsert, so repair applies this twice (see migrate).
  */
-export function utcWallToLocalWall(value: string): string {
+function utcWallToLocalWall(value: string): string {
   const normalized = value.trim().replace(' ', 'T')
   if (!normalized) return value
   const withTz = /Z$|[+-]\d{2}:?\d{2}$/.test(normalized)

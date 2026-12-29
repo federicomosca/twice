@@ -3,7 +3,7 @@
  * hand and in plain ASCII, so it needs no library and saves like any text.
  */
 
-export type PdfRow = { name: string; time: string; percent: number; color: string }
+type PdfRow = { name: string; time: string; percent: number; color: string }
 
 export type PdfReport = {
   title: string

@@ -102,25 +102,22 @@ function pushProjectHits(
 
 export function buildHits(
   tree: TreeAccount[],
-  unassigned: TreeProject[] = [],
-  accountsEnabled = true,
+  unassigned: TreeProject[] = []
 ): SwitcherHit[] {
   const hits: SwitcherHit[] = []
   for (const account of tree) {
-    if (accountsEnabled) {
-      hits.push({
+    hits.push({
         id: `account:${account.id}`,
         kind: 'account',
         title: account.name,
         subtitle: tr('Account'),
         selection: { kind: 'account', id: account.id },
       })
-    }
     for (const project of account.projects) {
       pushProjectHits(
         hits,
         project,
-        accountsEnabled ? account.name : '',
+        account.name,
       )
     }
   }

@@ -4,7 +4,7 @@ import type { Item, ItemStatus } from '../db/types'
  * Canonical item statuses (vault settings: labels only, no add/delete).
  * List order: in progress → to do → suspended → done.
  */
-export const ITEM_STATUS_IDS: ItemStatus[] = [
+const ITEM_STATUS_IDS: ItemStatus[] = [
   'in_progress',
   'todo',
   'suspended',
@@ -16,9 +16,6 @@ export const ITEM_STATUS_IDS: ItemStatus[] = [
  * In progress → To do → Suspended → Done.
  */
 export const ITEM_STATUS_LIST_ORDER: ItemStatus[] = ITEM_STATUS_IDS
-
-/** Tema page groups use the same status order as every other item list. */
-export const TEMA_STATUS_GROUP_ORDER: ItemStatus[] = ITEM_STATUS_LIST_ORDER
 
 /** Open work (Pickup main lists, project “open” counts, Pipeline). */
 export function isOpenItemStatus(status: string): boolean {
@@ -66,7 +63,7 @@ export function temaListStatus(
 }
 
 /** A Tema with no items yet is shown grey, like a finished one ("to fill in"). */
-export const TEMA_EMPTY_STATUS_CLASS = 'tema-status-empty'
+const TEMA_EMPTY_STATUS_CLASS = 'tema-status-empty'
 
 export function temaStatusRowClass(
   items: Array<{ status: string }>,

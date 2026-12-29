@@ -7,13 +7,13 @@ export type ItemPriority = 1 | 2 | 3
  * Built-in Pipeline stages (DEV | UAT | Production).
  * Any other string is a per-entity custom label.
  */
-export type BuiltinTemaStage = 'sviluppo' | 'collaudo' | 'produzione'
+type BuiltinTemaStage = 'sviluppo' | 'collaudo' | 'produzione'
 
 /** Tema/Item lifecycle stage (builtin id or custom label). */
 export type TemaStage = BuiltinTemaStage | (string & {})
 
 /** Built-in work kinds. */
-export type BuiltinItemType = 'bug_fix' | 'evo' | 'cr'
+type BuiltinItemType = 'bug_fix' | 'evo' | 'cr'
 
 /** Work kind (builtin id or custom label). */
 export type ItemType = BuiltinItemType | (string & {})
@@ -73,16 +73,7 @@ export type Project = {
   online: boolean
   /** Hidden from the active project tree; listed in Archive. */
   archived: boolean
-  /**
-   * Project type picklist id (software_dev, crm_delivery, …).
-   * Replaces the former CRM boolean flag.
-   */
-  project_type: string
-  /**
-   * Editable JSON snapshot of template config (stages, types, statuses,
-   * artifacts, priority, dimension toggles). Copied from a type template
-   * and may diverge; user can save as a new template.
-   */
+  /** What the project decides for itself, as JSON (see `ProjectOverrides`). */
   config_json: string
   created_at: string
 }
@@ -105,8 +96,6 @@ export type EntityLink = {
   created_at: string
 }
 
-/** Stored relation kind between two items. */
-export type ItemRelationKind = 'related' | 'depends_on'
 
 /** Relation as seen from one item: `blocks` = the other item depends on this one. */
 export type ItemRelationMode = 'related' | 'depends_on' | 'blocks'
@@ -187,36 +176,6 @@ export type NoteDocument = {
   created_at: string
 }
 
-/** Saved (or builtin) project configuration template. */
-export type ProjectTemplate = {
-  id: string
-  name: string
-  project_type: string
-  builtin: boolean
-  config_json: string
-  created_at: string
-  updated_at: string
-}
-
-/**
- * Per-vault workspace settings (single row).
- * Core nav (SAL, Pickup, Notes) is always on; additional nav is toggled here.
- * Entity stages/types/statuses live in entity_config_json (no Templates model).
- */
-export type WorkspaceSettings = {
-  show_time_tracking: boolean
-  accounts_enabled: boolean
-  /** @deprecated Templates removed — kept for dump compat; ignored by UI. */
-  default_project_template_id: string | null
-  nav_pipeline: boolean
-  nav_time: boolean
-  nav_learn: boolean
-  nav_accounts: boolean
-  nav_calendar: boolean
-  /** Workspace Project / Tema / Item entity config JSON. */
-  entity_config_json: string
-}
-
 export type Sal = {
   id: string
   /** Local calendar day YYYY-MM-DD (unique). */
@@ -256,8 +215,6 @@ export const ACCOUNT_COLORS = [
   '#5c6b7a', // slate
 ] as const
 
-/** @deprecated Use ACCOUNT_COLORS — kept as alias for older SAL seed paths. */
-export const SAL_TILE_COLORS = ACCOUNT_COLORS
 
 /**
  * Office arrival for a local calendar day.

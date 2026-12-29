@@ -3,7 +3,7 @@ import { tr } from '../lib/i18n/tr'
 import type { PageHelpId } from '../lib/pageHelp'
 import { PageHelp } from './PageHelp'
 
-export type PaneCrumb = {
+type PaneCrumb = {
   label: string
   onClick?: () => void
 }

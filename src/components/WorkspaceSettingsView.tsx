@@ -1,7 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { countVaultSwitchData } from '../db/queries'
-import type { WorkspaceSettings } from '../db/types'
-import { parseWorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
+import type { WorkspaceEntityConfig } from '../lib/workspaceEntityConfig'
 import { useI18n } from '../hooks/useI18n'
 import {
   IconExport,
@@ -26,12 +25,12 @@ import { PageHelp } from './PageHelp'
 
 type Props = {
   workspaceName: string
-  settings: WorkspaceSettings
+  entity: WorkspaceEntityConfig
   busy?: boolean
   /** The vault list, shown as the first section. */
   vaultsSection: ReactNode
   onChangeEntityConfig: (
-    patch: Partial<ReturnType<typeof parseWorkspaceEntityConfig>>,
+    patch: Partial<WorkspaceEntityConfig>,
   ) => void
   onBack: () => void
   backLabel?: string
@@ -106,7 +105,7 @@ function ToggleRow({
  */
 export function WorkspaceSettingsView({
   workspaceName,
-  settings,
+  entity,
   busy = false,
   vaultsSection,
   onChangeEntityConfig,
@@ -119,10 +118,6 @@ export function WorkspaceSettingsView({
   onFlash,
 }: Props) {
   const { t } = useI18n()
-  const entity = useMemo(
-    () => parseWorkspaceEntityConfig(settings.entity_config_json),
-    [settings.entity_config_json],
-  )
 
   const savedProject: ProjectDraft = {
     project_urls: entity.project_urls,

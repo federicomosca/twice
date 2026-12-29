@@ -11,7 +11,7 @@ import type {
 } from '../db/types'
 
 /** Pipeline stage order: DEV → UAT → Prod → custom → unset. */
-export function stageSortKey(stage: TemaStage | null | undefined): number {
+function stageSortKey(stage: TemaStage | null | undefined): number {
   if (stage === 'sviluppo') return 0
   if (stage === 'collaudo') return 1
   if (stage === 'produzione') return 2
@@ -23,12 +23,12 @@ export function stageSortKey(stage: TemaStage | null | undefined): number {
  * Stored priority for sort: 1 = top, 2 = default, 3 = lowest.
  * Ascending puts top first (1 before 2 before 3).
  */
-export function prioritySortKey(priority: ItemPriority | null | undefined): number {
+function prioritySortKey(priority: ItemPriority | null | undefined): number {
   return priorityToInt(priority ?? DEFAULT_ITEM_PRIORITY)
 }
 
 /** Latest of created/updated ISO timestamps (lexicographic ISO compares safely). */
-export function itemActivityAt(item: Pick<Item, 'created_at' | 'updated_at'>): string {
+function itemActivityAt(item: Pick<Item, 'created_at' | 'updated_at'>): string {
   const created = item.created_at || ''
   const updated = item.updated_at || ''
   return updated > created ? updated : created
@@ -39,7 +39,7 @@ export function itemActivityAt(item: Pick<Item, 'created_at' | 'updated_at'>): s
  * (`end_at`, so a later stage change never reorders it), everything else by
  * last modification (`updated_at`). ISO timestamps compare lexicographically.
  */
-export function itemSubgroupAt(
+function itemSubgroupAt(
   item: Pick<Item, 'status' | 'created_at' | 'updated_at'> & {
     end_at?: string | null
   },
@@ -152,7 +152,7 @@ function fieldCompare(
  * Direction flips the primary key; name ASC is the stable tie-break
  * (created ASC when sorting by name).
  */
-export function compareItemsByField(
+function compareItemsByField(
   a: ItemSortable,
   b: ItemSortable,
   field: ItemListSortField,
@@ -172,7 +172,7 @@ export function compareItemsByField(
 }
 
 /** Sort a copy of `items` by one Tema/Project list field + direction. */
-export function sortItemsByField<T extends ItemSortable>(
+function sortItemsByField<T extends ItemSortable>(
   items: T[],
   field: ItemListSortField,
   dir: ItemListSortDir,
@@ -184,7 +184,7 @@ export function sortItemsByField<T extends ItemSortable>(
  * Manual order inside each status. Items never dragged follow the dragged
  * ones, in the usual ranking.
  */
-export function compareItemsManual(
+function compareItemsManual(
   a: ItemSortable,
   b: ItemSortable,
   stageA: TemaStage | null | undefined = null,

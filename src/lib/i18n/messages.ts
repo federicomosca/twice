@@ -35,52 +35,35 @@ const EN = {
   // Common
   'common.on': 'On',
   'common.off': 'Off',
-  'common.back': 'Back',
   'common.cancel': 'Cancel',
   'common.save': 'Save',
   'common.delete': 'Delete',
-  'common.clear': 'Clear',
-  'common.open': 'Open',
   'common.light': 'Light',
   'common.dark': 'Dark',
-  'common.tracked': 'tracked',
-  'common.created': 'created',
-  'common.updated': 'updated',
 
   // New project page
   'project.new': 'New project',
   'project.newLead':
     'Create a project. Account is optional — leave empty for solo work.',
-  'project.newLeadNoAccount': 'Create a project for this vault.',
   'project.accountOptional': 'Account (optional)',
   'project.accountNone': '— None —',
   'project.name': 'Project name',
   'project.namePlaceholder': 'e.g. Customer portal',
-  'project.type': 'Type',
   'project.create': 'Create project',
   'project.add': 'Project',
   'project.sidebarLabel': 'Projects',
   'projects.empty': 'No projects yet. Create one with + Project.',
   'projects.noAccount': 'No account',
   'project.emptyHint': 'No projects yet. Use + Project to create one.',
-  'project.emptyHintNoAccount': 'No projects yet. Use + Project to create one.',
 
   // Settings
   'settings.title': 'Settings',
   'settings.about': 'About',
-  'settings.aboutBody':
-    'Local-first work app — TWICE, cut once.',
   'settings.appearance': 'Appearance',
-  'settings.appearanceHint': 'Light or dark theme for this browser.',
   'settings.language': 'Language',
-  'settings.languageHint': 'Language of the app.',
-  'settings.language.en': 'English',
-  'settings.language.it': 'Italian',
-  'settings.defaultPage': 'Open at start',
   'settings.defaultPage.last': 'Last page',
+  'settings.defaultPage': 'Open at start',
   'settings.theme': 'Theme',
-  'settings.defaultPageHint':
-    'Which page opens when the app starts (after What’s new, if any).',
   'settings.workspaceMode': 'Vault mode',
   'settings.workspaceModeHint':
     'Single: one vault. Multi: create and switch between vaults.',
@@ -89,30 +72,19 @@ const EN = {
   'settings.idleFlash': 'Taskbar idle flash',
   'settings.idleFlashHint':
     'Flash the taskbar when no timer has been running for a while.',
-  'settings.encryptAllHint':
-    'When on, Export all vaults asks for a password and encrypts plaintext dumps (AES-GCM). Vaults already encrypted stay as they are. Per-vault Encrypt data lives in Vault settings.',
   'settings.officeArrival': 'Office arrival prompt',
   'settings.officeArrivalHint':
     'Ask for the arrival time on the first open of a weekday.',
-  'settings.timeTracking': 'Time tracking UI',
-  'settings.timeTrackingHint':
-    'Moved to Vault settings — each vault controls Time tracking and additional nav.',
   'settings.openOnCreate': 'Open on create',
   'settings.openOnCreateHint':
     'Open a record right after creating it.',
   'settings.openOnCreate.onTitle': 'Navigate to the new record',
   'settings.openOnCreate.offTitle': 'Stay on the current view',
   'settings.spellcheck': 'Spellcheck',
-  'settings.spellcheckHint':
-    'Browser spellcheck in note editors. Default is off.',
   'settings.spellcheck.offTitle': 'Spellcheck off',
   'settings.spellcheck.onTitle': 'Use the browser dictionary',
   'settings.openAtLogin': 'Open at Windows login',
-  'settings.openAtLoginHint':
-    'When on, the desktop app starts at Windows sign-in (this user). Saved here; applied when TWICE runs as the desktop app. Off by default.',
   'settings.closeWindow': 'Close window',
-  'settings.closeWindowHint':
-    'When you close the main window: keep TWICE in the system tray, or quit completely. First close asks if you have not chosen yet.',
   'settings.close.background': 'Background',
   'settings.close.backgroundTitle':
     'Hide to the system tray (open again from the tray)',
@@ -123,8 +95,6 @@ const EN = {
   'settings.encrypt': 'Encrypt data',
   'settings.exportAll': 'Export all vaults…',
   'settings.exportAllBusy': 'Exporting…',
-  'settings.exportAllHint':
-    'Download a .b64 (or encrypted) dump for every vault — USB / backup. Per-vault import/export lives in Vault settings.',
   'settings.exportAllDone': 'Exported {n} vault dump(s).',
   'settings.exportAllEmpty': 'No vault dumps found to export.',
 
@@ -145,7 +115,6 @@ const EN = {
 
   // Time tracker
   'timeTracker.title': 'Time tracker',
-  'timeTracker.tracked': 'Tracked time',
 
   // Vaults (UI); code still uses workspace* ids
   'workspaces.new': 'Vault',
@@ -154,82 +123,27 @@ const EN = {
   'workspaces.singleHint':
     'Single-vault mode — this vault only. Switch to Multi in Settings to create or switch vaults.',
   'workspaces.settings': 'Vault settings',
-  'workspaces.settingsHint':
-    'Settings for this vault: time tracking, accounts, additional nav, Project / Topic toggles, and encryption.',
-  'workspaces.encryptHint':
-    'Encrypt this vault at rest (password → PBKDF2 + AES-GCM). Unlock, export/import, and delete of an encrypted vault require the password. There is no recovery without it.',
-  'workspaces.defaultTemplate': 'Default project template',
-  'workspaces.defaultTemplateHint':
-    'Applied when you create a new project (unless you choose another type later).',
-  'workspaces.defaultTemplate.none': '— Type default (software development) —',
-  'workspaces.defaultTemplate.new': 'New template',
-  'workspaces.timeTracking': 'Time tracking',
-  'workspaces.timeTrackingHint':
-    'On = Time page, timer chrome, and tracked-time badges. Off disables the feature and its nav (not nav-only). Entries stay in the vault.',
-  'workspaces.accounts': 'Accounts',
-  'workspaces.accountsHint':
-    'On = Account nav and account fields. Off = solo projects (no Account required); disables the feature and its nav together.',
-  'workspaces.navAdditional': 'Additional features',
-  'workspaces.navAdditionalHint':
-    'Core Home grid (always on): Progress, Notes, Projects, Pickup. Time and Account toggles disable the whole feature (not nav-only). Pipeline, Books, and Calendar are nav-only.',
-  'workspaces.nav.pipeline': 'Pipeline',
-  'workspaces.nav.pipelineHint':
-    'Board of Topics by stage — THINK, DEV, and UAT columns. Change stage on the Topic page.',
-  'workspaces.nav.time': 'Time',
-  'workspaces.nav.timeHint':
-    'Time tracking: timer, badges, and the Time page (feature and nav together).',
-  'workspaces.nav.learn': 'Books',
-  'workspaces.nav.learnHint':
-    'Pages you copy from notes and Items — an ordered list in Books.',
-  'workspaces.nav.accounts': 'Account',
-  'workspaces.nav.accountsHint':
-    'Client accounts for projects (feature and nav together). Off = solo projects without Account.',
-  'workspaces.nav.calendar': 'Calendar',
-  'workspaces.nav.calendarHint':
-    'Calendar of Topic due dates and office arrival / leave markers.',
   'workspaces.createTitle': 'Create new vault',
   'workspaces.createName': 'Vault name',
   'workspaces.createPlaceholder': 'e.g. Personal',
   'workspaces.createConfirm': 'Create',
   'workspaces.createImport': 'Import…',
-  'workspaces.createNavHint':
-    'All start off. Time and Account turn the feature on or off with their nav — not nav-only.',
-  'workspaces.importExportHint':
-    'Export or import this vault as a .b64 dump (encrypted when Encrypt data is on).',
   'workspaces.export': 'Export',
   'workspaces.import': 'Import',
   'workspaces.entity.project': 'Project Settings',
-  'workspaces.entity.projectHint':
-    'Default show/hide for URLs, local paths, and documents on new projects. Each project can override these on its page.',
   'workspaces.entity.projectUrls': 'URLs',
   'workspaces.entity.projectLocalPaths': 'Local paths',
   'workspaces.entity.projectDocuments': 'Documents',
   'workspaces.entity.tema': 'Topic Settings',
-  'workspaces.entity.temaHint':
-    'Due dates and priority on Topics. Stage, type, status, artifact, and priority labels are in Properties Editor.',
-  'workspaces.entity.item': 'Item Editor',
-  'workspaces.entity.itemHint':
-    'Four statuses (labels only). Types and stages match Topic plus a Custom free-text option. Artifacts are vault-wide tags with autocomplete. New Items inherit Topic type and stage; changing the Topic does not rewrite existing Items.',
   'workspaces.entity.propertiesEditor': 'Properties Editor',
-  'workspaces.entity.propertiesEditorHint':
-    'Edit labels for the fixed stages, types, statuses, and priorities. Manage artifact tags (add, rename, remove). Logical names stay fixed. Custom stage/type text lives on each Topic and Item. Save or Cancel before leaving.',
   'workspaces.entity.logicalName': 'Logical name',
   'workspaces.entity.label': 'Label',
-  'workspaces.entity.customFields': 'Custom stage & type',
-  'workspaces.entity.customFieldsHint':
-    'Show the free-text Custom option next to stage and type on Topics and items. Values already set stay visible.',
-  'workspaces.entity.customStage': 'Custom stage',
-  'workspaces.entity.customType': 'Custom type',
   'workspaces.entity.dueDates': 'Due dates',
   'workspaces.entity.priority': 'Priority',
   'workspaces.entity.stages': 'Stages',
   'workspaces.entity.types': 'Types',
   'workspaces.entity.statuses': 'Statuses',
-  'workspaces.entity.artifactCategories': 'Artifact categories',
-  'workspaces.entity.artifacts': 'Artifacts',
   'workspaces.entity.artifactTags': 'Artifact tags',
-  'workspaces.entity.artifactTagsHint':
-    'Vault-wide tags for the Item artifact field. Rename updates Items that use the tag; remove clears it on those Items.',
   'workspaces.entity.addTag': 'Add tag',
   'workspaces.entity.noTags': 'No tags yet.',
   'workspaces.entity.tagPlaceholder': 'Tag',
@@ -237,9 +151,6 @@ const EN = {
   'nav.workspacePick': 'Switch vault',
   'nav.workspaceAdd': '+ Create new vault',
   'nav.propertiesEditor': 'Properties Editor',
-  'nav.templates': 'Templates',
-  'templates.lead':
-    'Edit standard and custom project templates here. On a project page you only pick a type.',
 } as const
 
 export function translate(lang: AppLanguage, key: MessageKey): string {

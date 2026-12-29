@@ -20,13 +20,4 @@ export function intToPriority(value: number | null | undefined): ItemPriority {
   return 2
 }
 
-/** Cycle 3 → 2 → 1 → 3 (title-row control). */
-export function nextPriority(priority: ItemPriority): ItemPriority {
-  if (priority === 3) return 2
-  if (priority === 2) return 1
-  return 3
-}
 
-export function priorityLabel(priority: ItemPriority): string {
-  return String(priority)
-}

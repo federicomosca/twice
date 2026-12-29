@@ -1,11 +1,11 @@
 import type { SalEntry } from '../db/types'
-import { optionLabel, type LabeledOption } from './projectConfig'
+import { optionLabel, type LabeledOption } from './workspaceEntityConfig'
 
 /** Mutually exclusive SAL lifecycle phase (Think / DEV / UAT / PROD). */
 export type SalPhase = 'think' | 'developments' | 'uat' | 'in_production'
 
 /** Vault stage id that backs each SAL radio. */
-export const SAL_PHASE_STAGE_ID: Record<SalPhase, string> = {
+const SAL_PHASE_STAGE_ID: Record<SalPhase, string> = {
   think: 'think',
   developments: 'sviluppo',
   uat: 'collaudo',

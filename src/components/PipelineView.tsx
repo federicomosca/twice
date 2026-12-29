@@ -7,7 +7,7 @@ import {
   visiblePipelineColumns,
   type PipelineColumn,
 } from '../lib/pipelineColumns'
-import { optionLabel } from '../lib/projectConfig'
+import { optionLabel } from '../lib/workspaceEntityConfig'
 import { IconItem, IconTema } from './KindIcons'
 import { tr } from '../lib/i18n/tr'
 import { PageHelp } from './PageHelp'

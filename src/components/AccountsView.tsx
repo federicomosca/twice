@@ -17,7 +17,6 @@ type ListProps = {
   onCreate: () => void
   onSwitchView: (view: ProjectsView) => void
   onColorChange: (accountId: string, color: string) => void
-  showTimeTrackingUi?: boolean
 }
 
 const projectCount = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
@@ -30,7 +29,6 @@ export function AccountsListView({
   onCreate,
   onSwitchView,
   onColorChange,
-  showTimeTrackingUi = true,
 }: ListProps) {
   const { t } = useI18n()
   return (
@@ -79,12 +77,10 @@ export function AccountsListView({
                 {account.projects.length}
                 <IconProject className="kind-icon" />
               </span>
-              {showTimeTrackingUi ? (
-                <span className="list-row-time muted small">
-                  {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
-                  <IconClock className="kind-icon" />
-                </span>
-              ) : null}
+              <span className="list-row-time muted small">
+                {formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+                <IconClock className="kind-icon" />
+              </span>
               <ColorPicker
                 value={account.color}
                 title={tr('Account color')}

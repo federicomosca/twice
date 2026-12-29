@@ -4,10 +4,10 @@ import { isDraftRunning } from './draftTimer'
 import { DEFAULT_IDLE_FLASH_MINUTES } from './idleFlashMinutesPref'
 
 /** Idle window used when the caller gives none; the app passes the one in Settings. */
-export const IDLE_TRACKING_MS = DEFAULT_IDLE_FLASH_MINUTES * 60 * 1000
+const IDLE_TRACKING_MS = DEFAULT_IDLE_FLASH_MINUTES * 60 * 1000
 
 /** How many times the Windows taskbar icon flashes on nudge. */
-export const IDLE_TASKBAR_FLASH_TIMES = 5
+const IDLE_TASKBAR_FLASH_TIMES = 5
 
 /** Poll while a timer may be running / to catch idle expiry. */
 const CHECK_INTERVAL_MS = 15_000
