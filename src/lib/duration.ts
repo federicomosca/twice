@@ -1,3 +1,5 @@
+import { twoDigits } from './formatDate.ts'
+
 const split = (ms: number) => {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   return {
@@ -6,7 +8,6 @@ const split = (ms: number) => {
     s: seconds % 60,
   }
 }
-const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 /** Time tracked, in words: `2h 5m 09s`, `13m 05s`, `9s`, `2h`. */
 export function formatTrackedDuration(ms: number): string {

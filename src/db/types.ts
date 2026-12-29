@@ -2,46 +2,8 @@ import type { ProgressPhase } from '../lib/progressPhase'
 
 export type ItemStatus = 'todo' | 'in_progress' | 'done' | 'suspended'
 
-/** Item urgency — 1 = top, 2 = default, 3 = lowest. Diamond icons in UI. */
+/** 1 is the highest, 2 the normal one. */
 export type ItemPriority = 1 | 2 | 3
-
-/**
- * Built-in Pipeline stages (DEV | UAT | Production).
- * Any other string is a per-entity custom label.
- */
-type BuiltinTopicStage = 'development' | 'testing' | 'production'
-
-/** Topic/Item lifecycle stage (builtin id or custom label). */
-export type TopicStage = BuiltinTopicStage | (string & {})
-
-/** Built-in work kinds. */
-type BuiltinItemType = 'bug_fix' | 'evo' | 'cr'
-
-/** Work kind (builtin id or custom label). */
-export type ItemType = BuiltinItemType | (string & {})
-
-/**
- * Topic work kind — same set as Item.
- * Legacy dumps may still contain `mixed`; treated as unset.
- */
-export type TopicType = ItemType | 'mixed'
-
-/** Dynamics CRM solution artifact ids (and any template-defined artifact id). */
-export type CrmArtifact =
-  | 'plugin'
-  | 'custom_api_action'
-  | 'web_resource'
-  | 'form'
-  | 'view'
-  | 'ribbon_solution'
-  | 'workflow'
-  | 'business_rule'
-  | 'security_role'
-  | 'role'
-  | 'record_global_config'
-  | 'solution_component_generic'
-  | 'app_visual_studio'
-  | (string & {})
 
 export type Account = {
   id: string
@@ -191,14 +153,11 @@ export type Topic = {
   project_id: string
   title: string
   notes: string
-  /** null = unset; builtin stages map to Pipeline columns; other text → Custom. */
-  stage: TopicStage | null
-  /**
-   * null = unset; item type id.
-   * Non-mixed types default new child items (no auto-Mixed).
-   */
-  topic_type: TopicType | null
-  /** 1 = top, 2 = default, 3 = lowest — inherited by new items when enabled. */
+  /** `development`, `testing`, `production` (the columns of the Pipeline), or a name given by the user. */
+  stage: string | null
+  /** The new Items in it start with this type. */
+  topic_type: string | null
+  /** The new Items in it start with this one, if the vault says so. */
   priority: ItemPriority
   /** Local datetime of first time track on this Topic or a child item (set once). */
   start_date: string | null
@@ -221,15 +180,14 @@ export type Item = {
   title: string
   body: string
   status: ItemStatus
-  /** Type id or custom label. */
-  item_type: ItemType | null
-  /** Stage id or custom label (inherited from Topic on create). */
-  stage: TopicStage | null
+  /** `bug_fix`, `cr`, `evo`, or a name given by the user. */
+  item_type: string | null
+  /** As in the Topics. */
+  stage: string | null
   /** Free-text artifact tag. */
-  crm_artifact: CrmArtifact | null
+  crm_artifact: string | null
   /** Component to promote through stages; listed in Pipeline once Done. */
   to_release: boolean
-  /** 1 = top, 2 = default, 3 = lowest — diamond icons in UI. */
   priority: ItemPriority
   /** BookPage / provenance link to another item. */
   source_item_id: string | null

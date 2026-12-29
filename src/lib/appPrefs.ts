@@ -4,7 +4,7 @@ import { boolPref, choicePref, jsonPref, pref } from './pref'
 
 /* ---------- Appearance ---------- */
 
-export type ThemeMode = 'light' | 'dark'
+type ThemeMode = 'light' | 'dark'
 export const themePref = pref<ThemeMode>('twice.theme', (stored) => {
   if (stored === 'dark' || stored === 'light') return stored
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'

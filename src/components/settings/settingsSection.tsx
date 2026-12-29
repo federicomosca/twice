@@ -102,7 +102,7 @@ export function SettingsPageActions({
   )
 }
 
-export type SettingsSectionDef = {
+type SettingsSectionDef = {
   id: string
   label: string
   /** Unsaved changes in this section: shown as a dot in the index. */

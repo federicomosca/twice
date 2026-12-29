@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { listArtifactTags, rememberArtifactTag } from '../../db/vaultConfig'
 import type { Item } from '../../db/types'
-import { parseCrmArtifact } from '../../lib/crmArtifact'
 import { tr } from '../../lib/i18n/tr'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { IconPipeline } from '../common/KindIcons'
@@ -22,7 +21,7 @@ export function ItemRelease({ item, onChange }: Props) {
   const [draft, setDraft] = useState<string | null>(null)
 
   const release = (tag: string | null) => {
-    const artifact = parseCrmArtifact(tag ?? '')
+    const artifact = tag?.trim()
     if (!artifact) return
     onChange({ crm_artifact: artifact, to_release: true })
     setAsking(false)

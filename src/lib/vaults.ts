@@ -1,3 +1,4 @@
+import { nowIso } from './formatDate'
 import { tr } from './i18n/tr'
 import { byName } from './sort'
 
@@ -16,7 +17,7 @@ export type VaultMeta = {
   createdAt: string
 }
 
-export type VaultRegistry = {
+type VaultRegistry = {
   version: 1
   activeId: string
   workspaces: VaultMeta[]
@@ -25,10 +26,6 @@ export type VaultRegistry = {
 /** Browser localStorage key for one vault dump. */
 export function vaultStorageKey(vaultId: string): string {
   return `twice.vault.${vaultId}.sqlite.v5`
-}
-
-function nowIso(): string {
-  return new Date().toISOString()
 }
 
 function defaultRegistry(): VaultRegistry {
@@ -196,11 +193,7 @@ export function browserVaultKeys(vaultId: string): string[] {
 
 /** Remove a vault from the browser storage. */
 export function removeBrowserVault(vaultId: string): void {
-  for (const key of browserVaultKeys(vaultId)) {
-    localStorage.removeItem(key)
-    // Name of the app before Twice (see migrateLegacyStorage).
-    localStorage.removeItem(key.replace(/^twice/, 'mtco'))
-  }
+  for (const key of browserVaultKeys(vaultId)) localStorage.removeItem(key)
 }
 
 /** Safe filename slug for desktop folder names (keeps uuid as-is). */

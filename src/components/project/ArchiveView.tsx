@@ -1,6 +1,6 @@
 import { useApp } from '../../app/AppContext'
 import { listArchivedProjects, updateProject } from '../../db/projects'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { IconClock, IconProject } from '../common/KindIcons'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'

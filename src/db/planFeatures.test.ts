@@ -13,7 +13,7 @@ g.window = { dispatchEvent: () => true }
 
 const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
-const time = await import('./timeAndActivity.ts')
+const time = await import('./time.ts')
 const { createVault } = await import('../lib/vaults.ts')
 const timer = await import('../lib/timer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')

@@ -1,7 +1,7 @@
 /** The choices kept on this computer, as older versions wrote them. */
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { migrateLegacyStorage, renameStoredNames } from './migrateLegacyStorage.ts'
+import { renameStoredNames } from './migrateLegacyStorage.ts'
 
 function useStorage(entries: [string, string][]): Map<string, string> {
   const store = new Map(entries)
@@ -19,23 +19,6 @@ function useStorage(entries: [string, string][]): Map<string, string> {
 
 afterEach(() => {
   delete (globalThis as { localStorage?: unknown }).localStorage
-})
-
-test('legacy mtco.* localStorage keys are copied to twice.* once', () => {
-  const store = useStorage([
-    ['mtco.theme', 'dark'],
-    ['mtco.workspaces.v1', '[{"id":"default"}]'],
-    ['mtco.vault.a.sqlite.v5', 'DUMP'],
-    ['twice.language.v1', 'it'],
-    ['mtco.language.v1', 'en'],
-  ])
-  migrateLegacyStorage()
-  assert.equal(store.get('twice.theme'), 'dark')
-  assert.equal(store.get('twice.workspaces.v1'), '[{"id":"default"}]')
-  assert.equal(store.get('mtco.theme'), 'dark', 'old key kept as safety copy')
-  assert.equal(store.get('twice.vault.a.sqlite.v5'), 'DUMP')
-  assert.equal(store.has('mtco.vault.a.sqlite.v5'), false, 'big dump is moved')
-  assert.equal(store.get('twice.language.v1'), 'it', 'existing new key wins')
 })
 
 test('the pages, shortcuts and records of 3.2.0 take the names of today', () => {

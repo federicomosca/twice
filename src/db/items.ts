@@ -2,16 +2,15 @@
 import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDates'
 import { formatLocalStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
-import { parseItemType } from '../lib/itemType'
 import { sortItems } from '../lib/sort'
 import { allRows, insertRow, nowIso, oneRow, updateRow } from './rows'
-import { endTopicIfComplete, getTopic } from './topics'
+import { endTopicIfComplete, getTopic, mapType } from './topics'
 import type { Item } from './types'
 import { getVaultEntityConfig } from './vaultConfig'
 
 export const mapItem = (row: Item): Item => ({
   ...row,
-  item_type: parseItemType(row.item_type),
+  item_type: mapType(row.item_type),
   stage: row.stage || null,
   crm_artifact: row.crm_artifact || null,
   to_release: Boolean(row.to_release),
@@ -88,7 +87,8 @@ export type ItemPatch = Partial<
   >
 >
 
-export function updateItem(id: string, patch: ItemPatch): void {
+/** Returns the Topic that has just ended, if this was the last of its Items to do. */
+export function updateItem(id: string, patch: ItemPatch): string | null {
   const item = getItem(id)
   if (!item) throw new Error(tr('Item not found'))
   const { status } = patch
@@ -103,5 +103,6 @@ export function updateItem(id: string, patch: ItemPatch): void {
   // Only what is still to do has a priority.
   if (status === 'done' || status === 'suspended') changes.priority = 3
   updateRow('items', id, { ...changes, updated_at: nowIso() })
-  if (changes.end_date && topic_id) endTopicIfComplete(topic_id, changes.end_date)
+  if (!changes.end_date || !topic_id) return null
+  return endTopicIfComplete(topic_id, changes.end_date) ? topic_id : null
 }

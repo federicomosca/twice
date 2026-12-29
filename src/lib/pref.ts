@@ -2,6 +2,8 @@
  * A choice of the user kept on this computer (in `localStorage`), not in the
  * vault. In a component read it with `usePref`, elsewhere with `load`.
  */
+import { signal } from './signal'
+
 export type Pref<T> = {
   load: () => T
   save: (value: T) => void
@@ -18,7 +20,7 @@ export function pref<T>(
   parse: (stored: string | null) => T,
   format: (value: T) => string = String,
 ): Pref<T> {
-  const listeners = new Set<() => void>()
+  const saved = signal()
   return {
     load() {
       try {
@@ -33,12 +35,9 @@ export function pref<T>(
       } catch {
         /* The storage is full or blocked: the choice lasts until the app closes. */
       }
-      for (const listener of listeners) listener()
+      saved.notify()
     },
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
+    subscribe: saved.subscribe,
   }
 }
 

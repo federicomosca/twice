@@ -1,7 +1,7 @@
 import { useApp } from '../../app/AppContext'
 import { updateAccount } from '../../db/accounts'
 import { ColorPicker } from '../common/ColorPicker'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { IconAccount, IconPortfolio, IconPlus, IconClock, IconProject } from '../common/KindIcons'
 import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'

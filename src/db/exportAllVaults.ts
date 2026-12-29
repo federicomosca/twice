@@ -1,4 +1,5 @@
 import { isDesktopApp } from '../lib/desktop'
+import { formatLocalDay } from '../lib/formatDate'
 import { saveFile } from '../lib/saveFile'
 import {
   createCryptoFromPassword,
@@ -17,7 +18,7 @@ export async function exportAllVaults(
   password?: string,
 ): Promise<{ saved: number; unreadable: string[] }> {
   const open = getActiveVault().id
-  const today = new Date().toISOString().slice(0, 10)
+  const today = formatLocalDay()
   const encryption = password ? await createCryptoFromPassword(password) : null
   let saved = 0
   const unreadable: string[] = []

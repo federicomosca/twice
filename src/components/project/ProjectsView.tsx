@@ -1,5 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import {
   IconKnowledge,
   IconPlus,

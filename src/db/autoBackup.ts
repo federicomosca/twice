@@ -8,19 +8,16 @@ import {
 import { getActiveVaultId } from '../lib/vaults'
 import { tr } from '../lib/i18n/tr'
 import { errorDetail } from '../lib/errors'
+import { formatLocalStamp } from '../lib/formatDate'
 
 let running = false
-
-function two(n: number): string {
-  return String(n).padStart(2, '0')
-}
 
 /** `…-2026-12-21.b64` → `…-2026-12-21-143207.b64` (sortable, one per second). */
 function stampedName(filename: string): string {
   const ext = filename.endsWith('.twiceenc.json') ? '.twiceenc.json' : '.b64'
   const base = filename.slice(0, filename.length - ext.length)
-  const d = new Date()
-  return `${base}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}${ext}`
+  const time = formatLocalStamp().slice(11).replaceAll(':', '')
+  return `${base}-${time}${ext}`
 }
 
 /**

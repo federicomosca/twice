@@ -9,6 +9,7 @@ import { isDesktopApp } from '../lib/desktop'
 import { listPeople, readAssignees } from './people'
 import { readTree } from './tree'
 import { getVaultEntityConfig } from './vaultConfig'
+import { vaultQueue } from './vaultQueue'
 import {
   renderDashboard,
   type DashboardData,
@@ -20,12 +21,13 @@ import {
   dashboardPref,
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
-import { isActivePriorityStatus, itemVisualStatus } from '../lib/itemStatus'
+import { isOpenItemStatus, itemVisualStatus } from '../lib/itemStatus'
 import { compareItems } from '../lib/sort'
 import { projectItems, treeProjects } from '../lib/tree'
 import type { LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/errors'
+import { signal } from '../lib/signal'
 import { getActiveVaultId } from '../lib/vaults'
 import { tr } from '../lib/i18n/tr'
 import type { AppLanguage } from '../lib/appPrefs'
@@ -81,7 +83,7 @@ export function collectDashboard(
       project: scrubSecrets(project.name),
       topic: topic ? scrubSecrets(topic.title) : null,
       status: item.status,
-      highPriority: isActivePriorityStatus(item.status) && item.priority === 1,
+      highPriority: isOpenItemStatus(item.status) && item.priority === 1,
       type: label(config.item_types, item.item_type, language),
       stage: label(config.stages, item.stage, language),
       awaitingRelease: itemVisualStatus(item) === 'done_pending',
@@ -109,22 +111,11 @@ export function collectDashboard(
   }
 }
 
-const timers = new Map<string, ReturnType<typeof setTimeout>>()
-/** One file operation at a time. */
-let chain: Promise<void> = Promise.resolve()
+const pages = vaultQueue(write)
 
-const listeners = new Set<() => void>()
+const outcomeChange = signal()
+export const subscribeDashboard = outcomeChange.subscribe
 let version = 0
-
-function changed(): void {
-  version++
-  for (const listener of listeners) listener()
-}
-
-export function subscribeDashboard(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
 
 /** Changes whenever the stored outcome does. */
 export function getDashboardVersion(): number {
@@ -136,29 +127,8 @@ function report(
   patch: Parameters<typeof dashboardPref.save>[0],
 ): void {
   dashboardPref.save(patch, vaultId)
-  changed()
-}
-
-function clearTimer(vaultId: string): void {
-  clearTimeout(timers.get(vaultId))
-  timers.delete(vaultId)
-}
-
-function schedule(vaultId: string, ms: number): void {
-  // The first change starts the wait: steady typing cannot postpone the page.
-  if (timers.has(vaultId)) return
-  timers.set(
-    vaultId,
-    setTimeout(() => {
-      timers.delete(vaultId)
-      void enqueue(() => write(vaultId))
-    }, ms),
-  )
-}
-
-function enqueue(task: () => Promise<void>): Promise<void> {
-  chain = chain.then(task)
-  return chain
+  version++
+  outcomeChange.notify()
 }
 
 /** Hand the current page to the desktop side, which also writes it on quit. */
@@ -206,7 +176,7 @@ async function write(vaultId: string): Promise<void> {
     await removeStale(vaultId)
   } catch (err) {
     report(vaultId, { lastError: errorDetail(err) })
-    schedule(vaultId, RETRY_MS)
+    pages.later(vaultId, RETRY_MS)
   }
 }
 
@@ -232,12 +202,10 @@ export async function refreshDashboard(): Promise<void> {
   const vaultId = getActiveVaultId()
   if (!isDesktopApp()) return
   if (!dashboardPref.load(vaultId).enabled) {
-    return enqueue(() => removeStale(vaultId))
+    return pages.add(() => removeStale(vaultId))
   }
   await flushPersist()
-  if (!(await queue(vaultId))) return
-  clearTimer(vaultId)
-  return enqueue(() => write(vaultId))
+  if (await queue(vaultId)) return pages.now(vaultId)
 }
 
 /** Stop sharing: remove the page. Returns false when it could not be removed. */
@@ -245,9 +213,10 @@ export async function stopDashboard(
   vaultId = getActiveVaultId(),
 ): Promise<boolean> {
   if (!isDesktopApp()) return true
-  clearTimer(vaultId)
-  await enqueue(async () => {
-    clearTimer(vaultId)
+  pages.cancel(vaultId)
+  await pages.add(async () => {
+    // One that failed meanwhile would try again.
+    pages.cancel(vaultId)
     const { lastPath, stalePaths } = dashboardPref.load(vaultId)
     report(vaultId, {
       enabled: false,
@@ -264,6 +233,6 @@ export async function stopDashboard(
 subscribeVaultSaved((vaultId) => {
   if (!isDesktopApp() || !dashboardPref.load(vaultId).enabled) return
   void queue(vaultId).then((queued) => {
-    if (queued) schedule(vaultId, WRITE_DELAY_MS)
+    if (queued) pages.later(vaultId, WRITE_DELAY_MS)
   })
 })

@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from 'react'
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { getTreeProject } from '../../db/tree'
 import { usePref } from '../../hooks/usePref'
 import { itemListSortPref } from '../../lib/appPrefs'

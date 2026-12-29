@@ -1,14 +1,16 @@
 /** Topics: the goals of a project, reached through their Items. */
 import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDates'
-import { parseItemType } from '../lib/itemType'
 import { sortTopics } from '../lib/sort'
 import { allRows, countRows, insertRow, nowIso, oneRow, updateRow, write } from './rows'
 import type { Item, Topic } from './types'
 
+/** Old vaults have `mixed`, for no type in particular. */
+export const mapType = (type: string | null) => (type === 'mixed' ? null : type || null)
+
 export const mapTopic = (row: Topic): Topic => ({
   ...row,
   stage: row.stage || null,
-  topic_type: parseItemType(row.topic_type),
+  topic_type: mapType(row.topic_type),
   start_date: normalizeCalendarDateTime(row.start_date),
   end_date: normalizeCalendarDateTime(row.end_date),
   due_at: normalizeCalendarDateTime(row.due_at),
@@ -68,15 +70,10 @@ export function updateTopic(id: string, patch: TopicPatch): void {
   }
 }
 
-/** Set by the app, to react when the last Item of a Topic is marked Done. */
-export const topicClosed = {
-  notify: (_topicId: string): void => {},
-}
-
-/** With its last Item done a Topic ends, once. */
-export function endTopicIfComplete(id: string, end_date: string): void {
-  if (getTopic(id)?.end_date) return
-  if (countRows(`items WHERE topic_id = :id AND status <> 'done'`, { id }) > 0) return
+/** With its last Item done a Topic ends, once: true when it is now. */
+export function endTopicIfComplete(id: string, end_date: string): boolean {
+  if (getTopic(id)?.end_date) return false
+  if (countRows(`items WHERE topic_id = :id AND status <> 'done'`, { id }) > 0) return false
   updateRow('topics', id, { end_date, updated_at: nowIso() })
-  topicClosed.notify(id)
+  return true
 }

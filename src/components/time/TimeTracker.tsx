@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { listTimeEntriesFor, type TimeSubject } from '../../db/timeAndActivity'
+import { listTimeEntriesFor, type TimeSubject } from '../../db/time'
 import { useTimer } from '../../hooks/useTimer'
 import { formatElapsed } from '../../lib/duration'
 import { tr } from '../../lib/i18n/tr'

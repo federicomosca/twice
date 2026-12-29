@@ -1,6 +1,6 @@
-import type { ItemPriority } from '../../db/types'
+import type { Item, ItemPriority } from '../../db/types'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
-import { isTopicListPriorityActive } from '../../lib/itemStatus'
+import { topicHasPriority } from '../../lib/itemStatus'
 import { IconPriority1, IconPriority2, IconPriority3 } from './KindIcons'
 import { tr } from '../../lib/i18n/tr'
 
@@ -43,12 +43,12 @@ export function TopicPriorityMark({
   items,
 }: {
   priority: ItemPriority
-  items?: { status: string }[]
+  items?: Pick<Item, 'status'>[]
 }) {
   if (
     priority !== 1 ||
     !getVaultEntityConfig().topic_priority ||
-    (items && !isTopicListPriorityActive(items))
+    (items && !topicHasPriority(items))
   ) {
     return null
   }

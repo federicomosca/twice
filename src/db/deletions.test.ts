@@ -7,7 +7,7 @@ const client = await import('./client.ts')
 const q = await import('../test/queries.ts')
 const knowledge = await import('./knowledge.ts')
 const people = await import('./people.ts')
-const time = await import('./timeAndActivity.ts')
+const time = await import('./time.ts')
 const { createVault } = await import('../lib/vaults.ts')
 
 const count = (table: string): number =>

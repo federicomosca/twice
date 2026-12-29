@@ -7,8 +7,6 @@ mod backups;
 mod dashboard;
 mod documents;
 mod files;
-#[cfg(windows)]
-mod legacy;
 mod live_copy;
 mod log;
 mod login;
@@ -26,9 +24,6 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 pub fn run() {
-    #[cfg(windows)]
-    legacy::bring_over();
-
     tauri::Builder::default()
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

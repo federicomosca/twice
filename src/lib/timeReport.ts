@@ -1,4 +1,5 @@
 /** Sums, slices and exports behind the Time page. No database, no screen. */
+import { formatElapsedLong } from './duration.ts'
 
 export type ReportLevel = 'account' | 'project' | 'topic' | 'item'
 
@@ -129,13 +130,6 @@ export function toSlices(groups: Group[], otherName: string): Slice[] {
   }))
 }
 
-/** `h:mm:ss`, which spreadsheets read as a duration and can add up. */
-export function clockDuration(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000))
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`
-}
-
 function cell(value: string, separator: string): string {
   // A leading = + - @ would be run as a formula by the spreadsheet.
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
@@ -170,7 +164,8 @@ export function toCsv(rows: ReportRow[], headers: string[], separator: ';' | ','
       r.projectName,
       r.topicTitle,
       r.itemTitle,
-      clockDuration(r.ms),
+      // Spreadsheets read it as a duration and can add it up.
+      formatElapsedLong(r.ms),
     ])
   return (
     '\uFEFF' +

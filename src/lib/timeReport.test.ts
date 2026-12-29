@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  clockDuration,
   groupRows,
   MAX_SLICES,
   rowsInPath,
@@ -61,7 +60,6 @@ test('small groups are gathered and percentages add up to 100', () => {
 })
 
 test('CSV merges a day’s Item, quotes and disarms formulas', () => {
-  assert.equal(clockDuration(3_723_000), '1:02:03')
   const csv = toCsv(
     [row({ itemTitle: '=SUM(A1)' }), row({ itemTitle: '=SUM(A1)' }), row({ day: '2026-12-22', itemId: 'j', itemTitle: 'a;"b"' })],
     ['Date', 'Account', 'Project', 'Topic', 'Item', 'Duration'],

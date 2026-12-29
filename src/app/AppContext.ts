@@ -60,7 +60,7 @@ export type AppContextValue = {
   /** Ask, then delete. */
   askDelete: (deletion: Deletion) => void
   /** Propose to write about this Topic in the Knowledge of its project. */
-  askForKnowledge: (topicId: string) => void
+  askForKnowledge: (topicId: string, closing?: boolean) => void
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

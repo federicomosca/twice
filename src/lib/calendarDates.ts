@@ -1,162 +1,55 @@
-import {
-  formatLocalDateTime,
-  formatLocalDay,
-  formatLocalStamp,
-  parseStoredDate,
-} from './formatDate.ts'
-
-/** Local calendar day YYYY-MM-DD (Topic / Item start + due). */
-
-export function normalizeCalendarDay(
-  value: string | null | undefined,
-): string | null {
-  if (value == null) return null
-  const s = String(value).trim()
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10)
-  return null
-}
-
 /**
- * Local datetime `YYYY-MM-DDTHH:mm:ss`. Date-only values get `T00:00:00`.
+ * Days and times on the user's clock, as they chose them: `2026-05-05T19:34:00`,
+ * at midnight when only the day counts. For when something happened, which is
+ * stored in UTC, see `formatDate.ts`.
  */
-export function normalizeCalendarDateTime(
-  value: string | null | undefined,
-): string | null {
-  if (value == null) return null
-  const s = String(value).trim().replace(' ', 'T')
-  if (!s) return null
-  const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2})(?::(\d{2}))?)?/)
-  if (!m) return null
-  const day = m[1]
-  const hm = m[2] ?? '00:00'
-  const sec = m[3] ?? '00'
-  return `${day}T${hm}:${sec}`
+import { formatLocalDateTime } from './formatDate.ts'
+
+type Stored = string | null | undefined
+
+/** `2026-05-05` */
+export function normalizeCalendarDay(value: Stored): string | null {
+  return /^\d{4}-\d{2}-\d{2}/.exec(value?.trim() ?? '')?.[0] ?? null
 }
 
-export function storedDueHasTime(value: string | null | undefined): boolean {
-  const n = normalizeCalendarDateTime(value)
-  return Boolean(n && !n.endsWith('T00:00:00'))
+/** `2026-05-05T19:34:00` */
+export function normalizeCalendarDateTime(value: Stored): string | null {
+  const parts = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(:\d{2})?)?/.exec(value?.trim() ?? '')
+  return parts && `${parts[1]}T${parts[2] ?? '00:00'}${parts[3] ?? ':00'}`
 }
 
-export function dueTimePart(value: string | null | undefined): string {
-  const n = normalizeCalendarDateTime(value)
-  if (!n) return '00:00'
-  return n.slice(11, 16)
+export function storedDueHasTime(value: Stored): boolean {
+  return !(normalizeCalendarDateTime(value) ?? 'T00:00:00').endsWith('T00:00:00')
 }
 
-export function combineDue(
-  day: string | null | undefined,
-  time: string | null | undefined,
-  withTime: boolean,
-): string | null {
-  const d = normalizeCalendarDay(day)
-  if (!d) return null
-  if (!withTime) return `${d}T00:00:00`
-  const raw = String(time ?? '').trim()
-  const hm = /^\d{2}:\d{2}/.test(raw) ? raw.slice(0, 5) : '00:00'
-  return `${d}T${hm}:00`
+/** `19:34` */
+export function dueTimePart(value: Stored): string {
+  return normalizeCalendarDateTime(value)?.slice(11, 16) ?? '00:00'
 }
 
-export function parseLocalCalendarDateTime(
-  value: string | null | undefined,
-): Date | null {
-  const n = normalizeCalendarDateTime(value)
-  if (!n) return null
-  const date = new Date(n)
+export function parseLocalCalendarDateTime(value: Stored): Date | null {
+  const date = new Date(normalizeCalendarDateTime(value) ?? '')
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-/** Display start/end as `2026 may 05 09:41` (local wall, no TZ shift). */
-export function formatCalendarDateTime(
-  value: string | null | undefined,
-): string {
-  const d = parseLocalCalendarDateTime(value)
-  return d ? formatLocalDateTime(d) : ''
+/** As shown: `2026 may 05 19:34`. */
+export function formatCalendarDateTime(value: Stored): string {
+  const date = parseLocalCalendarDateTime(value)
+  return date ? formatLocalDateTime(date) : ''
 }
 
-/**
- * Local calendar day of a stored instant (not UTC wall-clock).
- * Date-only `YYYY-MM-DD` values are already calendar days.
- * Local calendar datetimes use the date part as-is.
- */
-export function localCalendarDayOf(
-  stored: string | null | undefined,
-  now = new Date(),
-): string {
-  if (stored) {
-    const trimmed = String(stored).trim()
-    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed
-    const d = parseStoredDate(trimmed)
-    if (d) return formatLocalDay(d)
-  }
-  return formatLocalDay(now)
+/** The day it starts and the day it is due, or the only one. */
+export function calendarDaysOf(start: Stored, due: Stored): string[] {
+  const days = [start, due].map((day) => normalizeCalendarDay(day)).filter((day) => day !== null)
+  return [...new Set(days)]
 }
 
-/** Local wall stamp of a UTC-style instant (`nowIso` / time entries). */
-export function localStampOf(
-  stored: string | null | undefined,
-  now = new Date(),
-): string {
-  if (stored) {
-    const d = parseStoredDate(String(stored).trim())
-    if (d) return formatLocalStamp(d)
-  }
-  return formatLocalStamp(now)
-}
-
-/** Unique start/due days, in that order. */
-export function calendarDaysOf(
-  startDate: string | null | undefined,
-  dueAt: string | null | undefined,
-): string[] {
-  const days: string[] = []
-  const start = normalizeCalendarDay(startDate)
-  const due = normalizeCalendarDay(dueAt)
-  if (start) days.push(start)
-  if (due && due !== start) days.push(due)
-  return days
-}
-
-export function isOnCalendarDay(
-  startDate: string | null | undefined,
-  dueAt: string | null | undefined,
-  day: string,
-): boolean {
-  const key = normalizeCalendarDay(day)
-  if (!key) return false
-  return calendarDaysOf(startDate, dueAt).includes(key)
-}
-
-/** Prefill due from a selected Calendar day. Start/end stay auto. */
-export function prefillDueFromDay(day: string): {
-  due_at: string | null
-} {
-  const d = normalizeCalendarDay(day)
-  return { due_at: d ? `${d}T00:00:00` : null }
-}
-
-function parentDueMax(parentDue: string | null | undefined): Date | null {
-  const max = normalizeCalendarDateTime(parentDue)
-  if (!max) return null
-  if (storedDueHasTime(parentDue)) return parseLocalCalendarDateTime(max)
-  return parseLocalCalendarDateTime(`${max.slice(0, 10)}T23:59:59`)
-}
-
-/**
- * Item due cannot be later than the parent Topic due.
- * Empty due stays empty; missing parent due does not constrain.
- * Date-only parent (midnight) allows any time on that local day.
- */
-export function clampDueToParent(
-  due: string | null | undefined,
-  parentDue: string | null | undefined,
-): string | null {
-  const d = normalizeCalendarDateTime(due)
-  if (!d) return null
-  const maxDate = parentDueMax(parentDue)
-  if (!maxDate) return d
-  const dueDate = parseLocalCalendarDateTime(d)
-  if (!dueDate || dueDate.getTime() <= maxDate.getTime()) return d
-  if (storedDueHasTime(parentDue)) return normalizeCalendarDateTime(parentDue)
-  return `${normalizeCalendarDay(parentDue)}T23:59:59`
+/** When an Item is due: not later than its Topic. */
+export function clampDueToParent(due: Stored, topicDue: Stored): string | null {
+  const wanted = normalizeCalendarDateTime(due)
+  const limit = normalizeCalendarDateTime(topicDue)
+  if (!wanted || !limit) return wanted
+  // A Topic due on a day, without a time, leaves the whole day.
+  const last = storedDueHasTime(limit) ? limit : `${limit.slice(0, 10)}T23:59:59`
+  return wanted < last ? wanted : last
 }

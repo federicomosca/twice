@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import { deleteAccount, updateAccount } from '../../db/accounts'
 import type { Account } from '../../db/types'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { DeleteButton } from '../common/DeleteButton'
 import {
   IconAccount,

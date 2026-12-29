@@ -16,12 +16,8 @@ const q = await import('../test/queries.ts')
 const m = await import('./knowledge.ts')
 const { createVault } = await import('../lib/vaults.ts')
 
-const closed: string[] = []
-
 beforeEach(async () => {
   storage.clear()
-  closed.length = 0
-  q.topicClosed.notify = (id) => void closed.push(id)
   const meta = createVault('Test')
   await client.switchDatabaseVault(meta.id, { welcomeIfEmpty: false })
 })
@@ -35,10 +31,8 @@ function tree() {
 
 test('the last Item done closes the Topic once', () => {
   const { topic, item } = tree()
-  q.updateItem(item.id, { status: 'done' })
-  q.updateItem(item.id, { status: 'todo' })
-  q.updateItem(item.id, { status: 'done' })
-  assert.deepEqual(closed, [topic.id])
+  const ended = (['done', 'todo', 'done'] as const).map((status) => q.updateItem(item.id, { status }))
+  assert.deepEqual(ended, [topic.id, null, null])
 })
 
 test('a piece added to an area links its Topic', () => {
