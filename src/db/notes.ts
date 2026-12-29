@@ -30,11 +30,16 @@ export function deleteNote(id: string): void {
   deleteRow('notes', id)
 }
 
+/** Every note with something in it, the last changed first. */
+export function listNotes(): Note[] {
+  return allRows<Note>(`SELECT * FROM notes ORDER BY updated_at DESC`).filter(
+    (note) => !isEmptyDailyNote(note),
+  )
+}
+
 /** Every note but the one of today, the last changed first. */
 export function listOtherNotes(): Note[] {
-  return allRows<Note>(`SELECT * FROM notes ORDER BY updated_at DESC`).filter(
-    (note) => !isTodayNote(note) && !isEmptyDailyNote(note),
-  )
+  return listNotes().filter((note) => !isTodayNote(note))
 }
 
 /* ---------- Daily Note ---------- */

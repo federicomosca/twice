@@ -89,8 +89,9 @@ test('a reference to an Item has its title and notes, and leads back to it', () 
   const { title, body } = q.getItem(id)!
   const text = { title, body, source_item_id: id }
 
-  const page = q.placeText(text, { kind: 'book', book_id: null, chapter_id: null })
+  const page = q.placeText(text, { kind: 'new-book', title: 'Certificates' })
   const copy = q.getBookPage(page.id)
+  assert.equal(q.getBook(copy!.book_id!)?.title, 'Certificates')
   assert.deepEqual([copy?.title, copy?.body, copy?.source_item_id], [title, body, id])
 
   const link = `[Fix \\[urgent\\]](twice://item/${id})`

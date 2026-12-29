@@ -36,7 +36,9 @@ export function DestinationDialog({
   const projects = treeProjects(tree).map((row) => row.project)
 
   const [toBook, setToBook] = useState(true)
+  /** Empty: a new book. */
   const [bookId, setBookId] = useState(books[0]?.id ?? '')
+  const [bookName, setBookName] = useState('')
   const [chapterId, setChapterId] = useState('')
   const [projectId, setProjectId] = useState((projects.find(({ id }) => id === project) ?? projects[0])?.id ?? '')
   const areas = listKnowledgePages(projectId)
@@ -48,7 +50,9 @@ export function DestinationDialog({
   const pick = () =>
     onPick(
       toBook
-        ? { kind: 'book', book_id: bookId || null, chapter_id: chapterId || null }
+        ? bookId
+          ? { kind: 'book', book_id: bookId, chapter_id: chapterId || null }
+          : { kind: 'new-book', title: bookName }
         : areaId
           ? { kind: 'area', pageId: areaId }
           : { kind: 'new-area', projectId, title: areaName },
@@ -65,7 +69,7 @@ export function DestinationDialog({
     <Dialog
       title={title}
       confirmLabel={confirmLabel}
-      canConfirm={toBook || Boolean(projectId && (areaId || areaName.trim()))}
+      canConfirm={Boolean(toBook ? bookId || bookName.trim() : projectId && (areaId || areaName.trim()))}
       onSubmit={pick}
       onClose={onClose}
     >
@@ -78,18 +82,25 @@ export function DestinationDialog({
           <Choice
             label={tr('Book')}
             value={bookId}
-            options={[...books, { id: '', title: tr('Loose pages') }]}
+            options={[...books, { id: '', title: tr('New Book…') }]}
             onChange={(id) => {
               setBookId(id)
               setChapterId('')
             }}
           />
-          <Choice
-            label={tr('Chapter')}
-            value={chapterId}
-            options={[{ id: '', title: tr('— None —') }, ...(bookId ? listChapters(bookId) : [])]}
-            onChange={setChapterId}
-          />
+          {bookId ? (
+            <Choice
+              label={tr('Chapter')}
+              value={chapterId}
+              options={[{ id: '', title: tr('— None —') }, ...listChapters(bookId)]}
+              onChange={setChapterId}
+            />
+          ) : (
+            <label>
+              {tr('Book name')}
+              <input value={bookName} onChange={(e) => setBookName(e.target.value)} />
+            </label>
+          )}
         </>
       ) : (
         <>

@@ -1,7 +1,7 @@
 /** Finding accounts, projects, Items, notes… by name. */
 import { listKnowledgeFields, listAllKnowledgePages, listProjectsWithKnowledge } from '../db/knowledge'
 import { listBookPages, listBooks } from '../db/books'
-import { listOtherNotes } from '../db/notes'
+import { listNotes } from '../db/notes'
 import { listProgressReports } from '../db/progress'
 import type {
   Item,
@@ -55,6 +55,12 @@ function scoreMatch(query: string, title: string, subtitle: string): number {
     return 40
   }
   return 0
+}
+
+/** Whether every word is in the text, its links to other pages counted by their name only. */
+function isInBody(query: string, body: string): boolean {
+  const text = normalize(body.replace(/\]\(twice:[^)]*\)/g, ']'))
+  return normalize(query).split(/\s+/).every((word) => text.includes(word))
 }
 
 function pushProjectHits(
@@ -134,12 +140,13 @@ export function buildHits(tree: Tree): SwitcherHit[] {
     })
   }
 
-  for (const note of listOtherNotes()) {
+  for (const note of listNotes()) {
     hits.push({
       id: `note:${note.id}`,
       kind: 'note',
       title: note.title || tr('Untitled note'),
       subtitle: tr('Notes'),
+      body: note.body,
       selection: { kind: 'note', id: note.id },
     })
   }
@@ -152,6 +159,7 @@ export function buildHits(tree: Tree): SwitcherHit[] {
       kind: 'book-page',
       title: bookPage.title || tr('Untitled page'),
       subtitle: book ? `${tr('Books')} · ${book}` : tr('Books'),
+      body: bookPage.body,
       selection: { kind: 'book-page', id: bookPage.id },
     })
   }
@@ -180,7 +188,7 @@ export function rankHits(
       hit,
       score:
         scoreMatch(query, hit.title, hit.subtitle) ||
-        (hit.body && normalize(hit.body).includes(normalize(query)) ? 20 : 0),
+        (hit.body && isInBody(query, hit.body) ? 20 : 0),
     }))
     .filter((r) => r.score > 0)
     .sort((a, b) => {

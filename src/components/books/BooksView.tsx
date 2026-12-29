@@ -16,7 +16,6 @@ import { compareDates, compareText } from '../../lib/sort'
 import { IconKnowledge, IconBook, IconPlus } from '../common/KindIcons'
 import { NumberedList } from '../common/NumberedList'
 import { PageHeader } from '../common/PageHeader'
-import { AddButton } from '../common/AddButton'
 
 const SORTS = [
   { id: 'title', label: 'Title A → Z' },
@@ -54,7 +53,7 @@ export function BooksView() {
       knowledge: listProjectsWithKnowledge(),
     }
   }, [tick])
-  const createPage = (book_id: string | null) => {
+  const createPage = (book_id: string) => {
     const page = createBookPage({ title: '', book_id })
     refresh()
     open({ kind: 'book-page', id: page.id })
@@ -88,7 +87,6 @@ export function BooksView() {
           aria-label={tr('New Book name')}
         />
         <button type="submit" className="ghost add-action" disabled={!newBook.trim()}>{tr('Add Book')}</button>
-        <AddButton onClick={() => createPage(null)}>{tr('New page')}</AddButton>
       </form>
 
       {books.length > 1 ? (
@@ -108,7 +106,7 @@ export function BooksView() {
       ) : null}
 
       {bookPages.length === 0 && books.length === 0 && knowledge.length === 0 ? (
-        <p className="empty-hint">{tr('Nothing in Books yet. Create a page, or mark an Item as one.')}</p>
+        <p className="empty-hint">{tr('No Books yet. Add one for each subject: notes and Items can become its pages.')}</p>
       ) : null}
 
       <div className="book-grid">
