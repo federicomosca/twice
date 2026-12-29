@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Item } from '../db/types.ts'
-import { compareText, moveInOrder, sortItems, sortListedItems } from './sort.ts'
+import type { Item, Topic } from '../db/types.ts'
+import {
+  compareText,
+  moveInOrder,
+  sortItems,
+  sortListedItems,
+  sortTopicsInProject,
+} from './sort.ts'
 
 const item = (title: string, status: Item['status'], more: Partial<Item> = {}) =>
   ({ title, status, sort_order: null, priority: 2, created_at: '', updated_at: '', ...more }) as Item
@@ -49,4 +55,21 @@ test('descending turns the chosen field, not the names of equal Items', () => {
   const items = [item('b', 'todo'), item('a', 'todo'), item('c', 'todo', { priority: 1 })]
   assert.deepEqual(titles(sortListedItems(items, { field: 'priority', dir: 'asc' })), ['c', 'a', 'b'])
   assert.deepEqual(titles(sortListedItems(items, { field: 'priority', dir: 'desc' })), ['a', 'b', 'c'])
+})
+
+test('the Topics of a project go by status, what is closed or empty last', () => {
+  const topic = (title: string, items: Item[], priority = 2) =>
+    ({ title, items, priority, stage: null, updated_at: '' }) as unknown as Topic & { items: Item[] }
+  const sorted = sortTopicsInProject([
+    topic('empty', []),
+    topic('closed', [item('x', 'done')], 1),
+    topic('suspended', [item('x', 'suspended'), item('y', 'done')], 1),
+    topic('to release', [item('x', 'done', { to_release: true })]),
+    topic('going', [item('x', 'in_progress')]),
+    topic('to do', [item('x', 'todo'), item('y', 'in_progress')], 3),
+    topic('to do, urgent', [item('x', 'todo')], 1),
+  ])
+  assert.deepEqual(sorted.map((t) => t.title), [
+    'to do, urgent', 'to do', 'going', 'to release', 'suspended', 'closed', 'empty',
+  ])
 })
