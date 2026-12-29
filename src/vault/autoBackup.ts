@@ -51,23 +51,26 @@ export async function runBackupNow(): Promise<string | null> {
 type Wanted = { encrypted: boolean; keepPath?: string; remove?: boolean }
 
 /** In the app's own folder and in the chosen one. Returns their paths. */
-function find(prefix: string, wanted: Wanted): Promise<string[]> {
+function datedBackups(wanted: Wanted): Promise<string[]> {
   const vaultId = getActiveVaultId()
-  return vaultBackups({ vaultId, folder: autoBackupPref.load(vaultId).folder, prefix, ...wanted })
+  const { folder } = autoBackupPref.load(vaultId)
+  return vaultBackups({ vaultId, folder, prefix: datedPrefix(vaultId), ...wanted })
 }
 
-const datedBackups = (wanted: Wanted) => find(datedPrefix(getActiveVaultId()), wanted)
+/** These are always in the app's own folder. */
+const setAside = (wanted: Wanted): Promise<string[]> =>
+  vaultBackups({ vaultId: getActiveVaultId(), folder: '', prefix: BEFORE_UPDATE, ...wanted })
 
 /** The copies of the active vault from before an update; with `remove`, deletes them. */
 export const copiesBeforeUpdate = async (options: { remove?: boolean } = {}): Promise<string[]> => [
-  ...(await find(BEFORE_UPDATE, { encrypted: true, ...options })),
-  ...(await find(BEFORE_UPDATE, { encrypted: false, ...options })),
+  ...(await setAside({ encrypted: true, ...options })),
+  ...(await setAside({ encrypted: false, ...options })),
 ]
 
 /** Every backup of the active vault, encrypted or readable; with `remove`, deletes them. */
 export const activeVaultBackups = async (wanted: Wanted): Promise<string[]> => [
   ...(await datedBackups(wanted)),
-  ...(await find(BEFORE_UPDATE, wanted)),
+  ...(await setAside(wanted)),
 ]
 
 /**

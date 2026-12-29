@@ -140,7 +140,8 @@ pub fn save_backup_file(
 }
 
 /// List (or delete) the dated backups of a vault that are encrypted (or
-/// readable), in the app's folder and in the chosen one, except `keep_path`.
+/// readable), in the app's folder and in the chosen one, except `keep_path`. A
+/// chosen folder that is not there is an error: nobody knows what it holds.
 /// The live backup has another name and is not touched.
 #[tauri::command(async)]
 pub fn vault_backups(
@@ -155,7 +156,7 @@ pub fn vault_backups(
     let prefix = safe_filename(prefix, UNNAMED);
     let mut dirs = vec![own_folder(&app, vault_id)?];
     if !folder.trim().is_empty() && !dirs.contains(&user_path(folder)) {
-        dirs.push(user_path(folder));
+        dirs.push(chosen_folder(folder)?);
     }
     let mut found = Vec::new();
     for (path, is_encrypted) in dirs.iter().flat_map(|dir| backups_in(dir, &prefix)) {

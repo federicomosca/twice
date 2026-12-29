@@ -21,9 +21,11 @@ export const failing: {
   read: Failure
   write: Failure
   backup: Failure
+  /** The folder of the backups. */
+  folder: Failure
   /** For the file of a document: null when it goes well. */
   attachment: () => Failure
-} = { read: null, write: null, backup: null, attachment: () => null }
+} = { read: null, write: null, backup: null, folder: null, attachment: () => null }
 
 /** The client in use: it saves shortly after a change, so let it finish. */
 let current: Client | null = null
@@ -36,7 +38,7 @@ export async function resetDesktop(): Promise<void> {
   backedUp.clear()
   storage.clear()
   exported.file = null
-  Object.assign(failing, { read: null, write: null, backup: null, attachment: () => null })
+  Object.assign(failing, { read: null, write: null, backup: null, folder: null, attachment: () => null })
 }
 
 type Args = Record<string, string> & { ids: string[]; encrypted: boolean; remove: boolean; damaged: boolean }
@@ -73,6 +75,7 @@ const commands: Record<string, (args: Args) => unknown> = {
     return `C:\\backups\\${filename}`
   },
   vault_backups({ prefix, encrypted, remove }) {
+    throwIf(failing.folder)
     const found = [...backups.keys()].filter(
       (name) => name.startsWith(prefix) && name.endsWith(encrypted ? '.json' : '.b64'),
     )

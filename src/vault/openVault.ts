@@ -175,7 +175,10 @@ export async function importVault(
   const file = encrypted ? await decryptBlobWithPassword(text, password!) : null
   const database = await openDump(file?.plain ?? text)
   // The open vault stays until every file is in its place.
-  await receiveFiles(vaultId, database, attachments)
+  await receiveFiles(vaultId, database, attachments).catch((err) => {
+    database.close()
+    throw err
+  })
   const before = listFiles()
   if (file) setVaultCrypto(vaultId, file)
   setOpenVault({ id: vaultId, database, firstLaunch: false })

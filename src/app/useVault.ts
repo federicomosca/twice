@@ -144,7 +144,7 @@ export function useVault(flash: (message: string, path?: string) => void) {
   /** The password is asked for when the file needs one. */
   const importFrom = async (file: VaultFile, name: string, password?: string) => {
     const { encrypted } = await importVault(file, password)
-    const missing = await bringFilesBack()
+    const missing = await bringFilesBack().catch(() => 0)
     const target = importInto.current
     importInto.current = null
     if (target?.settings) updateVaultEntityConfig(target.settings)

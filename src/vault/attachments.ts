@@ -54,9 +54,11 @@ export async function readFile(id: string): Promise<Bytes> {
 
 /** Put the files in order: when a vault opens, and now and then. Returns how many left the vault. */
 export async function tidyFiles(): Promise<number> {
+  const vault = getOpenVault()
   const moved = await moveFilesOut()
-  await bringFilesBack()
-  await dropUnusedFiles()
+  // Locked, or another one opened: the rest is for the next time.
+  if (getOpenVault() === vault) await bringFilesBack()
+  if (getOpenVault() === vault) await dropUnusedFiles()
   return moved
 }
 
@@ -117,7 +119,8 @@ async function dropUnusedFiles(): Promise<void> {
   if (countRows(`files WHERE ${newlyUnused}`) > 0) {
     write(`UPDATE files SET deleted_on = :today WHERE ${newlyUnused}`, { today })
   }
-  const oldest = await oldestBackupDay()
+  // A folder that does not answer can have an older one: then nothing goes.
+  const oldest = await oldestBackupDay().catch(() => '')
   if (getOpenVault() !== vault) return
   const ids = allRows<{ id: string }>(
     `SELECT id FROM files WHERE deleted_on < :day AND id NOT IN (${USED})`,

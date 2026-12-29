@@ -139,6 +139,17 @@ test('stopped before the last save, the saved vault still has everything', async
   failing.write = null
 })
 
+test('locked while the documents leave it, a vault goes on the next time', async () => {
+  disk.set('default', oldVault())
+  const client = await open()
+  failing.attachment = () => (client.setOpenVault(null), null)
+  assert.equal(await client.tidyFiles(), 0)
+  failing.attachment = () => null
+  const again = await open()
+  assert.equal(await again.tidyFiles(), 3)
+  assert.deepEqual(await readAll(again), CONTENTS)
+})
+
 test('a file that does not read back as it was stays in the vault', async () => {
   disk.set('default', oldVault())
   const client = await open()
@@ -193,6 +204,11 @@ test('a deleted document can be recovered for as long as a backup has it', async
   assert.equal(attachments.size, 1)
   backups.clear()
   backups.set(dated('2026-03-02'), '')
+  // The folder of the backups does not answer: an older one can be there.
+  failing.folder = 'folder not found'
+  await client.tidyFiles()
+  assert.equal(attachments.size, 1)
+  failing.folder = null
   await client.tidyFiles()
   assert.equal(attachments.size, 0)
   assert.equal(client.countRows('files'), 0)
