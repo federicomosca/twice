@@ -17,7 +17,6 @@ import {
   type Book,
   type BookChapter,
   type BookPage,
-  type Item,
 } from './types'
 
 /* ---------- Books ---------- */
@@ -171,11 +170,6 @@ export function placeBookPage(id: string, place: PagePlace, position = Infinity)
 /** Delete a page (its source Item is left untouched). */
 export function deleteBookPage(id: string): void {
   deleteRow('book_pages', id)
-}
-
-/** Copy an Item into Books as an editable page. The Item stays where it is. */
-export function copyItemToBooks({ id, title, body }: Item): BookPage {
-  return createBookPage({ title, body, source_item_id: id })
 }
 
 /* ---------- Links to projects and Topics ---------- */

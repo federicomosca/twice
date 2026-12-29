@@ -1,46 +1,58 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
 import { listBooks, listChapters } from '../../db/books'
-import { listDocuments } from '../../db/documents'
 import { listKnowledgePages } from '../../db/knowledge'
-import { moveNote } from '../../db/moveNote'
-import type { Note } from '../../db/types'
+import type { Destination } from '../../db/placeText'
 import { tr } from '../../lib/i18n/tr'
 import { treeProjects } from '../../lib/tree'
 import { IconBook, IconKnowledge } from '../common/KindIcons'
-import { Dialog } from '../dialogs/Dialog'
+import { Dialog } from './Dialog'
 
-type Props = { note: Note; onClose: () => void }
+type Props = {
+  title: string
+  confirmLabel: string
+  /** The project to offer first. */
+  project?: string
+  /** The name to offer for a new area. */
+  area: string
+  /** What to know before going on, about Books or about the Knowledge. */
+  hint: (toBook: boolean) => string | false
+  onPick: (to: Destination) => void
+  onClose: () => void
+}
 
-/** “Move to…”: into a Book, or into the Knowledge of a project. */
-export function MoveNoteDialog({ note, onClose }: Props) {
-  const { tree, replace, refresh, flash } = useApp()
+/** Where a text goes: into a Book, or into the Knowledge of a project. */
+export function DestinationDialog({
+  title,
+  confirmLabel,
+  project,
+  area,
+  hint,
+  onPick,
+  onClose,
+}: Props) {
+  const { tree } = useApp()
   const books = listBooks()
-  const projects = treeProjects(tree).map(({ project }) => project)
+  const projects = treeProjects(tree).map((row) => row.project)
 
   const [toBook, setToBook] = useState(true)
   const [bookId, setBookId] = useState(books[0]?.id ?? '')
   const [chapterId, setChapterId] = useState('')
-  const [projectId, setProjectId] = useState(projects[0]?.id ?? '')
+  const [projectId, setProjectId] = useState((projects.find(({ id }) => id === project) ?? projects[0])?.id ?? '')
   const areas = listKnowledgePages(projectId)
   /** Empty: a new area. Undefined: not chosen yet, so the first one. */
   const [pickedArea, setPickedArea] = useState<string>()
   const areaId = pickedArea ?? areas[0]?.id ?? ''
-  const [areaName, setAreaName] = useState(note.title)
+  const [areaName, setAreaName] = useState(area)
 
-  const move = () => {
-    const page = moveNote(
-      note,
+  const pick = () =>
+    onPick(
       toBook
         ? { kind: 'book', book_id: bookId || null, chapter_id: chapterId || null }
         : areaId
           ? { kind: 'area', pageId: areaId }
           : { kind: 'new-area', projectId, title: areaName },
     )
-    replace(page)
-    refresh()
-    flash(tr('Note moved'))
-  }
 
   const tab = (book: boolean, name: string, Icon: typeof IconBook) => (
     <button type="button" aria-pressed={toBook === book} onClick={() => setToBook(book)}>
@@ -51,10 +63,10 @@ export function MoveNoteDialog({ note, onClose }: Props) {
 
   return (
     <Dialog
-      title={tr('Move “{0}”', note.title)}
-      confirmLabel={tr('Move')}
+      title={title}
+      confirmLabel={confirmLabel}
       canConfirm={toBook || Boolean(projectId && (areaId || areaName.trim()))}
-      onSubmit={move}
+      onSubmit={pick}
       onClose={onClose}
     >
       <div className="move-tabs">
@@ -102,11 +114,9 @@ export function MoveNoteDialog({ note, onClose }: Props) {
               <input value={areaName} onChange={(e) => setAreaName(e.target.value)} />
             </label>
           )}
-          {listDocuments({ kind: 'note', id: note.id }).length > 0 ? (
-            <p className="muted small">{tr('Its documents go to the project.')}</p>
-          ) : null}
         </>
       )}
+      {hint(toBook) ? <p className="muted small">{hint(toBook)}</p> : null}
     </Dialog>
   )
 }

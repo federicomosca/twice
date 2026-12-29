@@ -3,6 +3,7 @@
  * `[name](twice://<kind>/<id>)`. Shown with the current name of its target.
  */
 import { Node, type NodeViewRenderer } from '@tiptap/core'
+import { entityAddress } from '../entityAddress'
 
 const ENTITY_KINDS = [
   'account',
@@ -84,8 +85,7 @@ export function entityLink(view?: NodeViewRenderer) {
       helpers.createNode('entityLink', token.attributes),
     renderMarkdown: (node) => {
       const attrs = node.attrs ?? {}
-      const label = entityLabel(attrs).replace(/[[\]\\]/g, '\\$&')
-      return `[${label}](twice://${attrs.kind}/${attrs.id})`
+      return entityAddress(attrs.kind, attrs.id, entityLabel(attrs))
     },
   })
 }
