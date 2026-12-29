@@ -7,6 +7,7 @@ import {
   type ShortcutId,
 } from '../../lib/shortcutPref'
 import { tr } from '../../lib/i18n/tr'
+import { SettingBlock } from './SettingBlock'
 
 const GROUPS = [
   { id: 'app', title: 'App' },
@@ -62,8 +63,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
   return (
     <>
       {GROUPS.map((group) => (
-        <div key={group.id} className="settings-block vaults-settings-card">
-          <h2>{tr(group.title)}</h2>
+        <SettingBlock key={group.id} title={tr(group.title)}>
           <ul className="shortcut-rows">
             {SHORTCUT_ACTIONS.filter((a) => a.group === group.id).map((a) => (
               <li key={a.id}>
@@ -123,7 +123,7 @@ export function ShortcutSettings({ value: bound, onChange }: Props) {
               </li>
             ))}
           </ul>
-        </div>
+        </SettingBlock>
       ))}
     </>
   )

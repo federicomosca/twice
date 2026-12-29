@@ -55,17 +55,6 @@
   display: block;
 }
 
-.title-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-
-.title-row .title-input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .stage-badge {
   display: inline-block;
   margin-left: 0.3rem;

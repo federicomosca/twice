@@ -15,8 +15,9 @@ import type { TreeTopic } from '../../lib/tree'
 import { Chevron } from '../common/Chevron'
 import { ItemButton } from '../common/ItemButton'
 import { ItemListSortControls } from '../common/ItemListSortControls'
-import { IconPlus, IconQuickItems, IconTopic } from '../common/KindIcons'
+import { IconQuickItems, IconTopic } from '../common/KindIcons'
 import { TopicPriorityMark } from '../common/PriorityMark'
+import { AddButton } from '../common/AddButton'
 
 /** The Topics of a project and its Quick Items; dragging moves an Item among them. */
 export function ProjectItems({ projectId }: { projectId: string }) {
@@ -55,12 +56,9 @@ export function ProjectItems({ projectId }: { projectId: string }) {
         <section className="moc-section">
           <div className="section-head">
             <h2>{tr('Topics')}</h2>
-            <button
-              type="button"
-              className="add-action"
-              onClick={() => create({ type: 'topic', projectId })}
-            >
-              <IconPlus className="kind-icon" />{tr('Topic')}</button>
+            <AddButton onClick={() => create({ type: 'topic', projectId })}>
+              {tr('Topic')}
+            </AddButton>
           </div>
           {topics.length === 0 ? (
             <p className="empty-hint">{tr('No topics yet. Create one to group Items.')}</p>
@@ -86,12 +84,9 @@ export function ProjectItems({ projectId }: { projectId: string }) {
         <div className="section-head">
           <h2 className="section-head-title">
             <IconQuickItems className="kind-icon" />{tr('Quick Items')}</h2>
-          <button
-            type="button"
-            className="ghost add-action"
-            onClick={() => create({ type: 'item', projectId, topicId: null })}
-          >
-            <IconPlus className="kind-icon" />{tr('Quick Item')}</button>
+          <AddButton onClick={() => create({ type: 'item', projectId, topicId: null })}>
+            {tr('Quick Item')}
+          </AddButton>
         </div>
         {quickItems.length === 0 ? (
           <p className="empty-hint">{tr('No Quick Items outside topics.')}</p>
@@ -156,12 +151,11 @@ function TopicRow({ topic }: { topic: TreeTopic }) {
             </li>
           ))}
           <li>
-            <button
-              type="button"
-              className="add-inline add-action"
+            <AddButton
               onClick={() => create({ type: 'item', projectId: topic.project_id, topicId: topic.id })}
             >
-              <IconPlus className="kind-icon" />{tr('Item in this topic')}</button>
+              {tr('Item in this topic')}
+            </AddButton>
           </li>
         </ul>
       ) : null}

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { tr } from '../../lib/i18n/tr'
+import { ErrorText } from '../common/ErrorText'
 import { Dialog } from './Dialog'
 
-export type PasswordDialogMode =
+type PasswordDialogMode =
   | 'unlock'
   | 'enable'
   | 'disable'
@@ -111,8 +112,7 @@ export function PasswordDialog({
   const canSubmit =
     password.length > 0 &&
     (!changing || current.length > 0) &&
-    (!copy.needConfirm || password === confirm) &&
-    !busy
+    (!copy.needConfirm || password === confirm)
 
   return (
     <Dialog
@@ -121,22 +121,11 @@ export function PasswordDialog({
       title={
         mode === 'unlock' && vaultName ? tr('Unlock “{0}”', vaultName) : tr(copy.title)
       }
-      onClose={busy ? undefined : onCancel}
-      onSubmit={() => {
-        if (canSubmit) onSubmit(password, current)
-      }}
-      actions={
-        <>
-          {onCancel ? (
-            <button type="button" className="ghost" disabled={busy} onClick={onCancel}>
-              {tr('Cancel')}
-            </button>
-          ) : null}
-          <button type="submit" disabled={!canSubmit}>
-            {busy ? tr('Working…') : tr(copy.confirmLabel)}
-          </button>
-        </>
-      }
+      confirmLabel={busy ? tr('Working…') : tr(copy.confirmLabel)}
+      canConfirm={canSubmit}
+      busy={busy}
+      onClose={onCancel}
+      onSubmit={() => onSubmit(password, current)}
     >
       <p className="muted small password-dialog-lead">{tr(copy.lead)}</p>
       {changing ? (
@@ -163,16 +152,8 @@ export function PasswordDialog({
           onChange={setConfirm}
         />
       ) : null}
-      {mismatch ? (
-        <p className="password-dialog-error" role="alert">
-          {tr('Passwords do not match')}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="password-dialog-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText>{mismatch ? tr('Passwords do not match') : null}</ErrorText>
+      <ErrorText>{error}</ErrorText>
     </Dialog>
   )
 }

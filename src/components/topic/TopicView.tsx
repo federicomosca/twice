@@ -11,21 +11,20 @@ import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { topicHasPriority, topicStatusIconClass } from '../../lib/itemStatus'
 import { BookLinks } from '../fields/BookLinks'
-import { CalendarDateFields } from '../fields/CalendarDateFields'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemTypeIcon } from '../common/ItemTypeIcon'
 import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { PriorityRow } from '../fields/PriorityRow'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
 import { DashboardToggle, TeamRows } from '../fields/TeamRows'
 import { TopicItems } from './TopicItems'
+import { DueRow, StartEndDates } from '../fields/WorkDates'
 import { TimeTracker } from '../time/TimeTracker'
-import { TitleInput } from '../common/TitleInput'
 import { TrackedTile } from '../time/TrackedTile'
+import { RecordHeader } from '../common/PageHeader'
 
 /** The page of a Topic. */
 export function TopicView({ topic }: { topic: Topic }) {
@@ -44,57 +43,43 @@ export function TopicView({ topic }: { topic: Topic }) {
 
   return (
     <div className="pane topic-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Topic')}
-            help="topic"
-            kindIcon={<IconTopic className={topicStatusIconClass(items)} />}
-            fallback={{ kind: 'project', id: project.id }}
-            crumbs={[
-              ...(account
-                ? [{ label: account.name, page: { kind: 'account' as const, id: account.id } }]
-                : []),
-              { label: project.name, page: { kind: 'project', id: project.id } },
-            ]}
-          />
-          <TitleInput
-            value={topic.title}
-            aria-label={tr('Topic title')}
-            onChange={(title) => onChange({ title })}
-          />
-        </div>
-        <div className="pane-actions">
-          <DashboardToggle
-            hidden={Boolean(topic.dashboard_hidden)}
-            onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
-          />
-          <DeleteButton
-            onClick={() =>
-              askDelete({
-                title: tr('Delete topic “{0}”?', topic.title),
-                message: tr('This permanently removes the topic and {0} inside it.', plural(items.length, 'Item', 'Items')),
-                run: () => deleteTopic(topic.id),
-                done: tr('Topic deleted'),
-                after: { kind: 'project', id: project.id },
-              })
-            }
-          />
-        </div>
-      </header>
+      <RecordHeader
+        title={topic.title}
+        titleLabel={tr('Topic title')}
+        onRename={(title) => onChange({ title })}
+        kind={tr('Topic')}
+        help="topic"
+        kindIcon={<IconTopic className={topicStatusIconClass(items)} />}
+        fallback={{ kind: 'project', id: project.id }}
+        crumbs={[
+          account && { label: account.name, page: { kind: 'account', id: account.id } },
+          { label: project.name, page: { kind: 'project', id: project.id } },
+        ]}
+        actions={
+          <>
+            <DashboardToggle
+              hidden={Boolean(topic.dashboard_hidden)}
+              onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+            />
+            <DeleteButton
+              onClick={() =>
+                askDelete({
+                  title: tr('Delete topic “{0}”?', topic.title),
+                  message: tr('This permanently removes the topic and {0} inside it.', plural(items.length, 'Item', 'Items')),
+                  run: () => deleteTopic(topic.id),
+                  done: tr('Topic deleted'),
+                  after: { kind: 'project', id: project.id },
+                })
+              }
+            />
+          </>
+        }
+      />
 
       <div className="tracked-row">
         <TrackedTile ms={trackedMs({ kind: 'topic', id: topic.id })} />
         {vaultConfig.topic_due_dates ? (
-          <div className="topic-dates">
-            <CalendarDateFields
-              show="dates"
-              startDate={topic.start_date}
-              endDate={topic.end_date}
-              dueAt={topic.due_at}
-              onDueChange={(due_at) => onChange({ due_at })}
-            />
-          </div>
+          <StartEndDates start={topic.start_date} end={topic.end_date} />
         ) : null}
         <BookLinks about={{ kind: 'topic', id: topic.id }} />
         <div className="topic-knowledge">
@@ -158,13 +143,7 @@ export function TopicView({ topic }: { topic: Topic }) {
             />
           ) : null}
           {vaultConfig.topic_due_dates ? (
-            <CalendarDateFields
-              show="due"
-              startDate={topic.start_date}
-              endDate={topic.end_date}
-              dueAt={topic.due_at}
-              onDueChange={(due_at) => onChange({ due_at })}
-            />
+            <DueRow due={topic.due_at} onChange={(due_at) => onChange({ due_at })} />
           ) : null}
         </section>
         <TimeTracker subject={{ kind: 'topic', id: topic.id }} />

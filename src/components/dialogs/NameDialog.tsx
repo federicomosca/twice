@@ -42,18 +42,10 @@ export function NameDialog({
   return (
     <Dialog
       title={title}
+      confirmLabel={confirmLabel}
+      canConfirm={canConfirm}
+      onSubmit={onConfirm}
       onClose={onCancel}
-      onSubmit={() => {
-        if (canConfirm) onConfirm()
-      }}
-      actions={
-        <>
-          <button type="button" className="ghost" onClick={onCancel}>{tr('Cancel')}</button>
-          <button type="submit" disabled={!canConfirm}>
-            {confirmLabel}
-          </button>
-        </>
-      }
     >
       {before}
       <label>

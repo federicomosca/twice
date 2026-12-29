@@ -12,7 +12,7 @@ import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import { DeleteButton } from '../common/DeleteButton'
 import { DuplicateLink } from '../common/DuplicateLink'
-import { IconPlus } from '../common/KindIcons'
+import { AddButton } from '../common/AddButton'
 
 /** Make typed URLs safe for target=_blank navigation. */
 export function linkHref(raw: string): string {
@@ -72,15 +72,14 @@ function LinkRows({ owner, kind }: Props) {
     <section className="entity-links-block" aria-label={label}>
       <div className="section-head entity-links-head">
         <h2 className="entity-links-title">{label}</h2>
-        <button
-          type="button"
-          className="add-action"
+        <AddButton
           onClick={() => {
             addEntityLink(owner, kind)
             refresh()
           }}
         >
-          <IconPlus className="kind-icon" />{tr('Add')}</button>
+          {tr('Add')}
+        </AddButton>
       </div>
 
       {rows.length === 0 ? (

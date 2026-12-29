@@ -14,8 +14,9 @@ import { tr } from '../../lib/i18n/tr'
 import { choicePref } from '../../lib/pref'
 import { compareDates, compareText } from '../../lib/sort'
 import { IconKnowledge, IconBook, IconPlus } from '../common/KindIcons'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
+import { NumberedList } from '../common/NumberedList'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 const SORTS = [
   { id: 'title', label: 'Title A → Z' },
@@ -57,36 +58,13 @@ export function BooksView() {
   const [newBook, setNewBook] = useState('')
   const [sort, setSort] = usePref(bookSortPref)
 
-  /** `first` is the number of the first one: it goes on from chapter to chapter. */
-  const pageRows = (pages: BookPage[], first = 1) => (
-    <ol className="notes-numbered-list">
-      {pages.map((page, index) => (
-        <li key={page.id}>
-          <button type="button" onClick={() => open({ kind: 'book-page', id: page.id })}>
-            <span className="notes-list-index" aria-hidden>
-              {first + index}.
-            </span>
-            <span className="notes-list-title">{page.title}</span>
-          </button>
-        </li>
-      ))}
-    </ol>
-  )
-
+  const openPage = (id: string) => open({ kind: 'book-page', id })
   const bookIds = new Set(books.map((b) => b.id))
   const ungrouped = bookPages.filter((page) => !page.book_id || !bookIds.has(page.book_id))
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Books')}</h1>
-            <PageHelp page="books" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Books')} help="books" />
 
       <form
         className="book-new"
@@ -106,12 +84,7 @@ export function BooksView() {
           aria-label={tr('New Book name')}
         />
         <button type="submit" className="ghost add-action" disabled={!newBook.trim()}>{tr('Add Book')}</button>
-        <button
-          type="button"
-          className="add-action"
-          onClick={() => createPage(null)}
-        >
-          <IconPlus className="kind-icon" />{tr('New page')}</button>
+        <AddButton onClick={() => createPage(null)}>{tr('New page')}</AddButton>
       </form>
 
       {books.length > 1 ? (
@@ -143,18 +116,10 @@ export function BooksView() {
               <span className="book-title-static">{tr('Knowledge')}</span>
               <span className="muted small">{knowledge.length}</span>
             </summary>
-            <ol className="notes-numbered-list">
-              {knowledge.map((m, index) => (
-                <li key={m.projectId}>
-                  <button type="button" onClick={() => open({ kind: 'knowledge', id: m.projectId })}>
-                    <span className="notes-list-index" aria-hidden>
-                      {index + 1}.
-                    </span>
-                    <span className="notes-list-title">{m.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <NumberedList
+              rows={knowledge.map(({ projectId, name }) => ({ id: projectId, title: name }))}
+              onOpen={(id) => open({ kind: 'knowledge', id })}
+            />
           </details>
         ) : null}
         {sortBooks(books, bookPages, sort).map((book) => {
@@ -200,7 +165,7 @@ export function BooksView() {
               {sections.map(({ chapter, pages, first }) => (
                 <section key={chapter?.id ?? ''}>
                   {chapter ? <h3 className="book-chapter-name">{chapter.title}</h3> : null}
-                  {pageRows(pages, first)}
+                  <NumberedList rows={pages} first={first} onOpen={openPage} />
                 </section>
               ))}
               {count === 0 ? (
@@ -218,7 +183,7 @@ export function BooksView() {
               </span>
               <span className="muted small">{ungrouped.length}</span>
             </summary>
-            {pageRows(ungrouped)}
+            <NumberedList rows={ungrouped} onOpen={openPage} />
           </details>
         ) : null}
       </div>

@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import type { LabeledOption } from '../../lib/vaultEntityConfig'
-import { optionLabel } from '../../lib/vaultEntityConfig'
+import { useRef, useState, type ReactNode } from 'react'
 import { tr } from '../../lib/i18n/tr'
+import { optionLabel, type LabeledOption } from '../../lib/vaultEntityConfig'
 
 type Props = {
   name: string
@@ -9,108 +8,81 @@ type Props = {
   options: LabeledOption[]
   onChange: (next: string | null) => void
   iconFor?: (id: string) => ReactNode
-  /** Offer the free-text Custom option (default true). A stored custom value stays visible. */
-  allowCustom?: boolean
+  /** Offer the free-text Custom option. A custom value already saved stays visible. */
+  allowCustom: boolean
 }
 
-/** Builtin radios plus Custom (free text stored as the field value). */
-export function CustomOptionRadios({
-  name,
-  value,
-  options,
-  onChange,
-  iconFor,
-  allowCustom = true,
-}: Props) {
-  const ids = options.map((o) => o.id)
-  const valueIsCustom = Boolean(value && !ids.includes(value))
-  const [pickedCustom, setPickedCustom] = useState(valueIsCustom)
-  const [draft, setDraft] = useState(valueIsCustom ? value ?? '' : '')
-  const textRef = useRef<HTMLInputElement>(null)
-  const textId = useId()
-  const customOn = pickedCustom || valueIsCustom
+/** The options of the vault, plus Custom: a free text saved as the value itself. */
+export function CustomOptionRadios({ name, value, options, onChange, iconFor, allowCustom }: Props) {
+  const isOption = (id: string) => options.some((option) => option.id === id)
+  const custom = value && !isOption(value) ? value : null
+  /** Custom is chosen, even before a label is typed. */
+  const [picked, setPicked] = useState(custom !== null)
+  const [typed, setTyped] = useState(custom ?? '')
+  const field = useRef<HTMLInputElement>(null)
+  const customOn = picked || custom !== null
 
-  useEffect(() => {
-    const custom = Boolean(value && !ids.includes(value))
-    setPickedCustom(custom)
-    setDraft(custom ? (value ?? '') : '')
-  }, [name])
-
-  useEffect(() => {
-    if (valueIsCustom) {
-      setPickedCustom(true)
-      setDraft(value ?? '')
-      return
-    }
-    if (value && ids.includes(value)) {
-      setPickedCustom(false)
-    }
-  }, [value, valueIsCustom])
-
-  const commitDraft = (raw: string) => {
-    const t = raw.trim()
-    if (!t || ids.includes(t)) return
-    onChange(t)
+  const saveCustom = (text: string) => {
+    const label = text.trim()
+    if (label && !isOption(label)) onChange(label)
   }
 
   return (
     <>
-      {options.map((opt) => (
-        <label key={opt.id} className="check item-type-option">
+      {options.map((option) => (
+        <label key={option.id} className="check item-type-option">
           <input
             type="radio"
             name={name}
-            checked={!customOn && value === opt.id}
+            checked={!customOn && value === option.id}
             onChange={() => {
-              setPickedCustom(false)
-              onChange(opt.id)
+              setPicked(false)
+              onChange(option.id)
             }}
             // Clicking the selected one clears it. No preventDefault: it would
             // tick the radio again after React has cleared it.
             onClick={() => {
-              if (!customOn && value === opt.id) onChange(null)
+              if (!customOn && value === option.id) onChange(null)
             }}
           />
-          {iconFor?.(opt.id)}
-          {optionLabel(opt, opt.id)}
+          {iconFor?.(option.id)}
+          {optionLabel(option, option.id)}
         </label>
       ))}
-      {allowCustom || valueIsCustom ? (
-      <label className="check item-type-option custom-option">
-        <input
-          type="radio"
-          name={name}
-          checked={customOn}
-          onChange={() => {
-            setPickedCustom(true)
-            queueMicrotask(() => textRef.current?.focus())
-            commitDraft(draft)
-          }}
-          onClick={() => {
-            if (!customOn) return
-            setPickedCustom(false)
-            setDraft('')
-            onChange(null)
-          }}
-        />{tr('Custom')}<input
-          ref={textRef}
-          id={textId}
-          type="text"
-          className="custom-option-input"
-          value={customOn ? draft : ''}
-          disabled={!customOn}
-          aria-label={tr('Custom label')}
-          placeholder={tr('Type a label')}
-          onChange={(e) => {
-            const next = e.target.value
-            setDraft(next)
-            setPickedCustom(true)
-            const t = next.trim()
-            if (t && !ids.includes(t)) onChange(t)
-          }}
-          onClick={(e) => e.stopPropagation()}
-        />
-      </label>
+      {allowCustom || custom !== null ? (
+        <label className="check item-type-option custom-option">
+          <input
+            type="radio"
+            name={name}
+            checked={customOn}
+            onChange={() => {
+              setPicked(true)
+              queueMicrotask(() => field.current?.focus())
+              saveCustom(typed)
+            }}
+            onClick={() => {
+              if (!customOn) return
+              setPicked(false)
+              setTyped('')
+              onChange(null)
+            }}
+          />
+          {tr('Custom')}
+          <input
+            ref={field}
+            type="text"
+            className="custom-option-input"
+            value={customOn ? typed : ''}
+            disabled={!customOn}
+            aria-label={tr('Custom label')}
+            placeholder={tr('Type a label')}
+            onChange={(e) => {
+              setTyped(e.target.value)
+              saveCustom(e.target.value)
+            }}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </label>
       ) : null}
     </>
   )

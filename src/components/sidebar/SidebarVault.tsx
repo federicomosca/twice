@@ -2,7 +2,8 @@ import { useApp } from '../../app/AppContext'
 import { usePref } from '../../hooks/usePref'
 import { vaultModePref } from '../../lib/appPrefs'
 import { tr } from '../../lib/i18n/tr'
-import { RailVaultPicker } from './RailVaultPicker'
+import { IconVault } from '../common/KindIcons'
+import { PopupMenu } from '../common/PopupMenu'
 
 const NEW_VAULT = '__new__'
 
@@ -12,22 +13,41 @@ export function SidebarVault({ rail }: { rail: boolean }) {
   const [mode] = usePref(vaultModePref)
   if (mode !== 'multi') return null
 
+  const { vaults, active, busy } = vault
   const label = tr('Switch vault')
   const createLabel = tr('+ Create new vault')
-  const switchTo = (id: string) => void vault.switchTo(id, page)
-  const create = () => vault.showDialog({ type: 'create' })
+  const pick = (id: string) => {
+    if (id === NEW_VAULT) vault.showDialog({ type: 'create' })
+    else if (id !== active.id) void vault.switchTo(id, page)
+  }
 
   if (rail) {
     return (
-      <RailVaultPicker
-        vaults={vault.vaults}
-        active={vault.active}
-        busy={vault.busy}
+      <PopupMenu
         label={label}
-        createLabel={createLabel}
-        onSwitch={switchTo}
-        onCreate={create}
-      />
+        buttonLabel={`${label}, ${active.name}`}
+        button={<IconVault className="kind-icon" />}
+        buttonClass="side-icon-btn sidebar-vault-rail"
+        title={`${label} (${active.name})`}
+        disabled={busy}
+        atSide
+      >
+        {vaults.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="menuitemradio"
+            aria-checked={v.id === active.id}
+            onClick={() => pick(v.id)}
+          >
+            <span className="popup-menu-name">{v.name}</span>
+            {v.id === active.id ? <span aria-hidden>✓</span> : null}
+          </button>
+        ))}
+        <button type="button" role="menuitem" onClick={() => pick(NEW_VAULT)}>
+          {createLabel}
+        </button>
+      </PopupMenu>
     )
   }
   return (
@@ -35,17 +55,14 @@ export function SidebarVault({ rail }: { rail: boolean }) {
       <span className="sidebar-vault-caption">{tr('Vault')}</span>
       <select
         className="sidebar-vault-select"
-        value={vault.active.id}
-        disabled={vault.busy}
+        // It keeps showing the open vault until the switch.
+        value={active.id}
+        disabled={busy}
         aria-label={label}
         title={label}
-        onChange={(e) => {
-          // Controlled: it keeps showing the open vault until the switch.
-          if (e.target.value === NEW_VAULT) create()
-          else switchTo(e.target.value)
-        }}
+        onChange={(e) => pick(e.target.value)}
       >
-        {vault.vaults.map((v) => (
+        {vaults.map((v) => (
           <option key={v.id} value={v.id}>
             {v.name}
           </option>

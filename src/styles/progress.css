@@ -1,9 +1,5 @@
 /* Progress. */
 
-.progress-day-title {
-  margin: 0.15rem 0 0.25rem;
-}
-
 .progress-tiles {
   display: flex;
   flex-direction: column;
@@ -154,13 +150,6 @@
   padding: 0 0.75rem 0.65rem;
 }
 
-.progress-editor-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
 .progress-history-btn {
   opacity: 0.35;
   padding: 0.2rem;
@@ -170,11 +159,6 @@
 .progress-history-btn:hover {
   opacity: 0.75;
   color: var(--ink);
-}
-
-.progress-editor-actions {
-  display: flex;
-  align-items: center;
 }
 
 .progress-history-row {

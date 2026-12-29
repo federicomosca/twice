@@ -22,9 +22,9 @@ export type Deletion = {
   message: string
   run: () => void
   /** Shown once deleted. */
-  done: string
-  /** The page that opens then. */
-  after: NavSelection
+  done?: string
+  /** The page that opens then, when the one on screen is gone. */
+  after?: NavSelection
 }
 
 /** What every page can ask of the app, instead of receiving it as props. */

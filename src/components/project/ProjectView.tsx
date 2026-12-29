@@ -12,11 +12,10 @@ import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
 import { IconArchive, IconClock, IconKnowledge, IconProject } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { ProjectItems } from './ProjectItems'
 import { PropRow } from '../fields/PropRow'
 import { RecordFoot } from '../fields/RecordFoot'
-import { TitleInput } from '../common/TitleInput'
+import { RecordHeader } from '../common/PageHeader'
 
 /** The page of a project. */
 export function ProjectView({ project }: { project: Project }) {
@@ -52,52 +51,48 @@ export function ProjectView({ project }: { project: Project }) {
       className="pane project-pane"
       style={account?.color ? ({ '--c': account.color } as CSSProperties) : undefined}
     >
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Project')}
-            help="project"
-            kindIcon={<IconProject className="kind-icon" />}
-            fallback={parent}
-            crumbs={account ? [{ label: account.name, page: parent }] : []}
-          />
-          <TitleInput
-            value={project.name}
-            aria-label={tr('Project name')}
-            onChange={(name) => update({ name })}
-          />
-        </div>
-        <div className="pane-actions">
-          <button
-            type="button"
-            className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
-            title={hotLabel}
-            aria-label={hotLabel}
-            aria-pressed={project.hot}
-            onClick={() => {
-              setProjectHot(project.id, !project.hot)
-              refresh()
-              flash(project.hot ? tr('Unmarked Hot') : tr('Marked Hot'))
-            }}
-          >{tr('HOT')}</button>
-          {project.archived ? (
-            <button type="button" className="ghost" onClick={() => archive(false)}>
-              {tr('Unarchive')}
-            </button>
-          ) : (
+      <RecordHeader
+        title={project.name}
+        titleLabel={tr('Project name')}
+        onRename={(name) => update({ name })}
+        kind={tr('Project')}
+        help="project"
+        kindIcon={<IconProject className="kind-icon" />}
+        fallback={parent}
+        crumbs={[account && { label: account.name, page: parent }]}
+        actions={
+          <>
             <button
               type="button"
-              className="ghost icon-action"
-              title={tr('Archive')}
-              aria-label={tr('Archive')}
-              onClick={() => archive(true)}
-            >
-              <IconArchive className="kind-icon" />
-            </button>
-          )}
-          <DeleteButton onClick={askToDelete} />
-        </div>
-      </header>
+              className={`ghost hot-toggle ${project.hot ? 'on' : ''}`}
+              title={hotLabel}
+              aria-label={hotLabel}
+              aria-pressed={project.hot}
+              onClick={() => {
+                setProjectHot(project.id, !project.hot)
+                refresh()
+                flash(project.hot ? tr('Unmarked Hot') : tr('Marked Hot'))
+              }}
+            >{tr('HOT')}</button>
+            {project.archived ? (
+              <button type="button" className="ghost" onClick={() => archive(false)}>
+                {tr('Unarchive')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="ghost icon-action"
+                title={tr('Archive')}
+                aria-label={tr('Archive')}
+                onClick={() => archive(true)}
+              >
+                <IconArchive className="kind-icon" />
+              </button>
+            )}
+            <DeleteButton onClick={askToDelete} />
+          </>
+        }
+      />
 
       <div className="tracked-row">
         <div className="project-tracked" title={tr('Tracked time')}>

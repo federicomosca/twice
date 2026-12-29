@@ -5,7 +5,7 @@ import type { Project } from '../../db/types'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import { exportKnowledgeDocument } from '../../lib/knowledgeExport'
-import { PromptDialog } from '../dialogs/PromptDialog'
+import { Dialog } from '../dialogs/Dialog'
 
 /** Saves the Knowledge of a project as a document. */
 export function KnowledgeExport({ project }: { project: Project }) {
@@ -38,23 +38,24 @@ export function KnowledgeExport({ project }: { project: Project }) {
       >{tr('Export document')}</button>
 
       {asking ? (
-        <PromptDialog
+        <Dialog
           title={tr('Export document')}
           confirmLabel={tr('Export')}
-          canConfirm
-          onConfirm={() => void save()}
-          onCancel={() => setAsking(false)}
+          onSubmit={() => void save()}
+          onClose={() => setAsking(false)}
         >
-          <label className="knowledge-with-resources">
-            <input
-              autoFocus
-              type="checkbox"
-              checked={withResources}
-              onChange={(e) => setWithResources(e.target.checked)}
-            />
-            {tr('Include resources')}
-          </label>
-        </PromptDialog>
+          <div className="prompt-dialog-body">
+            <label className="knowledge-with-resources">
+              <input
+                autoFocus
+                type="checkbox"
+                checked={withResources}
+                onChange={(e) => setWithResources(e.target.checked)}
+              />
+              {tr('Include resources')}
+            </label>
+          </div>
+        </Dialog>
       ) : null}
     </>
   )

@@ -8,13 +8,12 @@ import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { phaseLabel, PHASES, type ProgressPhase } from '../../lib/progressPhase'
 import { DeleteButton } from '../common/DeleteButton'
 import { NotesEditor } from '../notes/NotesEditor'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { shortcutLabel } from '../../lib/shortcutPref'
 import { compareDates } from '../../lib/sort'
 import { treeProjects } from '../../lib/tree'
 import { IconTimeline } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
+import { PageHeader } from '../common/PageHeader'
 
 /** What to ask before deleting a Progress. */
 const deletionOf = (report: ProgressReport): Deletion => ({
@@ -30,16 +29,13 @@ export function ProgressListView() {
   const reports = listProgressReports()
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Progress history')}</h1>
-            <PageHelp page="progress" />
-          </div>
-        </div>
-        <button type="button" onClick={openTodayProgress}>{tr('Today’s Progress')}</button>
-      </header>
+      <PageHeader
+        title={tr('Progress history')}
+        help="progress"
+        actions={
+          <button type="button" onClick={openTodayProgress}>{tr('Today’s Progress')}</button>
+        }
+      />
       {reports.length === 0 ? (
         <p className="empty-hint">{tr('No Progress yet. Press ')}{shortcutLabel('progress')}{tr(' or Today’s Progress.')}</p>
       ) : (
@@ -189,25 +185,25 @@ export function ProgressReportView({ report }: { report: ProgressReport }) {
 
   return (
     <div className="pane progress-pane">
-      <div className="progress-editor-top">
-        <PaneBackNav fallback={{ kind: 'pickup' }} />
-        <div className="pane-actions progress-editor-actions">
-          <button
-            type="button"
-            className="ghost progress-history-btn"
-            title={tr('Progress history')}
-            aria-label={tr('Progress history')}
-            onClick={() => open({ kind: 'progress' })}
-          >
-            <IconTimeline className="kind-icon" />
-          </button>
-          <DeleteButton title={tr('Delete Progress')} onClick={() => askDelete(deletionOf(report))} />
-        </div>
-      </div>
-      <div className="page-title progress-day-title">
-        <h1>{progressTitle(report)}</h1>
-        <PageHelp page="progress" />
-      </div>
+      <PageHeader
+        title={progressTitle(report)}
+        help="progress"
+        fallback={{ kind: 'pickup' }}
+        actions={
+          <>
+            <button
+              type="button"
+              className="ghost progress-history-btn"
+              title={tr('Progress history')}
+              aria-label={tr('Progress history')}
+              onClick={() => open({ kind: 'progress' })}
+            >
+              <IconTimeline className="kind-icon" />
+            </button>
+            <DeleteButton title={tr('Delete Progress')} onClick={() => askDelete(deletionOf(report))} />
+          </>
+        }
+      />
 
       <div className="progress-tiles">
         {hotEntries.length > 0 ? (

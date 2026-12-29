@@ -19,7 +19,7 @@ import { autoLockPref } from '../../lib/autoLockPref'
 import { pageHelpPref } from '../../lib/pageHelp'
 import type { Pref } from '../../lib/pref'
 import { shortcutsPref } from '../../lib/shortcutPref'
-import { sameJson } from './settingsSection'
+import { sameJson } from './useDraft'
 
 /** A new choice goes in `appPrefs.ts`, then here. */
 const PREFS = {
@@ -41,7 +41,7 @@ const PREFS = {
   exportAllEncrypt: exportAllEncryptPref,
   shortcuts: shortcutsPref,
 }
-export type Prefs = {
+type Prefs = {
   [K in keyof typeof PREFS]: (typeof PREFS)[K] extends Pref<infer T> ? T : never
 }
 const PREF_NAMES = Object.keys(PREFS) as (keyof Prefs)[]

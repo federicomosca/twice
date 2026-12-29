@@ -36,6 +36,7 @@ export function KnowledgeAddDialog({ topic, closing, onClose, onAdded }: Props) 
       className="knowledge-dialog"
       onClose={onClose}
       closeOnClickOutside={false}
+      canConfirm={canAdd}
       onSubmit={add}
       actions={
         <>

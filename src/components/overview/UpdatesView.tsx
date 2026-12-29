@@ -1,7 +1,7 @@
 import { CHANGELOG, type ChangelogKind } from '../../lib/changelogData'
 import { formatDate } from '../../lib/formatDate'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'
+import { PageHeader } from '../common/PageHeader'
 
 function kindLabel(kind: ChangelogKind): string {
   switch (kind) {
@@ -21,13 +21,9 @@ function kindLabel(kind: ChangelogKind): string {
 export function UpdatesView() {
   return (
     <div className="pane updates-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav kind={tr('Updates')} />
-          <h1>{tr('Updates')}</h1>
-          <p className="muted small">{tr('Version history for TWICE — newest first.')}</p>
-        </div>
-      </header>
+      <PageHeader title={tr('Updates')} kind={tr('Updates')}>
+        <p className="muted small">{tr('Version history for TWICE — newest first.')}</p>
+      </PageHeader>
 
       <ol className="home-updates-list updates-page-list">
         {CHANGELOG.map((entry) => (

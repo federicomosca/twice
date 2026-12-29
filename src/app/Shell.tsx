@@ -190,8 +190,8 @@ export function Shell({ startPage, vault, update, flash }: Props) {
               deleting.run()
               setDeleting(null)
               refresh()
-              replace(deleting.after)
-              flash(deleting.done)
+              if (deleting.after) replace(deleting.after)
+              if (deleting.done) flash(deleting.done)
             }}
           />
         ) : null}

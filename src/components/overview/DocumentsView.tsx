@@ -13,19 +13,17 @@ import { formatDate } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { pickFiles } from '../../lib/pickFiles'
 import { DeleteButton } from '../common/DeleteButton'
-import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { RecordPickerDialog } from '../dialogs/RecordPickerDialog'
+import { AddButton } from '../common/AddButton'
+import { PageHeader } from '../common/PageHeader'
 import {
   IconBook,
   IconDocument,
   IconItem,
   IconPenLine,
-  IconPlus,
   IconProject,
   IconTopic,
 } from '../common/KindIcons'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
 
 const ICONS = {
   loose: IconDocument,
@@ -41,10 +39,9 @@ const ICONS = {
  * loose ones are also imported and linked here.
  */
 export function DocumentsView() {
-  const { open, refresh, flash } = useApp()
+  const { open, refresh, flash, askDelete } = useApp()
   const [query, setQuery] = useState('')
   const [linking, setLinking] = useState<ArchivedDocument | null>(null)
-  const [deleting, setDeleting] = useState<ArchivedDocument | null>(null)
   const [dragging, setDragging] = useState(false)
 
   const importing = useImportFiles()
@@ -61,6 +58,16 @@ export function DocumentsView() {
     const full = getDocument(doc.source, doc.id)
     if (full) void openDocument(full, flash)
   }
+
+  const remove = (doc: ArchivedDocument) =>
+    askDelete({
+      title: tr('Delete {0}', doc.name),
+      message:
+        doc.source === 'loose'
+          ? tr('This permanently removes the file from the vault.')
+          : tr('This permanently removes the file from the vault and from “{0}”.', doc.owner_title),
+      run: () => deleteDocument(doc.source, doc.id),
+    })
 
   const all = listDocumentArchive()
   const needle = query.trim().toLocaleLowerCase()
@@ -125,7 +132,7 @@ export function DocumentsView() {
                 <span>{doc.owner_title}</span>
               </button>
             )}
-            <DeleteButton label={tr('Delete {0}', doc.name)} onClick={() => setDeleting(doc)} />
+            <DeleteButton label={tr('Delete {0}', doc.name)} onClick={() => remove(doc)} />
           </li>
         )
       })}
@@ -152,29 +159,22 @@ export function DocumentsView() {
         void importDocuments(Array.from(e.dataTransfer.files))
       }}
     >
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Documents')}
-            kindIcon={<IconDocument className="kind-icon" />}
-            fallback={{ kind: 'pickup' }}
-          />
-          <div className="page-title">
-            <h1>{tr('Documents')}</h1>
-            <PageHelp page="documents" />
-          </div>
-        </div>
-        <div className="pane-actions">
-          <button
-            type="button"
-            className="add-action"
+      <PageHeader
+        title={tr('Documents')}
+        help="documents"
+        kind={tr('Documents')}
+        kindIcon={<IconDocument className="kind-icon" />}
+        fallback={{ kind: 'pickup' }}
+        actions={
+          <AddButton
             onClick={() =>
               pickFiles((files) => void importDocuments(files), { multiple: true })
             }
           >
-            <IconPlus className="kind-icon" />{tr('Import')}</button>
-        </div>
-      </header>
+            {tr('Import')}
+          </AddButton>
+        }
+      />
 
       {all.length === 0 ? (
         <p className="empty-hint">{tr('No documents imported yet.')}</p>
@@ -245,23 +245,6 @@ export function DocumentsView() {
         />
       ) : null}
 
-      {deleting ? (
-        <ConfirmDialog
-          title={tr('Delete {0}', deleting.name)}
-          message={
-            deleting.source === 'loose'
-              ? tr('This permanently removes the file from the vault.')
-              : tr('This permanently removes the file from the vault and from “{0}”.', deleting.owner_title)
-          }
-          confirmLabel={tr('Delete')}
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => {
-            deleteDocument(deleting.source, deleting.id)
-            setDeleting(null)
-            refresh()
-          }}
-        />
-      ) : null}
       {importing.dialog}
     </div>
   )

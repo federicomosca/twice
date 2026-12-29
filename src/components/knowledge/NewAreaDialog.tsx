@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createKnowledgePage, linkTopic } from '../../db/knowledge'
 import type { Topic } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
-import { PromptDialog } from '../dialogs/PromptDialog'
+import { Dialog } from '../dialogs/Dialog'
 
 type Props = {
   projectId: string
@@ -17,45 +17,45 @@ export function NewAreaDialog({ projectId, topics, onCreated, onClose }: Props) 
   const [topicId, setTopicId] = useState('')
 
   const add = () => {
-    if (!name.trim()) return
     const { id } = createKnowledgePage(projectId, name)
     if (topicId) linkTopic(id, topicId)
     onCreated(id)
   }
 
   return (
-    <PromptDialog
+    <Dialog
       title={tr('New area')}
       confirmLabel={tr('Add')}
       canConfirm={Boolean(name.trim())}
-      onConfirm={add}
-      onCancel={onClose}
+      onSubmit={add}
+      onClose={onClose}
     >
-      <input
-        autoFocus
-        value={name}
-        placeholder={tr('Area name')}
-        aria-label={tr('Area name')}
-        onChange={(e) => setName(e.target.value)}
-      />
-      {topics.length > 0 ? (
-        <select
-          value={topicId}
-          aria-label={tr('Topic')}
-          onChange={(e) => setTopicId(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
+      <div className="prompt-dialog-body">
+        <input
+          autoFocus
+          value={name}
+          placeholder={tr('Area name')}
+          aria-label={tr('Area name')}
+          onChange={(e) => setName(e.target.value)}
+        />
+        {topics.length > 0 ? (
+          <select
+            value={topicId}
+            aria-label={tr('Topic')}
+            onChange={(e) => setTopicId(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
               e.preventDefault()
-              add()
-            }
-          }}
-        >
-          <option value="">{tr('No Topic')}</option>
-          {topics.map((t) => (
-            <option key={t.id} value={t.id}>{t.title}</option>
-          ))}
-        </select>
-      ) : null}
-    </PromptDialog>
+              if (name.trim()) add()
+            }}
+          >
+            <option value="">{tr('No Topic')}</option>
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>{t.title}</option>
+            ))}
+          </select>
+        ) : null}
+      </div>
+    </Dialog>
   )
 }

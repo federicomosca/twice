@@ -2,10 +2,9 @@ import { useApp } from '../../app/AppContext'
 import { listArchivedProjects, updateProject } from '../../db/projects'
 import { trackedMs } from '../../db/time'
 import { IconClock, IconProject } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
 import { formatTrackedDuration } from '../../lib/duration'
+import { PageHeader } from '../common/PageHeader'
 
 export function ArchiveView() {
   const { open, refresh, flash } = useApp()
@@ -22,19 +21,13 @@ export function ArchiveView() {
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Archive')}
-            kindIcon={<IconProject className="kind-icon" />}
-            fallback={{ kind: 'pickup' }}
-          />
-          <div className="page-title">
-            <h1>{tr('Archive')}</h1>
-            <PageHelp page="archive" />
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title={tr('Archive')}
+        help="archive"
+        kind={tr('Archive')}
+        kindIcon={<IconProject className="kind-icon" />}
+        fallback={{ kind: 'pickup' }}
+      />
 
       {projects.length === 0 ? (
         <p className="empty-hint">{tr('No archived projects.')}</p>

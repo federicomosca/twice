@@ -2,17 +2,16 @@ import { useApp } from '../../app/AppContext'
 import { trackedMs } from '../../db/time'
 import {
   IconKnowledge,
-  IconPlus,
   IconProject,
   IconPortfolio,
   IconClock,
 } from '../common/KindIcons'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { tr } from '../../lib/i18n/tr'
-import { PageHelp } from '../common/PageHelp'
 import { ViewSwitch } from '../common/ViewSwitch'
 import { formatTrackedDuration } from '../../lib/duration'
 import { compareProjects } from '../../lib/sort'
+import { PageHeader } from '../common/PageHeader'
+import { AddButton } from '../common/AddButton'
 
 /** Every project that is not archived, by account. */
 export function ProjectsListView() {
@@ -28,26 +27,17 @@ export function ProjectsListView() {
 
   return (
     <div className="pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav
-            kind={tr('Portfolio')}
-            kindIcon={<IconPortfolio className="kind-icon" />}
-            fallback={{ kind: 'pickup' }}
-          />
-          <div className="page-title">
-            <h1>{tr('Portfolio')}</h1>
-            <PageHelp page="projects" />
-            <ViewSwitch view="projects" />
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title={tr('Portfolio')}
+        help="projects"
+        beside={<ViewSwitch view="projects" />}
+        kind={tr('Portfolio')}
+        kindIcon={<IconPortfolio className="kind-icon" />}
+        fallback={{ kind: 'pickup' }}
+      />
 
       <div className="list-actions roomy">
-        <button type="button" className="ghost add-action" onClick={() => open({ kind: 'new-project' })}>
-          <IconPlus className="kind-icon" />
-          {tr('Project')}
-        </button>
+        <AddButton onClick={() => open({ kind: 'new-project' })}>{tr('Project')}</AddButton>
       </div>
 
       {groups.length === 0 ? (

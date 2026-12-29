@@ -6,6 +6,7 @@ import type { VaultMeta } from '../../lib/vaults'
 import { IconImport } from '../common/KindIcons'
 import { tr } from '../../lib/i18n/tr'
 import { errorDetail } from '../../lib/errors'
+import { ErrorText } from '../common/ErrorText'
 import { Dialog } from './Dialog'
 
 type Props = {
@@ -64,16 +65,16 @@ export function CreateVaultDialog({
 
   const nameOk = Boolean(value.trim())
   // A chosen source must have been read, or its settings would be silently lost.
-  const canSubmit = nameOk && !busy && (!sourceId || copy != null)
+  const canCreate = nameOk && (!sourceId || copy != null)
 
   return (
     <Dialog
       title={tr('Create new vault')}
       className="create-vault-dialog"
+      canConfirm={canCreate}
+      busy={busy}
       onClose={onCancel}
-      onSubmit={() => {
-        if (canSubmit) onCreate(value.trim(), copy)
-      }}
+      onSubmit={() => onCreate(value.trim(), copy)}
       actions={
         <>
           <button type="button" className="ghost" disabled={busy} onClick={onCancel}>
@@ -82,17 +83,13 @@ export function CreateVaultDialog({
           <button
             type="button"
             className="ghost"
-            disabled={!canSubmit}
-            title={tr('Import…')}
-            onClick={() => {
-              if (!canSubmit) return
-              onImport(value.trim(), copy)
-            }}
+            disabled={!canCreate || busy}
+            onClick={() => onImport(value.trim(), copy)}
           >
             <IconImport className="kind-icon" />
             <span>{tr('Import…')}</span>
           </button>
-          <button type="submit" disabled={!canSubmit}>
+          <button type="submit" disabled={!canCreate || busy}>
             {tr('Create')}
           </button>
         </>
@@ -146,11 +143,7 @@ export function CreateVaultDialog({
           >{tr('Unlock')}</button>
         </div>
       ) : null}
-      {copyError ? (
-        <p className="vault-backup-error" role="alert">
-          {copyError}
-        </p>
-      ) : null}
+      <ErrorText>{copyError}</ErrorText>
       {sourceId ? (
         <p className="muted small">{tr('Copies stages, types, statuses, project sections. No data, people, password or backup folders.')}</p>
       ) : null}

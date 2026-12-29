@@ -17,11 +17,10 @@ import {
   type Step,
 } from '../../lib/timeReport'
 import { trackedRows } from '../../lib/timeRows'
-import { PageHelp } from '../common/PageHelp'
-import { PaneBackNav } from '../common/PaneBackNav'
 import { PeriodNav } from './PeriodNav'
 import { TimeChart } from './TimeChart'
 import { TimeExport } from './TimeExport'
+import { PageHeader } from '../common/PageHeader'
 
 const PERIODS: { id: TimePeriod; label: string }[] = [
   { id: 'week', label: 'Week' },
@@ -68,15 +67,7 @@ export function TimelineView() {
 
   return (
     <div className="pane time-pane">
-      <header className="pane-header">
-        <div>
-          <PaneBackNav />
-          <div className="page-title">
-            <h1>{tr('Time')}</h1>
-            <PageHelp page="time" />
-          </div>
-        </div>
-      </header>
+      <PageHeader title={tr('Time')} help="time" />
 
       <div className="time-period-row">
         <ModeBar

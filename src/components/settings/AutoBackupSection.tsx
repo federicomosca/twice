@@ -3,7 +3,6 @@ import { useApp } from '../../app/AppContext'
 import { runBackupNow } from '../../db/autoBackup'
 import { revealInFolder } from '../../db/desktopStore'
 import { applyLiveCopySettings, copyNow } from '../../db/liveCopy'
-import { useMissingFolder } from '../../hooks/useMissingFolder'
 import { autoBackupPref, clampKeep, type AutoBackup } from '../../lib/autoBackupPref'
 import { dashboardPref, isInsideFolder } from '../../lib/dashboardPref'
 import { isDesktopApp } from '../../lib/desktop'
@@ -11,90 +10,39 @@ import { errorDetail } from '../../lib/errors'
 import { formatDateTime } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { liveCopyPref } from '../../lib/liveCopyPref'
+import { ErrorText } from '../common/ErrorText'
 import { liveCopyTime, useLiveCopyStatus } from '../sidebar/LiveCopyIndicator'
-import { SettingsSectionCard, useSectionDraft } from './settingsSection'
+import { SettingBlock } from './SettingBlock'
+import { useFolderDraft } from './useDraft'
 
-type AutoDraft = {
-  enabled: boolean
+type Backup = Pick<AutoBackup, 'enabled' | 'frequency' | 'folder'> & {
   /** Live backup; it shares the folder with the automatic backup. */
   live: boolean
-  frequency: AutoBackup['frequency']
-  folder: string
   /** Kept as text while typing; clamped on save. */
   keep: string
 }
 
-function savedAutoDraft(): AutoDraft {
-  const pref = autoBackupPref.load()
-  return {
-    enabled: pref.enabled,
-    live: liveCopyPref.load().enabled,
-    frequency: pref.frequency,
-    folder: pref.folder,
-    keep: String(pref.keep),
-  }
+function load(): Backup {
+  const { enabled, frequency, folder, keep } = autoBackupPref.load()
+  return { enabled, frequency, folder, keep: String(keep), live: liveCopyPref.load().enabled }
 }
 
-/** Draft of the automatic backup settings; the page's Save / Cancel drives it. */
-export function useAutoBackupDraft() {
-  const [saved, setSaved] = useState(savedAutoDraft)
-  const draft = useSectionDraft(saved)
-  const [info, setInfo] = useState(autoBackupPref.load)
-  const save = () =>
-    draft.save((d) => {
-      const next = autoBackupPref.save({
-        enabled: d.enabled,
-        frequency: d.frequency,
-        folder: d.folder.trim(),
-        keep: clampKeep(Number(d.keep)),
-      })
-      liveCopyPref.save({ enabled: d.live })
-      void applyLiveCopySettings()
-      setSaved(savedAutoDraft())
-      setInfo(next)
-    })
-  const folderCheck = useMissingFolder()
-
-  /** True when the page can be saved now. */
-  const checkFolder = async (): Promise<boolean> => {
-    folderCheck.clearError()
-    const d = draft.draft
-    const folder = d.folder.trim()
-    if (!draft.dirty || !isDesktopApp() || !(d.enabled || d.live) || !folder) {
-      return true
-    }
-    return folderCheck.check(folder)
-  }
-
-  return {
-    draft,
-    info,
-    setInfo,
-    save,
-    dirty: draft.dirty,
-    cancel: () => {
-      folderCheck.clearError()
-      draft.cancel()
-    },
-    checkFolder,
-    createMissing: folderCheck.create,
-    missing: folderCheck.missing,
-    dismissMissing: folderCheck.dismiss,
-    folderError: folderCheck.error,
-  }
+function persist({ live, keep, ...backup }: Backup): void {
+  autoBackupPref.save({ ...backup, keep: clampKeep(Number(keep)) })
+  liveCopyPref.save({ enabled: live })
+  void applyLiveCopySettings()
 }
+
+/** Draft of the automatic backup; the page's Save / Cancel drives it. */
+export const useBackupDraft = () => useFolderDraft(load, persist, (backup) => backup.enabled || backup.live)
 
 /** Automatic vault backup (desktop only). */
-export function AutoBackupSection({
-  controller,
-}: {
-  controller: ReturnType<typeof useAutoBackupDraft>
-}) {
+export function AutoBackupSection({ backup }: { backup: ReturnType<typeof useBackupDraft> }) {
   const {
     flash,
     vault: { busy },
   } = useApp()
-  const { draft, info, setInfo } = controller
+  const { draft, dirty, patch } = backup
   const live = useLiveCopyStatus()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -108,44 +56,41 @@ export function AutoBackupSection({
     } catch (err) {
       setError(errorDetail(err))
     } finally {
-      setInfo(autoBackupPref.load())
       setRunning(false)
     }
   }
 
   if (!isDesktopApp()) {
     return (
-      <SettingsSectionCard
+      <SettingBlock
         title={tr('Automatic backup')}
         hint={tr('Available in the desktop app only: the browser version cannot write backup files to a folder.')}
-       />
+      />
     )
   }
 
-  const d = draft.draft
+  const last = autoBackupPref.load()
   const dashboard = dashboardPref.load()
   const inSharedFolder =
-    (d.enabled || d.live) &&
+    (draft.enabled || draft.live) &&
     dashboard.enabled &&
-    isInsideFolder(d.folder, dashboard.folder)
+    isInsideFolder(draft.folder, dashboard.folder)
   return (
-    <SettingsSectionCard title={tr('Automatic backup')}>
+    <SettingBlock title={tr('Automatic backup')}>
       <div className="vault-backup">
         <label className="vault-backup-row">
           <input
             type="checkbox"
-            checked={d.enabled}
-            onChange={(e) =>
-              draft.setDraft({ ...d, enabled: e.target.checked })
-            }
+            checked={draft.enabled}
+            onChange={(e) => patch({ enabled: e.target.checked })}
           />
           <span>{tr('Back up automatically')}</span>
         </label>
         <label className="vault-backup-row">
           <input
             type="checkbox"
-            checked={d.live}
-            onChange={(e) => draft.setDraft({ ...d, live: e.target.checked })}
+            checked={draft.live}
+            onChange={(e) => patch({ live: e.target.checked })}
           />
           <span>{tr('Keep a live backup')}</span>
         </label>
@@ -154,14 +99,9 @@ export function AutoBackupSection({
           <label>
             <span className="muted small">{tr('Frequency')}</span>
             <select
-              value={d.frequency}
-              disabled={!d.enabled}
-              onChange={(e) =>
-                draft.setDraft({
-                  ...d,
-                  frequency: e.target.value as AutoBackup['frequency'],
-                })
-              }
+              value={draft.frequency}
+              disabled={!draft.enabled}
+              onChange={(e) => patch({ frequency: e.target.value as AutoBackup['frequency'] })}
             >
               <option value="daily">{tr('Every day')}</option>
               <option value="weekly">{tr('Every week')}</option>
@@ -173,42 +113,38 @@ export function AutoBackupSection({
               type="number"
               min={1}
               max={99}
-              value={d.keep}
-              disabled={!d.enabled}
-              onChange={(e) => draft.setDraft({ ...d, keep: e.target.value })}
+              value={draft.keep}
+              disabled={!draft.enabled}
+              onChange={(e) => patch({ keep: e.target.value })}
             />
           </label>
           <label className="vault-backup-folder">
             <span className="muted small">
-              {d.live
+              {draft.live
                 ? tr('Folder (required for the live backup)')
                 : tr('Folder (empty = app data / backups)')}
             </span>
             <input
               type="text"
-              value={d.folder}
-              disabled={!d.enabled && !d.live}
+              value={draft.folder}
+              disabled={!draft.enabled && !draft.live}
               placeholder={tr('C:\\Backups\\twice')}
-              onChange={(e) => draft.setDraft({ ...d, folder: e.target.value })}
+              onChange={(e) => patch({ folder: e.target.value })}
             />
           </label>
         </div>
-        {controller.folderError ? (
-          <p className="vault-backup-error" role="alert">
-            {controller.folderError}
-          </p>
-        ) : null}
-        {inSharedFolder ? (
-          <p className="vault-backup-error" role="alert">{tr('Colleagues can open this folder: it holds the team dashboard. A backup here would give them the whole vault.')}</p>
-        ) : null}
+        <ErrorText>{backup.folder.error}</ErrorText>
+        <ErrorText>
+          {inSharedFolder
+            ? tr('Colleagues can open this folder: it holds the team dashboard. A backup here would give them the whole vault.')
+            : null}
+        </ErrorText>
         <div className="vaults-io-actions">
           <button
             type="button"
             className="ghost"
-            disabled={busy || running || draft.dirty}
-            title={
-              draft.dirty ? tr('Save') + tr(' first') : tr('Back up this vault now')
-            }
+            disabled={busy || running || dirty}
+            title={dirty ? tr('Save first') : tr('Back up this vault now')}
             onClick={() => void backupNow()}
           >
             {running ? tr('Backing up…') : tr('Back up now')}
@@ -217,7 +153,7 @@ export function AutoBackupSection({
             <button
               type="button"
               className="ghost"
-              disabled={busy || draft.dirty}
+              disabled={busy || dirty}
               onClick={() => void copyNow()}
             >{tr('Update live backup now')}</button>
           ) : null}
@@ -234,30 +170,22 @@ export function AutoBackupSection({
           ) : null}
         </div>
         <p className="muted small">
-          {info.lastRunAt
-            ? tr('Last backup: {0}', formatDateTime(info.lastRunAt))
+          {last.lastRunAt
+            ? tr('Last backup: {0}', formatDateTime(last.lastRunAt))
             : tr('No backup yet.')}
         </p>
-        {info.lastError ? (
-          <p className="vault-backup-error" role="alert">{tr('Last attempt failed: ')}{info.lastError}
-          </p>
-        ) : null}
+        <ErrorText>{last.lastError ? tr('Last attempt failed: ') + last.lastError : null}</ErrorText>
         {live.enabled ? (
           <p className="muted small">
             {live.lastCopyAt
               ? tr('Last live backup: {0}.', liveCopyTime(live.lastCopyAt))
               : tr('No live backup yet.')}{' '}{tr('To restore it, use Data → Import and choose that file.')}</p>
         ) : null}
-        {live.enabled && live.lastError ? (
-          <p className="vault-backup-error" role="alert">{tr('Live backup failed: ')}{live.lastError}
-          </p>
-        ) : null}
-        {error ? (
-          <p className="vault-backup-error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <ErrorText>
+          {live.enabled && live.lastError ? tr('Live backup failed: ') + live.lastError : null}
+        </ErrorText>
+        <ErrorText>{error}</ErrorText>
       </div>
-    </SettingsSectionCard>
+    </SettingBlock>
   )
 }
