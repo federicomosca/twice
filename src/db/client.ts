@@ -2247,6 +2247,8 @@ function applySchemaAndMigrate(database: Database): void {
     // added only in migrateSchema — continue and repair below.
   }
   migrateSchema(database)
+  // Every column is there now: add the tables an interrupted run left out.
+  database.run(SCHEMA_SQL)
 }
 
 export function getDatabase(): Database {
