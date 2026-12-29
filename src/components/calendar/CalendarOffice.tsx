@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import { deleteOfficeDay, getOfficeDay, upsertOfficeArrival } from '../../db/officeDays'
+import { deleteOfficeDay, getOfficeDay, saveOfficeArrival } from '../../db/officeDays'
 import { formatCalendarDateTime } from '../../lib/calendarDates'
 import type { OfficeMarker } from '../../lib/calendarMonth'
 import { tr } from '../../lib/i18n/tr'
@@ -79,7 +79,7 @@ export function CalendarOffice({ day, markers, onMoved }: Props) {
           onCancel={() => setEditing(false)}
           onConfirm={(arrivedAt, leaveMinutes) => {
             const newDay = arrivedAt.slice(0, 10)
-            upsertOfficeArrival(arrivedAt, leaveMinutes)
+            saveOfficeArrival(arrivedAt, leaveMinutes)
             if (office && newDay !== day) deleteOfficeDay(day)
             setEditing(false)
             onMoved(newDay)

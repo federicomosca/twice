@@ -1,4 +1,5 @@
-import { getItem, moveItem, setItemOrder, updateItem } from '../db/items'
+import { getItem, updateItem, type ItemPatch } from '../db/items'
+import { saveOrder } from '../db/rows'
 import { logActivity } from '../db/timeAndActivity'
 import type { Item } from '../db/types'
 import { itemListSortPref } from '../lib/appPrefs'
@@ -9,7 +10,7 @@ import { useApp } from './AppContext'
 export function useItemActions() {
   const { refresh, flash } = useApp()
   return {
-    change(item: Item, patch: Partial<Item>) {
+    change(item: Item, patch: ItemPatch) {
       if (patch.status && patch.status !== item.status) {
         logActivity('status_changed', item.id, `${item.status} → ${patch.status}`)
       }
@@ -17,17 +18,17 @@ export function useItemActions() {
       refresh()
     },
 
-    /** Into a Topic of a project, or among its Quick Items (`topicId` null). */
-    move(itemId: string, projectId: string, topicId: string | null) {
+    /** Into another Topic of its project, or among the Quick Items (null). */
+    move(itemId: string, topicId: string | null) {
       if (getItem(itemId)?.topic_id === topicId) return
-      moveItem(itemId, projectId, topicId)
+      updateItem(itemId, { topic_id: topicId })
       refresh()
       flash(topicId ? tr('Item moved') : tr('Item moved to Quick Items'))
     },
 
     /** Keep these Items in this order: the lists switch to the manual one. */
     reorder(ids: string[]) {
-      setItemOrder(ids)
+      saveOrder('items', ids)
       itemListSortPref.save({ field: 'manual', dir: 'asc' })
       refresh()
     },

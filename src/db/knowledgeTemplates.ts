@@ -2,10 +2,8 @@
  * Templates of Knowledge: the names of the properties and of the areas, plus
  * any starting text written for an area in the settings.
  */
-import { v4 as uuid } from 'uuid'
-import { getDatabase, persistDatabase } from './client'
 import { createKnowledgeField, createKnowledgePage } from './knowledge'
-import { allRows } from './rows'
+import { allRows, deleteRow, insertRow, updateRow } from './rows'
 
 export type TemplateContent = {
   properties: string[]
@@ -16,54 +14,34 @@ export type KnowledgeTemplate = { id: string; name: string; content: TemplateCon
 
 function parse(json: string): TemplateContent {
   try {
-    const content = JSON.parse(json) as Partial<TemplateContent>
-    return { properties: content.properties ?? [], areas: content.areas ?? [] }
+    return { properties: [], areas: [], ...(JSON.parse(json) as Partial<TemplateContent>) }
   } catch {
     return { properties: [], areas: [] }
   }
 }
 
 export function listKnowledgeTemplates(): KnowledgeTemplate[] {
-  return allRows(`SELECT * FROM knowledge_templates ORDER BY name COLLATE NOCASE`).map((r) => ({
-    id: String(r.id),
-    name: String(r.name),
-    content: parse(String(r.content)),
-  }))
+  return allRows<{ id: string; name: string; content: string }>(
+    `SELECT * FROM knowledge_templates ORDER BY name COLLATE NOCASE`,
+  ).map((row) => ({ ...row, content: parse(row.content) }))
 }
 
 export function createKnowledgeTemplate(
   name: string,
   content: TemplateContent = { properties: [], areas: [] },
 ): string {
-  const id = uuid()
-  getDatabase().run(`INSERT INTO knowledge_templates (id, name, content) VALUES (:id, :name, :content)`, {
-    ':id': id,
-    ':name': name,
-    ':content': JSON.stringify(content),
-  })
-  persistDatabase()
-  return id
+  return insertRow('knowledge_templates', { name, content: JSON.stringify(content) })
 }
 
 export function updateKnowledgeTemplate(
   id: string,
-  patch: { name?: string; content?: TemplateContent },
+  { name, content }: { name?: string; content?: TemplateContent },
 ): void {
-  getDatabase().run(
-    `UPDATE knowledge_templates SET name = COALESCE(:name, name), content = COALESCE(:content, content)
-     WHERE id = :id`,
-    {
-      ':id': id,
-      ':name': patch.name ?? null,
-      ':content': patch.content ? JSON.stringify(patch.content) : null,
-    },
-  )
-  persistDatabase()
+  updateRow('knowledge_templates', id, { name, content: content && JSON.stringify(content) })
 }
 
 export function deleteKnowledgeTemplate(id: string): void {
-  getDatabase().run(`DELETE FROM knowledge_templates WHERE id = :id`, { ':id': id })
-  persistDatabase()
+  deleteRow('knowledge_templates', id)
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useApp } from '../../app/AppContext'
-import { sumTrackedMsForProject } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/timeAndActivity'
 import {
   IconKnowledge,
   IconPlus,
@@ -71,7 +71,7 @@ export function ProjectsListView() {
                         {project.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                       </button>
                       <span className="list-row-time muted small">
-                        {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+                        {formatTrackedDuration(trackedMs({ kind: 'project', id: project.id }))}
                         <IconClock className="kind-icon" />
                       </span>
                     </div>

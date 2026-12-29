@@ -6,7 +6,7 @@ import {
   listEntityLinks,
   updateEntityLink,
 } from '../../db/links'
-import type { EntityLinkKind, EntityLinkOwnerKind } from '../../db/types'
+import type { EntityLinkKind, Owner } from '../../db/types'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
@@ -23,7 +23,7 @@ export function linkHref(raw: string): string {
 }
 
 type Props = {
-  owner: { kind: EntityLinkOwnerKind; id: string }
+  owner: Owner
   /** `url` web addresses, `path` folders and files of this PC. */
   kind: EntityLinkKind
 }
@@ -42,7 +42,7 @@ export function EntityLinksSection({ owner, kinds }: Pick<Props, 'owner'> & { ki
 
 function LinkRows({ owner, kind }: Props) {
   const { refresh, flash } = useApp()
-  const rows = listEntityLinks(owner.kind, owner.id, kind)
+  const rows = listEntityLinks(owner, kind)
   const label = kind === 'url' ? tr('URLs') : tr('Local Paths')
 
   const update = (id: string, patch: { title?: string; value?: string }) => {
@@ -76,7 +76,7 @@ function LinkRows({ owner, kind }: Props) {
           type="button"
           className="add-action"
           onClick={() => {
-            addEntityLink(owner.kind, owner.id, kind, '')
+            addEntityLink(owner, kind)
             refresh()
           }}
         >

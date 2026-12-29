@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react'
-import type { NavSelection, NoteKind, Tree } from '../db/types'
+import type { NavSelection, Tree } from '../db/types'
 import type { Vault } from './useVault'
 
 /** What the “new …” dialog is asked to create, and where. */
 export type NewRecord =
   | { type: 'account' }
-  | { type: 'note'; noteKind: NoteKind }
+  | { type: 'note' }
   /** Without a `projectId` the dialog asks for it. */
   | { type: 'topic'; projectId?: string; dueAt?: string }
   | {

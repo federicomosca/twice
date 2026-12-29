@@ -26,7 +26,7 @@ import { VaultSettingsView } from '../components/settings/VaultSettingsView'
 import { getAccount } from '../db/accounts'
 import { getBook, getBookPage } from '../db/books'
 import { getItem } from '../db/items'
-import { getNote, isTodayDailyNote } from '../db/notes'
+import { getNote, isTodayNote } from '../db/notes'
 import { getProgressReport } from '../db/progress'
 import { getProject } from '../db/projects'
 import { getTopic } from '../db/topics'
@@ -83,7 +83,7 @@ export function Page({ onUpdateCheck }: { onUpdateCheck: (result: UpdateCheckRes
       return <DailyNotesView />
     case 'note':
       return show(getNote(page.id), (note) =>
-        isTodayDailyNote(note) ? <DailyNotesView /> : <NoteEditorView note={note} />,
+        isTodayNote(note) ? <DailyNotesView /> : <NoteEditorView note={note} />,
       )
     case 'books':
       return <BooksView />

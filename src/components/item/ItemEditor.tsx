@@ -2,9 +2,10 @@ import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
 import { getAccount } from '../../db/accounts'
 import { copyItemToBooks } from '../../db/books'
-import { deleteItem, getItem } from '../../db/items'
+import { deleteItem } from '../../db/deletions'
+import { getItem, type ItemPatch } from '../../db/items'
 import { getProject } from '../../db/projects'
-import { sumTrackedMsForItem } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/timeAndActivity'
 import { listTopicsForProject } from '../../db/topics'
 import type { Item, ItemStatus, NavSelection } from '../../db/types'
 import {
@@ -42,7 +43,7 @@ const STATUS_ORDER: ItemStatus[] = ['todo', 'in_progress', 'done', 'suspended']
 export function ItemEditor({ item }: { item: Item }) {
   const { open, openCreated, create, askDelete, refresh, flash, tick } = useApp()
   const { change } = useItemActions()
-  const onChange = (patch: Partial<Item>) => change(item, patch)
+  const onChange = (patch: ItemPatch) => change(item, patch)
 
   const project = getProject(item.project_id)!
   const account = project.account_id ? getAccount(project.account_id) : null
@@ -138,7 +139,7 @@ export function ItemEditor({ item }: { item: Item }) {
       ) : null}
 
       <div className="tracked-row">
-        <TrackedTile ms={sumTrackedMsForItem(item.id)} />
+        <TrackedTile ms={trackedMs({ kind: 'item', id: item.id })} />
         <div className="topic-dates">
           <CalendarDateFields
             show="dates"

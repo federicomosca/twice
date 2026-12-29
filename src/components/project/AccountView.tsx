@@ -2,10 +2,7 @@ import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import { deleteAccount, updateAccount } from '../../db/accounts'
 import type { Account } from '../../db/types'
-import {
-  sumTrackedMsForAccount,
-  sumTrackedMsForProject,
-} from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/timeAndActivity'
 import { DeleteButton } from '../common/DeleteButton'
 import {
   IconAccount,
@@ -76,7 +73,7 @@ export function AccountView({ account }: { account: Account }) {
         />
       </label>
 
-      <p className="tracked-total muted">{tr('tracked ')}{formatTrackedDuration(sumTrackedMsForAccount(account.id))}
+      <p className="tracked-total muted">{tr('tracked ')}{formatTrackedDuration(trackedMs({ kind: 'account', id: account.id }))}
       </p>
 
       <section className="moc-section">
@@ -104,7 +101,7 @@ export function AccountView({ account }: { account: Account }) {
                   {p.hot ? <span className="hot-tag">{tr('HOT')}</span> : null}
                   <span>{p.name}</span>
                   <span className="muted small">
-                    {formatTrackedDuration(sumTrackedMsForProject(p.id))}
+                    {formatTrackedDuration(trackedMs({ kind: 'project', id: p.id }))}
                   </span>
                 </button>
               </li>

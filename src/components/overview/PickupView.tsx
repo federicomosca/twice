@@ -53,7 +53,8 @@ export function PickupView() {
                     canUp: index > 0,
                     canDown: index < hot.length - 1,
                     onMove: (direction) => {
-                      if (moveHotProject(g.project.id, direction)) refresh()
+                      moveHotProject(g.project.id, direction)
+                      refresh()
                     },
                   }}
                 />

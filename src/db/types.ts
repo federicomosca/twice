@@ -1,3 +1,5 @@
+import type { ProgressPhase } from '../lib/progressPhase'
+
 export type ItemStatus = 'todo' | 'in_progress' | 'done' | 'suspended'
 
 /** Item urgency — 1 = top, 2 = default, 3 = lowest. Diamond icons in UI. */
@@ -60,11 +62,6 @@ export type Project = {
   /** Local datetime of first time track on a Topic or Item (set once). */
   start_date: string | null
   end_date: string | null
-  /**
-   * Legacy single repo URL — kept in sync with the first project URL link
-   * for older dumps.
-   */
-  gitlab_url: string | null
   /** “Hot” flag for pickup focus / sidebar Hot group. */
   hot: boolean
   /** Manual order among Hot projects (Pickup blocks + sidebar Hot tree). */
@@ -78,15 +75,15 @@ export type Project = {
   created_at: string
 }
 
-/** Owner of a URL or local path entry. */
-export type EntityLinkOwnerKind = 'project' | 'topic' | 'item'
+/** What links, documents, people… belong to. */
+export type Owner = { kind: 'project' | 'topic' | 'item'; id: string }
 
 /** URL (open in browser) or local filesystem path (open in Explorer). */
 export type EntityLinkKind = 'url' | 'path'
 
 export type EntityLink = {
   id: string
-  owner_kind: EntityLinkOwnerKind
+  owner_kind: Owner['kind']
   owner_id: string
   link_kind: EntityLinkKind
   value: string
@@ -96,16 +93,10 @@ export type EntityLink = {
   created_at: string
 }
 
-
 /** Relation as seen from one item: `blocks` = the other item depends on this one. */
 export type ItemRelationMode = 'related' | 'depends_on' | 'blocks'
 
-export type ItemRelation = {
-  id: string
-  mode: ItemRelationMode
-  other: Item
-  created_at: string
-}
+export type ItemRelation = { id: string; mode: ItemRelationMode; other: Item }
 
 /** A file imported into the vault. */
 export type VaultDocument = {
@@ -125,8 +116,6 @@ export type NewDocument = Pick<VaultDocument, 'name' | 'content_b64' | 'size_byt
 export type DocumentPlace =
   | { kind: 'project' | 'topic' | 'item' | 'note' | 'book-page'; id: string }
   | { kind: 'loose' }
-
-export type DocumentOwnerKind = 'topic' | 'item'
 
 /** One row of the Documents page: where a file is, without its content. */
 export type ArchivedDocument = {
@@ -157,22 +146,14 @@ export type ProgressReport = {
   /** Local calendar day YYYY-MM-DD (unique). */
   day: string
   title: string
-  body: string
-  created_at: string
-  updated_at: string
 }
 
-/** Per-project block inside a Progress (Obsidian-style tiles). */
+/** The tile of a project in a Progress. */
 export type ProgressEntry = {
   id: string
-  progress_report_id: string
   project_id: string
   hot: boolean
-  /** Think stage (before DEV). */
-  think: boolean
-  developments: boolean
-  uat: boolean
-  in_production: boolean
+  phase: ProgressPhase | null
   notes: string
   /** Tile banner color (hex). */
   color: string
@@ -191,7 +172,6 @@ export const ACCOUNT_COLORS = [
   '#5c6b7a', // slate
 ] as const
 
-
 /**
  * Office arrival for a local calendar day.
  * Expected leave is derived (arrival + leave_minutes, else the time in Settings) — Calendar markers only, not time track.
@@ -203,8 +183,6 @@ export type OfficeDay = {
   arrived_at: string
   /** Minutes until leaving chosen for this day; null on older days. */
   leave_minutes: number | null
-  created_at: string
-  updated_at: string
 }
 
 /** A goal of a project, reached through its Items. */
@@ -255,7 +233,7 @@ export type Item = {
   priority: ItemPriority
   /** BookPage / provenance link to another item. */
   source_item_id: string | null
-  start_at: string | null
+  /** When it was last marked Done. */
   end_at: string | null
   /** Local datetime of first time track (set once; not user-editable). */
   start_date: string | null
@@ -280,23 +258,10 @@ export type Person = {
   is_me: boolean
 }
 
-export type AssignmentOwnerKind = 'topic' | 'item'
-
-/**
- * daily = calendar Daily Notes (YYYY-MM-DD Daily/legacy Quick Note titles);
- * quick = Quick Notes (+ New note, early-save from Daily);
- * knowledge = note flagged as knowledge (still listed on Notes, highlighted);
- * question = note flagged as question (XOR with knowledge).
- */
-export type NoteKind = 'daily' | 'quick' | 'knowledge' | 'question'
-
 export type Note = {
   id: string
   title: string
   body: string
-  /** Legacy optional link; Notes UI no longer assigns projects. */
-  project_id: string | null
-  kind: NoteKind
   created_at: string
   updated_at: string
 }

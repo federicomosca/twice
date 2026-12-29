@@ -1,7 +1,7 @@
 import { useApp } from '../../app/AppContext'
 import { deleteDocument, getDocument } from '../../db/documents'
 import { addEntityLink, deleteEntityLink, updateEntityLink } from '../../db/links'
-import { getProjectConfig, updateProjectSectionFlags } from '../../db/vaultConfig'
+import { showSection } from '../../db/sections'
 import {
   listProjectResources,
   type ProjectResource,
@@ -30,24 +30,19 @@ export function ResourcesSection({ project }: { project: Project }) {
   const { open: openPage, refresh, flash } = useApp()
   const all = listProjectResources(project.id)
 
-  // What is added must also show on the project page.
-  const turnOn = (kind: ResourceKind) => {
-    const flag = ({ url: 'project_urls', path: 'project_local_paths', doc: 'project_documents' } as const)[kind]
-    if (!getProjectConfig(project)[flag]) updateProjectSectionFlags(project.id, { [flag]: true })
-  }
-
+  const owner = { kind: 'project' as const, id: project.id }
   const importing = useImportFiles()
 
   const add = (kind: ResourceKind) => {
     if (kind !== 'doc') {
-      turnOn(kind)
-      addEntityLink('project', project.id, kind, '')
+      addEntityLink(owner, kind)
       return refresh()
     }
     pickFiles(
       async (files) => {
-        const imported = await importing.run({ kind: 'project', id: project.id }, files)
-        if (imported > 0) turnOn('doc')
+        const imported = await importing.run(owner, files)
+        // What is added must also show on the project page.
+        if (imported > 0) showSection(owner, 'documents', true)
         refresh()
       },
       { multiple: true },

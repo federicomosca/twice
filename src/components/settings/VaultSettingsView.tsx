@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
-import {
-  countVaultSwitchData,
-  getVaultEntityConfig,
-  updateVaultEntityConfig,
-  type HidingSwitch,
-} from '../../db/vaultConfig'
+import { countBehindSwitch, type HidingSwitch } from '../../db/sections'
+import { getVaultEntityConfig, updateVaultEntityConfig } from '../../db/vaultConfig'
 import {
   IconExport,
   IconImport,
@@ -83,7 +79,7 @@ export function VaultSettingsView() {
   const hiddenData = () =>
     [...PROJECT_SWITCHES, ...TOPIC_SWITCHES]
       .filter(({ key }) => entity[key] && !switches.draft[key])
-      .map(({ key, label }) => ({ label: tr(label), count: countVaultSwitchData(key) }))
+      .map(({ key, label }) => ({ label: tr(label), count: countBehindSwitch(key) }))
       .filter((s) => s.count > 0)
       .map((s) => `${s.label}: ${s.count}`)
       .join(', ')

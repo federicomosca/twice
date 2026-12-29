@@ -130,6 +130,11 @@ export function sortListedItems(items: Item[], { field, dir }: ItemListSortPref)
   )
 }
 
+/** `ids` with `id` one place up or down; the same when there is none. */
+export function moveByOne(ids: string[], id: string, direction: 'up' | 'down'): string[] {
+  return moveInOrder(ids, id, ids[ids.indexOf(id) + (direction === 'up' ? -1 : 1)])
+}
+
 /** `ids` with `id` moved to the place `targetId` holds. */
 export function moveInOrder(ids: string[], id: string, targetId: string): string[] {
   const to = ids.indexOf(targetId)

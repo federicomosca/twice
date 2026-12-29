@@ -9,7 +9,7 @@ import {
   createTimeEntry,
   deleteTimeEntry,
   entrySubject,
-  getAnyRunningTimer,
+  getRunningEntry,
   startTimer,
   stopTimer,
   timeEntryMs,
@@ -63,9 +63,9 @@ const freeElapsed = (free: FreeTimer, now: number) =>
 /** The timer as it is now; null when there is none. */
 export function currentTimer(now = Date.now()): Timer | null {
   const session = sessionPref.load()
-  const entry = getAnyRunningTimer()
-  const subject = entry && entrySubject(entry)
-  if (subject) {
+  const entry = getRunningEntry()
+  if (entry) {
+    const subject = entrySubject(entry)
     const before = session && sameSubject(session, subject) ? session.accumulatedMs : 0
     return { kind: 'linked', running: true, subject, elapsedMs: before + timeEntryMs(entry, now) }
   }
@@ -115,12 +115,6 @@ function setFree(free: FreeTimer): void {
   freePref().save(free)
 }
 
-/** Close the open record, if any. */
-function closeEntry(): void {
-  const entry = getAnyRunningTimer()
-  if (entry) stopTimer(entry.id)
-}
-
 export function startOn(subject: TimeSubject): void {
   startTimer(subject)
   setSession(subject, 'running', 0)
@@ -128,7 +122,7 @@ export function startOn(subject: TimeSubject): void {
 }
 
 export function startFree(): void {
-  closeEntry()
+  stopTimer()
   sessionPref.save(null)
   const now = nowIso()
   setFree({ ...NO_FREE_TIMER, startedAt: now, runningSince: now })
@@ -141,7 +135,7 @@ export function pauseTimer(): void {
   if (timer.kind === 'free') {
     setFree({ ...freePref().load(), accumulatedMs: timer.elapsedMs, runningSince: null })
   } else {
-    closeEntry()
+    stopTimer()
     setSession(timer.subject, 'paused', timer.elapsedMs)
   }
   changed()
@@ -161,7 +155,7 @@ export function resumeTimer(): void {
 
 /** The time of a linked timer is already in its records: this only ends it. */
 export function stopLinked(): void {
-  closeEntry()
+  stopTimer()
   sessionPref.save(null)
   changed()
 }
@@ -191,7 +185,7 @@ export function discardTimer(): void {
   if (currentTimer()?.kind === 'free') {
     setFree(NO_FREE_TIMER)
   } else {
-    const entry = getAnyRunningTimer()
+    const entry = getRunningEntry()
     if (entry) deleteTimeEntry(entry.id)
     sessionPref.save(null)
   }

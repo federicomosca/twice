@@ -1,31 +1,21 @@
 import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import { getAccount } from '../../db/accounts'
-import {
-  countProjectChildren,
-  deleteProject,
-  moveProject,
-  setProjectArchived,
-  setProjectHot,
-  updateProject,
-} from '../../db/projects'
-import { sumTrackedMsForProject } from '../../db/timeAndActivity'
+import { deleteProject } from '../../db/deletions'
+import { countInProject, setProjectHot, updateProject, type ProjectPatch } from '../../db/projects'
+import { trackedMs } from '../../db/timeAndActivity'
 import type { NavSelection, Project } from '../../db/types'
-import { getProjectConfig } from '../../db/vaultConfig'
 import { formatTrackedDuration } from '../../lib/duration'
-import { formatDateTime } from '../../lib/formatDate'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
 import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
-import { DocumentsSection } from '../fields/DocumentsSection'
-import { EntityLinksSection } from '../fields/EntityLinksSection'
 import { IconArchive, IconClock, IconKnowledge, IconProject } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
 import { PaneBackNav } from '../common/PaneBackNav'
-import { ProjectFeatures } from './ProjectFeatures'
 import { ProjectItems } from './ProjectItems'
 import { PropRow } from '../fields/PropRow'
+import { RecordFoot } from '../fields/RecordFoot'
 import { TitleInput } from '../common/TitleInput'
 
 /** The page of a project. */
@@ -35,20 +25,18 @@ export function ProjectView({ project }: { project: Project }) {
   const parent: NavSelection = account
     ? { kind: 'account', id: account.id }
     : { kind: 'projects' }
-  const config = getProjectConfig(project)
 
-  const update = (patch: Parameters<typeof updateProject>[1]) => {
+  const update = (patch: ProjectPatch) => {
     updateProject(project.id, patch)
     refresh()
   }
   const archive = (archived: boolean) => {
-    setProjectArchived(project.id, archived)
-    refresh()
+    update({ archived })
     flash(archived ? tr('Project archived') : tr('Project restored'))
     if (archived) replace({ kind: 'archive' })
   }
   const askToDelete = () => {
-    const { topics, items } = countProjectChildren(project.id)
+    const { topics, items } = countInProject(project.id)
     askDelete({
       title: tr('Delete project “{0}”?', project.name),
       message: tr('This permanently removes the project and {0} and {1}.', plural(topics, 'topic', 'topics'), plural(items, 'Item', 'Items')),
@@ -115,7 +103,7 @@ export function ProjectView({ project }: { project: Project }) {
         <div className="project-tracked" title={tr('Tracked time')}>
           <IconClock className="kind-icon" />
           <span className="tracked-total" aria-label={tr('Tracked time')}>
-            {formatTrackedDuration(sumTrackedMsForProject(project.id))}
+            {formatTrackedDuration(trackedMs({ kind: 'project', id: project.id }))}
           </span>
         </div>
         <BookLinks about={{ kind: 'project', id: project.id }} />
@@ -136,8 +124,7 @@ export function ProjectView({ project }: { project: Project }) {
             value={project.account_id ?? ''}
             aria-label={tr('Project account')}
             onChange={(e) => {
-              moveProject(project.id, e.target.value || null)
-              refresh()
+              update({ account_id: e.target.value || null })
               flash(e.target.value ? tr('Account updated') : tr('Account cleared'))
             }}
           >
@@ -166,22 +153,7 @@ export function ProjectView({ project }: { project: Project }) {
         onChange={(summary) => update({ summary })}
       />
 
-      <div className="topic-foot">
-        <ProjectFeatures projectId={project.id} config={config} />
-        <p className="page-timestamps">
-          <span>{tr('created ')}{formatDateTime(project.created_at)}</span>
-        </p>
-      </div>
-      <EntityLinksSection
-        owner={{ kind: 'project', id: project.id }}
-        kinds={[
-          ...(config.project_urls ? ['url' as const] : []),
-          ...(config.project_local_paths ? ['path' as const] : []),
-        ]}
-      />
-      {config.project_documents ? (
-        <DocumentsSection place={{ kind: 'project', id: project.id }} />
-      ) : null}
+      <RecordFoot kind="project" record={project} />
     </div>
   )
 }

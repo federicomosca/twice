@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from 'react'
 import { useApp } from '../../app/AppContext'
 import { useItemActions } from '../../app/useItemActions'
-import { sumTrackedMsForTopic } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/timeAndActivity'
 import { getTreeProject } from '../../db/tree'
 import { usePref } from '../../hooks/usePref'
 import { itemListSortPref } from '../../lib/appPrefs'
@@ -41,7 +41,7 @@ export function ProjectItems({ projectId }: { projectId: string }) {
       e.preventDefault()
       setDropTarget(null)
       const itemId = draggedItemId(e)
-      if (itemId) move(itemId, projectId, topicId)
+      if (itemId) move(itemId, topicId)
     },
   })
 
@@ -114,7 +114,7 @@ function TopicRow({ topic }: { topic: TreeTopic }) {
   const { open, create } = useApp()
   const [expanded, setExpanded] = useState(false)
   const openItems = topic.items.filter((item) => isOpenItemStatus(item.status)).length
-  const tracked = formatTrackedDuration(sumTrackedMsForTopic(topic.id))
+  const tracked = formatTrackedDuration(trackedMs({ kind: 'topic', id: topic.id }))
   return (
     <>
       <div className="moc-topic-row">

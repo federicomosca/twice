@@ -1,4 +1,3 @@
-import { v4 as uuid } from 'uuid'
 import { tr } from './i18n/tr'
 import { byName } from './sort'
 
@@ -130,7 +129,7 @@ export function createVault(name: string): VaultMeta {
   if (!trimmed) throw new Error(tr('Vault name is required'))
   const reg = loadVaultRegistry()
   const meta: VaultMeta = {
-    id: uuid(),
+    id: crypto.randomUUID(),
     name: trimmed,
     createdAt: nowIso(),
   }
