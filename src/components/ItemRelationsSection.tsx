@@ -305,7 +305,6 @@ export function ItemRelationsSection({
               key={mode}
               className={
                 'item-relation-group' +
-                (groupRows.length === 0 ? ' drop-empty' : '') +
                 (over === mode ? ' drop-over' : '')
               }
               onDragOver={(e) => {
@@ -350,7 +349,7 @@ export function ItemRelationsSection({
                         toRelease={row.other.to_release}
                         stage={row.other.stage}
                       />
-                      {row.other.title}
+                      <span className="item-relation-name">{row.other.title}</span>
                     </button>
                     <ModeMenu
                       mode={row.mode}
