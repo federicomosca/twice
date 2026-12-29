@@ -226,7 +226,7 @@ export function ItemRelationsSection({
     : filled
 
   return (
-    <section className={`entity-links-block item-relations relations-${localStorage.getItem('twice.relVariant') ?? 'rows'}`} aria-label={tr('Related to')}>
+    <section className="entity-links-block item-relations" aria-label={tr('Related to')}>
       <div className="section-head entity-links-head">
         <span className="item-relations-title">{tr('Related Items')}</span>
         <span className="item-relations-actions">
@@ -305,7 +305,6 @@ export function ItemRelationsSection({
               key={mode}
               className={
                 'item-relation-group' +
-                (groupRows.length === 0 ? ' drop-empty' : '') +
                 (over === mode ? ' drop-over' : '')
               }
               onDragOver={(e) => {
