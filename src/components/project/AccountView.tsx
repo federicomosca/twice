@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
-import { deleteAccount, updateAccount } from '../../db/accounts'
+import { accountNameError, deleteAccount, updateAccount } from '../../db/accounts'
 import type { Account } from '../../db/types'
 import { trackedMs } from '../../db/time'
 import { DeleteButton } from '../common/DeleteButton'
@@ -12,7 +12,7 @@ import { RecordHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
 export function AccountView({ account }: { account: Account }) {
-  const { tree, open, refresh, askDelete } = useApp()
+  const { tree, open, refresh, flash, askDelete } = useApp()
   const projects = tree.accounts.find((a) => a.id === account.id)?.projects ?? []
   const change = (patch: Partial<Pick<Account, 'name' | 'notes'>>) => {
     updateAccount(account.id, patch)
@@ -31,7 +31,11 @@ export function AccountView({ account }: { account: Account }) {
       <RecordHeader
         title={account.name}
         titleLabel={tr('Account name')}
-        onRename={(name) => change({ name })}
+        onRename={(name) => {
+          const error = accountNameError(name, account.id)
+          if (error) flash(error)
+          else change({ name })
+        }}
         kind={tr('Account')}
         help="account"
         kindIcon={<IconAccount className="kind-icon" />}

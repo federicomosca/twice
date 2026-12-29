@@ -8,7 +8,7 @@ import { errorDetail } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 import { ConfirmDialog } from '../dialogs/ConfirmDialog'
 import { PasswordDialog } from '../dialogs/PasswordDialog'
-import { ChoiceBlock, onOff } from './SettingBlock'
+import { ChoiceBlock } from './SettingBlock'
 
 /** Encrypts the open vault with a password, changes it or takes it away. */
 export function VaultEncryptSection() {
@@ -87,7 +87,6 @@ export function VaultEncryptSection() {
       value={encrypted}
       disabled={busy}
       onChange={(on) => ask(on ? 'enable' : 'disable')}
-      options={onOff()}
     >
       {encrypted ? (
         <button type="button" className="ghost" disabled={busy} onClick={() => ask('change')}>

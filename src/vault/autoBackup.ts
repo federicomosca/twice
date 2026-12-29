@@ -4,7 +4,6 @@ import { errorDetail } from '../lib/errors'
 import { formatLocalStamp } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { saveBackupFile, vaultBackups } from './desktopStore'
-import { isVaultEncrypted } from './password'
 import { getActiveVaultId, vaultStorageKey } from './registry'
 import { exportVaultFileContent } from './saveVault'
 
@@ -29,9 +28,6 @@ export async function runBackupNow(): Promise<string | null> {
   try {
     const pref = autoBackupPref.load(vaultId)
     const { filename, content } = await exportVaultFileContent()
-    if (isVaultEncrypted(vaultId) && !filename.endsWith('.twiceenc.json')) {
-      throw new Error(tr('Vault is locked — unlock it to back up'))
-    }
     const path = await saveBackupFile({
       vaultId,
       filename: stampedName(filename),

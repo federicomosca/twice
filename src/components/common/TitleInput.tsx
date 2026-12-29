@@ -64,6 +64,8 @@ export function TitleInput({
       }}
       onInput={syncHeight}
       onKeyDown={onKeyDown}
+      // A name that was not accepted gives way to the one saved.
+      onBlur={() => setShown({ text: value, value })}
     />
   )
 }

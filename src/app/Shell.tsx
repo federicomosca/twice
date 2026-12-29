@@ -59,8 +59,10 @@ export function Shell({ startPage, vault, newVersion, onUpdateCheck, flash }: Pr
   useEffect(() => rememberPage(page), [page])
 
   const { tick, refresh, typing, endTyping } = useRefresh()
-  // Read again at each `refresh`.
-  const tree = useMemo(readTree, [tick])
+  const tree = useMemo(() => {
+    void tick
+    return readTree()
+  }, [tick])
 
   const [creating, setCreating] = useState<NewRecord | null>(null)
   const [deleting, setDeleting] = useState<Deletion | null>(null)

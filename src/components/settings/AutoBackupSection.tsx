@@ -1,40 +1,18 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
+import { useLiveCopyStatus } from '../../hooks/useLiveCopyStatus'
 import { runBackupNow } from '../../vault/autoBackup'
 import { revealInFolder } from '../../vault/desktopStore'
-import { applyLiveCopySettings, copyNow } from '../../vault/liveCopy'
-import { autoBackupPref, clampKeep, type AutoBackup } from '../../lib/autoBackupPref'
+import { copyNow } from '../../vault/liveCopy'
+import { autoBackupPref, type AutoBackup } from '../../lib/autoBackupPref'
 import { dashboardPref, isInsideFolder } from '../../lib/dashboardPref'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
-import { formatDateTime } from '../../lib/formatDate'
+import { formatDateTime, formatRecent } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
-import { liveCopyPref } from '../../lib/liveCopyPref'
 import { ErrorText } from '../common/ErrorText'
-import { liveCopyTime, useLiveCopyStatus } from '../sidebar/LiveCopyIndicator'
 import { SettingBlock } from './SettingBlock'
-import { useFolderDraft } from './useDraft'
-
-type Backup = Pick<AutoBackup, 'enabled' | 'frequency' | 'folder'> & {
-  /** Live backup; it shares the folder with the automatic backup. */
-  live: boolean
-  /** Kept as text while typing; clamped on save. */
-  keep: string
-}
-
-function load(): Backup {
-  const { enabled, frequency, folder, keep } = autoBackupPref.load()
-  return { enabled, frequency, folder, keep: String(keep), live: liveCopyPref.load().enabled }
-}
-
-function persist({ live, keep, ...backup }: Backup): void {
-  autoBackupPref.save({ ...backup, keep: clampKeep(Number(keep)) })
-  liveCopyPref.save({ enabled: live })
-  void applyLiveCopySettings()
-}
-
-/** Draft of the automatic backup; the page's Save / Cancel drives it. */
-export const useBackupDraft = () => useFolderDraft(load, persist, (backup) => backup.enabled || backup.live)
+import type { useBackupDraft } from './useBackupDraft'
 
 /** Automatic vault backup (desktop only). */
 export function AutoBackupSection({ backup }: { backup: ReturnType<typeof useBackupDraft> }) {
@@ -178,7 +156,7 @@ export function AutoBackupSection({ backup }: { backup: ReturnType<typeof useBac
         {live.enabled ? (
           <p className="muted small">
             {live.lastCopyAt
-              ? tr('Last live backup: {0}.', liveCopyTime(live.lastCopyAt))
+              ? tr('Last live backup: {0}.', formatRecent(live.lastCopyAt))
               : tr('No live backup yet.')}{' '}{tr('To restore it, use Data → Import and choose that file.')}</p>
         ) : null}
         <ErrorText>

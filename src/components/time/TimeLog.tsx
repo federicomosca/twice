@@ -33,11 +33,10 @@ type Props = {
 /** The tracked time of an Item or a Topic, in a panel beside the page. */
 export function TimeLog({ subject, entries, adding, beside, onAdded, onClose }: Props) {
   const { refresh } = useApp()
-  const panel = useRef<HTMLDivElement>(null)
+  const panel = useBeside(beside)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<TimeEntry | null>(null)
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
-  useBeside(panel, beside)
 
   useEffect(() => {
     // Escape belongs to the confirmation while one is asked.
@@ -70,7 +69,7 @@ export function TimeLog({ subject, entries, adding, beside, onAdded, onClose }: 
           <div className="timer-history-main">
             <span className="muted">{span(entry)}</span>
             <span className="timer-history-duration">
-              {entry.ended_at ? formatElapsed(timeEntryMs(entry)) : 'running'}
+              {entry.ended_at ? formatElapsed(timeEntryMs(entry)) : tr('running')}
             </span>
           </div>
           <div className="timer-history-actions">
@@ -183,8 +182,9 @@ function groupByItem(entries: TimeEntry[]): { id: string; entries: TimeEntry[] }
   return [...groups].map(([id, list]) => ({ id, entries: list }))
 }
 
-/** Keep the panel at the side of the page, wherever the sidebar leaves it. */
-function useBeside(panel: RefObject<HTMLElement | null>, section: RefObject<HTMLElement | null>) {
+/** The panel, kept at the side of the page wherever the sidebar leaves it. */
+function useBeside(section: RefObject<HTMLElement | null>) {
+  const panel = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const popup = panel.current
     const pane = section.current?.closest('.pane')
@@ -204,7 +204,8 @@ function useBeside(panel: RefObject<HTMLElement | null>, section: RefObject<HTML
       resized.disconnect()
       window.removeEventListener('resize', place)
     }
-  }, [panel, section])
+  }, [section])
+  return panel
 }
 
 /** Start and end of an entry; without one, a new entry of the last hour. */

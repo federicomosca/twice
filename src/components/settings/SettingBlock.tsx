@@ -26,7 +26,8 @@ type ChoiceProps<T extends Choice> = {
   /** Of the whole group, for screen readers. */
   label: string
   value: T
-  options: readonly {
+  /** On and Off when missing. */
+  options?: readonly {
     value: T
     label: string
     title?: string
@@ -37,16 +38,17 @@ type ChoiceProps<T extends Choice> = {
   onChange: (next: T) => void
 }
 
-export const onOff = () => [
-  { value: true, label: tr('On') },
-  { value: false, label: tr('Off') },
+const onOff = <T extends Choice>() => [
+  { value: true as T, label: tr('On') },
+  { value: false as T, label: tr('Off') },
 ]
 
 /** One choice among a few, all in sight. */
 export function ChoiceChips<T extends Choice>({ label, value, options, disabled, onChange }: ChoiceProps<T>) {
+  const choices: NonNullable<typeof options> = options ?? onOff<T>()
   return (
     <div className="settings-chips" role="radiogroup" aria-label={label}>
-      {options.map(({ value: option, label: name, title = name, Icon }) => (
+      {choices.map(({ value: option, label: name, title = name, Icon }) => (
         <button
           key={String(option)}
           type="button"
@@ -80,7 +82,7 @@ export function ChoiceBlock<T extends Choice>({
   )
 }
 
-type SwitchProps = Omit<ChoiceProps<boolean>, 'options'> & { hint: string }
+type SwitchProps = ChoiceProps<boolean> & { hint: string }
 
 /** A name with its caption, and On / Off on the right. */
 export function SwitchRow({ hint, ...choice }: SwitchProps) {
@@ -90,7 +92,7 @@ export function SwitchRow({ hint, ...choice }: SwitchProps) {
         <span className="vaults-nav-toggle-label">{choice.label}</span>
         <span className="muted small vaults-nav-toggle-hint">{hint}</span>
       </div>
-      <ChoiceChips {...choice} options={onOff()} />
+      <ChoiceChips {...choice} />
     </div>
   )
 }

@@ -157,6 +157,7 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 
 - **Un vault che non si legge non è un vault vuoto.** Se il file c’è ma non si apre, l’app lo dice e non lo sovrascrive. Vale in `openVault.ts` e in `vault.rs`.
 - **I file si scrivono solo con `replace_file`** (Rust), che non lascia mai un file a metà.
+- **Un vault cifrato non si salva mai in chiaro.** Se la chiave manca, il salvataggio si ferma e l’app lo dice. Vale in `saveVault.ts`.
 - **La password non si salva mai.** La chiave resta in memoria finché il vault è aperto. Senza password i dati non si recuperano.
 - **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
 - **Le note non caricano nulla da internet** e i file che possono avviare un programma non si aprono con un clic: si mostrano nella loro cartella.
@@ -167,7 +168,7 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 ```bash
 npm run dev      # l’app nel browser, su http://127.0.0.1:5173
 npm test         # i test
-npm run lint     # errori tipici
+npm run lint     # errori tipici: basta un avviso per farlo fallire
 npm run build    # controllo dei tipi e versione finale
 npm run tauri:dev   # l’app per Windows, in prova (serve Rust)
 ```

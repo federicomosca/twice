@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NameDialog } from '../components/dialogs/NameDialog'
-import { createAccount } from '../db/accounts'
+import { ErrorText } from '../components/common/ErrorText'
+import { accountNameError, createAccount } from '../db/accounts'
 import { createItem, getItem } from '../db/items'
 import { createNote } from '../db/notes'
 import { addItemRelation } from '../db/relations'
@@ -39,6 +40,7 @@ export function CreateRecordDialog({
   const [related, setRelated] = useState(relateTo !== null)
 
   const name = typed.trim() || suggested
+  const nameError = record.type === 'account' ? accountNameError(name) : null
   const projects = askWhere ? treeProjects(tree).map(({ project }) => project) : []
   const topics = projects.find((p) => p.id === projectId)?.topics ?? []
 
@@ -85,7 +87,7 @@ export function CreateRecordDialog({
       placeholder={record.type === 'item' ? tr('e.g. prepare customer demo') : undefined}
       value={typed}
       onChange={setTyped}
-      canConfirm={Boolean(name) && (!askWhere || Boolean(projectId))}
+      canConfirm={Boolean(name) && !nameError && (!askWhere || Boolean(projectId))}
       onConfirm={create}
       onCancel={onClose}
       before={
@@ -131,6 +133,7 @@ export function CreateRecordDialog({
         ) : null
       }
     >
+      <ErrorText>{nameError}</ErrorText>
       {relateTo ? (
         <label className="check">
           <input

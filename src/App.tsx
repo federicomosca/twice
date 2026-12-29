@@ -1,6 +1,7 @@
 import { CloseWindowPrompt } from './app/prompts'
 import { Shell } from './app/Shell'
-import { useFlash } from './app/FlashToast'
+import { FlashToast } from './app/FlashToast'
+import { useFlash } from './app/useFlash'
 import { useVault } from './app/useVault'
 import { VaultDialogs } from './app/VaultDialogs'
 import { PasswordDialog } from './components/dialogs/PasswordDialog'
@@ -77,7 +78,7 @@ export default function App() {
       {screen()}
       <VaultDialogs vault={vault} />
       <CloseWindowPrompt />
-      {toast}
+      {toast ? <FlashToast {...toast} /> : null}
     </>
   )
 }

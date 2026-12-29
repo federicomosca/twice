@@ -7,8 +7,9 @@ import { toBase64 } from '../lib/base64'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
 import { formatLocalDay, nowIso } from '../lib/formatDate'
+import { tr } from '../lib/i18n/tr'
 import { signal } from '../lib/signal'
-import { encryptPlainDump, getSessionKey, loadVaultCryptoMeta, looksLikeEncryptedVault } from './crypto'
+import { encryptPlainDump, getVaultCrypto, loadVaultCryptoMeta, looksLikeEncryptedVault } from './crypto'
 import { currentVaultId, getDatabase, getOpenVault } from './current'
 import { saveBackupFile, saveDesktopDbDump } from './desktopStore'
 import { removeBrowserVault, vaultStorageKey } from './registry'
@@ -70,16 +71,17 @@ function saveNow(): void {
   saveTimer = undefined
   const vaultId = getOpenVault()?.id
   if (!vaultId) return
-  let plain: string
+  let content: () => string | Promise<string>
   try {
-    plain = exportDatabaseBase64()
+    const encrypt = encryptionOf(vaultId)
+    const plain = exportDatabaseBase64()
+    content = () => encrypt(plain)
   } catch (err) {
     setPersistError(errorDetail(err))
     return
   }
-  const encrypt = encryptionOf(vaultId)
   writes = writes
-    .then(async () => writeVault(vaultId, await encrypt(plain)))
+    .then(async () => writeVault(vaultId, await content()))
     .then(() => {
       setPersistError(null)
       vaultSaved.notify(vaultId)
@@ -101,11 +103,12 @@ async function writeVault(vaultId: string, content: string): Promise<void> {
   }
 }
 
-/** Encrypts with the key the vault has now; leaves the text as it is without one. */
+/** Encrypts with what the vault has now; a vault without a password stays in clear. */
 function encryptionOf(vaultId: string): (plain: string) => string | Promise<string> {
-  const key = getSessionKey(vaultId)
-  const meta = loadVaultCryptoMeta(vaultId)
-  return (plain) => (key && meta ? encryptPlainDump(plain, key, meta) : plain)
+  const crypto = getVaultCrypto(vaultId)
+  if (crypto) return (plain) => encryptPlainDump(plain, crypto)
+  if (loadVaultCryptoMeta(vaultId)) throw new Error(tr('Vault is locked — unlock it to save'))
+  return (plain) => plain
 }
 
 /** The open vault as base64, in clear. */

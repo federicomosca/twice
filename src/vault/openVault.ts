@@ -14,8 +14,8 @@ import {
   createCryptoFromPassword,
   decryptBlobWithPassword,
   decryptEncryptedDump,
-  forgetSessionKey,
-  getSessionKey,
+  forgetKey,
+  getVaultCrypto,
   looksLikeEncryptedVault,
   rememberCryptoOf,
   setVaultCrypto,
@@ -86,12 +86,16 @@ async function loadVaultDump(vaultId: string): Promise<string | null> {
 
 /** A saved vault in clear, or null when its password is needed. */
 async function inClear(vaultId: string, saved: string): Promise<string | null> {
-  if (!looksLikeEncryptedVault(saved)) return saved
+  if (!looksLikeEncryptedVault(saved)) {
+    // The file decides: the app can have stopped while a password was being set.
+    if (!getVaultCrypto(vaultId)) setVaultCrypto(vaultId, null)
+    return saved
+  }
   rememberCryptoOf(vaultId, saved)
-  const key = getSessionKey(vaultId)
-  if (!key) return null
-  return decryptEncryptedDump(saved, key).catch(() => {
-    forgetSessionKey(vaultId)
+  const open = getVaultCrypto(vaultId)
+  if (!open) return null
+  return decryptEncryptedDump(saved, open.key).catch(() => {
+    forgetKey(vaultId)
     return null
   })
 }

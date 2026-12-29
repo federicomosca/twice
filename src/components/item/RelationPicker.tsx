@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { listItemsForProject } from '../../db/items'
 import type { Item, ItemRelationMode } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
+import { RELATION_MODES, relationLabel } from '../../lib/relationModes'
 import { StatusMark } from '../common/StatusMark'
-import { modeLabel, MODES } from './RelationMode'
 
 const MAX_ROWS = 12
 
@@ -33,9 +33,9 @@ export function RelationPicker({ item, taken, mode, onMode, onPick, onClose }: P
           aria-label={tr('Relation type')}
           onChange={(e) => onMode(e.target.value as ItemRelationMode)}
         >
-          {MODES.map((m) => (
+          {RELATION_MODES.map((m) => (
             <option key={m} value={m}>
-              {modeLabel(m)}
+              {relationLabel(m)}
             </option>
           ))}
         </select>

@@ -1,25 +1,8 @@
-import { useCallback, useRef, useState } from 'react'
 import { revealInFolder } from '../vault/desktopStore'
 import { tr } from '../lib/i18n/tr'
 
-type Flash = { message: string; path?: string }
-
-/** A short message at the bottom of the window, and how to show one. */
-export function useFlash() {
-  const [shown, setShown] = useState<Flash | null>(null)
-  const timer = useRef(0)
-
-  const flash = useCallback((message: string, path?: string) => {
-    window.clearTimeout(timer.current)
-    setShown({ message, path })
-    // Longer with a button to press.
-    timer.current = window.setTimeout(() => setShown(null), path ? 8000 : 3200)
-  }, [])
-
-  return [shown && <FlashToast {...shown} />, flash] as const
-}
-
-function FlashToast({ message, path }: Flash) {
+/** A short message at the bottom of the window; `path` adds a button that shows the file. */
+export function FlashToast({ message, path }: { message: string; path?: string }) {
   return (
     <div className="flash-toast" role="status">
       <span className="one-line">{message}</span>

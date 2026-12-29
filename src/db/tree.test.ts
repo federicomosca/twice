@@ -81,3 +81,10 @@ test('Progress: each project gets one tile, with the colour of its account', () 
   assert.equal(tiles[0].color, account.color)
   assert.equal(treeProjects(q.readTree()).length, 2)
 })
+
+test('two accounts cannot have the same name', () => {
+  const account = q.createAccount('Client')
+  assert.match(q.accountNameError(' Client ')!, /Client/)
+  assert.equal(q.accountNameError('Client', account.id), null)
+  assert.equal(q.accountNameError('Client 2'), null)
+})

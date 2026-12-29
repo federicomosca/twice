@@ -6,7 +6,7 @@ import { errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
 import {
   createCryptoFromPassword,
-  getSessionKey,
+  getVaultCrypto,
   loadVaultCryptoMeta,
   setVaultCrypto,
   unlockWithPassword,
@@ -38,12 +38,11 @@ async function checkPassword(password: string): Promise<void> {
  */
 export async function saveWithCrypto(next: VaultCrypto | null): Promise<void> {
   const vaultId = currentVaultId()
-  const meta = loadVaultCryptoMeta(vaultId)
-  const key = getSessionKey(vaultId)
+  const before = getVaultCrypto(vaultId)
   setVaultCrypto(vaultId, next)
   const failure = await saveVault()
   if (failure === null) return
-  setVaultCrypto(vaultId, meta && key ? { meta, key } : null)
+  setVaultCrypto(vaultId, before)
   await saveVault()
   throw new Error(failure)
 }

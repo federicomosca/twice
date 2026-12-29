@@ -1,15 +1,10 @@
-/** The three ways an Item relates to another, and how they are shown. */
 import type { ItemRelationMode } from '../../db/types'
 import { tr } from '../../lib/i18n/tr'
+import { RELATION_MODES, relationLabel } from '../../lib/relationModes'
 import { IconBlocks, IconChevronDown, IconDependsOn, IconRelated } from '../common/KindIcons'
 import { PopupMenu } from '../common/PopupMenu'
 
-export const MODES: ItemRelationMode[] = ['related', 'depends_on', 'blocks']
-
-const LABELS = { related: 'Related to', depends_on: 'Depends on', blocks: 'Blocks' }
 const ICONS = { related: IconRelated, depends_on: IconDependsOn, blocks: IconBlocks }
-
-export const modeLabel = (mode: ItemRelationMode) => tr(LABELS[mode])
 
 function ModeIcon({ mode }: { mode: ItemRelationMode }) {
   const Icon = ICONS[mode]
@@ -29,7 +24,7 @@ export function RelationModeMenu({ mode, other, onPick }: Props) {
   return (
     <PopupMenu
       label={label}
-      buttonLabel={`${label}: ${modeLabel(mode)}`}
+      buttonLabel={`${label}: ${relationLabel(mode)}`}
       button={
         <>
           <ModeIcon mode={mode} />
@@ -37,10 +32,10 @@ export function RelationModeMenu({ mode, other, onPick }: Props) {
         </>
       }
       buttonClass="ghost icon-action relation-mode"
-      title={modeLabel(mode)}
+      title={relationLabel(mode)}
       menuClass="relation-menu"
     >
-      {MODES.map((m) => (
+      {RELATION_MODES.map((m) => (
         <button
           key={m}
           type="button"
@@ -51,7 +46,7 @@ export function RelationModeMenu({ mode, other, onPick }: Props) {
           }}
         >
           <ModeIcon mode={m} />
-          <span className="popup-menu-name one-line">{modeLabel(m)}</span>
+          <span className="popup-menu-name one-line">{relationLabel(m)}</span>
           <span aria-hidden>{m === mode ? '✓' : ''}</span>
         </button>
       ))}

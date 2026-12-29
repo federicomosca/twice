@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { getItem } from '../db/items'
 import { getTopic } from '../db/topics'
 import type { NavSelection } from '../db/types'
@@ -95,20 +95,18 @@ export function useShortcuts(
     },
   }
 
-  const latest = useRef(actions)
-  latest.current = actions
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    const id = shortcutFor(e)
+    const action = id && actions[id]
+    if (!action) return
+    // A dialog keeps the keys to itself; the switcher also closes with its own.
+    const dialog = document.querySelector('[aria-modal="true"]')
+    if (dialog && !(id === 'quickSwitcher' && dialog.matches('.quick-switcher'))) return
+    e.preventDefault()
+    e.stopPropagation()
+    action()
+  })
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const id = shortcutFor(e)
-      const action = id && latest.current[id]
-      if (!action) return
-      // A dialog keeps the keys to itself; the switcher also closes with its own.
-      const dialog = document.querySelector('[aria-modal="true"]')
-      if (dialog && !(id === 'quickSwitcher' && dialog.matches('.quick-switcher'))) return
-      e.preventDefault()
-      e.stopPropagation()
-      action()
-    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])

@@ -309,6 +309,37 @@ test('many changes share one save, a moment later', async () => {
   assert.notEqual(disk.get('default'), good)
 })
 
+test('an encrypted vault is never saved in clear, even if the storage is emptied', async () => {
+  await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  await client.enableVaultEncryption('secret')
+  storage.clear()
+  addAccount(client, 'later')
+  await client.flushPersist()
+  assert.match(disk.get('default')!, /^\{/)
+
+  const again = await launch()
+  assert.equal((await again.openDatabase()).locked, true)
+  await again.unlockVaultWithPassword('secret')
+  assert.ok(hasAccount(again, 'later'))
+})
+
+test('the app stopped while a password was being set: the vault opens, without one', async () => {
+  const plain = await savedVault()
+  const client = await launch()
+  await client.openDatabase()
+  await client.enableVaultEncryption('secret')
+  disk.set('default', plain)
+
+  const again = await launch()
+  assert.equal((await again.openDatabase()).locked, false)
+  assert.ok(!again.isVaultEncrypted())
+  addAccount(again, 'later')
+  await again.flushPersist()
+  assert.equal(again.getPersistError(), null)
+})
+
 test('encryption that cannot be saved stays off', async () => {
   await savedVault()
   const client = await launch()
@@ -325,7 +356,7 @@ test('unlocking a vault with an older, weaker key makes a stronger one', async (
   const crypto = await import('./crypto.ts')
   await client.flushPersist()
   const weak = await crypto.createCryptoFromPassword('secret', 1000)
-  disk.set('default', await crypto.encryptPlainDump(client.exportDatabaseBase64(), weak.key, weak.meta))
+  disk.set('default', await crypto.encryptPlainDump(client.exportDatabaseBase64(), weak))
 
   const iterations = () => JSON.parse(disk.get('default')!).iterations
   for (const write of ['disk full', null]) {
@@ -345,8 +376,8 @@ test('unlocking a vault with an older, weaker key makes a stronger one', async (
 
 test('a file cannot ask for endless work to check its password', async () => {
   const crypto = await import('./crypto.ts')
-  const { key, meta } = await crypto.createCryptoFromPassword('secret', 1000)
-  const file = JSON.parse(await crypto.encryptPlainDump('', key, meta))
+  const weak = await crypto.createCryptoFromPassword('secret', 1000)
+  const file = JSON.parse(await crypto.encryptPlainDump('', weak))
   assert.throws(() => crypto.parseEncryptedVaultBlob(JSON.stringify({ ...file, iterations: 1e12 })))
 })
 

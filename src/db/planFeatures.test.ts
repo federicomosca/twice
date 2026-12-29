@@ -19,7 +19,7 @@ const timer = await import('../lib/timer.ts')
 const { resumeOfferFor, dropResumeOffer } = await import('../lib/resumeOffer.ts')
 const { readVaultSettings } = await import('./vaultSettings.ts')
 const { autoLockPref } = await import('../lib/autoLockPref.ts')
-const { forgetSessionKey } = await import('../vault/crypto.ts')
+const { forgetKey } = await import('../vault/crypto.ts')
 
 async function newVault(name: string): Promise<string> {
   const meta = createVault(name)
@@ -133,7 +133,7 @@ test('settings are read from a closed, encrypted vault without changing it', asy
   const stored = () => storage.get(`twice.vault.${source}.sqlite.v5`)
   const before = stored()
 
-  forgetSessionKey(source)
+  forgetKey(source)
   await assert.rejects(readVaultSettings(source), /Password required/)
   await assert.rejects(readVaultSettings(source, 'wrong'), /Wrong password/)
   const copy = await readVaultSettings(source, 'secret-password')
