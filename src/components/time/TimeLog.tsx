@@ -9,7 +9,7 @@ import {
   updateTimeEntry,
   type TimeEntry,
   type TimeSubject,
-} from '../../db/timeAndActivity'
+} from '../../db/time'
 import { getTopic } from '../../db/topics'
 import { formatElapsed } from '../../lib/duration'
 import { formatDateTime, fromDatetimeLocalValue, nowIso, toDatetimeLocalValue, toStoredIso } from '../../lib/formatDate'

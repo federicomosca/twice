@@ -25,7 +25,7 @@ export type VaultCryptoMeta = {
 }
 
 /** Portable encrypted dump (Export / at-rest file body). */
-export type EncryptedVaultBlob = {
+type EncryptedVaultBlob = {
   magic: typeof VAULT_ENC_MAGIC
   version: 1
   kdf: 'pbkdf2-sha256'

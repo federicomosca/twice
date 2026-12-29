@@ -2,19 +2,19 @@ import { useApp } from '../../app/AppContext'
 import { getAccount } from '../../db/accounts'
 import { knowledgePagesCiting } from '../../db/knowledge'
 import { deleteTopic } from '../../db/deletions'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { updateTopic, type TopicPatch } from '../../db/topics'
 import { getTreeProject } from '../../db/tree'
 import type { Topic } from '../../db/types'
 import { getProjectConfig, getVaultEntityConfig } from '../../db/vaultConfig'
 import { plural } from '../../lib/i18n/plural'
 import { tr } from '../../lib/i18n/tr'
-import { isTopicListPriorityActive, topicStatusIconClass } from '../../lib/itemStatus'
+import { topicHasPriority, topicStatusIconClass } from '../../lib/itemStatus'
 import { BookLinks } from '../fields/BookLinks'
 import { CalendarDateFields } from '../fields/CalendarDateFields'
 import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
-import { TopicTypeIcon } from '../common/ItemTypeTag'
+import { ItemTypeIcon } from '../common/ItemTypeIcon'
 import { IconKnowledge, IconTopic } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
 import { PaneBackNav } from '../common/PaneBackNav'
@@ -131,11 +131,11 @@ export function TopicView({ topic }: { topic: Topic }) {
           <PropRow name={tr('type')} label={tr('Type')} className="topic-type-row">
             <CustomOptionRadios
               name={`topic-type-${topic.id}`}
-              value={topic.topic_type === 'mixed' ? null : topic.topic_type}
-              options={config.item_types.filter((t) => t.id !== 'mixed')}
+              value={topic.topic_type}
+              options={config.item_types}
               allowCustom={vaultConfig.topic_custom_type}
               onChange={(topic_type) => onChange({ topic_type })}
-              iconFor={(id) => <TopicTypeIcon type={id} />}
+              iconFor={(id) => <ItemTypeIcon type={id} />}
             />
           </PropRow>
           <PropRow name={tr('stage')} label={tr('Stage')} className="topic-stage-row">
@@ -148,7 +148,7 @@ export function TopicView({ topic }: { topic: Topic }) {
             />
           </PropRow>
           <TeamRows kind="topic" owner={topic} />
-          {vaultConfig.topic_priority && isTopicListPriorityActive(items) ? (
+          {vaultConfig.topic_priority && topicHasPriority(items) ? (
             <PriorityRow
               id={topic.id}
               className="topic-priority-row"

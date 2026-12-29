@@ -5,7 +5,7 @@ import { copyItemToBooks } from '../../db/books'
 import { deleteItem } from '../../db/deletions'
 import { getItem, type ItemPatch } from '../../db/items'
 import { getProject } from '../../db/projects'
-import { trackedMs } from '../../db/timeAndActivity'
+import { trackedMs } from '../../db/time'
 import { listTopicsForProject } from '../../db/topics'
 import type { Item, ItemStatus, NavSelection } from '../../db/types'
 import {
@@ -14,9 +14,8 @@ import {
   listArtifactTags,
   rememberArtifactTag,
 } from '../../db/vaultConfig'
-import { parseCrmArtifact } from '../../lib/crmArtifact'
 import { tr } from '../../lib/i18n/tr'
-import { isActivePriorityStatus, itemVisualStatus } from '../../lib/itemStatus'
+import { isOpenItemStatus, itemVisualStatus } from '../../lib/itemStatus'
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { ArtifactTagInput } from '../fields/ArtifactTagInput'
 import { CalendarDateFields } from '../fields/CalendarDateFields'
@@ -24,7 +23,7 @@ import { CustomOptionRadios } from '../fields/CustomOptionRadios'
 import { DeleteButton } from '../common/DeleteButton'
 import { ItemRelationsSection } from './ItemRelationsSection'
 import { ItemRelease } from './ItemRelease'
-import { ItemTypeIcon } from '../common/ItemTypeTag'
+import { ItemTypeIcon } from '../common/ItemTypeIcon'
 import { IconBook, IconItem } from '../common/KindIcons'
 import { NotesField } from '../fields/NotesField'
 import { PaneBackNav } from '../common/PaneBackNav'
@@ -190,7 +189,7 @@ export function ItemEditor({ item }: { item: Item }) {
             <CustomOptionRadios
               name={`item-type-${item.id}`}
               value={item.item_type}
-              options={config.item_types.filter((t) => t.id !== 'mixed')}
+              options={config.item_types}
               allowCustom={custom.item_custom_type}
               onChange={(item_type) => onChange({ item_type })}
               iconFor={(id) => <ItemTypeIcon type={id} />}
@@ -209,7 +208,7 @@ export function ItemEditor({ item }: { item: Item }) {
 
           <TeamRows kind="item" owner={item} />
 
-          {isActivePriorityStatus(item.status) ? (
+          {isOpenItemStatus(item.status) ? (
             <PriorityRow
               id={item.id}
               options={config.priorities}
@@ -241,7 +240,7 @@ export function ItemEditor({ item }: { item: Item }) {
                   id={`item-crm-artifact-${item.id}`}
                   value={item.crm_artifact}
                   tags={listArtifactTags()}
-                  onChange={(next) => onChange({ crm_artifact: parseCrmArtifact(next ?? '') })}
+                  onChange={(crm_artifact) => onChange({ crm_artifact })}
                   onRemember={rememberArtifactTag}
                 />
               </div>

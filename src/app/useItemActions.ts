@@ -1,6 +1,6 @@
 import { getItem, updateItem, type ItemPatch } from '../db/items'
+import { shouldAskForKnowledge } from '../db/knowledge'
 import { saveOrder } from '../db/rows'
-import { logActivity } from '../db/timeAndActivity'
 import type { Item } from '../db/types'
 import { itemListSortPref } from '../lib/appPrefs'
 import { tr } from '../lib/i18n/tr'
@@ -8,14 +8,12 @@ import { useApp } from './AppContext'
 
 /** The changes to an Item that more than one page makes. */
 export function useItemActions() {
-  const { refresh, flash } = useApp()
+  const { refresh, flash, askForKnowledge } = useApp()
   return {
     change(item: Item, patch: ItemPatch) {
-      if (patch.status && patch.status !== item.status) {
-        logActivity('status_changed', item.id, `${item.status} → ${patch.status}`)
-      }
-      updateItem(item.id, patch)
+      const endedTopic = updateItem(item.id, patch)
       refresh()
+      if (endedTopic && shouldAskForKnowledge(endedTopic)) askForKnowledge(endedTopic, true)
     },
 
     /** Into another Topic of its project, or among the Quick Items (null). */

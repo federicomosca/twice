@@ -86,10 +86,6 @@ const DEFAULTS: VaultEntityConfig = {
   progress_phases: true,
 }
 
-export function defaultVaultEntityConfig(): VaultEntityConfig {
-  return structuredClone(DEFAULTS)
-}
-
 /** The name to show, in the language of the app. */
 export function optionLabel(
   opt: Pick<LabeledOption, 'label_en' | 'label_it'> | null | undefined,

@@ -3,7 +3,7 @@
  * outside, so it opens from any synced folder. Its only script opens the print
  * dialog, and the policy below allows that exact text and no other.
  */
-import { MONTH_ABBR, MONTH_ABBR_IT } from './formatDate'
+import { formatLocalTime, MONTH_ABBR, MONTH_ABBR_IT } from './formatDate'
 import type { AppLanguage } from './appPrefs'
 
 export type DashboardPerson = { id: string; name: string; role: string }
@@ -124,12 +124,6 @@ function dot(kind: string): string {
   return `<svg class="dot ${kind}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.55"/></svg>`
 }
 
-function clock(date: Date): string {
-  return [date.getHours(), date.getMinutes()]
-    .map((n) => String(n).padStart(2, '0'))
-    .join(':')
-}
-
 export function renderDashboard(
   data: DashboardData,
   language: AppLanguage,
@@ -174,7 +168,7 @@ export function renderDashboard(
 <p>${tag(item.type)}${tag(item.stage)}</p>
 <p class="meta">${item.due ? `<span>${t.due} <b>${day(item.due)}</b></span>` : `<span>${t.noDue}</span>`}${
       item.updated
-        ? `<span>${t.changed} ${localDay(item.updated)}, ${clock(item.updated)}</span>`
+        ? `<span>${t.changed} ${localDay(item.updated)}, ${formatLocalTime(item.updated)}</span>`
         : ''
     }${others.length ? `<span>${t.with} ${esc(others.map((p) => p.name).join(', '))}</span>` : ''}</p></article>`
   }
@@ -225,7 +219,7 @@ export function renderDashboard(
 <html lang="${language}"><head><meta charset="utf-8"><title>${t.page}</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src '${PRINT_HASH}'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${CSS}</style></head><body><div class="wrap">
-<div class="top">${LOGO}<h1>${t.title}</h1><p class="updated">${t.updated}<b>${t.days[now.getDay()]} ${localDay(now)}, ${clock(now)}</b></p><button type="button" class="pdf">${t.pdf}</button></div>
+<div class="top">${LOGO}<h1>${t.title}</h1><p class="updated">${t.updated}<b>${t.days[now.getDay()]} ${localDay(now)}, ${formatLocalTime(now)}</b></p><button type="button" class="pdf">${t.pdf}</button></div>
 ${heading('in_progress', active.length)}<div class="people">${people}</div>
 <div class="lists"><section class="panel">${heading('todo', todo.length)}${todoHtml || none}</section>
 <div class="side"><section class="panel">${heading('suspended', suspended.length)}${suspendedHtml ? `<ul>${suspendedHtml}</ul>` : none}</section>

@@ -5,10 +5,12 @@
  */
 import { flushPersist, subscribeVaultSaved } from './client'
 import { cancelLiveCopy, queueLiveCopy, saveLiveCopy } from './desktopStore'
+import { vaultQueue } from './vaultQueue'
 import { isDesktopApp } from '../lib/desktop'
 import { autoBackupPref } from '../lib/autoBackupPref'
 import { liveCopyPref } from '../lib/liveCopyPref'
 import { errorDetail } from '../lib/errors'
+import { signal } from '../lib/signal'
 import { getActiveVaultId, loadVaultRegistry } from '../lib/vaults'
 
 const MB = 1024 * 1024
@@ -33,24 +35,17 @@ export type LiveCopyStatus = {
   waiting: boolean
 }
 
-/** Next copy of each vault; kept per vault so switching never drops one. */
-const timers = new Map<string, ReturnType<typeof setTimeout>>()
+const queue = vaultQueue(copy)
 const copying = new Set<string>()
 const fileBytes = new Map<string, number>()
-/** One copy at a time. */
-let chain: Promise<void> = Promise.resolve()
 
-const listeners = new Set<() => void>()
+const statusChange = signal()
+export const subscribeLiveCopy = statusChange.subscribe
 let snapshot: LiveCopyStatus | null = null
 
 function changed(): void {
   snapshot = null
-  for (const listener of listeners) listener()
-}
-
-export function subscribeLiveCopy(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
+  statusChange.notify()
 }
 
 /** Status of the active vault. */
@@ -63,24 +58,10 @@ export function getLiveCopyStatus(): LiveCopyStatus {
       lastCopyAt,
       lastPath,
       lastError,
-      waiting: timers.has(id) || copying.has(id),
+      waiting: queue.isWaiting(id) || copying.has(id),
     }
   }
   return snapshot
-}
-
-function clearTimer(vaultId: string): void {
-  clearTimeout(timers.get(vaultId))
-  timers.delete(vaultId)
-}
-
-function schedule(vaultId: string, ms: number): void {
-  // The first change starts the wait: steady typing cannot postpone the copy.
-  if (timers.has(vaultId)) return
-  timers.set(
-    vaultId,
-    setTimeout(() => void copyNow(vaultId), ms),
-  )
 }
 
 function target(vaultId: string) {
@@ -111,7 +92,7 @@ async function copy(vaultId: string): Promise<void> {
     )
   } catch (err) {
     liveCopyPref.save({ lastError: errorDetail(err) }, vaultId)
-    schedule(vaultId, RETRY_MS)
+    queue.later(vaultId, RETRY_MS)
   } finally {
     copying.delete(vaultId)
     changed()
@@ -120,9 +101,7 @@ async function copy(vaultId: string): Promise<void> {
 
 /** Copy without waiting. Never throws: the outcome is in the status. */
 export function copyNow(vaultId = getActiveVaultId()): Promise<void> {
-  clearTimer(vaultId)
-  chain = chain.then(() => copy(vaultId))
-  return chain
+  return queue.now(vaultId)
 }
 
 /** Vault opened: catch up with changes a crash or shutdown left uncopied. */
@@ -139,20 +118,20 @@ export async function applyLiveCopySettings(): Promise<void> {
   const vaultId = getActiveVaultId()
   if (!isDesktopApp()) return
   if (liveCopyPref.load(vaultId).enabled) return startLiveCopy()
-  clearTimer(vaultId)
-  chain = chain.then(async () => {
-    clearTimer(vaultId)
+  queue.cancel(vaultId)
+  return queue.add(async () => {
+    // One that failed meanwhile would try again.
+    queue.cancel(vaultId)
     liveCopyPref.save({ lastError: null }, vaultId)
     await cancelLiveCopy(vaultId)
     changed()
   })
-  return chain
 }
 
 subscribeVaultSaved((vaultId) => {
   if (!isDesktopApp() || !liveCopyPref.load(vaultId).enabled) return
   // Lets the desktop side finish the copy if the app quits during the wait.
   void queueLiveCopy(target(vaultId))
-  schedule(vaultId, liveCopyDelay(fileBytes.get(vaultId) ?? 0))
+  queue.later(vaultId, liveCopyDelay(fileBytes.get(vaultId) ?? 0))
   changed()
 })

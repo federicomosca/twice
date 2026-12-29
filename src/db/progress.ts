@@ -41,7 +41,7 @@ export function startTodayProgress(): { id: string; created: boolean; copied: bo
 
 /* ---------- Tiles ---------- */
 
-export function listProgressEntries(reportId: string): ProgressEntry[] {
+function listProgressEntries(reportId: string): ProgressEntry[] {
   return allRows<ProgressEntry & Record<ProgressPhase, number>>(
     `SELECT e.* FROM progress_entries e JOIN projects p ON p.id = e.project_id
      WHERE e.progress_report_id = :reportId AND p.archived = 0

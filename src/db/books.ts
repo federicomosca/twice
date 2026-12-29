@@ -92,7 +92,7 @@ export function deleteChapter({ id, book_id }: BookChapter): void {
 export const UNTITLED_PAGE = 'Untitled page'
 
 /** Where a page is: loose, in a book, or in one of its chapters. */
-export type PagePlace = Pick<BookPage, 'book_id' | 'chapter_id'>
+type PagePlace = Pick<BookPage, 'book_id' | 'chapter_id'>
 
 const AT_PLACE = 'book_pages WHERE book_id IS :book_id AND chapter_id IS :chapter_id'
 

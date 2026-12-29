@@ -2,7 +2,7 @@ import { vaultPref } from './vaultPref'
 import { loadVaultRegistry } from './vaults'
 
 /** Live copy of one vault. The folder is shared with the automatic backup. */
-export type LiveCopy = {
+type LiveCopy = {
   enabled: boolean
   /**
    * File name without extension, chosen when the live copy is first turned on.

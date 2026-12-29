@@ -4,6 +4,7 @@ import {
   parseVaultEntityConfig,
   type VaultEntityConfig,
 } from '../lib/vaultEntityConfig'
+import { formatLocalDay } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 import { renameConfig } from './oldNames'
 import { getVaultEntityConfig } from './vaultConfig'
@@ -18,7 +19,7 @@ export type SettingsBackup = {
 }
 
 export function settingsBackupFilename(): string {
-  return `twice-settings-${new Date().toISOString().slice(0, 10)}.json`
+  return `twice-settings-${formatLocalDay()}.json`
 }
 
 export function buildSettingsBackup(): string {

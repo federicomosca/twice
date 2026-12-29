@@ -77,7 +77,7 @@ export function moveHotProject(id: string, direction: 'up' | 'down'): void {
 
 /* ---------- Archive ---------- */
 
-export type ArchivedProject = Project & {
+type ArchivedProject = Project & {
   account_name: string | null
   account_color: string | null
 }

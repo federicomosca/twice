@@ -1,7 +1,7 @@
 /** The order of everything shown in a list. */
-import type { Item, ItemStatus, ItemType, Project, Topic, TopicStage } from '../db/types'
+import type { Item, ItemStatus, Project, Topic } from '../db/types'
 import type { ItemListSortPref } from './appPrefs'
-import { ITEM_STATUS_LIST_ORDER } from './itemStatus'
+import { STATUS_ORDER } from './itemStatus'
 
 /**
  * Two texts as in a dictionary: case and accents do not count. `localeCompare`
@@ -28,7 +28,7 @@ export function compareProjects(a: Project, b: Project): number {
 /* ---------- Topics ---------- */
 
 /** DEV, UAT, PROD, then any other stage, then none. */
-function stageRank(stage: TopicStage | null): number {
+function stageRank(stage: string | null): number {
   if (!stage) return 4
   const known = ['development', 'testing', 'production'].indexOf(stage)
   return known < 0 ? 3 : known
@@ -57,7 +57,7 @@ export function sortTopicsInProject<T extends Topic & { items: Item[] }>(topics:
 /* ---------- Items ---------- */
 
 const STATUS_RANK = Object.fromEntries(
-  ITEM_STATUS_LIST_ORDER.map((status, index) => [status, index]),
+  STATUS_ORDER.map((status, index) => [status, index]),
 ) as Record<ItemStatus, number>
 
 export const compareStatus = (a: Item, b: Item) => STATUS_RANK[a.status] - STATUS_RANK[b.status]
@@ -72,8 +72,8 @@ const itemDate = (item: Item) => (item.status === 'done' && item.end_at) || item
 export function compareItems(
   a: Item,
   b: Item,
-  stageA: TopicStage | null = null,
-  stageB: TopicStage | null = null,
+  stageA: string | null = null,
+  stageB: string | null = null,
 ): number {
   return (
     compareStatus(a, b) ||
@@ -90,7 +90,7 @@ export function sortItems(items: Item[]): Item[] {
 }
 
 /** The built-in types, then those of the user, then none. */
-function typeRank(type: ItemType | null): number {
+function typeRank(type: string | null): number {
   if (!type) return 99
   const known = ['analysis', 'bug_fix', 'cr', 'evo'].indexOf(type)
   return known < 0 ? 50 : known

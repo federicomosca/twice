@@ -6,7 +6,6 @@ import { listProgressReports } from '../db/progress'
 import type {
   Item,
   NavSelection,
-  TopicStage,
   Tree,
   TreeProject,
 } from '../db/types'
@@ -23,7 +22,7 @@ export type SwitcherHit = {
   subtitle: string
   selection: NavSelection
   /** Present for item hits — keeps search ties on the shared item order. */
-  itemSort?: { item: Item; stage: TopicStage | null }
+  itemSort?: { item: Item; stage: string | null }
 }
 
 const KIND_ORDER: SwitcherHit['kind'][] = [

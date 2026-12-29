@@ -14,10 +14,11 @@ import {
   stopTimer,
   timeEntryMs,
   type TimeSubject,
-} from '../db/timeAndActivity'
+} from '../db/time'
 import { getTopic } from '../db/topics'
 import { nowIso, storedTimeMs, toStoredIso } from './formatDate'
 import { jsonPref, pref, withDefaults } from './pref'
+import { signal } from './signal'
 import { getActiveVaultId } from './vaults'
 
 export type Timer = { running: boolean; elapsedMs: number } & (
@@ -95,17 +96,10 @@ export function timerTarget(): TimeSubject | 'free-without-item' | null {
 
 /* ---------- Changes ---------- */
 
-const listeners = new Set<() => void>()
+const { notify: changed, subscribe } = signal()
 
-/** Called at each start, pause, stop… Returns how to stop. */
-export function onTimerChange(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-function changed(): void {
-  for (const listener of listeners) listener()
-}
+/** Called at each start, pause, stop… */
+export const onTimerChange = subscribe
 
 function setSession(subject: TimeSubject, status: Session['status'], accumulatedMs: number): void {
   sessionPref.save({ kind: subject.kind, id: subject.id, status, accumulatedMs })

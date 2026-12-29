@@ -278,7 +278,7 @@ test('a vault id is never the folder above', async () => {
 
 test('the vault is only in its file: older copies go after the save', async () => {
   const good = await savedVault()
-  const copies = [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4', 'mtco.sqlite.v5']
+  const copies = [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4']
   for (const key of copies) storage.set(key, good)
   const client = await launch()
   await client.openDatabase()

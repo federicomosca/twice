@@ -1,6 +1,5 @@
 /** The time tracked on Items and Topics (table `time_entries`). */
-import { localStampOf } from '../lib/calendarDates'
-import { storedTimeMs } from '../lib/formatDate'
+import { formatLocalStamp, storedTimeMs } from '../lib/formatDate'
 import { allRows, deleteRow, insertRow, nowIso, oneRow, updateRow, write } from './rows'
 
 /** What time is tracked on. */
@@ -16,14 +15,6 @@ export type TimeEntry = {
   ended_at: string | null
 }
 
-export function logActivity(kind: string, item_id: string | null, detail = ''): void {
-  insertRow('activity_events', { at: nowIso(), kind, item_id, detail })
-}
-
-function logTimer(kind: string, { item_id, topic_id }: Pick<TimeEntry, 'item_id' | 'topic_id'>): void {
-  logActivity(kind, item_id, item_id ? '' : `topic:${topic_id}`)
-}
-
 export function entrySubject({ item_id, topic_id }: TimeEntry): TimeSubject {
   return item_id ? { kind: 'item', id: item_id } : { kind: 'topic', id: topic_id! }
 }
@@ -34,9 +25,6 @@ export function timeEntryMs({ started_at, ended_at }: TimeEntry, now = Date.now(
 }
 
 /* ---------- Read ---------- */
-
-const getTimeEntry = (id: string) =>
-  oneRow<TimeEntry>(`SELECT * FROM time_entries WHERE id = :id`, { id })
 
 export function getRunningEntry(): TimeEntry | null {
   return oneRow(`SELECT * FROM time_entries WHERE ended_at IS NULL ORDER BY started_at DESC`)
@@ -93,13 +81,12 @@ function addTimeEntry({ kind, id }: TimeSubject, started_at: string, ended_at: s
   const item = kind === 'item' && oneRow(`SELECT topic_id FROM items WHERE id = :id`, { id })
   const on = item ? { item_id: id, topic_id: item.topic_id as string | null } : { item_id: null, topic_id: id }
   insertRow('time_entries', { ...on, started_at, ended_at })
-  logTimer(ended_at ? 'timer_add' : 'timer_start', on)
 
   // The first time tracked is the start of the Item, of its Topic and of its project.
   const starts = (table: string, where: string) =>
     write(
       `UPDATE ${table} SET start_date = :day WHERE COALESCE(start_date, '') = '' AND ${where}`,
-      { ...on, day: localStampOf(started_at) },
+      { ...on, day: formatLocalStamp(new Date(storedTimeMs(started_at))) },
     )
   starts('items', 'id = :item_id')
   starts('topics', 'id = :topic_id')
@@ -118,9 +105,7 @@ export function startTimer(subject: TimeSubject): void {
 
 export function stopTimer(): void {
   const running = getRunningEntry()
-  if (!running) return
-  updateRow('time_entries', running.id, { ended_at: nowIso() })
-  logTimer('timer_stop', running)
+  if (running) updateRow('time_entries', running.id, { ended_at: nowIso() })
 }
 
 const isPeriod = (start: string, end: string | null) =>
@@ -143,14 +128,9 @@ export function updateTimeEntry(
 ): boolean {
   if (!isPeriod(started_at, ended_at)) return false
   updateRow('time_entries', id, { started_at, ended_at })
-  const entry = getTimeEntry(id)
-  if (entry) logTimer('timer_edit', entry)
   return true
 }
 
 export function deleteTimeEntry(id: string): void {
-  const entry = getTimeEntry(id)
-  if (!entry) return
   deleteRow('time_entries', id)
-  logTimer('timer_delete', entry)
 }

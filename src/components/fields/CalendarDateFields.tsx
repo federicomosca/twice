@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   clampDueToParent,
-  combineDue,
   dueTimePart,
   formatCalendarDateTime,
   normalizeCalendarDay,
@@ -43,7 +42,7 @@ export function CalendarDateFields({
   }, [dueAt])
 
   const commitDue = (day: string, time: string, includeTime: boolean) => {
-    const next = clampDueToParent(combineDue(day || null, time, includeTime), dueMax)
+    const next = clampDueToParent(includeTime ? `${day}T${time}` : day, dueMax)
     setDraftDay(normalizeCalendarDay(next) ?? '')
     setDraftTime(dueTimePart(next))
     if (next !== (dueAt || null)) onDueChange(next)

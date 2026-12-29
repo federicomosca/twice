@@ -9,10 +9,9 @@ import { ShellTimer } from '../components/sidebar/ShellTimer'
 import { Sidebar } from '../components/sidebar/Sidebar'
 import { VaultLock } from '../components/shell/VaultLock'
 import { WhatsNewView } from '../components/overview/WhatsNewView'
-import { shouldAskForKnowledge } from '../db/knowledge'
 import { openTodayNote } from '../db/notes'
 import { startTodayProgress } from '../db/progress'
-import { getTopic, topicClosed } from '../db/topics'
+import { getTopic } from '../db/topics'
 import { readTree } from '../db/tree'
 import type { NavSelection } from '../db/types'
 import { useNarrowWindow } from '../hooks/useNarrowWindow'
@@ -73,11 +72,6 @@ export function Shell({ startPage, vault, update, flash }: Props) {
   const [updateOpen, setUpdateOpen] = useState(false)
   /** The Topic whose piece of Knowledge is being asked for. */
   const [knowledgeAsk, setKnowledgeAsk] = useState<{ topicId: string; closing: boolean } | null>(null)
-  useEffect(() => {
-    topicClosed.notify = (topicId) => {
-      if (shouldAskForKnowledge(topicId)) setKnowledgeAsk({ topicId, closing: true })
-    }
-  }, [])
   const knowledgeTopic = knowledgeAsk && getTopic(knowledgeAsk.topicId)
 
   const app: AppContextValue = {
@@ -115,7 +109,7 @@ export function Shell({ startPage, vault, update, flash }: Props) {
     flash,
     create: setCreating,
     askDelete: setDeleting,
-    askForKnowledge: (topicId) => setKnowledgeAsk({ topicId, closing: false }),
+    askForKnowledge: (topicId, closing = false) => setKnowledgeAsk({ topicId, closing }),
   }
 
   useBackgroundWork(tick, refresh)

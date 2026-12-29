@@ -3,7 +3,7 @@ import { pref } from './pref'
 import { listVaults } from './vaults'
 
 /** When every encrypted vault locks by itself; 0 minutes = never. */
-export type AutoLock = {
+type AutoLock = {
   onWindowsLock: boolean
   idleMinutes: number
 }

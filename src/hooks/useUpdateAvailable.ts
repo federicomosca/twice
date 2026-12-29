@@ -7,7 +7,7 @@ import {
 } from '../lib/appUpdater'
 import { checkOnStartupPref } from '../lib/appPrefs'
 
-export type AvailableUpdateInfo = {
+type AvailableUpdateInfo = {
   version: string
   currentVersion: string
   notes: string

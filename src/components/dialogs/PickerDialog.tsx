@@ -4,7 +4,7 @@ import { Dialog } from './Dialog'
 
 const MAX_ROWS = 40
 
-export type PickerRow = { key: string; icon: ReactNode; title: string; context: string }
+type PickerRow = { key: string; icon: ReactNode; title: string; context: string }
 
 type Props<Row extends PickerRow> = {
   title: string

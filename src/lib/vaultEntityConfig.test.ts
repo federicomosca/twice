@@ -2,20 +2,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  defaultVaultEntityConfig,
   parseProjectOverrides,
   parseVaultEntityConfig,
 } from './vaultEntityConfig.ts'
 
 test('no config, or a broken one, gives the defaults', () => {
-  const defaults = defaultVaultEntityConfig()
+  const defaults = parseVaultEntityConfig('{}')
+  assert.equal(defaults.topic_priority, true)
   for (const text of ['', '{', '[]', 'null']) {
     assert.deepEqual(parseVaultEntityConfig(text), defaults)
   }
 })
 
 test('a saved config comes back as it was', () => {
-  const config = defaultVaultEntityConfig()
+  const config = parseVaultEntityConfig('')
   config.stages[0].label_en = 'Build'
   config.stages[0].label_it = 'Costruzione'
   config.artifact_tags = ['API', 'Report']

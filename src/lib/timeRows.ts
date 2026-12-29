@@ -1,4 +1,4 @@
-import { listTimeEntriesInRange, timeEntryMs } from '../db/timeAndActivity'
+import { listTimeEntriesInRange, timeEntryMs } from '../db/time'
 import type { Tree } from '../db/types'
 import { formatLocalDay, parseStoredDate, toStoredIso } from './formatDate'
 import { tr } from './i18n/tr'

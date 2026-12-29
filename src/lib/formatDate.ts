@@ -6,45 +6,19 @@
 import { languagePref } from './appPrefs'
 
 /** English month abbreviations, lowercase (UI date style). */
-export const MONTH_ABBR = [
-  'jan',
-  'feb',
-  'mar',
-  'apr',
-  'may',
-  'jun',
-  'jul',
-  'aug',
-  'sep',
-  'oct',
-  'nov',
-  'dec',
-] as const
+export const MONTH_ABBR = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ')
 
 /** Italian month abbreviations, lowercase (UI date style). */
-export const MONTH_ABBR_IT = [
-  'gen',
-  'feb',
-  'mar',
-  'apr',
-  'mag',
-  'giu',
-  'lug',
-  'ago',
-  'set',
-  'ott',
-  'nov',
-  'dic',
-] as const
+export const MONTH_ABBR_IT = 'gen feb mar apr mag giu lug ago set ott nov dic'.split(' ')
 
 export function monthAbbr(monthIndex: number): string {
   return (languagePref.load() === 'it' ? MONTH_ABBR_IT : MONTH_ABBR)[monthIndex] ?? ''
 }
 
-const twoDigits = (n: number) => String(n).padStart(2, '0')
+export const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 /** `21:34` */
-function formatLocalTime(date: Date): string {
+export function formatLocalTime(date: Date): string {
   return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`
 }
 

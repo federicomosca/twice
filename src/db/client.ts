@@ -49,6 +49,8 @@ import { seedDatabase } from './seed'
 import { createTables, upgradeVault } from './upgrade'
 import { tr } from '../lib/i18n/tr'
 import { fromBase64, toBase64 } from '../lib/base64'
+import { formatLocalDay, nowIso } from '../lib/formatDate'
+import { signal } from '../lib/signal'
 
 /**
  * Active vault localStorage key (vault-scoped).
@@ -70,12 +72,13 @@ let pendingLockedDump: { vaultId: string; ciphertext: string } | null =
 
 /** Why the last save failed; null when the latest changes are on disk. */
 let persistError: string | null = null
-const persistErrorListeners = new Set<() => void>()
+const persistErrorChange = signal()
+export const subscribePersistError = persistErrorChange.subscribe
 
 function setPersistError(next: string | null): void {
   if (persistError === next) return
   persistError = next
-  for (const listener of persistErrorListeners) listener()
+  persistErrorChange.notify()
 }
 
 /** Reason the latest changes are not saved, or null when they are. */
@@ -83,25 +86,14 @@ export function getPersistError(): string | null {
   return persistError
 }
 
-export function subscribePersistError(listener: () => void): () => void {
-  persistErrorListeners.add(listener)
-  return () => persistErrorListeners.delete(listener)
-}
-
 /** Vault whose data `getDatabase` returns; null when none is open. */
 export function getOpenVaultId(): string | null {
   return db ? activeVaultId : null
 }
 
-const vaultSavedListeners = new Set<(vaultId: string) => void>()
-
+const vaultSaved = signal<[vaultId: string]>()
 /** Called after each save that reached the disk. */
-export function subscribeVaultSaved(
-  listener: (vaultId: string) => void,
-): () => void {
-  vaultSavedListeners.add(listener)
-  return () => vaultSavedListeners.delete(listener)
-}
+export const subscribeVaultSaved = vaultSaved.subscribe
 
 /* ---------- Open, switch and delete a vault ---------- */
 
@@ -113,7 +105,7 @@ export type OpenDatabaseResult = {
   locked?: boolean
 }
 
-export type OpenDatabaseOptions = {
+type OpenDatabaseOptions = {
   /** Open this vault (defaults to registry active id). */
   vaultId?: string
   /**
@@ -212,7 +204,7 @@ function openSavedVault(
   return openDump(sql, plain, () => {
     if (!isDesktopApp()) return
     const prefix = `${getStorageKey(vaultId)}-`
-    const stamp = new Date().toISOString().slice(0, 19).replace('T', '-').replaceAll(':', '')
+    const stamp = nowIso().replace('T', '-').replaceAll(':', '')
     const extension = looksLikeEncryptedVault(saved) ? 'twiceenc.json' : 'b64'
     // Before the first save of the new version. A failure is in the log.
     persistChain = persistChain
@@ -432,7 +424,7 @@ function queuePersist(
     .then(async () => writeVaultDump(vaultId, await buildPayload()))
     .then(() => {
       setPersistError(null)
-      for (const listener of vaultSavedListeners) listener(vaultId)
+      vaultSaved.notify(vaultId)
     })
     .catch((err) => {
       console.error('TWICE: vault persist failed', err)
@@ -497,7 +489,7 @@ export async function exportVaultFileContent(): Promise<{
 }> {
   if (!db) throw new Error(tr('Database not initialized'))
   const vaultId = activeVaultId ?? getActiveVaultId()
-  const stamp = new Date().toISOString().slice(0, 10)
+  const stamp = formatLocalDay()
   const plain = exportDatabaseBase64()
   const key = getSessionKey(vaultId)
   const meta = loadVaultCryptoMeta(vaultId)

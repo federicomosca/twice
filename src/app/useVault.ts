@@ -47,7 +47,7 @@ type VaultState =
   /** `session` changes at each opening: whatever is on screen starts again. */
   | { status: 'open'; session: number; page: NavSelection }
 
-export type VaultDialog =
+type VaultDialog =
   | { type: 'create' }
   | { type: 'rename'; vault: VaultMeta }
   | { type: 'delete'; vault: VaultMeta; encrypted: boolean }

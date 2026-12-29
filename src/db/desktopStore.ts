@@ -108,7 +108,7 @@ export function vaultBackups(input: {
   })
 }
 
-export type LiveCopyTarget = {
+type LiveCopyTarget = {
   vaultId: string
   folder: string
   /** File name without extension. */
@@ -152,7 +152,7 @@ export function removeDashboard(vaultId: string, path: string): Promise<void> {
 
 /* ---------- Folders, links and documents ---------- */
 
-export type FolderState = 'ok' | 'missing' | 'file' | 'relative'
+type FolderState = 'ok' | 'missing' | 'file' | 'relative'
 
 export function getFolderState(path: string): Promise<FolderState> {
   return invokeDesktop<FolderState>('folder_state', { path })

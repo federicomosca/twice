@@ -6,7 +6,7 @@ import { usePref } from '../../hooks/usePref'
 import { itemListSortPref } from '../../lib/appPrefs'
 import { acceptInProject, draggedItemId } from '../../lib/dnd'
 import { tr } from '../../lib/i18n/tr'
-import { ITEM_STATUS_LIST_ORDER } from '../../lib/itemStatus'
+import { STATUS_ORDER } from '../../lib/itemStatus'
 import { moveInOrder, sortListedItems } from '../../lib/sort'
 import { optionLabel, type LabeledOption } from '../../lib/vaultEntityConfig'
 import { ItemButton } from '../common/ItemButton'
@@ -64,7 +64,7 @@ export function TopicItems({ topic, items, statuses }: Props) {
         <ItemListSortControls />
       </div>
       <div className="topic-item-groups" ref={listRef}>
-        {ITEM_STATUS_LIST_ORDER.map((status) => {
+        {STATUS_ORDER.map((status) => {
           const group = sortListedItems(items.filter((item) => item.status === status), sort)
           // While an Item is dragged the empty groups can take it.
           if (group.length === 0 && status !== 'todo' && !draggingId) return null
