@@ -433,6 +433,14 @@ export function IconBlocks(props: IconProps) {
 }
 
 /** Small arrow beside a control that opens a menu. */
+export function IconChevronRight(props: IconProps) {
+  return (
+    <Line {...props}>
+      <path d="m9.5 6 6 6-6 6" />
+    </Line>
+  )
+}
+
 export function IconChevronDown(props: IconProps) {
   return (
     <Line {...props}>

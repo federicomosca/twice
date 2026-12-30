@@ -25,7 +25,7 @@ import { LinkChip } from '../common/LinkChip'
 import { RecordHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
-/** One page of Books, in a book or loose. */
+/** One page of Books. */
 export function BookPageView({ page }: { page: BookPage }) {
   const { open, refresh, askDelete } = useApp()
   const book = page.book_id ? getBook(page.book_id) : null
@@ -40,7 +40,7 @@ export function BookPageView({ page }: { page: BookPage }) {
     updateBookPage(page.id, patch)
     refresh()
   }
-  const place = (book_id: string | null, chapter_id: string | null) => {
+  const place = (book_id: string, chapter_id: string | null) => {
     placeBookPage(page.id, { book_id, chapter_id })
     refresh()
   }
@@ -76,9 +76,8 @@ export function BookPageView({ page }: { page: BookPage }) {
           <span className="muted small">{tr('Book')}</span>
           <select
             value={book?.id ?? ''}
-            onChange={(e) => place(e.target.value || null, null)}
+            onChange={(e) => place(e.target.value, null)}
           >
-            <option value="">{tr('Loose pages')}</option>
             {listBooks().map((b) => (
               <option key={b.id} value={b.id}>
                 {b.title}
@@ -86,12 +85,12 @@ export function BookPageView({ page }: { page: BookPage }) {
             ))}
           </select>
         </label>
-        {chapters.length > 0 ? (
+        {book && chapters.length > 0 ? (
           <label className="book-pick">
             <span className="muted small">{tr('Chapter')}</span>
             <select
               value={page.chapter_id ?? ''}
-              onChange={(e) => place(page.book_id, e.target.value || null)}
+              onChange={(e) => place(book.id, e.target.value || null)}
             >
               <option value="">{tr('— None —')}</option>
               {chapters.map((chapter) => (

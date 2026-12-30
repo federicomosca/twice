@@ -1,22 +1,20 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
 import {
-  createBook,
   createBookPage,
   listBookPages,
   listBooks,
-  listBookSections,
 } from '../../db/books'
 import { listProjectsWithKnowledge } from '../../db/knowledge'
 import type { Book, BookPage } from '../../db/types'
 import { usePref } from '../../hooks/usePref'
 import { tr } from '../../lib/i18n/tr'
+import { plural } from '../../lib/i18n/plural'
 import { choicePref } from '../../lib/pref'
 import { compareDates, compareText } from '../../lib/sort'
-import { IconKnowledge, IconBook, IconPlus } from '../common/KindIcons'
-import { NumberedList } from '../common/NumberedList'
-import { PageHeader } from '../common/PageHeader'
+import { IconBook, IconChevronRight, IconKnowledge, IconPage, IconPlus } from '../common/KindIcons'
 import { AddButton } from '../common/AddButton'
+import { PageHeader } from '../common/PageHeader'
 
 const SORTS = [
   { id: 'title', label: 'Title A → Z' },
@@ -28,71 +26,62 @@ type BookSort = (typeof SORTS)[number]['id']
 
 const bookSortPref = choicePref<BookSort>('twice.books.sort', SORTS.map((s) => s.id), 'title')
 
+const pagesOf = (book: Book, bookPages: BookPage[]) => bookPages.filter((page) => page.book_id === book.id)
+
+/** A Book counts as changed when it or one of its pages does. */
+const lastChange = (book: Book, bookPages: BookPage[]) =>
+  pagesOf(book, bookPages).reduce(
+    (last, page) => (page.updated_at > last ? page.updated_at : last),
+    book.updated_at,
+  )
+
 /** Books in the chosen order; ties fall back to the title. */
 function sortBooks(books: Book[], bookPages: BookPage[], sort: BookSort): Book[] {
   const byTitle = (a: Book, b: Book) => compareText(a.title, b.title)
-  const inBook = (b: Book) => bookPages.filter((page) => page.book_id === b.id)
-  // A Book counts as changed when it or one of its pages does.
-  const changed = (b: Book) =>
-    inBook(b).reduce((last, page) => (page.updated_at > last ? page.updated_at : last), b.updated_at)
+  const count = (b: Book) => pagesOf(b, bookPages).length
+  const changed = (b: Book) => lastChange(b, bookPages)
   return [...books].sort((a, b) => {
     if (sort === 'titleDesc') return byTitle(b, a)
     if (sort === 'recent') return compareDates(changed(b), changed(a)) || byTitle(a, b)
-    if (sort === 'pages') return inBook(b).length - inBook(a).length || byTitle(a, b)
+    if (sort === 'pages') return count(b) - count(a) || byTitle(a, b)
     return byTitle(a, b)
   })
 }
 
-/** Every book with its pages, the loose pages and the Knowledge of each project. */
+/** The number and its icon, always in the same place: the word would move it. */
+function PageCount({ count }: { count: number }) {
+  const label = plural(count, 'page', 'pages')
+  return (
+    <span className="list-row-count muted small" role="img" title={label} aria-label={label}>
+      {count}
+      <IconPage className="kind-icon" />
+    </span>
+  )
+}
+
+/** One row for each book, under that of the Knowledge of the projects. */
 export function BooksView() {
-  const { open, openCreated, refresh, tick } = useApp()
-  const { bookPages, books, knowledge } = useMemo(() => {
+  const { open, create, refresh, tick } = useApp()
+  const { bookPages, books, manuals } = useMemo(() => {
     void tick
     return {
       bookPages: listBookPages(),
       books: listBooks(),
-      knowledge: listProjectsWithKnowledge(),
+      manuals: listProjectsWithKnowledge().length,
     }
   }, [tick])
-  const createPage = (book_id: string | null) => {
+  const createPage = (book_id: string) => {
     const page = createBookPage({ title: '', book_id })
     refresh()
     open({ kind: 'book-page', id: page.id })
   }
-  const [newBook, setNewBook] = useState('')
   const [sort, setSort] = usePref(bookSortPref)
 
-  const openPage = (id: string) => open({ kind: 'book-page', id })
-  const bookIds = new Set(books.map((b) => b.id))
-  const ungrouped = bookPages.filter((page) => !page.book_id || !bookIds.has(page.book_id))
-
   return (
-    <div className="pane">
+    <div className="pane books-pane">
       <PageHeader title={tr('Books')} help="books" />
-
-      <form
-        className="book-new"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!newBook.trim()) return
-          const book = createBook(newBook)
-          refresh()
-          setNewBook('')
-          openCreated({ kind: 'book', id: book.id })
-        }}
-      >
-        <input
-          value={newBook}
-          onChange={(e) => setNewBook(e.target.value)}
-          placeholder={tr('New Book…')}
-          aria-label={tr('New Book name')}
-        />
-        <button type="submit" className="ghost add-action" disabled={!newBook.trim()}>{tr('Add Book')}</button>
-        <AddButton onClick={() => createPage(null)}>{tr('New page')}</AddButton>
-      </form>
-
       {books.length > 1 ? (
-        <label className="book-sort">
+        <label className="inline-choice">
           <span className="muted small">{tr('Sort books')}</span>
           <select
             value={sort}
@@ -106,91 +95,49 @@ export function BooksView() {
           </select>
         </label>
       ) : null}
+      <AddButton className="add-tile" onClick={() => create({ type: 'book' })}>
+        {tr('New book')}
+      </AddButton>
 
-      {bookPages.length === 0 && books.length === 0 && knowledge.length === 0 ? (
-        <p className="empty-hint">{tr('Nothing in Books yet. Create a page, or mark an Item as one.')}</p>
-      ) : null}
-
-      <div className="book-grid">
-        {/* Made by the app: the Knowledge of each project, not renamed or deleted here. */}
-        {knowledge.length > 0 ? (
-          <details className="book-section knowledge-book" open>
-            <summary>
+      <ul className="list-rows">
+        {/* First whatever the order: it is not a book, but the way to the Knowledge. */}
+        <li className="list-row manuals-row">
+          <button type="button" className="list-row-open" onClick={() => open({ kind: 'manuals' })}>
+            <IconKnowledge className="kind-icon" />
+            <span className="list-row-name one-line">{tr('Project Knowledge')}</span>
+            <span className="list-row-count muted small">
+              {manuals}
               <IconKnowledge className="kind-icon" />
-              <span className="book-title-static">{tr('Knowledge')}</span>
-              <span className="muted small">{knowledge.length}</span>
-            </summary>
-            <NumberedList
-              rows={knowledge.map(({ projectId, name }) => ({ id: projectId, title: name }))}
-              onOpen={(id) => open({ kind: 'knowledge', id })}
-            />
-          </details>
-        ) : null}
-        {sortBooks(books, bookPages, sort).map((book) => {
-          const sections = listBookSections(book.id)
-          const count = sections.reduce((n, { pages }) => n + pages.length, 0)
-          return (
-            <details
-              key={book.id}
-              className="book-section"
-              style={{ '--book-color': book.color } as CSSProperties}
-              open
+            </span>
+            <IconChevronRight className="kind-icon manuals-go" />
+          </button>
+        </li>
+        {sortBooks(books, bookPages, sort).map((book) => (
+          <li key={book.id} className="list-row" style={{ '--book-color': book.color } as CSSProperties}>
+            <button
+              type="button"
+              className="list-row-open book-row-open"
+              onClick={() => open({ kind: 'book', id: book.id })}
             >
-              <summary>
-                <IconBook className="kind-icon" />
-                <button
-                  type="button"
-                  className="book-open one-line"
-                  title={tr('Open this Book')}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    open({ kind: 'book', id: book.id })
-                  }}
-                >
-                  {book.title}
-                </button>
-                <span className="muted small">{count}</span>
-                <button
-                  type="button"
-                  className="ghost icon-action"
-                  title={tr('New page in this Book')}
-                  aria-label={tr('New page in {0}', book.title)}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    createPage(book.id)
-                  }}
-                >
-                  <IconPlus className="kind-icon" />
-                </button>
-              </summary>
-              {book.description.trim() ? (
-                <p className="book-description muted small">{book.description}</p>
-              ) : null}
-              {sections.map(({ chapter, pages, first }) => (
-                <section key={chapter?.id ?? ''}>
-                  {chapter ? <h3 className="book-chapter-name">{chapter.title}</h3> : null}
-                  <NumberedList rows={pages} first={first} onOpen={openPage} />
-                </section>
-              ))}
-              {count === 0 ? (
-                <p className="empty-hint">{tr('Empty — add a page with +, or open one and pick this Book.')}</p>
-              ) : null}
-            </details>
-          )
-        })}
-
-        {ungrouped.length > 0 ? (
-          <details className="book-section" open>
-            <summary>
-              <span className="book-title-static">
-                {books.length ? tr('Loose pages') : tr('Pages')}
-              </span>
-              <span className="muted small">{ungrouped.length}</span>
-            </summary>
-            <NumberedList rows={ungrouped} onOpen={openPage} />
-          </details>
-        ) : null}
-      </div>
+              <IconBook className="kind-icon" />
+              <span className="list-row-name one-line">{book.title}</span>
+            </button>
+            <PageCount count={pagesOf(book, bookPages).length} />
+            <button
+              type="button"
+              className="ghost icon-action"
+              title={tr('New page in this Book')}
+              aria-label={tr('New page in {0}', book.title)}
+              onClick={() => createPage(book.id)}
+            >
+              <IconPlus className="kind-icon" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {books.length === 0 ? (
+        <p className="empty-hint">{tr('Nothing in Books yet. Add a Book, or mark an Item as a page.')}</p>
+      ) : null}
     </div>
   )
 }

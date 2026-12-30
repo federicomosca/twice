@@ -60,7 +60,7 @@ export const PAGE_HELP = {
   books: {
     question: 'Haven’t I solved this before?',
     about: 'What you learnt, one page per problem, collected in Books.',
-    start: 'press **New page**, or the book button on an Item you have solved.',
+    start: 'add a Book and press **+** on it, or press the book button on an Item you have solved.',
     shortcut: 'learn',
   },
   knowledge: {

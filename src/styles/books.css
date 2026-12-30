@@ -79,154 +79,59 @@
   font-size: 0.85rem;
 }
 
-/* Learn: Books */
-.book-new {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  max-width: 36rem;
-}
-
-.book-new input {
-  flex: 1;
-}
-
-.book-section {
-  padding: 0.4rem 0.8rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--panel);
-}
-
-.book-section > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  cursor: pointer;
-}
-
-.book-section > summary::-webkit-details-marker {
-  display: none;
-}
-
-.book-section > summary::before {
-  content: '▸';
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.book-section[open] > summary::before {
-  content: '▾';
-}
-
-.book-open,
-.book-title-static {
-  flex: 1;
-  font-weight: 600;
-  font-size: 1rem;
-  background: transparent;
-  border: 0;
-  padding: 0.15rem 0.3rem;
-}
-
-/* The name of a book in its card: a way to its page. */
-.book-open {
-  text-align: left;
-}
-
-.book-open:hover {
-  background: var(--paper-2);
-}
-
-.book-description {
-  margin: 0.5rem 0.45rem;
-  white-space: pre-line;
-}
-
-.book-chapter-name {
-  margin: 0.7rem 0.45rem 0.1rem;
-  font-size: 0.8rem;
-  font-weight: 650;
-  color: var(--muted);
-}
-
-.book-section > summary .icon-action {
-  opacity: 0.5;
-}
-
-.book-section > summary:hover .icon-action {
-  opacity: 1;
-}
-
 .book-pick {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-/* Books: two columns of squarish cards. A longer list makes its card taller. */
-.book-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 0.9rem;
-}
-
-.book-grid .book-section {
-  min-width: 0;
-}
-
-/* Always square: a long list scrolls inside, under a title that stays put. */
-.book-grid .book-section[open] {
-  aspect-ratio: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  padding-top: 0;
-}
-
-/* The page names shrink instead of pushing the card. */
-.book-grid .book-section > summary {
-  list-style: none;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--panel);
-  padding: 0.6rem 0 0.35rem;
-}
-
-@media (max-width: 800px) {
-  .book-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* The book's colour shows on its icon only. */
-.book-section > summary > .kind-icon {
-  color: var(--book-color);
-}
-
-/* The page of a book. */
-.book-pane > .pane-header .title-input {
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--book-color) 45%, transparent);
-}
-
+/* A chapter is a box: its name on a band in the colour of the book, then its pages. */
 .book-chapter {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
+  background: var(--panel);
 }
 
 .book-chapter-head {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  padding-bottom: 0.2rem;
+  min-height: 1.9rem;
+  margin: -0.5rem -0.6rem 0.5rem;
+  /* On the left, in line with the numbers of the pages. */
+  padding: 0.1rem 0.6rem 0.1rem 1.05rem;
   border-bottom: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: color-mix(in srgb, var(--book-color) 12%, var(--panel));
+}
+
+/* A new page: the tile of the lists, in the box of its chapter and lower. */
+.book-chapter > button.add-action.add-tile:not([type='submit']) {
+  max-width: none;
+  margin: 0.6rem 0;
+  padding: 0.35rem 0.45rem;
+}
+
+/* Low buttons, or they would decide the height of the band. */
+.book-chapter-head button {
+  padding-block: 0.1rem;
+}
+
+.book-chapter-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .book-chapter-head .title-input {
   flex: 1;
-  font-size: 1rem;
+  padding: 0.1rem 0;
+  /* As much as the line below it that shows while typing: the name stays in the middle. */
+  border-top: 1px solid transparent;
+  font-size: 0.92rem;
   font-weight: 650;
 }
 
@@ -281,36 +186,59 @@
   color: var(--book-color);
 }
 
-.book-new > button {
-  gap: 0.35rem;
-  white-space: nowrap;
+/* The sort, the tile and the rows end at the same edge: that of the page. */
+.books-pane .list-rows {
+  max-width: none;
 }
 
-.book-sort {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  margin: 0 0 0.7rem;
+/* The tile is as wide as the rows; the sort, when there, already gives it room. */
+:is(.books-pane, .book-pane) > button.add-action.add-tile:not([type='submit']) {
+  max-width: none;
 }
 
-.book-sort select {
-  font: inherit;
-  font-size: 0.85rem;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.25rem 0.45rem;
+.inline-choice + button.add-action.add-tile:not([type='submit']) {
+  margin-top: 0.9rem;
 }
 
-.book-grid .book-section::-webkit-scrollbar-track {
-  margin-block: 10px;
+/* The way to the Knowledge of the projects: a row like the books, lightly filled. */
+.books-pane .manuals-row {
+  margin-bottom: 0.4rem;
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
 }
 
-/* The book the app makes: one entry per project with some Knowledge. */
-.book-grid .book-section.knowledge-book {
-  --book-color: var(--accent);
+.books-pane .manuals-row:hover {
+  background: var(--accent-soft);
+}
+
+.manuals-row .list-row-open {
+  padding-right: 0;
+}
+
+.manuals-row .list-row-count {
+  margin-left: auto;
+}
+
+.manuals-row .list-row-open > .kind-icon:first-child {
+  color: var(--accent);
+}
+
+/* Its icons take the room of those of the books, so the numbers are in one column. */
+.manuals-row .list-row-open .list-row-count .kind-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.manuals-row .list-row-open .manuals-go {
+  width: 2rem;
+}
+
+/* A book in the list: its colour is on the icon. */
+.list-row-open.book-row-open .kind-icon {
+  color: var(--book-color);
+}
+
+.books-pane .list-row {
+  padding-right: 0.4rem;
 }
 
 /* On a project: the start date takes what the buttons leave, all of one height. */

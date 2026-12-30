@@ -21,7 +21,7 @@ import {
 
 /* ---------- Books ---------- */
 
-const mapBook = (row: Book): Book => ({ ...row, color: row.color || ACCOUNT_COLORS[7] })
+const mapBook = (row: Book): Book => ({ ...row, color: row.color || BOOK_COLOR })
 
 export function listBooks(): Book[] {
   return allRows<Book>(`SELECT * FROM books ORDER BY title COLLATE NOCASE`).map(mapBook)
@@ -32,10 +32,14 @@ export function getBook(id: string): Book | null {
   return row && mapBook(row)
 }
 
-export function createBook(title: string): Book {
+/** Slate, unless another colour is chosen. */
+export const BOOK_COLOR: string = ACCOUNT_COLORS[7]
+
+export function createBook(title: string, color: string = BOOK_COLOR): Book {
   const now = nowIso()
   const id = insertRow('books', {
     title: title.trim(),
+    color,
     created_at: now,
     updated_at: now,
   })
@@ -49,9 +53,15 @@ export function updateBook(
   updateRow('books', id, { ...patch, updated_at: nowIso() })
 }
 
-/** Delete a book and its chapters; its pages are kept and become loose. */
-export function deleteBook(id: string): void {
-  write(`UPDATE book_pages SET book_id = NULL, chapter_id = NULL WHERE book_id = :id`, { id })
+/**
+ * Delete a book and its chapters. Its pages go after those of the book
+ * `movePagesTo`, in the order they had; with null they are deleted too.
+ */
+export function deleteBook(id: string, movePagesTo: string | null): void {
+  for (const page of listBookSections(id).flatMap(({ pages }) => pages)) {
+    if (movePagesTo) placeBookPage(page.id, { book_id: movePagesTo, chapter_id: null })
+    else deleteBookPage(page.id)
+  }
   deleteRow('books', id)
 }
 
@@ -92,8 +102,8 @@ export function deleteChapter({ id, book_id }: BookChapter): void {
 const untitledPage = () => tr('Untitled page')
 export const isUntitledPage = (title: string) => ['Untitled page', untitledPage()].includes(title)
 
-/** Where a page is: loose, in a book, or in one of its chapters. */
-type PagePlace = Pick<BookPage, 'book_id' | 'chapter_id'>
+/** Where a page is: in a book, or in one of its chapters. */
+export type PagePlace = { book_id: string; chapter_id: string | null }
 
 const AT_PLACE = 'book_pages WHERE book_id IS :book_id AND chapter_id IS :chapter_id'
 
@@ -136,9 +146,9 @@ export function createBookPage({
   title,
   body,
   source_item_id,
-  book_id = null,
+  book_id,
   chapter_id = null,
-}: Pick<BookPage, 'title'> & Partial<BookPage>): BookPage {
+}: Pick<BookPage, 'title'> & Partial<BookPage> & { book_id: string }): BookPage {
   const now = nowIso()
   const id = insertRow('book_pages', {
     title: title.trim() || untitledPage(),

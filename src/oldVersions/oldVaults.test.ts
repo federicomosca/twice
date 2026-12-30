@@ -5,6 +5,7 @@ import { beforeEach, test } from 'node:test'
 import initSqlJs, { type Database } from 'sql.js'
 import { parseVaultEntityConfig } from '../lib/vaultEntityConfig.ts'
 import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
+import { giveEveryPageABook } from './vaultSteps.ts'
 
 const SQL = await initSqlJs()
 
@@ -266,6 +267,27 @@ test('the pages of a book start from the oldest', async () => {
     { id: 'l1', sort_order: 1 },
     { id: 'l2', sort_order: 2 },
   ])
+})
+
+test('the pages without a book go in one of their own, once', async () => {
+  const old = openOld('v4')
+  old.run(`INSERT INTO book_pages (id, title, body, book_id, created_at, updated_at) VALUES
+    ('a', 'Older', 'text', NULL, '2026-03-01T09:00:00', '2026-03-01T09:00:00'),
+    ('b', 'Of a book that is gone', '', 'gone', '2026-03-02T09:00:00', '2026-03-02T09:00:00')`)
+  disk.set('default', toBase64(old))
+  const now = await openCurrent()
+  const inOther = `SELECT p.id, p.body, p.sort_order FROM book_pages p
+    JOIN books b ON b.id = p.book_id WHERE b.title = 'Other pages' ORDER BY p.sort_order`
+  const expected = [
+    { id: 'a', body: 'text', sort_order: 0 },
+    { id: 'b', body: '', sort_order: 1 },
+  ]
+  assert.deepEqual(rows(now, inOther), expected)
+  // The others stay where they were, and a second time changes nothing.
+  giveEveryPageABook(now)
+  assert.deepEqual(rows(now, inOther), expected)
+  assert.deepEqual(rows(now, `SELECT id FROM book_pages WHERE book_id = 'b1' ORDER BY id`), [{ id: 'l1' }, { id: 'l2' }])
+  assert.equal(rows(now, 'SELECT id FROM books').length, 2)
 })
 
 test('a vault of a newer version is refused, and stays as it was', async () => {

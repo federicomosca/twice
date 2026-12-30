@@ -71,7 +71,7 @@ export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Pr
             className={`ghost brand-home ${page.kind === 'home' ? 'active' : ''}`}
             onClick={() => open({ kind: 'home' })}
             title={tr('TWICE — cut once')}
-            aria-label={tr('Home')}
+            aria-label={tr('Today')}
           >
             <BrandMark />
           </button>
@@ -120,7 +120,7 @@ export function Sidebar({ rail, onToggleCollapse, newVersion, onNewVersion }: Pr
         {large(tr('Time'), <IconTimeline />, ['timeline'], () => open({ kind: 'timeline' }))}
         {large(tr('Pipeline'), <IconPipeline />, ['pipeline'], () => open({ kind: 'pipeline' }))}
         {large(tr('Calendar'), <IconCalendar />, ['calendar'], () => open({ kind: 'calendar' }))}
-        {large(tr('Books'), <IconBook />, ['books', 'book', 'book-page'], () => open({ kind: 'books' }))}
+        {large(tr('Books'), <IconBook />, ['books', 'manuals', 'book', 'book-page'], () => open({ kind: 'books' }))}
         {large(tr('Progress'), <IconProgress />, ['progress', 'progress-report'], openTodayProgress)}
         {large(tr('Notes'), <IconPenLine />, ['notes', 'note'], openNotes)}
         {large(tr('Documents'), <IconDocument />, ['documents'], () =>

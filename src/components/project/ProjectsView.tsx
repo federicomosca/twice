@@ -32,9 +32,7 @@ export function ProjectsListView() {
         beside={<ViewSwitch view="projects" />}
       />
 
-      <div className="list-actions roomy">
-        <AddButton onClick={() => open({ kind: 'new-project' })}>{tr('Project')}</AddButton>
-      </div>
+      <AddButton className="add-tile indented" onClick={() => open({ kind: 'new-project' })}>{tr('Project')}</AddButton>
 
       {groups.length === 0 ? (
         <p className="empty-hint">{tr('No projects yet. Create one with + Project.')}</p>

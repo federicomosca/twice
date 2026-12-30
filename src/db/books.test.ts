@@ -51,14 +51,30 @@ test('chapters move and go; their pages stay in the book', () => {
   assert.deepEqual(outline(book.id), ['- a b c d e', 'Two'])
 })
 
-test('a deleted book leaves its pages loose', () => {
+test('a new book has the colour chosen for it, or slate', () => {
+  assert.equal(q.createBook('Plain').color, q.BOOK_COLOR)
+  assert.equal(q.getBook(q.createBook('Red', '#b03a5b').id)?.color, '#b03a5b')
+})
+
+test('the pages of a deleted book go to another one, in their order', () => {
   const { book, d } = fill()
+  const other = q.createBook('Other')
+  q.createBookPage({ title: 'first', book_id: other.id })
   q.updateBook(book.id, { description: 'About', color: '#123456' })
   assert.equal(q.getBook(book.id)?.description, 'About')
-  q.deleteBook(book.id)
-  assert.equal(q.getBookPage(d)?.book_id, null)
+  q.deleteBook(book.id, other.id)
+  assert.deepEqual(outline(other.id), ['- first a b c d e'])
   assert.equal(q.getBookPage(d)?.chapter_id, null)
+  assert.equal(q.getBook(book.id), null)
   assert.deepEqual(client.getDatabase().exec('SELECT * FROM book_chapters'), [])
+})
+
+test('the pages of a deleted book go with it when asked, and no others', () => {
+  const { book } = fill()
+  const other = q.createBook('Other')
+  const kept = q.createBookPage({ title: 'kept', book_id: other.id })
+  q.deleteBook(book.id, null)
+  assert.deepEqual(q.listBookPages().map((p) => p.id), [kept.id])
 })
 
 test('a page is linked to projects and Topics, and seen from them', () => {

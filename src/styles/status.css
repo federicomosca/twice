@@ -5,7 +5,7 @@
 
 .topic-status-todo,
 .item-icon.todo {
-  --status: var(--priority);
+  --status: var(--text-todo);
   --status-dot: var(--dot-todo);
 }
 

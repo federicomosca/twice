@@ -6,6 +6,7 @@ import type { Destination } from '../../db/placeText'
 import { tr } from '../../lib/i18n/tr'
 import { treeProjects } from '../../lib/tree'
 import { IconBook, IconKnowledge } from '../common/KindIcons'
+import { Choice } from './Choice'
 import { Dialog } from './Dialog'
 
 type Props = {
@@ -36,7 +37,9 @@ export function DestinationDialog({
   const projects = treeProjects(tree).map((row) => row.project)
 
   const [toBook, setToBook] = useState(true)
+  /** Empty: a new Book. */
   const [bookId, setBookId] = useState(books[0]?.id ?? '')
+  const [bookTitle, setBookTitle] = useState('')
   const [chapterId, setChapterId] = useState('')
   const [projectId, setProjectId] = useState((projects.find(({ id }) => id === project) ?? projects[0])?.id ?? '')
   const areas = listKnowledgePages(projectId)
@@ -48,7 +51,9 @@ export function DestinationDialog({
   const pick = () =>
     onPick(
       toBook
-        ? { kind: 'book', book_id: bookId || null, chapter_id: chapterId || null }
+        ? bookId
+          ? { kind: 'book', book_id: bookId, chapter_id: chapterId || null }
+          : { kind: 'new-book', title: bookTitle }
         : areaId
           ? { kind: 'area', pageId: areaId }
           : { kind: 'new-area', projectId, title: areaName },
@@ -65,7 +70,7 @@ export function DestinationDialog({
     <Dialog
       title={title}
       confirmLabel={confirmLabel}
-      canConfirm={toBook || Boolean(projectId && (areaId || areaName.trim()))}
+      canConfirm={Boolean(toBook ? bookId || bookTitle.trim() : projectId && (areaId || areaName.trim()))}
       onSubmit={pick}
       onClose={onClose}
     >
@@ -78,18 +83,25 @@ export function DestinationDialog({
           <Choice
             label={tr('Book')}
             value={bookId}
-            options={[...books, { id: '', title: tr('Loose pages') }]}
+            options={[...books, { id: '', title: tr('New book…') }]}
             onChange={(id) => {
               setBookId(id)
               setChapterId('')
             }}
           />
-          <Choice
-            label={tr('Chapter')}
-            value={chapterId}
-            options={[{ id: '', title: tr('— None —') }, ...(bookId ? listChapters(bookId) : [])]}
-            onChange={setChapterId}
-          />
+          {bookId ? (
+            <Choice
+              label={tr('Chapter')}
+              value={chapterId}
+              options={[{ id: '', title: tr('— None —') }, ...listChapters(bookId)]}
+              onChange={setChapterId}
+            />
+          ) : (
+            <label>
+              {tr('Book title')}
+              <input value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} />
+            </label>
+          )}
         </>
       ) : (
         <>
@@ -118,25 +130,5 @@ export function DestinationDialog({
       )}
       {hint(toBook) ? <p className="muted small">{hint(toBook)}</p> : null}
     </Dialog>
-  )
-}
-
-type ChoiceProps = {
-  label: string
-  value: string
-  options: { id: string; title: string }[]
-  onChange: (id: string) => void
-}
-
-function Choice({ label, value, options, onChange }: ChoiceProps) {
-  return (
-    <label>
-      {label}
-      <select value={value} disabled={options.length < 2} onChange={(e) => onChange(e.target.value)}>
-        {options.map(({ id, title }) => (
-          <option key={id} value={id}>{title}</option>
-        ))}
-      </select>
-    </label>
   )
 }

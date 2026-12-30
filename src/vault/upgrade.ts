@@ -8,7 +8,7 @@
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
 import { SCHEMA_SQL } from '../db/schema'
 import { tr } from '../lib/i18n/tr'
-import { STEPS, prepareOldVault } from '../oldVersions/vaultSteps'
+import { STEPS, giveEveryPageABook, prepareOldVault } from '../oldVersions/vaultSteps'
 
 /** Saved in each vault as `PRAGMA user_version`. */
 const VAULT_VERSION = 4
@@ -50,6 +50,7 @@ export function upgradeVault(sql: SqlJsStatic, database: Database): boolean {
     database.run('VACUUM')
   }
   database.run('PRAGMA foreign_keys = ON')
+  giveEveryPageABook(database)
   return upgrade
 }
 

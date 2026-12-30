@@ -40,20 +40,6 @@
   line-height: 1;
 }
 
-.time-total {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  margin: 0 0 0.85rem;
-}
-
-.time-total strong {
-  font-size: 1.65rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-
 .topic-tracked-tile {
   display: inline-flex;
   align-items: center;
@@ -95,7 +81,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 1rem;
-  margin: 0 0 0.6rem;
+  margin: 1.1rem 0 0.6rem;
+}
+
+/* Alone or after the way back up, always at the right. */
+.time-group-row .inline-choice {
+  margin-left: auto;
 }
 
 .time-chart {

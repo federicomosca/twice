@@ -36,7 +36,7 @@ export function HomeView() {
     <div className="pane">
       <header className="home-head">
         <div className="page-title">
-          <h1>{tr('Home')}</h1>
+          <h1>{tr('Today')}</h1>
           <PageHelp page="home" />
         </div>
         <p className="muted">{longDay(formatLocalDay())}</p>

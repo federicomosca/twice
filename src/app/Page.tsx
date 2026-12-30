@@ -9,6 +9,7 @@ import { ItemEditor } from '../components/item/ItemEditor'
 import { BookPageView } from '../components/books/BookPageView'
 import { BooksView } from '../components/books/BooksView'
 import { BookView } from '../components/books/BookView'
+import { ManualsView } from '../components/books/ManualsView'
 import { KnowledgeView } from '../components/knowledge/KnowledgeView'
 import { NewProjectView } from '../components/project/NewProjectView'
 import { DailyNotesView, NoteEditorView } from '../components/notes/NotesView'
@@ -86,6 +87,8 @@ export function Page({ onUpdateCheck }: { onUpdateCheck: (newVersion: string | n
       )
     case 'books':
       return <BooksView />
+    case 'manuals':
+      return <ManualsView />
     case 'book':
       return show(getBook(page.id), (book) => <BookView book={book} />)
     case 'book-page':

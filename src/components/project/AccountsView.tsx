@@ -22,9 +22,7 @@ export function AccountsListView() {
         beside={<ViewSwitch view="accounts" />}
       />
 
-      <div className="list-actions roomy">
-        <AddButton onClick={() => create({ type: 'account' })}>{tr('Account')}</AddButton>
-      </div>
+      <AddButton className="add-tile" onClick={() => create({ type: 'account' })}>{tr('Account')}</AddButton>
 
       {tree.accounts.length === 0 ? (
         <p className="empty-hint">{tr('No accounts yet. Create one to get started.')}</p>
