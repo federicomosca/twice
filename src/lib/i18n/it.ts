@@ -249,8 +249,8 @@ export const IT: Record<string, string> = {
     'L’Item scade il {0}. L’appuntamento esce dal calendario.',
   'The Item is due on {0}. The other days of the series stay.':
     'L’Item scade il {0}. Gli altri giorni della serie restano.',
-  'The Topic is due on {0}, before the appointment: move it to this day too':
-    'Il Topic scade il {0}, prima dell’appuntamento: sposta anche lui a questo giorno',
+  'Move the due date of the Topic to {0} too. It is now {1}, and an Item cannot be due after its Topic.':
+    'Sposta al {0} anche la scadenza del Topic. Ora è il {1}, e un Item non può scadere dopo il suo Topic.',
   'The Item will be due with its Topic.': 'L’Item scadrà insieme al Topic.',
   'Delete “{0}”?': 'Eliminare “{0}”?',
   'The appointment is deleted only on {0}.': 'L’appuntamento viene eliminato solo il {0}.',
