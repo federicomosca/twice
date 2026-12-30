@@ -32,6 +32,7 @@ export function TurnIntoItemDialog({ occurrence: { day, appointment }, draft, on
   const topicDue = normalizeCalendarDay(topics.find(({ id }) => id === topicId)?.due_at)
   // An Item cannot be due after its Topic.
   const topicEarlier = topicDue !== null && topicDue < draft.day
+  const due = formatDate(topicEarlier && !moveTopic ? topicDue : draft.day)
   const options = (first: string, records: { id: string; title: string }[]) => [
     { id: '', title: first },
     ...records.map(({ id, title }) => ({ id, title })),
@@ -42,8 +43,8 @@ export function TurnIntoItemDialog({ occurrence: { day, appointment }, draft, on
       title={tr('Turn into an Item')}
       message={
         appointment.repeat
-          ? tr('The Item is due on {0}. The other days of the series stay.', formatDate(draft.day))
-          : tr('The Item is due on {0}. The appointment leaves the Calendar.', formatDate(draft.day))
+          ? tr('The Item is due on {0}. The other days of the series stay.', due)
+          : tr('The Item is due on {0}. The appointment leaves the Calendar.', due)
       }
       closeOnClickOutside={false}
       onClose={onBack}
@@ -81,19 +82,10 @@ export function TurnIntoItemDialog({ occurrence: { day, appointment }, draft, on
         onChange={setTopicId}
       />
       {topicEarlier ? (
-        <>
-          <label className="check">
-            <input type="checkbox" checked={moveTopic} onChange={(e) => setMoveTopic(e.target.checked)} />
-            <span>
-              {tr(
-                'Move the due date of the Topic to {0}: it is now {1}, before that of the Item you are creating.',
-                formatDate(draft.day),
-                formatDate(topicDue),
-              )}
-            </span>
-          </label>
-          {moveTopic ? null : <p className="muted small">{tr('The Item will be due with its Topic.')}</p>}
-        </>
+        <label className="check">
+          <input type="checkbox" checked={moveTopic} onChange={(e) => setMoveTopic(e.target.checked)} />
+          <span>{tr('Move the due date of the Topic to {0}', formatDate(draft.day))}</span>
+        </label>
       ) : null}
     </Dialog>
   )
