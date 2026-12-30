@@ -150,7 +150,7 @@ function HoursToday() {
 
   return (
     <Card
-      title={tr('Hours today')}
+      title={tr('Tracked time')}
       beside={
         <button type="button" className="home-total" onClick={() => open({ kind: 'timeline' })}>
           {hours(total)}
@@ -187,7 +187,7 @@ function DueSoon() {
     return listDue(tree, daysAfter(today, DAYS), getVaultEntityConfig().topic_due_dates)
   }, [tree, today, tick])
   return (
-    <Card title={tr('Due dates')}>
+    <Card title={tr('Due soon')}>
       {due.length === 0 ? <p className="empty-hint">{tr('Nothing due in the next seven days.')}</p> : null}
       <ul className="home-rows lined">
         {due.slice(0, DUE_ROWS).map(({ id, title, item, day, place, accountColor }) => (
@@ -227,7 +227,7 @@ function HotProjects() {
     [tree],
   )
   return (
-    <Card title={tr('HOT')} className="hot">
+    <Card title={tr('HOT projects')} className="hot">
       {hot.length === 0 ? <p className="empty-hint">{tr('No HOT project with open Items. You mark them in Pickup.')}</p> : null}
       <ul className="home-rows">
         {hot.map(({ project, items, color }) => (
