@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { tr } from '../../lib/i18n/tr'
+import { type PasswordLevel, passwordStrength } from '../../lib/passwordStrength'
 import { ErrorText } from '../common/ErrorText'
 import { Dialog } from './Dialog'
 
@@ -34,7 +35,7 @@ const COPY: Record<
   },
   enable: {
     title: 'Encrypt data',
-    lead: 'Choose a password to encrypt this vault at rest (AES-GCM). Only a salt and verifier are stored — never the password. If you forget it, the vault cannot be recovered.',
+    lead: 'Choose a password to encrypt this vault at rest (AES-GCM). Only a salt and verifier are stored — never the password. If you forget it, the vault cannot be recovered. PDF and HTML files you export and documents you open in other programs are readable by anyone.',
     confirmLabel: 'Encrypt',
     needConfirm: true,
   },
@@ -62,6 +63,26 @@ const COPY: Record<
     confirmLabel: 'Encrypt and export',
     needConfirm: true,
   },
+}
+
+const STRENGTH: Record<PasswordLevel, string> = {
+  weak: 'Weak: whoever gets a copy of the vault could guess it. Four words in a row are strong and easy to remember.',
+  fair: 'Fair: one more word would make it strong.',
+  strong: 'Strong',
+}
+
+/** How hard a new password is to guess. It only advises. */
+function PasswordStrength({ password }: { password: string }) {
+  if (!password) return null
+  const { level, score } = passwordStrength(password)
+  return (
+    <div className="password-strength" data-level={level}>
+      <div className="password-strength-bar" aria-hidden="true">
+        <span style={{ width: `${score * 100}%` }} />
+      </div>
+      <p className="muted small" role="status">{tr(STRENGTH[level])}</p>
+    </div>
+  )
 }
 
 function PasswordField({
@@ -144,6 +165,7 @@ export function PasswordDialog({
         disabled={busy}
         onChange={setPassword}
       />
+      {copy.needConfirm ? <PasswordStrength password={password} /> : null}
       {copy.needConfirm ? (
         <PasswordField
           label={tr('Confirm password')}

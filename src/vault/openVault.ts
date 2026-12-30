@@ -11,12 +11,12 @@ import { VaultUnreadableError, VaultVersionError, errorDetail } from '../lib/err
 import { tr } from '../lib/i18n/tr'
 import { listFiles, receiveFiles, rememberFiles } from './attachments'
 import {
-  PBKDF2_ITERATIONS,
   createCryptoFromPassword,
   decryptBlobWithPassword,
   decryptEncryptedDump,
   forgetKey,
   getVaultCrypto,
+  hasCurrentKdf,
   looksLikeEncryptedVault,
   rememberCryptoOf,
   setVaultCrypto,
@@ -143,8 +143,8 @@ export async function unlockVaultWithPassword(password: string): Promise<void> {
   setOpenVault({ id: vaultId, database, firstLaunch: false })
   locked = null
   persistDatabase()
-  if (meta.iterations < PBKDF2_ITERATIONS) {
-    // Encrypted by an older version. On failure the current key stays, and the
+  if (!hasCurrentKdf(meta)) {
+    // The key was made in another way. On failure the current key stays, and the
     // next unlock tries again.
     await saveWithCrypto(await createCryptoFromPassword(password)).catch(() => {})
   }

@@ -52,7 +52,7 @@ export async function openDocument(
     const content = await readFile(doc.file_id)
     if (!isDesktopApp()) return downloadFile(doc.name, new Blob([content]))
     const opened = await openVaultDocument(doc.id, doc.name, content)
-    if (!opened) onFlash(tr('This file can run programs: open it from its folder if you trust it'))
+    if (!opened) onFlash(tr('This file can run programs or scripts: open it from its folder if you trust it'))
   } catch (err) {
     onFlash(errorDetail(err))
   }

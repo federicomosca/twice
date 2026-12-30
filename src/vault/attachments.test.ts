@@ -252,6 +252,13 @@ test('an export cut short is refused, and the open vault stays', async () => {
   await client.exportVault()
   const cut = exported.file!.slice(0, exported.file!.size - 3000)
   await assert.rejects(client.readVaultFile(cut), /cut short/)
+
+  // The size is checked before anything is read in memory.
+  const size = Buffer.from((300 * 1024 * 1024).toString(8).padStart(11, '0'))
+  const huge = new Blob([exported.file!.slice(0, 124), size, exported.file!.slice(135)])
+  await assert.rejects(client.readVaultFile(huge), /over 256 MB/)
+  const plain = Object.defineProperty(new Blob(['x']), 'size', { value: 300 * 1024 * 1024 })
+  await assert.rejects(client.readVaultFile(plain), /over 256 MB/)
   assert.deepEqual(await readAll(client), { 'a.txt': 'x'.repeat(3000) })
 })
 
