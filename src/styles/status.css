@@ -54,7 +54,7 @@
 .pipeline-to-go,
 .book-page-source-label,
 .book-links .knowledge-open,
-.tracked-row :is(.add-knowledge, .item-release .toggle-btn),
+.tracked-row .item-release .toggle-btn,
 .page-timestamps,
 .topic-dates .prop-row :is(.prop-key, .prop-val span) {
   text-transform: uppercase;

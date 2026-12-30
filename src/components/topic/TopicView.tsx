@@ -1,6 +1,5 @@
 import { useApp } from '../../app/AppContext'
 import { getAccount } from '../../db/accounts'
-import { knowledgePagesCiting } from '../../db/knowledge'
 import { deleteTopic } from '../../db/deletions'
 import { trackedMs } from '../../db/time'
 import { updateTopic, type TopicPatch } from '../../db/topics'
@@ -18,7 +17,9 @@ import {
 import { optionLabel } from '../../lib/vaultEntityConfig'
 import { BookLinks } from '../fields/BookLinks'
 import { DeleteButton } from '../common/DeleteButton'
-import { IconKnowledge, IconTopic } from '../common/KindIcons'
+import { IconTopic } from '../common/KindIcons'
+import { KeepButton } from '../fields/KeepButton'
+import { KnowledgeLinks } from '../fields/KnowledgeLinks'
 import { NotesField } from '../fields/NotesField'
 import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
@@ -34,7 +35,7 @@ import { RecordHeader } from '../common/PageHeader'
 
 /** The page of a Topic. */
 export function TopicView({ topic }: { topic: Topic }) {
-  const { open, askForKnowledge, askDelete, refresh } = useApp()
+  const { askDelete, refresh } = useApp()
   const onChange = (patch: TopicPatch) => {
     updateTopic(topic.id, patch)
     refresh()
@@ -45,7 +46,7 @@ export function TopicView({ topic }: { topic: Topic }) {
   const items = project.topics.find((t) => t.id === topic.id)?.items ?? []
   const config = getProjectConfig(project)
   const vaultConfig = getVaultEntityConfig()
-  const citedIn = knowledgePagesCiting(topic.id)
+  const owner = { kind: 'topic', id: topic.id } as const
   /** It follows from the Items: here it is only read. */
   const status = topicStatus(items)
   const statusLabel =
@@ -84,6 +85,7 @@ export function TopicView({ topic }: { topic: Topic }) {
               hidden={Boolean(topic.dashboard_hidden)}
               onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
             />
+            <KeepButton source={owner} title={topic.title} notes={topic.notes} projectId={project.id} />
             <TeamButton kind="topic" owner={topic} />
             <DeleteButton
               onClick={() =>
@@ -105,31 +107,8 @@ export function TopicView({ topic }: { topic: Topic }) {
         {vaultConfig.topic_due_dates ? (
           <StartEndDates start={topic.start_date} end={topic.end_date} />
         ) : null}
-        <BookLinks about={{ kind: 'topic', id: topic.id }} />
-        <div className="topic-knowledge">
-          {citedIn.length > 0 ? (
-            <>
-              <span>{tr('Described in Knowledge:')}</span>
-              {citedIn.map((page) => (
-                <button
-                  key={page.id}
-                  type="button"
-                  className="knowledge-open"
-                  onClick={() => open({ kind: 'knowledge', id: project.id, pageId: page.id })}
-                >
-                  <IconKnowledge className="kind-icon" />{page.title}
-                </button>
-              ))}
-            </>
-          ) : (
-            <button
-              type="button"
-              className="knowledge-open add-knowledge"
-              onClick={() => askForKnowledge(topic.id)}
-            >
-              <IconKnowledge className="kind-icon" />{tr('Add to Knowledge')}</button>
-          )}
-        </div>
+        <BookLinks about={owner} />
+        <KnowledgeLinks about={owner} />
       </div>
 
       <div className="state-row">

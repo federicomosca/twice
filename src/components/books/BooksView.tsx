@@ -136,7 +136,7 @@ export function BooksView() {
         ))}
       </ul>
       {books.length === 0 ? (
-        <p className="empty-hint">{tr('Nothing in Books yet. Add a Book, or mark an Item as a page.')}</p>
+        <p className="empty-hint">{tr('No Books yet. Add one for each subject: notes and Items can become its pages.')}</p>
       ) : null}
     </div>
   )

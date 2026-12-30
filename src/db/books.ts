@@ -213,11 +213,11 @@ export function unlinkBookPage(pageId: string, { kind, id }: BookPageLink): void
   )
 }
 
-/** The pages about a project or a Topic. */
-export function bookPagesAbout({ kind, id }: BookPageLink): BookPage[] {
+/** The pages about a project or a Topic, or kept from an Item. */
+export function bookPagesAbout({ kind, id }: BookPageLink | { kind: 'item'; id: string }): BookPage[] {
   return allRows(
     `SELECT * FROM book_pages
-     WHERE id IN (SELECT page_id FROM book_page_links WHERE owner_kind = :kind AND owner_id = :id)
+     WHERE (:kind = 'item' AND source_item_id = :id) OR id IN (SELECT page_id FROM book_page_links WHERE owner_kind = :kind AND owner_id = :id)
      ORDER BY title COLLATE NOCASE`,
     { kind, id },
   )

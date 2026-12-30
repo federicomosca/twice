@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useApp } from '../../app/AppContext'
 import { listBooks, listChapters } from '../../db/books'
 import { listKnowledgePages } from '../../db/knowledge'
@@ -12,6 +12,7 @@ import { Dialog } from './Dialog'
 type Props = {
   title: string
   confirmLabel: string
+  className?: string
   /** The project to offer first. */
   project?: string
   /** The name to offer for a new area. */
@@ -20,17 +21,21 @@ type Props = {
   hint: (toBook: boolean) => string | false
   onPick: (to: Destination) => void
   onClose: () => void
+  /** The text itself, when it can be changed first. */
+  children?: ReactNode
 }
 
 /** Where a text goes: into a Book, or into the Knowledge of a project. */
 export function DestinationDialog({
   title,
   confirmLabel,
+  className,
   project,
   area,
   hint,
   onPick,
   onClose,
+  children,
 }: Props) {
   const { tree } = useApp()
   const books = listBooks()
@@ -70,6 +75,8 @@ export function DestinationDialog({
     <Dialog
       title={title}
       confirmLabel={confirmLabel}
+      className={className}
+      closeOnClickOutside={!children}
       canConfirm={Boolean(toBook ? bookId || bookTitle.trim() : projectId && (areaId || areaName.trim()))}
       onSubmit={pick}
       onClose={onClose}
@@ -128,6 +135,7 @@ export function DestinationDialog({
           )}
         </>
       )}
+      {children}
       {hint(toBook) ? <p className="muted small">{hint(toBook)}</p> : null}
     </Dialog>
   )

@@ -1,7 +1,7 @@
-/** Finding accounts, projects, Items, notes… by name. */
+/** Finding accounts, projects, Items, notes… by name, then by the text written in them. */
 import { listKnowledgeFields, listAllKnowledgePages, listProjectsWithKnowledge } from '../db/knowledge'
 import { listBookPages, listBooks } from '../db/books'
-import { listOtherNotes } from '../db/notes'
+import { listNotes } from '../db/notes'
 import { listProgressReports } from '../db/progress'
 import type {
   Item,
@@ -57,6 +57,15 @@ function scoreMatch(query: string, title: string, subtitle: string): number {
   return 0
 }
 
+/** What is found by its text comes after every name, and first what was kept to be found again. */
+const bodyScore = (kind: SwitcherHit['kind']) => (kind === 'book-page' || kind === 'knowledge' ? 25 : 20)
+
+/** Whether every word is in the text, its links to other pages counted by their name only. */
+function isInBody(query: string, body: string): boolean {
+  const text = normalize(body.replace(/\]\(twice:[^)]*\)/g, ']'))
+  return normalize(query).split(/\s+/).every((word) => text.includes(word))
+}
+
 function pushProjectHits(
   hits: SwitcherHit[],
   project: TreeProject,
@@ -67,6 +76,7 @@ function pushProjectHits(
     kind: 'project',
     title: project.name,
     subtitle: accountLabel || tr('No account'),
+    body: project.summary,
     selection: { kind: 'project', id: project.id },
   })
   for (const topic of project.topics) {
@@ -75,6 +85,7 @@ function pushProjectHits(
       kind: 'topic',
       title: topic.title,
       subtitle: accountLabel ? `${accountLabel} · ${project.name}` : project.name,
+      body: topic.notes,
       selection: { kind: 'topic', id: topic.id },
     })
   }
@@ -84,6 +95,7 @@ function pushProjectHits(
       kind: 'item',
       title: item.title,
       subtitle: topic ? `${project.name} · ${topic.title}` : tr('{0} · Quick Items', project.name),
+      body: item.body,
       selection: { kind: 'item', id: item.id },
       itemSort: { item, stage: topic?.stage ?? null },
     })
@@ -98,6 +110,7 @@ export function buildHits(tree: Tree): SwitcherHit[] {
       kind: 'account',
       title: account.name,
       subtitle: tr('Account'),
+      body: account.notes,
       selection: { kind: 'account', id: account.id },
     })
     for (const project of account.projects) {
@@ -134,12 +147,13 @@ export function buildHits(tree: Tree): SwitcherHit[] {
     })
   }
 
-  for (const note of listOtherNotes()) {
+  for (const note of listNotes()) {
     hits.push({
       id: `note:${note.id}`,
       kind: 'note',
       title: note.title || tr('Untitled note'),
       subtitle: tr('Notes'),
+      body: note.body,
       selection: { kind: 'note', id: note.id },
     })
   }
@@ -152,6 +166,7 @@ export function buildHits(tree: Tree): SwitcherHit[] {
       kind: 'book-page',
       title: bookPage.title || tr('Untitled page'),
       subtitle: book ? `${tr('Books')} · ${book}` : tr('Books'),
+      body: bookPage.body,
       selection: { kind: 'book-page', id: bookPage.id },
     })
   }
@@ -180,7 +195,7 @@ export function rankHits(
       hit,
       score:
         scoreMatch(query, hit.title, hit.subtitle) ||
-        (hit.body && normalize(hit.body).includes(normalize(query)) ? 20 : 0),
+        (hit.body && isInBody(query, hit.body) ? bodyScore(hit.kind) : 0),
     }))
     .filter((r) => r.score > 0)
     .sort((a, b) => {

@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react'
 import { useApp } from '../../app/AppContext'
-import { bookPagesAbout, listBooks, type BookPageLink } from '../../db/books'
+import { bookPagesAbout, listBooks } from '../../db/books'
 import { tr } from '../../lib/i18n/tr'
 import { IconBook, IconChevronDown } from '../common/KindIcons'
 import { PopupMenu } from '../common/PopupMenu'
 
-/** The pages of Books about a project or a Topic, in a menu; nothing when there are none. */
-export function BookLinks({ about }: { about: BookPageLink }) {
+/** The pages of Books about a project or a Topic, or kept from an Item, in a menu; nothing when there are none. */
+export function BookLinks({ about }: { about: Parameters<typeof bookPagesAbout>[0] }) {
   const { open } = useApp()
   const pages = bookPagesAbout(about)
   if (pages.length === 0) return null
