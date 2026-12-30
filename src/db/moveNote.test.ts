@@ -39,6 +39,8 @@ test('a note becomes the last page of a chapter, with its documents and the link
   q.updateProject(project.id, { summary: link })
   const item = q.createItem({ project_id: project.id, title: 'I' })
   q.updateItem(item.id, { body: link })
+  const progress = q.startTodayProgress().id
+  q.updateProgressEntry(q.syncProgressEntries(progress)[0].id, { notes: link })
 
   const page = q.moveNote(note, { kind: 'book', book_id: book.id, chapter_id })
   assert.equal(page.kind, 'book-page')
@@ -51,6 +53,7 @@ test('a note becomes the last page of a chapter, with its documents and the link
   const moved = `see [Server](twice://book-page/${id})`
   assert.equal(q.getProject(project.id)?.summary, moved)
   assert.equal(q.getItem(item.id)?.body, moved)
+  assert.equal(q.syncProgressEntries(progress)[0].notes, moved)
 })
 
 test('a note goes at the end of an area, its documents to the project', () => {
