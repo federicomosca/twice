@@ -14,7 +14,7 @@ import { tr } from '../lib/i18n/tr'
 /** Saved in each vault as `PRAGMA user_version`. */
 const VAULT_VERSION = 4
 
-/** The first version that this one can open: the vaults of 4.0.0. */
+/** The oldest one that still opens. */
 const OLDEST_VERSION = 4
 
 /** What each version changes in the data already saved, on the tables of `schema.ts`. */
@@ -42,7 +42,7 @@ export function upgradeVault(
     throw new VaultVersionError(tr('it was saved by a newer version of TWICE. Update the app to open it'))
   }
   if (saved < OLDEST_VERSION) {
-    throw new VaultVersionError(tr('it was saved by a version of TWICE before 4.0. Open it with version 4.2.2 first, then with this one'))
+    throw new VaultVersionError(tr('it was saved by a version of TWICE that is no longer supported'))
   }
   const upgrade = saved < version
   if (upgrade) {
@@ -145,9 +145,9 @@ function rebuildTable(
 }
 
 /**
- * Up to 4.0.0 a page could have no book. Those left go in one of their own, an
- * ordinary book. Not a step: 4.0.0 can still make some in the same vault, so it
- * runs each time a vault is opened, and does nothing when there are none.
+ * A page without a book would be nowhere to be seen: it goes in one of their own, an
+ * ordinary book. It runs each time a vault is opened, and does nothing when there
+ * are none.
  */
 function giveEveryPageABook(database: Database): void {
   const loose = 'book_id IS NULL OR book_id NOT IN (SELECT id FROM books)'

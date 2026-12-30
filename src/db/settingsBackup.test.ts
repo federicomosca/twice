@@ -22,10 +22,9 @@ test('settings go to a file and come back; other files are refused', async () =>
   assert.throws(() =>
     parseSettingsBackup('{"format":"twice-vault-settings","format_version":99}'),
   )
-  // Before 3.3 the names in it were others.
   assert.throws(
     () => parseSettingsBackup('{"format":"twice-vault-settings","format_version":1,"settings":{}}'),
-    /before 3\.3/,
+    /no longer supported/,
   )
   assert.throws(
     () => parseSettingsBackup('{"format":"twice-vault-settings","format_version":2,"settings":{}}'),

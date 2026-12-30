@@ -72,7 +72,7 @@ for (const version of [0, 3, 999]) {
     const content = toBase64(saved(`PRAGMA user_version = ${version}`))
     disk.set('default', content)
     const client = await launch()
-    await assert.rejects(client.openDatabase(), version > 4 ? /newer version/ : /before 4\.0/)
+    await assert.rejects(client.openDatabase(), version > 4 ? /newer version/ : /no longer supported/)
     client.persistDatabase()
     await client.flushPersist()
     assert.equal(disk.get('default'), content)
@@ -80,13 +80,13 @@ for (const version of [0, 3, 999]) {
   })
 }
 
-test('a file of a version before 4.0 is not imported, and the open vault stays', async () => {
+test('a file of a version no longer supported is not imported, and the open vault stays', async () => {
   const client = await launch()
   await client.openDatabase('other')
   client.insertRow('accounts', { name: 'mine', created_at: '2026' })
   await assert.rejects(
     client.importVault({ text: toBase64(saved('PRAGMA user_version = 3')) }),
-    /before 4\.0/,
+    /no longer supported/,
   )
   assert.equal(client.countRows(`accounts WHERE name = 'mine'`), 1)
 })

@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS items (
   crm_artifact TEXT,
   /** 1 = this item is a component to promote through stages (Pipeline). */
   to_release INTEGER NOT NULL DEFAULT 0,
-  /** 1 = top, 2 = default, 3 = lowest. Legacy top_priority true→1, false→2. */
+  /** 1 = top, 2 = default, 3 = lowest. */
   priority INTEGER NOT NULL DEFAULT 2,
   source_item_id TEXT,
   start_at TEXT,

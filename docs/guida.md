@@ -38,7 +38,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Documents | `document`; il suo contenuto è un `file` | `project_documents`, `note_documents`, `entity_documents`, `book_page_documents`, `loose_documents`; `files` |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
-Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Sono rimasti la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
+Due nomi sono diversi: la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`. Cambiarli avrebbe messo a rischio i file senza alcun vantaggio.
 
 La gerarchia è Account → Project → Topic → Item. L’account può mancare.
 
@@ -123,7 +123,7 @@ Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma
 
 Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
 
-Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo. Lo stesso vale per uno salvato prima della 4.0 (`OLDEST_VERSION`): la conversione da quelle versioni è stata tolta, e la 4.2.2 è l’ultima che la fa.
+Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo. Lo stesso vale per uno più vecchio di `OLDEST_VERSION`.
 
 ### Aggiungere una tabella legata a progetti, Topic o Item
 

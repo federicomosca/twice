@@ -38,7 +38,7 @@ export function parseSettingsBackup(text: string): SettingsBackup {
     throw new Error(tr('Settings file is from a newer version of the app'))
   }
   if (raw.format_version < FORMAT_VERSION) {
-    throw new Error(tr('Settings file is from a version of the app before 3.3'))
+    throw new Error(tr('Settings file is from a version of the app that is no longer supported'))
   }
   const { entity_config_json: config } = (raw.settings ?? {}) as Record<string, unknown>
   if (typeof config !== 'string') {
