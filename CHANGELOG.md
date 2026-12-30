@@ -3,6 +3,18 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.5.0 — 2026-12-30
+
+Better protection for your data.
+
+- **Improved** Encrypted vaults: the password is now much harder to guess for whoever gets a copy of the file (Argon2id). The password stays the same: the vault is updated the first time you unlock it.
+- **Improved** Once unlocked with this version, an encrypted vault no longer opens with an older one: update TWICE on every PC that uses it.
+- **Improved** Backups already made keep the old protection. To replace them, change the password in Vault settings → Security and accept to delete them.
+- **New** When you choose a password, a bar shows how strong it is.
+- **Improved** Documents: Office files with macros, web pages, SVG drawings and other files that can contain scripts are shown in their folder instead of being opened.
+- **Improved** The temporary copy of a document you open is removed after 30 minutes without changes. Save elsewhere what you want to keep.
+- **Improved** Import: a vault over 256 MB is refused with a message.
+
 ## 4.4.2 — 2026-12-30
 
 Copy and cut a whole line in the notes.
