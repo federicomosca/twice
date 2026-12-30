@@ -1,5 +1,18 @@
 [
   {
+    "version": "4.2.2",
+    "date": "2026-12-30",
+    "en": "Clearer titles on the Today page.",
+    "it": "Titoli più chiari nella pagina Oggi.",
+    "items": [
+      {
+        "kind": "improvement",
+        "en": "Today: the boxes are now called “Tracked time”, “Due soon” and “HOT projects”.",
+        "it": "Oggi: i riquadri ora si chiamano “Tempo registrato”, “Scadenze vicine” e “Progetti in evidenza”."
+      }
+    ]
+  },
+  {
     "version": "4.2.1",
     "date": "2026-12-30",
     "en": "Names of your own in the Properties Editor, and a shorter Progress history.",
