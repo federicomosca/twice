@@ -3,19 +3,8 @@ import { listDocuments, moveDocument } from './documents'
 import { deleteNote } from './notes'
 import { placeText, type Destination } from './placeText'
 import { write } from './rows'
+import { TEXTS } from './texts'
 import type { NavSelection, Note } from './types'
-
-/** The texts where a link to a note can be. */
-const TEXTS = {
-  accounts: 'notes',
-  projects: 'summary',
-  topics: 'notes',
-  items: 'body',
-  notes: 'body',
-  book_pages: 'body',
-  knowledge_pages: 'body',
-  progress_reports: 'body',
-}
 
 /** The links to the note lead to the page it became. */
 function redirectLinks(noteId: string, pageId: string): void {
