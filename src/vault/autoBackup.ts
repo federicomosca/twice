@@ -57,15 +57,9 @@ function datedBackups(wanted: Wanted): Promise<string[]> {
   return vaultBackups({ vaultId, folder, prefix: datedPrefix(vaultId), ...wanted })
 }
 
-/** These are always in the app's own folder. */
+/** The copy from before an update is always in the app's own folder. */
 const setAside = (wanted: Wanted): Promise<string[]> =>
   vaultBackups({ vaultId: getActiveVaultId(), folder: '', prefix: BEFORE_UPDATE, ...wanted })
-
-/** The copies of the active vault from before an update; with `remove`, deletes them. */
-export const copiesBeforeUpdate = async (options: { remove?: boolean } = {}): Promise<string[]> => [
-  ...(await setAside({ encrypted: true, ...options })),
-  ...(await setAside({ encrypted: false, ...options })),
-]
 
 /** Every backup of the active vault, encrypted or readable; with `remove`, deletes them. */
 export const activeVaultBackups = async (wanted: Wanted): Promise<string[]> => [
@@ -74,8 +68,8 @@ export const activeVaultBackups = async (wanted: Wanted): Promise<string[]> => [
 ]
 
 /**
- * The day of the oldest dated backup, or null. The copies from before an update
- * do not count: they have inside all that they need.
+ * The day of the oldest dated backup, or null. The copy from before an update
+ * does not count: a document deleted after it can be missing from it.
  */
 export async function oldestBackupDay(): Promise<string | null> {
   if (!isDesktopApp()) return null

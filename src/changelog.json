@@ -1,5 +1,18 @@
 [
   {
+    "version": "4.4.1",
+    "date": "2026-12-30",
+    "en": "Only one copy from before an update.",
+    "it": "Una sola copia di prima dell’aggiornamento.",
+    "items": [
+      {
+        "kind": "improvement",
+        "en": "Vault settings → Data: the “Before the update” section is gone. When an update changes the format of the vault, TWICE still keeps a copy from before it, but only the latest one, in the app’s backups folder.",
+        "it": "Impostazioni del vault → Dati: tolta la sezione “Prima dell’aggiornamento”. Quando un aggiornamento cambia il formato del vault, TWICE ne conserva ancora una copia di prima, ma solo l’ultima, nella cartella dei backup dell’app."
+      }
+    ]
+  },
+  {
     "version": "4.4.0",
     "date": "2026-12-30",
     "en": "Appointments on the Calendar.",

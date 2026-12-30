@@ -41,7 +41,13 @@ export async function resetDesktop(): Promise<void> {
   Object.assign(failing, { read: null, write: null, backup: null, folder: null, attachment: () => null })
 }
 
-type Args = Record<string, string> & { ids: string[]; encrypted: boolean; remove: boolean; damaged: boolean }
+type Args = Record<string, string> & {
+  ids: string[]
+  encrypted: boolean
+  remove: boolean
+  damaged: boolean
+  keep: number
+}
 
 const throwIf = (failure: Failure) => {
   if (failure) throw failure
@@ -68,10 +74,12 @@ const commands: Record<string, (args: Args) => unknown> = {
     throwIf(failing.write)
     disk.set(vaultId, data)
   },
-  save_backup_file({ vaultId, filename, content }) {
+  save_backup_file({ vaultId, filename, content, prefix, keep }) {
     throwIf(failing.backup)
     for (const [id, file] of filesOf(vaultId)) if (!backedUp.has(id)) backedUp.set(id, file)
     backups.set(filename, content)
+    const copies = [...backups.keys()].filter((name) => name.startsWith(prefix)).sort().reverse()
+    for (const old of copies.slice(keep)) backups.delete(old)
     return `C:\\backups\\${filename}`
   },
   vault_backups({ prefix, encrypted, remove }) {

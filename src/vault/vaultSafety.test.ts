@@ -280,6 +280,25 @@ test('before an update the vault is set aside as it was, once', async () => {
   assert.ok(hasAccount(again, 'later'))
 })
 
+test('only the copy from before the last update stays, and the dated backups are not touched', async () => {
+  const old = await savedVault()
+  backups.set('before-update-2026-01-01-090000.b64', 'two updates ago')
+  backups.set('before-update-2026-01-02-090000.twiceenc.json', 'the update before')
+  backups.set('twice.vault.default.sqlite.v5-2026-01-01-090000.b64', 'a dated backup')
+  const client = await launch()
+  await client.openDatabase()
+  client.keepOldVault('default', old)
+
+  // Until the new copy is written, the others stay.
+  failing.backup = 'disk full'
+  assert.equal(await client.saveVault(), 'disk full')
+  assert.equal(backups.size, 3)
+
+  failing.backup = null
+  assert.equal(await client.saveVault(), null)
+  assert.deepEqual([...backups.values()].sort(), ['a dated backup', old].sort())
+})
+
 test('many changes share one save, a moment later', async () => {
   const good = await savedVault()
   const client = await launch()
