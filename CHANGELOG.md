@@ -3,6 +3,12 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.4.2 — 2026-12-30
+
+Copy and cut a whole line in the notes.
+
+- **Improved** Notes: with nothing selected, Ctrl+C copies the line you are on and Ctrl+X cuts it. Pasted on an empty line, it keeps its checkbox, bullet or heading.
+
 ## 4.4.1 — 2026-12-30
 
 Only one copy from before an update.

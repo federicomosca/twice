@@ -1,5 +1,18 @@
 [
   {
+    "version": "4.4.2",
+    "date": "2026-12-30",
+    "en": "Copy and cut a whole line in the notes.",
+    "it": "Copia e taglia una riga intera nelle note.",
+    "items": [
+      {
+        "kind": "improvement",
+        "en": "Notes: with nothing selected, Ctrl+C copies the line you are on and Ctrl+X cuts it. Pasted on an empty line, it keeps its checkbox, bullet or heading.",
+        "it": "Note: senza selezionare nulla, Ctrl+C copia la riga in cui sei e Ctrl+X la taglia. Incollata su una riga vuota, mantiene casella, punto elenco o titolo."
+      }
+    ]
+  },
+  {
     "version": "4.4.1",
     "date": "2026-12-30",
     "en": "Only one copy from before an update.",
