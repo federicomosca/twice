@@ -1,5 +1,43 @@
 [
   {
+    "version": "4.4.0",
+    "date": "2026-12-30",
+    "en": "Appointments on the Calendar.",
+    "it": "Gli appuntamenti sul calendario.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Calendar: add an appointment with the + on a day or with “New appointment”. It has a title and a day and, if you like, times, a project, a link and notes.",
+        "it": "Calendario: aggiungi un appuntamento con il + su un giorno o con “Nuovo appuntamento”. Ha un titolo e un giorno e, se vuoi, l’orario, un progetto, un link e le note."
+      },
+      {
+        "kind": "feature",
+        "en": "An appointment can repeat: every day, Monday to Friday, every week or two, every month or year. You can change or delete one day or the whole series.",
+        "it": "Un appuntamento può ripetersi: ogni giorno, dal lunedì al venerdì, ogni una o due settimane, ogni mese o anno. Puoi modificare o eliminare un solo giorno o tutta la serie."
+      },
+      {
+        "kind": "feature",
+        "en": "“Turn into an Item”: the appointment becomes an Item due on the same day, in the project and Topic you choose.",
+        "it": "“Trasforma in Item”: l’appuntamento diventa un Item che scade lo stesso giorno, nel progetto e nel Topic che scegli."
+      },
+      {
+        "kind": "feature",
+        "en": "Today: the appointments of the next seven days, with their link to open.",
+        "it": "Oggi: gli appuntamenti dei prossimi sette giorni, con il loro link da aprire."
+      },
+      {
+        "kind": "improvement",
+        "en": "Topics and Items are no longer created from the Calendar, only inside their project.",
+        "it": "Topic e Item non si creano più dal calendario, solo dentro il loro progetto."
+      },
+      {
+        "kind": "improvement",
+        "en": "A vault opened with this version no longer opens with an older one: update TWICE on every PC that uses it. A copy of the vault is kept before the change.",
+        "it": "Un vault aperto con questa versione non si apre più con una precedente: aggiorna TWICE su ogni PC che lo usa. Prima della modifica viene conservata una copia del vault."
+      }
+    ]
+  },
+  {
     "version": "4.3.0",
     "date": "2026-12-30",
     "en": "Only the essential code.",

@@ -39,6 +39,13 @@ export function seedDatabase(db: Database): void {
   )
 
   db.run(
+    `INSERT INTO appointments (id, project_id, title, notes, url, day, start_time, end_time, repeat, created_at, updated_at) VALUES
+      ('app-weekly', 'prj-crm', 'weekly call', 'Status and open questions.', 'https://meet.example.com/weekly', '2026-12-07', '10:00', '10:30', 'weekly', :now, :now),
+      ('app-demo', 'prj-crm', 'demo with the customer', '', '', '2026-12-16', '15:00', '16:00', NULL, :now, :now)`,
+    { ':now': now },
+  )
+
+  db.run(
     `INSERT INTO topics (id, project_id, title, notes, stage, start_date, end_date, due_at, created_at, updated_at) VALUES
       ('tem-sess1', 'prj-crm', 'first session',
         'Kickoff and first tasks toward demo.', 'development', '2026-12-08', NULL, '2026-12-12', :c1, :c1),

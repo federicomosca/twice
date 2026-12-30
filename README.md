@@ -10,7 +10,7 @@
 - **Knowledge:** for each project, what the software does today, in areas linked to the Topics behind them, with your own properties, resources, templates and OpenDocument (.odt) export.
 - **Documents and Portfolio:** every imported file on one page; projects and accounts as two views of the same page.
 - **Books:** what you learnt, by subject, in pages you can find again.
-- **Notes and Calendar:** quick notes with code, checklists and links; deadlines day by day.
+- **Notes and Calendar:** quick notes with code, checklists and links; deadlines and appointments, repeating ones too, day by day.
 
 Work is organised as **Account → Project → Topic → Item**.
 

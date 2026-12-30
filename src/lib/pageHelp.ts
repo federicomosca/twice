@@ -47,8 +47,8 @@ export const PAGE_HELP = {
   },
   calendar: {
     question: 'What is due this week?',
-    about: 'Due dates and planned work, day by day.',
-    start: 'click a day and add a Topic or an Item to it.',
+    about: 'Due dates, planned work and your appointments, day by day.',
+    start: 'press the **+** on a day to add an appointment. One that turns into work can become an Item.',
     shortcut: 'calendar',
   },
   notes: {

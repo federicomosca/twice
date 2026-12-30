@@ -3,6 +3,17 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.4.0 — 2026-12-30
+
+Appointments on the Calendar.
+
+- **New** Calendar: add an appointment with the + on a day or with “New appointment”. It has a title and a day and, if you like, times, a project, a link and notes.
+- **New** An appointment can repeat: every day, Monday to Friday, every week or two, every month or year. You can change or delete one day or the whole series.
+- **New** “Turn into an Item”: the appointment becomes an Item due on the same day, in the project and Topic you choose.
+- **New** Today: the appointments of the next seven days, with their link to open.
+- **Improved** Topics and Items are no longer created from the Calendar, only inside their project.
+- **Improved** A vault opened with this version no longer opens with an older one: update TWICE on every PC that uses it. A copy of the vault is kept before the change.
+
 ## 4.3.0 — 2026-12-30
 
 Only the essential code.

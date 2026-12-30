@@ -7,7 +7,7 @@ import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
 import { createTables, upgradeVault } from './upgrade.ts'
 
 const SQL = await initSqlJs()
-const NEXT_VERSION = 5
+const NEXT_VERSION = 6
 
 type Row = Record<string, unknown>
 
@@ -29,10 +29,10 @@ const columns = (db: Database, table: string) =>
 const everything = (db: Database) =>
   Object.fromEntries(tables(db).map((table) => [table, rows(db, `SELECT * FROM ${table} ORDER BY rowid`)]))
 
-/** A vault as 4.0.0 saved it, then changed with `sql`. */
-function saved(sql = ''): Database {
+/** A vault of a version, the last one by default, then changed with `sql`. */
+function saved(sql = '', version = 5): Database {
   const db = new SQL.Database()
-  db.run(readFileSync(new URL('../test/samples/v4.sql', import.meta.url), 'utf8'))
+  db.run(readFileSync(new URL(`../test/samples/v${version}.sql`, import.meta.url), 'utf8'))
   db.run(sql)
   return db
 }
@@ -56,6 +56,15 @@ test('a saved vault opens with every row and value, and no copy is needed', asyn
   assert.equal(backups.size, 0)
 })
 
+test('a vault of version 4 gets the appointments and keeps the rest, with a copy of before', async () => {
+  const before = everything(saved('', 4))
+  disk.set('default', toBase64(saved('', 4)))
+  const { appointments, ...rest } = everything(await openCurrent())
+  assert.deepEqual(appointments, [])
+  assert.deepEqual(rest, before)
+  assert.equal(backups.size, 1)
+})
+
 // When it fails, `schema.ts` changed and VAULT_VERSION did not: raise it, and save
 // here a vault of the new version too.
 test('a saved vault has all the tables and columns of a new one', () => {
@@ -72,7 +81,7 @@ for (const version of [0, 3, 999]) {
     const content = toBase64(saved(`PRAGMA user_version = ${version}`))
     disk.set('default', content)
     const client = await launch()
-    await assert.rejects(client.openDatabase(), version > 4 ? /newer version/ : /no longer supported/)
+    await assert.rejects(client.openDatabase(), version > 5 ? /newer version/ : /no longer supported/)
     client.persistDatabase()
     await client.flushPersist()
     assert.equal(disk.get('default'), content)
@@ -115,7 +124,7 @@ test('an upgrade that fails leaves the vault as it was', () => {
   const db = saved('ALTER TABLE items DROP COLUMN to_release; CREATE VIEW items__new AS SELECT 1')
   const before = everything(db)
   assert.throws(() => upgradeVault(SQL, db, NEXT_VERSION))
-  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 4)
+  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 5)
   assert.deepEqual(everything(db), before)
 })
 
