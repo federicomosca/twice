@@ -136,7 +136,7 @@ async function setAsideOldVault(vaultId: string): Promise<void> {
   const content = oldVaults.get(vaultId)
   if (content === undefined) return
   const filename = `${BEFORE_UPDATE}${fileStamp()}${vaultFileExtension(content)}`
-  // Only the user deletes them.
-  await saveBackupFile({ vaultId, filename, content, folder: '', prefix: BEFORE_UPDATE, keep: 99 })
+  // It takes the place of the one from the update before.
+  await saveBackupFile({ vaultId, filename, content, folder: '', prefix: BEFORE_UPDATE, keep: 1 })
   oldVaults.delete(vaultId)
 }
