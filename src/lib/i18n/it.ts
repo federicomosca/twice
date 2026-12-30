@@ -205,7 +205,7 @@ export const IT: Record<string, string> = {
   'Go on from here': 'Riprendi da qui',
   'No Item in progress. Start the timer on one and you will find it here.':
     'Nessun Item in corso. Avvia il timer su un Item e lo ritrovi qui.',
-  'Hours today': 'Ore di oggi',
+  'Due soon': 'Scadenze vicine',
   'No time tracked yet today.': 'Oggi non hai ancora registrato tempo.',
   'Nothing due in the next seven days.': 'Niente in scadenza nei prossimi sette giorni.',
   'And {0} more: open the Calendar': 'E altre {0}: apri il Calendario',
@@ -460,6 +460,7 @@ export const IT: Record<string, string> = {
   'Priority 1': 'Priorità 1',
   'Unmark HOT': 'Togli dall’evidenza',
   'HOT': 'In evidenza',
+  'HOT projects': 'Progetti in evidenza',
   'Mark HOT': 'Metti in evidenza',
   'Unarchive': 'Ripristina dall’archivio',
   'Tracked time': 'Tempo registrato',

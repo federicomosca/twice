@@ -3,6 +3,12 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.2.2 — 2026-12-30
+
+Clearer titles on the Today page.
+
+- **Improved** Today: the boxes are now called “Tracked time”, “Due soon” and “HOT projects”.
+
 ## 4.2.1 — 2026-12-30
 
 Names of your own in the Properties Editor, and a shorter Progress history.
