@@ -1,5 +1,28 @@
 [
   {
+    "version": "4.2.1",
+    "date": "2026-12-30",
+    "en": "Names of your own in the Properties Editor, and a shorter Progress history.",
+    "it": "Nomi tuoi nell’Editor delle proprietà, e uno Storico SAL più corto.",
+    "items": [
+      {
+        "kind": "fix",
+        "en": "Properties Editor: a label stays as you type it. In Italian it could turn into another word, such as “Entrata”, and an emptied field filled itself again.",
+        "it": "Editor delle proprietà: un’etichetta resta come la scrivi. Prima poteva diventare un’altra parola, come “Entrata”, e un campo svuotato si riempiva da solo."
+      },
+      {
+        "kind": "improvement",
+        "en": "Progress history: only the days when a note or a phase changed, also in the quick search. Past days without changes are deleted when you open the Progress of a new day, also those you already have. The days a text links to stay.",
+        "it": "Storico SAL: solo i giorni in cui è cambiata una nota o una fase, anche nella ricerca rapida. I giorni passati senza modifiche si eliminano quando apri il SAL di un nuovo giorno, anche quelli che hai già. Restano quelli a cui porta un link in un testo."
+      },
+      {
+        "kind": "fix",
+        "en": "Moving a note to a Book also updates the links to it in the notes of Progress and in the templates of the Knowledge.",
+        "it": "Se sposti una nota in un Libro si aggiornano anche i link nelle note del SAL e nei modelli del Manuale."
+      }
+    ]
+  },
+  {
     "version": "4.2.0",
     "date": "2026-12-30",
     "en": "Books in a list, every page in a Book, and calmer pages.",
