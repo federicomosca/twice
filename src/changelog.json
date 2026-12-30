@@ -1,5 +1,48 @@
 [
   {
+    "version": "4.5.0",
+    "date": "2026-12-30",
+    "en": "Better protection for your data.",
+    "it": "Dati più protetti.",
+    "items": [
+      {
+        "kind": "improvement",
+        "en": "Encrypted vaults: the password is now much harder to guess for whoever gets a copy of the file (Argon2id). The password stays the same: the vault is updated the first time you unlock it.",
+        "it": "Vault cifrati: per chi ottiene una copia del file, indovinare la password è molto più difficile (Argon2id). La password resta la stessa: il vault si aggiorna la prima volta che lo sblocchi."
+      },
+      {
+        "kind": "improvement",
+        "en": "Once unlocked with this version, an encrypted vault no longer opens with an older one: update TWICE on every PC that uses it.",
+        "it": "Una volta sbloccato con questa versione, un vault cifrato non si apre più con una precedente: aggiorna TWICE su ogni PC che lo usa."
+      },
+      {
+        "kind": "improvement",
+        "en": "Backups already made keep the old protection. To replace them, change the password in Vault settings → Security and accept to delete them.",
+        "it": "I backup già fatti restano con la protezione di prima. Per sostituirli, cambia la password in Impostazioni del vault → Security e accetta di eliminarli."
+      },
+      {
+        "kind": "feature",
+        "en": "When you choose a password, a bar shows how strong it is.",
+        "it": "Quando scegli una password, una barra mostra quanto è robusta."
+      },
+      {
+        "kind": "improvement",
+        "en": "Documents: Office files with macros, web pages, SVG drawings and other files that can contain scripts are shown in their folder instead of being opened.",
+        "it": "Documenti: i file Office con macro, le pagine web, i disegni SVG e gli altri file che possono contenere script si mostrano nella loro cartella invece di aprirsi."
+      },
+      {
+        "kind": "improvement",
+        "en": "The temporary copy of a document you open is removed after 30 minutes without changes. Save elsewhere what you want to keep.",
+        "it": "La copia temporanea di un documento che apri viene tolta dopo 30 minuti senza modifiche. Salva altrove ciò che vuoi tenere."
+      },
+      {
+        "kind": "improvement",
+        "en": "Import: a vault over 256 MB is refused with a message.",
+        "it": "Importa: un vault oltre 256 MB viene rifiutato con un messaggio."
+      }
+    ]
+  },
+  {
     "version": "4.4.2",
     "date": "2026-12-30",
     "en": "Copy and cut a whole line in the notes.",
