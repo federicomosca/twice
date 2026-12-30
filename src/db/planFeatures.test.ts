@@ -113,15 +113,12 @@ test('the proposal is chosen once and stays dismissed', () => {
   assert.equal(resumeOfferFor('v', () => 'third'), null)
 })
 
-test('the auto lock is one for the app, the strictest of the old per-vault ones', async () => {
-  const first = await newVault('Lenient')
-  const second = await newVault('Strict')
-  storage.delete('twice.autoLock.v2')
-  storage.set(`twice.autoLock.v1.${first}`, '{"onWindowsLock":true,"idleMinutes":0}')
-  storage.set(`twice.autoLock.v1.${second}`, '{"onWindowsLock":false,"idleMinutes":15}')
-  assert.deepEqual(autoLockPref.load(), { onWindowsLock: true, idleMinutes: 15 })
+test('the auto lock is one for the app; what is not valid counts as off', () => {
+  assert.deepEqual(autoLockPref.load(), { onWindowsLock: false, idleMinutes: 0 })
   autoLockPref.save({ onWindowsLock: true, idleMinutes: 30 })
   assert.deepEqual(autoLockPref.load(), { onWindowsLock: true, idleMinutes: 30 })
+  storage.set('twice.autoLock.v2', '{"onWindowsLock":"yes","idleMinutes":7}')
+  assert.deepEqual(autoLockPref.load(), { onWindowsLock: false, idleMinutes: 0 })
 })
 
 test('settings are read from a closed, encrypted vault without changing it', async () => {

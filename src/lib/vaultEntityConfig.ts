@@ -35,10 +35,10 @@ export type VaultEntityConfig = {
   topic_priority: boolean
   /**
    * One stage and one type more, when they have a name: it is also what Topics and
-   * Items save. Null until the first one is found or written.
+   * Items save. Empty when there is none.
    */
-  custom_stage: string | null
-  custom_type: string | null
+  custom_stage: string
+  custom_type: string
   /** Sections of the project page. */
   project_urls: boolean
   project_local_paths: boolean
@@ -78,8 +78,8 @@ const DEFAULTS: VaultEntityConfig = {
   artifact_tags: [],
   topic_due_dates: true,
   topic_priority: true,
-  custom_stage: null,
-  custom_type: null,
+  custom_stage: '',
+  custom_type: '',
   project_urls: true,
   project_local_paths: true,
   project_documents: true,
@@ -160,8 +160,7 @@ export function parseVaultEntityConfig(text: string): VaultEntityConfig {
   const saved = parseJsonObject(text)
   const flag = (key: keyof VaultEntityConfig): boolean =>
     asBool(saved[key]) ?? (DEFAULTS[key] as boolean)
-  // Up to 3.4.0 they were switches.
-  const name = (value: unknown) => (typeof value === 'string' ? value.trim() : null)
+  const name = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
   const list = (value: unknown) => (Array.isArray(value) ? value : [])
   const tags = uniqueTags(list(saved.artifact_tags))
   return {

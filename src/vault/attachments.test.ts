@@ -48,15 +48,17 @@ function savedInside(): number {
 
 const CONTENTS = { 'one.txt': 'first', 'two.txt': 'second', 'three.txt': 'x'.repeat(200_000) }
 
-/** A vault as version 3 saved it, with its documents inside. */
-function oldVault(contents: Record<string, string> = CONTENTS): string {
+/** A vault with its documents still inside, as a browser saves it. */
+function vaultFromBrowser(contents: Record<string, string> = CONTENTS): string {
   const db = new SQL.Database()
-  db.run(readFileSync(new URL('../oldVersions/samples/v3.sql', import.meta.url), 'utf8'))
-  db.run('DELETE FROM project_documents; DELETE FROM note_documents; DELETE FROM book_page_documents')
+  db.run(readFileSync(new URL('../test/samples/v4.sql', import.meta.url), 'utf8'))
+  db.run('DELETE FROM project_documents; DELETE FROM note_documents; DELETE FROM book_page_documents; DELETE FROM files')
   for (const [name, content] of Object.entries(contents)) {
+    const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64')
+    db.run('INSERT INTO files (id, key, content) VALUES (?, ?, ?)', [name, key, bytes(content)])
     db.run(
-      `INSERT INTO loose_documents (id, name, content_b64, size_bytes, created_at) VALUES (?, ?, ?, ?, '2026-01-01')`,
-      [name, name, Buffer.from(content).toString('base64'), content.length],
+      `INSERT INTO loose_documents (id, name, file_id, size_bytes, created_at) VALUES (?, ?, ?, ?, '2026-01-01')`,
+      [name, name, name, content.length],
     )
   }
   return Buffer.from(db.export()).toString('base64')
@@ -74,8 +76,8 @@ test('a new document goes in a file of its own, encrypted, and the vault stays s
   assert.deepEqual(await readAll(await open()), { 'a.txt': content })
 })
 
-test('the documents of an older vault leave it, and it is set aside as it was', async () => {
-  const old = oldVault()
+test('the documents inside a vault leave it', async () => {
+  const old = vaultFromBrowser()
   disk.set('default', old)
   const client = await open()
   assert.equal(inside(client), 3)
@@ -84,30 +86,13 @@ test('the documents of an older vault leave it, and it is set aside as it was', 
   await client.flushPersist()
   assert.equal(savedInside(), 0)
   assert.ok(disk.get('default')!.length < old.length - 200_000)
-  assert.deepEqual([...backups.values()], [old])
   const again = await open()
   assert.deepEqual(await readAll(again), CONTENTS)
   assert.equal(await again.tidyFiles(), 0)
 })
 
-test('without the copy of before, an older vault is not touched', async () => {
-  const old = oldVault()
-  disk.set('default', old)
-  failing.backup = 'disk full'
-  const client = await open()
-  assert.equal(client.getPersistError(), 'disk full')
-  await assert.rejects(client.tidyFiles(), /disk full/)
-  assert.equal(disk.get('default'), old)
-  assert.equal(attachments.size, 0)
-  assert.deepEqual(await readAll(client), CONTENTS)
-  failing.backup = null
-  assert.equal(await client.tidyFiles(), 3)
-  assert.equal(client.getPersistError(), null)
-  assert.deepEqual([...backups.values()], [old])
-})
-
 test('stopped halfway, nothing is lost and the next launch goes on', async () => {
-  disk.set('default', oldVault())
+  disk.set('default', vaultFromBrowser())
   let written = 0
   failing.attachment = () => (++written > 1 ? 'disk full' : null)
   const client = await open()
@@ -121,11 +106,10 @@ test('stopped halfway, nothing is lost and the next launch goes on', async () =>
   assert.equal(await again.tidyFiles(), 3)
   assert.deepEqual(await readAll(await open()), CONTENTS)
   assert.equal(attachments.size, 3)
-  assert.equal(backups.size, 1)
 })
 
 test('stopped before the last save, the saved vault still has everything', async () => {
-  disk.set('default', oldVault())
+  disk.set('default', vaultFromBrowser())
   const client = await open()
   const saved = client.tidyFiles()
   // The disk fills up once every file is written.
@@ -140,7 +124,7 @@ test('stopped before the last save, the saved vault still has everything', async
 })
 
 test('locked while the documents leave it, a vault goes on the next time', async () => {
-  disk.set('default', oldVault())
+  disk.set('default', vaultFromBrowser())
   const client = await open()
   failing.attachment = () => (client.setOpenVault(null), null)
   assert.equal(await client.tidyFiles(), 0)
@@ -151,7 +135,7 @@ test('locked while the documents leave it, a vault goes on the next time', async
 })
 
 test('a file that does not read back as it was stays in the vault', async () => {
-  disk.set('default', oldVault())
+  disk.set('default', vaultFromBrowser())
   const client = await open()
   const { set } = attachments
   attachments.set = (path, file) => set.call(attachments, path, file.with(20, file[20] ^ 1) as typeof file)
@@ -159,13 +143,6 @@ test('a file that does not read back as it was stays in the vault', async () => 
   attachments.set = set
   assert.equal(inside(client), 3)
   assert.deepEqual(await readAll(client), CONTENTS)
-})
-
-test('a damaged document of an older vault does not keep it closed', async () => {
-  const db = new SQL.Database(Buffer.from(oldVault({ 'good.txt': 'good' }), 'base64'))
-  db.run(`INSERT INTO loose_documents (id, name, content_b64, created_at) VALUES ('d', 'bad.txt', 'not base64!', '2026')`)
-  disk.set('default', Buffer.from(db.export()).toString('base64'))
-  assert.deepEqual(await readAll(await open()), { 'good.txt': 'good', 'bad.txt': 'not base64!' })
 })
 
 test('a missing or damaged file comes back from the backups', async () => {
@@ -288,17 +265,6 @@ test('a vault is not replaced when the files that come with it cannot be written
   failing.attachment = () => 'disk full'
   await assert.rejects(client.importVault(vault), /disk full/)
   assert.deepEqual(await readAll(client), { 'later.txt': 'later' })
-})
-
-test('the copy from before an update can be imported again, and its documents leave it again', async () => {
-  disk.set('default', oldVault())
-  const client = await open()
-  await client.tidyFiles()
-  const [copy] = backups.values()
-  await client.importVault(await client.readVaultFile(new Blob([copy])))
-  assert.equal(await client.tidyFiles(), 3)
-  await client.flushPersist()
-  assert.deepEqual(await readAll(await open()), CONTENTS)
 })
 
 test('a document moved elsewhere keeps its file', async () => {

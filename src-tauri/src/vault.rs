@@ -8,7 +8,7 @@ use std::sync::Mutex;
 use tauri::AppHandle;
 
 use crate::files::{app_data_dir, replace_file, safe_id};
-use crate::{documents, lock, log};
+use crate::{documents, lock};
 
 pub const VAULT_FILE: &str = "twice.sqlite.v5.b64";
 pub const VAULTS_FOLDER: &str = "workspaces";
@@ -25,11 +25,6 @@ pub fn folder_name(vault_id: &str) -> String {
 
 pub fn vault_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
     Ok(app_data_dir(app)?.join(VAULTS_FOLDER).join(folder_name(vault_id)))
-}
-
-/// The file of older versions, when there was a single vault.
-fn single_vault_file(app: &AppHandle) -> Result<PathBuf, String> {
-    Ok(app_data_dir(app)?.join(VAULT_FILE))
 }
 
 /// `None` only when the file does not exist. A file that is there but cannot be
@@ -53,11 +48,7 @@ pub fn read_for_copy(app: &AppHandle, vault_id: &str) -> Result<String, String> 
 
 #[tauri::command]
 pub fn load_db_dump(app: AppHandle, vault_id: &str) -> Result<Option<String>, String> {
-    let data = read_file(&vault_folder(&app, vault_id)?.join(VAULT_FILE))?;
-    if data.is_none() && folder_name(vault_id) == DEFAULT_ID {
-        return read_file(&single_vault_file(&app)?);
-    }
-    Ok(data)
+    read_file(&vault_folder(&app, vault_id)?.join(VAULT_FILE))
 }
 
 #[tauri::command]
@@ -65,23 +56,7 @@ pub fn save_db_dump(app: AppHandle, data: &str, vault_id: &str) -> Result<(), St
     let _held = lock(&FILE_IN_USE);
     let dir = vault_folder(&app, vault_id)?;
     fs::create_dir_all(&dir).map_err(|e| format!("create vault folder: {e}"))?;
-    replace_file(&dir.join(VAULT_FILE), data.as_bytes()).map_err(|e| format!("write vault: {e}"))?;
-    if folder_name(vault_id) == DEFAULT_ID {
-        // The vault is saved: this is tried again at the next save.
-        if let Err(e) = remove_single_vault_file(&app) {
-            log::write(&app, "WARN", &e);
-        }
-    }
-    Ok(())
-}
-
-/// Once the default vault has its own file, the old one is a stale copy, maybe
-/// readable.
-fn remove_single_vault_file(app: &AppHandle) -> Result<(), String> {
-    match fs::remove_file(single_vault_file(app)?) {
-        Err(e) if e.kind() != ErrorKind::NotFound => Err(format!("remove old vault file: {e}")),
-        _ => Ok(()),
-    }
+    replace_file(&dir.join(VAULT_FILE), data.as_bytes()).map_err(|e| format!("write vault: {e}"))
 }
 
 /// Delete a vault with its folder.
@@ -91,9 +66,6 @@ pub fn delete_db_dump(app: AppHandle, vault_id: &str) -> Result<(), String> {
     let dir = vault_folder(&app, vault_id)?;
     if dir.exists() {
         fs::remove_dir_all(&dir).map_err(|e| format!("remove vault folder: {e}"))?;
-    }
-    if folder_name(vault_id) == DEFAULT_ID {
-        remove_single_vault_file(&app)?;
     }
     Ok(())
 }

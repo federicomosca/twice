@@ -33,7 +33,7 @@ export default function App() {
         )
       case 'failed':
         return state.error instanceof VaultUnreadableError ? (
-          <VaultErrorScreen detail={errorDetail(state.error)} />
+          <VaultErrorScreen error={state.error} />
         ) : (
           <div className="boot-error">
             <h1>{tr('TWICE')}</h1>

@@ -234,24 +234,8 @@ test('no page without the owner name, or next to a backup', async () => {
   assert.ok(!isInsideFolder('/teammates', '/team'))
 })
 
-test('a vault from before this feature opens with everything shown and nothing lost', async () => {
-  const p = project()
-  const t = q.createTopic(p.id, 'T', 'notes')
-  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'kept', body: 'text' })
-  const db = client.getDatabase()
-  db.run('ALTER TABLE items DROP COLUMN dashboard_hidden')
-  db.run('ALTER TABLE topics DROP COLUMN dashboard_hidden')
-  db.run('DROP TABLE people')
-  db.run('DROP TABLE assignments')
-  db.run('PRAGMA user_version = 1')
-  client.persistDatabase()
-  await client.flushPersist()
-  await client.importVault({ text: await client.vaultFileContent() })
-  assert.equal(q.getItem(i.id)!.body, 'text')
-  assert.equal(q.getItem(i.id)!.dashboard_hidden, false)
-  assert.equal(q.getTopic(t.id)!.notes, 'notes')
-  assert.deepEqual(people.listPeople(), [])
-  // And the new data survives a save and reopen.
+test('what is kept off the page and the people survive a save and reopen', async () => {
+  const i = q.createItem({ project_id: project().id, title: 'kept' })
   q.updateItem(i.id, { dashboard_hidden: true })
   people.savePeople([person('Ada', true)])
   await client.importVault({ text: await client.vaultFileContent() })

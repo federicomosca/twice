@@ -1,4 +1,4 @@
--- A vault of version 4 (see oldVaults.test.ts).
+-- A vault of version 4, as 4.0.0 saved it (see upgrade.test.ts).
 CREATE TABLE "accounts" (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL UNIQUE,

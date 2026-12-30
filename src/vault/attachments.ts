@@ -4,8 +4,8 @@
  * once and never changes: saving the vault does not touch it, nor does a new
  * password.
  *
- * `files.content` holds it only until then: in a vault of an older version and,
- * in a browser, always.
+ * `files.content` holds it only until then, as in a vault exported from a browser,
+ * where it is always there.
  */
 import type { Database } from 'sql.js'
 import { DOCUMENT_TABLES } from '../db/documents'

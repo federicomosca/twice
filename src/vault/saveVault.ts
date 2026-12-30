@@ -11,7 +11,7 @@ import { signal } from '../lib/signal'
 import { encryptPlainDump, getVaultCrypto, loadVaultCryptoMeta, looksLikeEncryptedVault } from './crypto'
 import { currentVaultId, getDatabase, getOpenVault } from './current'
 import { saveBackupFile, saveDesktopDbDump } from './desktopStore'
-import { removeBrowserVault, vaultStorageKey } from './registry'
+import { vaultStorageKey } from './registry'
 
 /** One write at a time, in order. */
 let writes: Promise<void> = Promise.resolve()
@@ -93,14 +93,8 @@ function saveNow(): void {
 }
 
 async function writeVault(vaultId: string, content: string): Promise<void> {
-  if (isDesktopApp()) {
-    await saveDesktopDbDump(content, vaultId)
-    // Older versions kept a second copy here, readable even for a vault that
-    // was encrypted later.
-    removeBrowserVault(vaultId)
-  } else {
-    localStorage.setItem(vaultStorageKey(vaultId), content)
-  }
+  if (isDesktopApp()) await saveDesktopDbDump(content, vaultId)
+  else localStorage.setItem(vaultStorageKey(vaultId), content)
 }
 
 /** Encrypts with what the vault has now; a vault without a password stays in clear. */

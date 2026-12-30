@@ -5,9 +5,6 @@ import { byName } from '../lib/sort'
 /** Registry of local vaults. App-level; not inside any vault DB. */
 const VAULT_REGISTRY_KEY = 'twice.workspaces.v1'
 
-/** Legacy single-vault localStorage key (pre-multi-vault). */
-const LEGACY_STORAGE_KEY = 'twice.sqlite.v5'
-
 export const DEFAULT_VAULT_ID = 'default'
 const DEFAULT_VAULT_NAME = 'Vault'
 
@@ -179,21 +176,6 @@ export function deleteVault(id: string): { nextActiveId: string } {
     workspaces: remaining,
   })
   return { nextActiveId }
-}
-
-/** Where the browser storage can hold a vault, current place first. */
-export function browserVaultKeys(vaultId: string): string[] {
-  const keys = [vaultStorageKey(vaultId)]
-  // Before there were several vaults.
-  if (vaultId === DEFAULT_VAULT_ID) {
-    keys.push(LEGACY_STORAGE_KEY, 'twice.sqlite.v4')
-  }
-  return keys
-}
-
-/** Remove a vault from the browser storage. */
-export function removeBrowserVault(vaultId: string): void {
-  for (const key of browserVaultKeys(vaultId)) localStorage.removeItem(key)
 }
 
 /** Safe filename slug for desktop folder names (keeps uuid as-is). */

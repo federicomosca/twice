@@ -6,10 +6,11 @@ import {
   listVaults,
   setActiveVaultId,
 } from '../../vault/registry'
+import { type VaultUnreadableError, VaultVersionError } from '../../lib/errors'
 import { tr } from '../../lib/i18n/tr'
 
 /** Start-up stop: the vault is there but unreadable, and was not touched. */
-export function VaultErrorScreen({ detail }: { detail: string }) {
+export function VaultErrorScreen({ error }: { error: VaultUnreadableError }) {
   const active = getActiveVault()
   const others = listVaults().filter((w) => w.id !== active.id)
   const [folder, setFolder] = useState<string | null>(null)
@@ -24,12 +25,14 @@ export function VaultErrorScreen({ detail }: { detail: string }) {
         <div className="boot-brand">{tr('TWICE')}</div>
         <h1>“{active.name}{tr('” can’t be opened')}</h1>
         <p>{tr('The vault is there, but TWICE could not read it. Nothing was changed and nothing will be saved until it opens.')}</p>
-        <ul>
-          <li>{tr('Another program may be using the file: wait a moment, then try again.')}</li>
-          <li>{tr('If it still fails, the file may be damaged. Quit TWICE, move the file to another folder (do not delete it), start TWICE and import your latest backup from Vault settings → Data.')}</li>
-        </ul>
+        {error instanceof VaultVersionError ? null : (
+          <ul>
+            <li>{tr('Another program may be using the file: wait a moment, then try again.')}</li>
+            <li>{tr('If it still fails, the file may be damaged. Quit TWICE, move the file to another folder (do not delete it), start TWICE and import your latest backup from Vault settings → Data.')}</li>
+          </ul>
+        )}
         {folder ? <p className="vault-error-detail">{folder}</p> : null}
-        <p className="vault-error-detail">{detail}</p>
+        <p className="vault-error-detail">{error.message}</p>
         <div className="vault-error-actions">
           <button type="button" onClick={() => window.location.reload()}>{tr('Try again')}</button>
           {folder ? (
