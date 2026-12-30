@@ -3,6 +3,12 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.4.1 — 2026-12-30
+
+Only one copy from before an update.
+
+- **Improved** Vault settings → Data: the “Before the update” section is gone. When an update changes the format of the vault, TWICE still keeps a copy from before it, but only the latest one, in the app’s backups folder.
+
 ## 4.4.0 — 2026-12-30
 
 Appointments on the Calendar.
