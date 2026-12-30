@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   optionLabel,
   type LabeledOption,
@@ -26,6 +27,8 @@ export function OptionTable<T extends Option>({
   custom?: { name: string; onRename: (name: string) => void }
   disabled: boolean
 }) {
+  // The field being written shows exactly what was typed: a built-in name would be translated.
+  const [typing, setTyping] = useState<{ id: string; text: string } | null>(null)
   return (
     <div className="project-config-list entity-config-table-wrap">
       <div className="project-config-list-head">
@@ -46,18 +49,20 @@ export function OptionTable<T extends Option>({
               </td>
               <td>
                 <input
-                  value={optionLabel(option, optionId(option))}
+                  value={typing?.id === optionId(option) ? typing.text : optionLabel(option)}
                   disabled={disabled}
                   aria-label={`${title} ${tr('Label')}`}
                   onChange={(e) => {
                     // The user's own word: the same in both languages.
                     const label = e.target.value
+                    setTyping({ id: optionId(option), text: label })
                     onChange(
                       options.map((o) =>
                         o === option ? { ...o, label_en: label, label_it: label } : o,
                       ),
                     )
                   }}
+                  onBlur={() => setTyping(null)}
                 />
               </td>
             </tr>

@@ -86,6 +86,13 @@ const DEFAULTS: VaultEntityConfig = {
   progress_phases: true,
 }
 
+/** The names Twice gives: only these have a translation, not the user's own words. */
+const BUILT_IN_NAMES = new Set(
+  [...DEFAULTS.stages, ...DEFAULTS.item_types, ...DEFAULTS.statuses, ...DEFAULTS.priorities].map(
+    (option) => option.label_en,
+  ),
+)
+
 /** The name to show, in the language of the app. */
 export function optionLabel(
   opt: Pick<LabeledOption, 'label_en' | 'label_it'> | null | undefined,
@@ -96,9 +103,7 @@ export function optionLabel(
   if (languagePref.load() !== 'it') return en || it || id || ''
   // Several built-in options carry English in both fields: translate those.
   if (it && it !== en) return it
-  // A name given by the user, not the Pipeline page.
-  if (en === 'Pipeline') return en
-  return (en && tr(en)) || id || ''
+  return (BUILT_IN_NAMES.has(en) ? tr(en) : en) || id || ''
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
