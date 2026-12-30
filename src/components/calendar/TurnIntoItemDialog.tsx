@@ -86,7 +86,7 @@ export function TurnIntoItemDialog({ occurrence: { day, appointment }, draft, on
             <input type="checkbox" checked={moveTopic} onChange={(e) => setMoveTopic(e.target.checked)} />
             <span>
               {tr(
-                'Move the due date of the Topic to {0} too. It is now {1}, and an Item cannot be due after its Topic.',
+                'Move the due date of the Topic to {0}: it is now {1}, before that of the Item you are creating.',
                 formatDate(draft.day),
                 formatDate(topicDue),
               )}
