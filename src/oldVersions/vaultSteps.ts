@@ -3,8 +3,9 @@
  * understand the app: it runs once, on a vault of an older version.
  */
 import type { Database, SqlValue } from 'sql.js'
-import { formatLocalStamp, parseStoredDate } from '../lib/formatDate'
+import { formatLocalStamp, nowIso, parseStoredDate } from '../lib/formatDate'
 import { fromBase64 } from '../lib/base64'
+import { tr } from '../lib/i18n/tr'
 import { parseVaultEntityConfig } from '../lib/vaultEntityConfig'
 import { newFileKey } from '../vault/crypto'
 import { renameOldNames } from './names'
@@ -193,6 +194,35 @@ function orderBookPages(database: Database): void {
          AND (p.created_at, p.rowid) < (book_pages.created_at, book_pages.rowid)
      ) WHERE book_id IS NOT NULL`,
   )
+}
+
+/**
+ * Up to 4.0.0 a page could have no book. Those left go in one of their own, an
+ * ordinary book. Not a step: 4.0.0 can still make some in the same vault, so it
+ * runs each time a vault is opened, and does nothing when there are none.
+ */
+export function giveEveryPageABook(database: Database): void {
+  const loose = 'book_id IS NULL OR book_id NOT IN (SELECT id FROM books)'
+  const pages = values(
+    database,
+    `SELECT id FROM book_pages WHERE ${loose} ORDER BY sort_order, created_at, rowid`,
+  )
+  if (pages.length === 0) return
+  const title = tr('Other pages')
+  const [saved] = database.exec('SELECT id FROM books WHERE title = ?', [title])
+  const book = saved?.values[0][0] ?? crypto.randomUUID()
+  if (!saved) {
+    const now = nowIso()
+    database.run('INSERT INTO books (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)', [book, title, now, now])
+  }
+  for (const [page] of pages) {
+    database.run(
+      `UPDATE book_pages SET book_id = :book, chapter_id = NULL, sort_order = (
+         SELECT COALESCE(MAX(sort_order) + 1, 0) FROM book_pages WHERE book_id = :book AND chapter_id IS NULL
+       ) WHERE id = :page`,
+      { ':book': book, ':page': page },
+    )
+  }
 }
 
 /* ---------- Version 4 ---------- */

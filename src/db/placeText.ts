@@ -1,12 +1,12 @@
 /** A text written on an Item, on a Topic or in a note, put in Books or in the Knowledge of a project. */
 import { entityAddress } from '../lib/entityAddress'
-import { createBook, createBookPage, linkBookPage } from './books'
+import { createBook, createBookPage, linkBookPage, type PagePlace } from './books'
 import { createKnowledgePage, getKnowledgePage, linkTopic, updateKnowledgePage } from './knowledge'
 import type { BookPage, NavSelection } from './types'
 
 export type Destination =
   /** A page of its own, in a book or in one of its chapters. */
-  | ({ kind: 'book' } & Pick<BookPage, 'book_id' | 'chapter_id'>)
+  | ({ kind: 'book' } & PagePlace)
   | { kind: 'new-book'; title: string }
   /** At the end of an area of the Knowledge. */
   | { kind: 'area'; pageId: string }
@@ -24,7 +24,7 @@ const namedByDay = (title: string) => /^\d{4}-\d{2}-\d{2}/.test(title)
 /** Put the text there, and return the page where it is now. */
 export function placeText({ title, body, source }: Text, to: Destination): Place {
   if (to.kind === 'book' || to.kind === 'new-book') {
-    const { book_id, chapter_id } =
+    const { book_id, chapter_id }: PagePlace =
       to.kind === 'book' ? to : { book_id: createBook(to.title).id, chapter_id: null }
     const source_item_id = source?.kind === 'item' ? source.id : null
     const { id } = createBookPage({ title, body, source_item_id, book_id, chapter_id })

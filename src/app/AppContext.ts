@@ -6,6 +6,7 @@ import type { Vault } from './useVault'
 export type NewRecord =
   | { type: 'account' }
   | { type: 'note' }
+  | { type: 'book' }
   /** Without a `projectId` the dialog asks for it. */
   | { type: 'topic'; projectId?: string; dueAt?: string }
   | {

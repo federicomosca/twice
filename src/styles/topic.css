@@ -9,8 +9,9 @@
 }
 
 .topic-items .item-list-sort-bar {
+  min-height: var(--row-height);
   margin: 0 -0.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.1rem 0.75rem;
   border-bottom: 1px solid var(--line);
   border-radius: var(--radius) var(--radius) 0 0;
   background: color-mix(in srgb, var(--ink) 7%, transparent);

@@ -1,5 +1,58 @@
 [
   {
+    "version": "4.2.0",
+    "date": "2026-12-30",
+    "en": "Books in a list, every page in a Book, and calmer pages.",
+    "it": "I Libri in un elenco, ogni pagina in un Libro, e pagine più tranquille.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Books: a list, one row per Book with the number of its pages. “New book” asks for the title and the colour.",
+        "it": "Libri: un elenco, una riga per Libro con il numero delle sue pagine. “Nuovo libro” chiede il titolo e il colore."
+      },
+      {
+        "kind": "feature",
+        "en": "Books: the Knowledge of the projects is no longer among the Books. It has a page of its own, opened from the first row.",
+        "it": "Libri: i Manuali dei progetti non sono più in mezzo ai Libri. Hanno una pagina loro, che si apre dalla prima riga."
+      },
+      {
+        "kind": "improvement",
+        "en": "Books: there are no loose pages any more. At the first start, those you have go into a Book named “Other pages”. When you delete a Book you choose whether its pages move to another one or are deleted too.",
+        "it": "Libri: non ci sono più pagine sparse. Al primo avvio quelle che hai vanno in un Libro chiamato “Altre pagine”. Quando elimini un Libro scegli se spostare le sue pagine in un altro o eliminarle."
+      },
+      {
+        "kind": "improvement",
+        "en": "A Book: each chapter is in a box of its own, with “New page” at its end.",
+        "it": "Un Libro: ogni capitolo ha il suo riquadro, con “Nuova pagina” in fondo."
+      },
+      {
+        "kind": "improvement",
+        "en": "Home is now called Today.",
+        "it": "Home ora si chiama Oggi."
+      },
+      {
+        "kind": "improvement",
+        "en": "Portfolio: a new project or account is added from a wide button at the top of the list.",
+        "it": "Portfolio: un nuovo progetto o account si aggiunge da un pulsante largo in cima all’elenco."
+      },
+      {
+        "kind": "improvement",
+        "en": "Time: the total is shown once, and how to group it is chosen from a menu.",
+        "it": "Tempo: il totale compare una volta sola, e come raggrupparlo si sceglie da un menu."
+      },
+      {
+        "kind": "improvement",
+        "en": "Items, Topics and projects: dates, status, stage, timer and sorting are in lower rows, all of the same height.",
+        "it": "Item, Topic e progetti: date, stato, stage, timer e ordinamento sono in righe più basse, tutte della stessa altezza."
+      },
+      {
+        "kind": "improvement",
+        "en": "Dark theme: a softer red for what is to do, so that what is late stands out.",
+        "it": "Tema scuro: un rosso più tenue per ciò che è da fare, così risalta ciò che è in ritardo."
+      }
+    ]
+  },
+  {
     "version": "4.1.0",
     "date": "2026-12-30",
     "en": "Keep what you learnt from an Item or a Topic, and search in the text of your notes.",

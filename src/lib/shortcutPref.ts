@@ -6,7 +6,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'newTopic', label: 'New topic', keys: 'Alt+T', group: 'app' },
   { id: 'newItem', label: 'New Item', keys: 'Alt+I', group: 'app' },
   { id: 'newAccount', label: 'New account', keys: '', group: 'app' },
-  { id: 'home', label: 'Home', keys: 'Alt+W', group: 'app' },
+  { id: 'home', label: 'Today', keys: 'Alt+W', group: 'app' },
   { id: 'documents', label: 'Documents', keys: 'Alt+A', group: 'app' },
   { id: 'portfolio', label: 'Portfolio', keys: 'Alt+F', group: 'app' },
   { id: 'knowledge', label: 'Knowledge', keys: 'Alt+K', group: 'app' },

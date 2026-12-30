@@ -3,7 +3,6 @@ import { useApp } from '../../app/AppContext'
 import { usePref } from '../../hooks/usePref'
 import { useTimerChanges } from '../../hooks/useTimer'
 import { timeDashPref, type TimeGroup, type TimePeriod } from '../../lib/appPrefs'
-import { formatTrackedDuration } from '../../lib/duration'
 import { formatLocalDay } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { periodAround, periodLabel } from '../../lib/timePeriod'
@@ -101,20 +100,7 @@ export function TimelineView() {
         </div>
       </div>
 
-      <div className="time-total" aria-live="polite">
-        <strong>{formatTrackedDuration(total)}</strong>
-      </div>
-
       <div className="time-group-row">
-        <ModeBar
-          label={tr('Group by')}
-          modes={GROUPS}
-          current={group}
-          onPick={(id) => {
-            setPref({ period, group: id })
-            setPath([])
-          }}
-        />
         {path.length ? (
           <nav className="pane-crumbs" aria-label={tr('Breadcrumb')}>
             <button type="button" className="pane-crumb one-line" onClick={() => setPath([])}>
@@ -140,6 +126,22 @@ export function TimelineView() {
             ))}
           </nav>
         ) : null}
+        <label className="inline-choice">
+          <span className="muted small">{tr('Group by')}</span>
+          <select
+            value={group}
+            onChange={(e) => {
+              setPref({ period, group: e.target.value as TimeGroup })
+              setPath([])
+            }}
+          >
+            {GROUPS.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {tr(label)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {slices.length === 0 ? (

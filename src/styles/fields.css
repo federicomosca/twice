@@ -183,8 +183,8 @@ button.repo-open-link.entity-link-open:hover {
   /* The first takes the room left; one alone on its line, all of it. */
   flex: 1 1 auto;
   gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.35rem 0.7rem;
+  min-height: var(--row-height);
+  padding: 0.15rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);

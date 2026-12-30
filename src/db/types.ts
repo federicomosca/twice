@@ -248,8 +248,7 @@ export type BookPage = {
   title: string
   body: string
   source_item_id: string | null
-  /** null = a loose page. */
-  book_id: string | null
+  book_id: string
   /** null = directly in the book. */
   chapter_id: string | null
   created_at: string
@@ -272,6 +271,8 @@ export type NavSelection =
   | { kind: 'notes' }
   | { kind: 'note'; id: string }
   | { kind: 'books' }
+  /** The list of the Knowledge of every project. */
+  | { kind: 'manuals' }
   | { kind: 'book'; id: string }
   | { kind: 'book-page'; id: string }
   | { kind: 'progress' }

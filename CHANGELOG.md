@@ -3,6 +3,20 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.2.0 — 2026-12-30
+
+Books in a list, every page in a Book, and calmer pages.
+
+- **New** Books: a list, one row per Book with the number of its pages. “New book” asks for the title and the colour.
+- **New** Books: the Knowledge of the projects is no longer among the Books. It has a page of its own, opened from the first row.
+- **Improved** Books: there are no loose pages any more. At the first start, those you have go into a Book named “Other pages”. When you delete a Book you choose whether its pages move to another one or are deleted too.
+- **Improved** A Book: each chapter is in a box of its own, with “New page” at its end.
+- **Improved** Home is now called Today.
+- **Improved** Portfolio: a new project or account is added from a wide button at the top of the list.
+- **Improved** Time: the total is shown once, and how to group it is chosen from a menu.
+- **Improved** Items, Topics and projects: dates, status, stage, timer and sorting are in lower rows, all of the same height.
+- **Improved** Dark theme: a softer red for what is to do, so that what is late stands out.
+
 ## 4.1.0 — 2026-12-30
 
 Keep what you learnt from an Item or a Topic, and search in the text of your notes.

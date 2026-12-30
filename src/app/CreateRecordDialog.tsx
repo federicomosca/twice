@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { NameDialog } from '../components/dialogs/NameDialog'
+import { ColorChoice } from '../components/common/ColorChoice'
 import { ErrorText } from '../components/common/ErrorText'
 import { accountNameError, createAccount } from '../db/accounts'
+import { BOOK_COLOR, createBook } from '../db/books'
 import { createItem, getItem } from '../db/items'
 import { createNote } from '../db/notes'
 import { addItemRelation } from '../db/relations'
@@ -18,9 +20,10 @@ const TEXT = {
   topic: { title: 'New topic', label: 'Topic title' },
   item: { title: 'New Item', label: 'Item title' },
   note: { title: 'New note', label: 'Note title' },
+  book: { title: 'New book', label: 'Book title' },
 }
 
-/** Asks for the name of a new account, Topic, Item or note, then creates it. */
+/** Asks for the name of a new account, Topic, Item, note or Book, then creates it. */
 export function CreateRecordDialog({
   record,
   onClose,
@@ -32,6 +35,7 @@ export function CreateRecordDialog({
   // A note is named after the moment it is written, unless told otherwise.
   const [suggested] = useState(() => (record.type === 'note' ? formatLocalDateTime() : ''))
   const [typed, setTyped] = useState(suggested)
+  const [color, setColor] = useState(BOOK_COLOR)
   const inProject = record.type === 'topic' || record.type === 'item' ? record : null
   const askWhere = inProject !== null && !inProject.projectId
   const [projectId, setProjectId] = useState(inProject?.projectId ?? '')
@@ -50,6 +54,8 @@ export function CreateRecordDialog({
         return { kind: 'account', id: createAccount(name).id }
       case 'note':
         return { kind: 'note', id: createNote(name).id }
+      case 'book':
+        return { kind: 'book', id: createBook(name, color).id }
       case 'topic':
         return { kind: 'topic', id: createTopic(projectId, name, '', record.dueAt).id }
       case 'item': {
@@ -134,6 +140,7 @@ export function CreateRecordDialog({
       }
     >
       <ErrorText>{nameError}</ErrorText>
+      {record.type === 'book' ? <ColorChoice value={color} onChange={setColor} /> : null}
       {relateTo ? (
         <label className="check">
           <input

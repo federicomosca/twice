@@ -38,7 +38,7 @@ export function pageExists(page: NavSelection): boolean {
 export function navTitle(sel: NavSelection): string {
   switch (sel.kind) {
     case 'home':
-      return tr('Home')
+      return tr('Today')
     case 'updates':
       return tr('Updates')
     case 'pickup':
@@ -63,6 +63,8 @@ export function navTitle(sel: NavSelection): string {
       return getNote(sel.id)?.title || tr('Note')
     case 'books':
       return tr('Books')
+    case 'manuals':
+      return tr('Project Knowledge')
     case 'book':
       return getBook(sel.id)?.title || tr('Book')
     case 'book-page':

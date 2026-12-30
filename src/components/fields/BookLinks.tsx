@@ -11,8 +11,7 @@ export function BookLinks({ about }: { about: Parameters<typeof bookPagesAbout>[
   const pages = bookPagesAbout(about)
   if (pages.length === 0) return null
 
-  // Book by book, then the loose pages.
-  const groups = [...listBooks(), { id: null, title: tr('Loose pages'), color: 'var(--muted)' }]
+  const groups = listBooks()
     .map((book) => ({ ...book, pages: pages.filter((page) => page.book_id === book.id) }))
     .filter((group) => group.pages.length > 0)
 

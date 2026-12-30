@@ -54,6 +54,6 @@ test('the notes of accounts, projects, Topics and Items are found, after what wa
   q.createTopic(project.id, 'T', 'proxy')
   const item = q.createItem({ project_id: project.id, title: 'I' })
   q.updateItem(item.id, { body: 'proxy' })
-  q.createBookPage({ title: 'B', body: 'proxy' })
+  q.createBookPage({ title: 'B', body: 'proxy', book_id: q.createBook('Servers').id })
   assert.deepEqual(search('proxy'), ['B', 'A', 'P', 'T', 'I'])
 })

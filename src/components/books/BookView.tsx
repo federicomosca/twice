@@ -20,12 +20,15 @@ import { DeleteButton } from '../common/DeleteButton'
 import { TitleInput } from '../common/TitleInput'
 import { RecordHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
+import { DeleteBookDialog } from './DeleteBookDialog'
 
 /** The page of a book: what it is about, and its pages in order. */
 export function BookView({ book }: { book: Book }) {
   const { refresh, askDelete } = useApp()
   const sections = listBookSections(book.id)
+  const pageCount = sections.reduce((n, { pages }) => n + pages.length, 0)
   const [newChapterId, setNewChapterId] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   const change = (patch: Parameters<typeof updateBook>[1]) => {
     updateBook(book.id, patch)
@@ -51,13 +54,15 @@ export function BookView({ book }: { book: Book }) {
             />
             <DeleteButton
               onClick={() =>
-                askDelete({
-                  title: tr('Delete Book “{0}”?', book.title),
-                  message: tr('Its pages are kept and move to “Loose pages”.'),
-                  run: () => deleteBook(book.id),
-                  done: tr('Book deleted'),
-                  after: { kind: 'books' },
-                })
+                pageCount > 0
+                  ? setDeleting(true)
+                  : askDelete({
+                      title: tr('Delete Book “{0}”?', book.title),
+                      message: tr('It has no pages.'),
+                      run: () => deleteBook(book.id, null),
+                      done: tr('Book deleted'),
+                      after: { kind: 'books' },
+                    })
               }
             />
           </>
@@ -74,28 +79,32 @@ export function BookView({ book }: { book: Book }) {
         />
       </label>
 
-      <div className="section-head">
-        <h2>{tr('Pages')}</h2>
-        <AddButton
-          onClick={() => {
-            setNewChapterId(createChapter(book.id, tr('New chapter')))
-            refresh()
-          }}
-        >
-          {tr('Chapter')}
-        </AddButton>
-      </div>
+      <AddButton
+        className="add-tile"
+        onClick={() => {
+          setNewChapterId(createChapter(book.id, tr('New chapter')))
+          refresh()
+        }}
+      >
+        {tr('New chapter')}
+      </AddButton>
       {sections.map((section, index) => (
         <Section
           key={section.chapter?.id ?? ''}
           book={book}
           section={section}
+          // Without chapters there is nothing to tell apart.
+          named={sections.length > 1}
           isNew={section.chapter?.id === newChapterId}
           // The first section is for the pages without a chapter.
           canUp={index > 1}
           canDown={index < sections.length - 1}
         />
       ))}
+
+      {deleting ? (
+        <DeleteBookDialog book={book} pages={pageCount} onClose={() => setDeleting(false)} />
+      ) : null}
     </div>
   )
 }
@@ -103,6 +112,8 @@ export function BookView({ book }: { book: Book }) {
 type SectionProps = {
   book: Book
   section: BookSection
+  /** There are chapters: the pages without one say so. */
+  named: boolean
   /** Just added: its name is ready to be typed over. */
   isNew: boolean
   canUp: boolean
@@ -110,7 +121,7 @@ type SectionProps = {
 }
 
 /** A chapter, or the pages without one. Its pages are dragged to change place. */
-function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
+function Section({ book, section, named, isNew, canUp, canDown }: SectionProps) {
   const { open, refresh, askDelete } = useApp()
   const { chapter, pages, first } = section
   /** Where the dragged page would go; `pages.length` is the end. */
@@ -120,6 +131,13 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
   const positionAt = (e: DragEvent, index: number) => {
     const row = e.currentTarget.getBoundingClientRect()
     return e.clientY > row.top + row.height / 2 ? index + 1 : index
+  }
+
+  const name = chapter?.title ?? (named ? tr('Without a chapter') : tr('Pages'))
+  const addPage = () => {
+    const page = createBookPage({ title: '', book_id: book.id, chapter_id: chapter?.id ?? null })
+    refresh()
+    open({ kind: 'book-page', id: page.id })
   }
 
   const drop = (e: DragEvent) => {
@@ -192,7 +210,14 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
             }
           />
         </div>
-      ) : null}
+      ) : (
+        <div className="book-chapter-head">
+          <h2 className="muted">{name}</h2>
+        </div>
+      )}
+      <AddButton className="add-tile" aria-label={tr('New page in {0}', name)} onClick={addPage}>
+        {tr('New page')}
+      </AddButton>
       <ol className="notes-numbered-list">
         {pages.map((page, index) => (
           <li
@@ -222,19 +247,6 @@ function Section({ book, section, isNew, canUp, canDown }: SectionProps) {
           </li>
         ))}
       </ol>
-      <AddButton
-        onClick={() => {
-          const page = createBookPage({
-            title: '',
-            book_id: book.id,
-            chapter_id: chapter?.id ?? null,
-          })
-          refresh()
-          open({ kind: 'book-page', id: page.id })
-        }}
-      >
-        {tr('Page')}
-      </AddButton>
     </section>
   )
 }

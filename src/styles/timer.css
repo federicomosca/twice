@@ -52,7 +52,8 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
   align-items: center;
   flex: 1 1 25rem;
   gap: 0.35rem 0.8rem;
-  padding: 0.45rem 0.7rem;
+  min-height: var(--row-height);
+  padding: 0.15rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper-2);
@@ -60,7 +61,7 @@ fieldset.duration-fields input::-webkit-inner-spin-button {
 
 /* Start and Add entry read as buttons, Start first. */
 .timer-section .timer-controls button {
-  padding: 0.35rem 0.8rem;
+  padding: 0.25rem 0.8rem;
   border: 1px solid var(--line-strong);
   font-weight: 600;
   white-space: nowrap;

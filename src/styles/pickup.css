@@ -4,21 +4,6 @@
   margin-bottom: 1.25rem;
 }
 
-.pickup-heading {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin: 0 0 0.55rem;
-}
-
-.pickup-heading.hot {
-  color: var(--priority);
-}
-
-.pickup-heading.suspended {
-  color: var(--suspended);
-}
-
 /* Suspended-only projects: no title, just a separator from the active ones. */
 .pickup-block-suspended {
   margin-top: 1.6rem;

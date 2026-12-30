@@ -17,6 +17,11 @@
   margin-bottom: 0.9rem;
 }
 
+/* Room between the name of a project and its first document. */
+.documents-pane .list-group-title {
+  margin-bottom: 0.8rem;
+}
+
 .documents-pane.dropping {
   outline: 2px dashed var(--muted);
   outline-offset: -0.5rem;

@@ -34,8 +34,7 @@ export function PickupView() {
       ) : (
         <>
           {hot.length > 0 && (
-            <section className="pickup-block">
-              <h2 className="pickup-heading hot">{tr('HOT')}</h2>
+            <section className="pickup-block" aria-label={tr('HOT')}>
               {hot.map((g, index) => (
                 <PickupProject
                   key={g.project.id}

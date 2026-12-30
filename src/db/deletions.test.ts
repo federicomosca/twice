@@ -138,13 +138,14 @@ test('an Item goes alone, and leaves its page in Books', () => {
   assert.ok(q.getBookPage(one.bookPage.id))
 })
 
-test('a note goes with its documents, a book leaves its pages', () => {
+test('a note goes with its documents, a book with its pages when asked', () => {
   const [one, two] = fill()
   q.deleteNote(one.note.id)
-  q.deleteBook(two.book.id)
+  q.deleteBook(two.book.id, null)
   assertNothingLeftBehind()
   assert.equal(count('note_documents'), 1)
-  assert.equal(q.getBookPage(two.bookPage.id)?.book_id, null)
+  assert.equal(q.getBookPage(two.bookPage.id), null)
+  assert.ok(q.getBookPage(one.bookPage.id))
 })
 
 test('deleting an account keeps its projects', () => {
