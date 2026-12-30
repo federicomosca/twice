@@ -18,12 +18,14 @@ import { treeProjects } from '../../lib/tree'
 import { ErrorText } from '../common/ErrorText'
 import { Choice } from '../dialogs/Choice'
 import { Dialog } from '../dialogs/Dialog'
+import { OpenUrlButton } from './OpenUrlButton'
 import { TurnIntoItemDialog } from './TurnIntoItemDialog'
 
 const NEW = {
   project_id: null,
   title: '',
   notes: '',
+  url: '',
   start_time: null,
   end_time: null,
   repeat: null,
@@ -43,8 +45,8 @@ export function AppointmentDialog({ occurrence: { day, appointment }, onClose, o
   const { tree, refresh, askDelete } = useApp()
   const [draft, setDraft] = useState<AppointmentDraft>(() => {
     if (!appointment) return { ...NEW, day }
-    const { project_id, title, notes, start_time, end_time, repeat, repeat_until } = appointment
-    return { project_id, title, notes, start_time, end_time, repeat, repeat_until, day }
+    const { project_id, title, notes, url, start_time, end_time, repeat, repeat_until } = appointment
+    return { project_id, title, notes, url, start_time, end_time, repeat, repeat_until, day }
   })
   const [turning, setTurning] = useState(false)
   // One of a series: the changes are for its day only, unless told otherwise.
@@ -177,6 +179,19 @@ export function AppointmentDialog({ occurrence: { day, appointment }, onClose, o
         options={[{ id: '', title: tr('No project') }, ...projects]}
         onChange={(id) => change({ project_id: id || null })}
       />
+      <div className="appointment-url">
+        <label>
+          {tr('URL')}
+          {/* Not of type `url`: that refuses an address without `https://`. */}
+          <input
+            inputMode="url"
+            value={draft.url}
+            placeholder={tr('e.g. the link of a Teams meeting')}
+            onChange={(e) => change({ url: e.target.value })}
+          />
+        </label>
+        <OpenUrlButton url={draft.url} />
+      </div>
       <label>
         {tr('Notes')}
         <textarea rows={3} value={draft.notes} onChange={(e) => change({ notes: e.target.value })} />

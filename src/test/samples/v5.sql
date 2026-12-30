@@ -188,6 +188,8 @@ CREATE TABLE "appointments" (
   project_id TEXT REFERENCES projects(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   notes TEXT NOT NULL DEFAULT '',
+  /** Of an online meeting, or of anything else to have at hand. */
+  url TEXT NOT NULL DEFAULT '',
   /** The day, the first one if it repeats: YYYY-MM-DD. */
   day TEXT NOT NULL,
   /** HH:MM; NULL = no time. */
@@ -452,6 +454,6 @@ INSERT INTO files (id, key, sha256, content, deleted_on) VALUES ('6ddf8f28-9132-
 INSERT INTO files (id, key, sha256, content, deleted_on) VALUES ('8274b6d1-758c-42a7-81b9-1dda432dd449', 'TuJrbcCd+ML45yS4LX0xA9k/x+OViBpAl5Ti0jdhB7s=', 'LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=', NULL, NULL);
 INSERT INTO files (id, key, sha256, content, deleted_on) VALUES ('43ce621a-6cf1-4b5e-b864-7eb07825ac31', '9HGG6Xc6SN/vEhfSvagnIdmW5gQkAQHybV6I1k5X8CA=', 'LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=', NULL, NULL);
 
-INSERT INTO appointments (id, project_id, title, notes, day, start_time, end_time, repeat, repeat_until, skipped_days, created_at, updated_at) VALUES ('ap1', NULL, 'Weekly call', 'notes', '2026-12-07', '10:00', '11:00', 'weekly', '2027-03-01', '2026-12-21', '2026-12-01T09:00:00', '2026-12-01T09:00:00');
+INSERT INTO appointments (id, project_id, title, notes, url, day, start_time, end_time, repeat, repeat_until, skipped_days, created_at, updated_at) VALUES ('ap1', NULL, 'Weekly call', 'notes', 'https://example.com/call', '2026-12-07', '10:00', '11:00', 'weekly', '2027-03-01', '2026-12-21', '2026-12-01T09:00:00', '2026-12-01T09:00:00');
 
 PRAGMA user_version = 5;

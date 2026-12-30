@@ -41,7 +41,7 @@ beforeEach(async () => {
 })
 
 const DRAFT = {
-  title: 'Call', notes: 'Bring the draft', project_id: null, day: '2026-12-07',
+  title: 'Call', notes: 'Bring the draft', url: ' teams.example.com/1 ', project_id: null, day: '2026-12-07',
   start_time: '10:00', end_time: '11:00', repeat: 'weekly' as const, repeat_until: '2026-12-28',
 }
 const shown = () =>
@@ -80,6 +80,7 @@ test('an appointment becomes an Item due that day, and leaves the Calendar', () 
   const item = q.turnIntoItem(create(once), '2026-12-07', once, place)
   assert.equal(item.due_at, '2026-12-07T10:00:00')
   assert.equal(item.body, '10:00 – 11:00\n\nBring the draft')
+  assert.deepEqual(q.listEntityLinks({ kind: 'item', id: item.id }, 'url').map(({ value }) => value), ['teams.example.com/1'])
   assert.deepEqual(shown(), [])
 
   // Of a series, only that day.

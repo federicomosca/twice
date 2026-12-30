@@ -237,6 +237,8 @@ CREATE TABLE IF NOT EXISTS appointments (
   project_id TEXT REFERENCES projects(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   notes TEXT NOT NULL DEFAULT '',
+  /** Of an online meeting, or of anything else to have at hand. */
+  url TEXT NOT NULL DEFAULT '',
   /** The day, the first one if it repeats: YYYY-MM-DD. */
   day TEXT NOT NULL,
   /** HH:MM; NULL = no time. */

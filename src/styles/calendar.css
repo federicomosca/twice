@@ -316,6 +316,38 @@
   margin-bottom: 0.85rem;
 }
 
+/* The link opens from beside the appointment, or beside its field. */
+.appointment-row,
+.appointment-url {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.appointment-row > button:first-child,
+.appointment-url label {
+  flex: 1;
+  min-width: 0;
+}
+
+.appointment-url {
+  align-items: flex-end;
+}
+
+li.appointment-row button.appointment-open,
+.appointment-url .appointment-open {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+
+.appointment-url .appointment-open {
+  margin-bottom: 0.95rem;
+  padding: 0.4rem 0.6rem;
+}
+
 .appointment-more {
   display: flex;
   justify-content: space-between;

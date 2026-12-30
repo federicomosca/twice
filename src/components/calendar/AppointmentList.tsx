@@ -3,6 +3,7 @@ import type { ShownAppointment } from '../../db/appointments'
 import { type Occurrence, timeRange } from '../../lib/appointments'
 import { IconClock } from '../common/KindIcons'
 import { AppointmentDialog } from './AppointmentDialog'
+import { OpenUrlButton } from './OpenUrlButton'
 
 /** The appointments of a day, to open. */
 export function AppointmentList({ occurrences }: { occurrences: Occurrence<ShownAppointment>[] }) {
@@ -10,9 +11,9 @@ export function AppointmentList({ occurrences }: { occurrences: Occurrence<Shown
   return (
     <ul className="moc-items flat cal-topic-list">
       {occurrences.map((occurrence) => {
-        const { id, title, notes, projectName, accountColor } = occurrence.appointment
+        const { id, title, notes, url, projectName, accountColor } = occurrence.appointment
         return (
-          <li key={id}>
+          <li key={id} className="appointment-row">
             <button
               type="button"
               onClick={() => setOpened(occurrence)}
@@ -27,6 +28,7 @@ export function AppointmentList({ occurrences }: { occurrences: Occurrence<Shown
               </span>
               <span className="cal-time">{timeRange(occurrence.appointment)}</span>
             </button>
+            <OpenUrlButton url={url} />
           </li>
         )
       })}

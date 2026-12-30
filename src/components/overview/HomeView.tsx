@@ -19,6 +19,7 @@ import { currentTimer, pauseTimer, resumeTimer, sameSubject, startOn, withoutFre
 import { daysAfter, listDue, longDay, nearDay } from '../../lib/today'
 import { treeProjects } from '../../lib/tree'
 import { AppointmentDialog } from '../calendar/AppointmentDialog'
+import { OpenUrlButton } from '../calendar/OpenUrlButton'
 import { AddButton } from '../common/AddButton'
 import { IconPause, IconTopic, IconTracking } from '../common/KindIcons'
 import { ItemIcon } from '../common/StatusMark'
@@ -232,13 +233,14 @@ function Appointments() {
         {soon.slice(0, DUE_ROWS).map((occurrence) => {
           const { day, appointment } = occurrence
           return (
-            <li key={`${appointment.id} ${day}`}>
+            <li key={`${appointment.id} ${day}`} className="appointment-row">
               <button type="button" title={appointment.projectName ?? undefined} onClick={() => setOpened(occurrence)}>
                 <span className={`home-day${day === today ? ' today' : ''}`}>{nearDay(day, today)}</span>
                 <AccountDot color={appointment.accountColor ?? undefined} />
                 <span className="one-line">{appointment.title}</span>
                 <span className="home-end muted">{appointment.start_time}</span>
               </button>
+              <OpenUrlButton url={appointment.url} />
             </li>
           )
         })}

@@ -157,6 +157,8 @@ export type Appointment = {
   project_id: string | null
   title: string
   notes: string
+  /** As typed; empty = none. */
+  url: string
   /** `YYYY-MM-DD`, the first one if it repeats. */
   day: string
   /** `HH:MM` */

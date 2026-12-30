@@ -39,9 +39,9 @@ export function seedDatabase(db: Database): void {
   )
 
   db.run(
-    `INSERT INTO appointments (id, project_id, title, notes, day, start_time, end_time, repeat, created_at, updated_at) VALUES
-      ('app-weekly', 'prj-crm', 'weekly call', 'Status and open questions.', '2026-12-07', '10:00', '10:30', 'weekly', :now, :now),
-      ('app-demo', 'prj-crm', 'demo with the customer', '', '2026-12-16', '15:00', '16:00', NULL, :now, :now)`,
+    `INSERT INTO appointments (id, project_id, title, notes, url, day, start_time, end_time, repeat, created_at, updated_at) VALUES
+      ('app-weekly', 'prj-crm', 'weekly call', 'Status and open questions.', 'https://meet.example.com/weekly', '2026-12-07', '10:00', '10:30', 'weekly', :now, :now),
+      ('app-demo', 'prj-crm', 'demo with the customer', '', '', '2026-12-16', '15:00', '16:00', NULL, :now, :now)`,
     { ':now': now },
   )
 

@@ -2,6 +2,7 @@
 import { hasDays, timeRange } from '../lib/appointments'
 import { daysAfter, daysBetween } from '../lib/today'
 import { createItem } from './items'
+import { addEntityLink } from './links'
 import { allRows, deleteRow, insertRow, nowIso, updateRow } from './rows'
 import { updateTopic } from './topics'
 import type { Appointment, Item } from './types'
@@ -40,10 +41,10 @@ export function changedSeries(appointment: Appointment, day: string, draft: Appo
 }
 
 export function updateAppointment(appointment: Appointment, day: string, draft: AppointmentDraft): void {
-  const { id, project_id, title, notes, day: first, start_time, end_time, repeat, repeat_until, skipped_days } =
+  const { id, project_id, title, notes, url, day: first, start_time, end_time, repeat, repeat_until, skipped_days } =
     changedSeries(appointment, day, draft)
   updateRow('appointments', id, {
-    project_id, title, notes, day: first, start_time, end_time, repeat, repeat_until, skipped_days,
+    project_id, title, notes, url, day: first, start_time, end_time, repeat, repeat_until, skipped_days,
     updated_at: nowIso(),
   })
 }
@@ -81,6 +82,7 @@ export function turnIntoItem(
     // An Item has no end time: it is kept in its notes.
     body: [draft.end_time && timeRange(draft), draft.notes].filter(Boolean).join('\n\n'),
   })
+  if (draft.url.trim()) addEntityLink({ kind: 'item', id: item.id }, 'url', draft.url.trim())
   deleteOneDay(appointment, day)
   return item
 }
