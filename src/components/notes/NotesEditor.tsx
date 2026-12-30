@@ -7,6 +7,7 @@ import {
   escapeCharacter,
   FenceOnThirdBacktick,
   HeadingFold,
+  LineClipboard,
   TaskInListItem,
   wrapSelection,
 } from '../../lib/editor/editingExtensions'
@@ -47,6 +48,7 @@ type LinkTarget = Point & { from: number; to: number; url: string }
  * Rich note editor (Tiptap), stored as Markdown.
  * Markdown typed at the start of a line becomes the block; `/` lists them;
  * brackets and quotes surround a selection; Ctrl+K adds a web link.
+ * With nothing selected, Ctrl+C and Ctrl+X take the whole line.
  * `[[` links an account, project, Item, note… of this vault.
  * The other editor shortcuts come from lib/shortcutPref.
  * Give it a `key` per record, so undo never crosses from one to another.
@@ -169,6 +171,7 @@ export function NotesEditor({
         TaskInListItem,
         FenceOnThirdBacktick,
         HeadingFold,
+        LineClipboard,
       ],
       content: value,
       contentType: 'markdown',

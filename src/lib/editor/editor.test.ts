@@ -11,6 +11,7 @@ import {
   FenceOnThirdBacktick,
   HeadingFold,
   itemToTask,
+  LineClipboard,
   moveBlock,
   TaskInListItem,
   wrapSelection,
@@ -34,6 +35,7 @@ function open(markdown: string): Editor {
       TaskInListItem,
       FenceOnThirdBacktick,
       HeadingFold,
+      LineClipboard,
     ],
     content: markdown,
     contentType: 'markdown',
@@ -209,6 +211,86 @@ test('delete line takes one line, item or block', () => {
     editor.view.dispatch(deleteLine(editor.state))
     assert.equal(read(editor), after, JSON.stringify(before))
   }
+})
+
+/** Press Ctrl+C or Ctrl+X: what is in the clipboard after, or null when it was not touched. */
+function press(editor: Editor, type: 'copy' | 'cut'): Map<string, string> | null {
+  const data = new Map<string, string>()
+  const event = Object.assign(new window.Event(type, { bubbles: true, cancelable: true }), {
+    clipboardData: {
+      clearData: () => data.clear(),
+      setData: (kind: string, text: string) => void data.set(kind, text),
+    },
+  })
+  editor.view.dom.dispatchEvent(event as never)
+  // The browser writes `data` only when the event was prevented.
+  assert.equal(event.defaultPrevented, data.size > 0)
+  return data.size ? data : null
+}
+
+test('with nothing selected, copy and cut take the line', () => {
+  // The note, where the caret is, the line taken, the note after a cut.
+  const cases: Array<[string, string, string, string]> = [
+    ['one\n\ntwo\n\nthree', 'tw', 'two', 'one\n\nthree'],
+    ['- a\n- **b** c\n- d', 'b', 'b c', '- a\n- d'],
+    ['- a\n  - b\n- d', 'a', 'a', '- b\n- d'],
+    ['line1\nline2\nline3', 'line1', 'line1', 'line2\nline3'],
+    ['line1\nline2\nline3', 'line2', 'line2', 'line1\nline3'],
+    ['line1\nline2\nline3', 'lin', 'line1', 'line2\nline3'],
+    ['```\nx\ny\nz\n```', 'z', 'z', '```\nx\ny\n```'],
+    ['alone', 'alone', 'alone', ''],
+  ]
+  for (const [before, at, line, after] of cases) {
+    const editor = open(before)
+    select(editor, at, true)
+    const caret = editor.state.selection.from
+    assert.equal(press(editor, 'copy')?.get('text/plain'), line, JSON.stringify(before))
+    assert.equal(read(editor), before)
+    assert.equal(editor.state.selection.from, caret)
+    assert.equal(press(editor, 'cut')?.get('text/plain'), line, JSON.stringify(before))
+    assert.equal(read(editor), after, JSON.stringify(before))
+    editor.commands.undo()
+    assert.equal(read(editor), before)
+  }
+})
+
+test('a line that was cut goes back as it was, with its checkbox and its styles', () => {
+  const editor = open('- [x] a **bold** line\n- [ ] b\n\nend')
+  select(editor, 'bold', true)
+  const html = press(editor, 'cut')!.get('text/html')!
+  assert.equal(read(editor), '- [ ] b\n\nend')
+  select(editor, 'end', true)
+  editor.commands.splitBlock()
+  editor.view.pasteHTML(html, new window.Event('paste') as never)
+  assert.equal(read(editor), '- [ ] b\n\nend\n\n- [x] a **bold** line')
+})
+
+test('an empty line can be cut, and the clipboard keeps what it had', () => {
+  const editor = open('one\n\ntwo')
+  select(editor, 'one', true)
+  editor.commands.splitBlock()
+  assert.equal(editor.state.doc.childCount, 3)
+  assert.equal(press(editor, 'copy'), null)
+  assert.equal(editor.state.doc.childCount, 3)
+  assert.equal(press(editor, 'cut'), null)
+  assert.equal(editor.state.doc.childCount, 2)
+})
+
+test('with a selection, copy and cut take only that', () => {
+  const editor = open('one two three')
+  select(editor, 'two')
+  assert.equal(press(editor, 'copy')?.get('text/plain'), 'two')
+  assert.equal(press(editor, 'cut')?.get('text/plain'), 'two')
+  assert.equal(editor.state.doc.textContent, 'one  three')
+})
+
+test('a note that cannot be edited is copied, not cut', () => {
+  const editor = open('one\n\ntwo')
+  select(editor, 'two', true)
+  editor.setEditable(false)
+  assert.equal(press(editor, 'copy')?.get('text/plain'), 'two')
+  press(editor, 'cut')
+  assert.equal(read(editor), 'one\n\ntwo')
 })
 
 test('clear formatting leaves plain text', () => {

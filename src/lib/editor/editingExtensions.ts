@@ -160,6 +160,20 @@ export function moveBlock(
   return tr.setSelection(TextSelection.create(tr.doc, caret)).scrollIntoView()
 }
 
+/** The line breaks inside a block, as offsets; each is one position wide. */
+function lineBreaks(block: PmNode): number[] {
+  const breaks: number[] = []
+  block.forEach((child, offset) => {
+    if (child.type.name === 'hardBreak') breaks.push(offset)
+    else if (child.isText) {
+      for (const found of child.text!.matchAll(/\n/g)) {
+        breaks.push(offset + found.index)
+      }
+    }
+  })
+  return breaks
+}
+
 /**
  * Delete the line holding the caret: one line of a code block or wrapped
  * paragraph, else the list item or block. Items nested under it move up.
@@ -171,16 +185,7 @@ export function deleteLine(state: EditorState): Transaction {
   const done = (at: number) =>
     tr.setSelection(TextSelection.near(tr.doc.resolve(at), 1)).scrollIntoView()
 
-  // Line breaks inside the block, as offsets; each is one position wide.
-  const breaks: number[] = []
-  block.forEach((child, offset) => {
-    if (child.type.name === 'hardBreak') breaks.push(offset)
-    else if (child.isText) {
-      for (const found of child.text!.matchAll(/\n/g)) {
-        breaks.push(offset + found.index)
-      }
-    }
-  })
+  const breaks = lineBreaks(block)
   if (breaks.length) {
     const start = $from.start()
     const before = breaks.filter((b) => b < $from.parentOffset).pop()
@@ -219,6 +224,41 @@ export function deleteLine(state: EditorState): Transaction {
   } else tr.delete(from, $from.after(d))
   return done(Math.min(from, tr.doc.content.size))
 }
+
+/**
+ * With nothing selected, copy and cut take the line holding the caret: the same
+ * as selecting it first. Cut then deletes it as `deleteLine` does.
+ */
+function takeLine(view: EditorView, event: ClipboardEvent): boolean {
+  const { selection, doc } = view.state
+  const cut = event.type === 'cut'
+  if (!(selection instanceof TextSelection) || !selection.empty) return false
+  if (!event.clipboardData || (cut && !view.editable)) return false
+  const { $from } = selection
+  const breaks = lineBreaks($from.parent)
+  const before = breaks.filter((b) => b < $from.parentOffset).pop()
+  const after = breaks.find((b) => b >= $from.parentOffset)
+  const from = $from.start() + (before == null ? 0 : before + 1)
+  const to = after == null ? $from.end() : $from.start() + after
+
+  // An empty line leaves the clipboard as it is: to prevent the event would write there.
+  if (from < to) {
+    event.preventDefault()
+    const { dom, text } = view.serializeForClipboard(TextSelection.create(doc, from, to).content())
+    event.clipboardData.clearData()
+    event.clipboardData.setData('text/html', dom.innerHTML)
+    event.clipboardData.setData('text/plain', text)
+  }
+  if (cut) view.dispatch(deleteLine(view.state).setMeta('uiEvent', 'cut'))
+  return true
+}
+
+export const LineClipboard = Extension.create({
+  name: 'lineClipboard',
+  addProseMirrorPlugins() {
+    return [new Plugin({ props: { handleDOMEvents: { copy: takeLine, cut: takeLine } } })]
+  },
+})
 
 /** Plain text again: the selection, or the whole block holding the caret. */
 export function clearFormatting(editor: Editor): void {
