@@ -1,5 +1,18 @@
 [
   {
+    "version": "4.3.0",
+    "date": "2026-12-30",
+    "en": "Only the essential code.",
+    "it": "Solo il codice essenziale.",
+    "items": [
+      {
+        "kind": "improvement",
+        "en": "The code that only converted data from old versions is gone. A vault, a backup or an export saved before 4.0 no longer opens; its file is not changed.",
+        "it": "Tolto il codice che serviva solo a convertire i dati delle vecchie versioni. Un vault, un backup o un’esportazione di prima della 4.0 non si apre più; il file non viene modificato."
+      }
+    ]
+  },
+  {
     "version": "4.2.2",
     "date": "2026-12-30",
     "en": "Clearer titles on the Today page.",

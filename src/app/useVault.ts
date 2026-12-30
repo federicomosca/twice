@@ -5,7 +5,7 @@ import { importVault, openDatabase, type OpenDatabaseResult, startFirstVault, un
 import { exportVault, readVaultFile } from '../vault/vaultFile'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
-import { findCustomNames, updateVaultEntityConfig } from '../db/vaultConfig'
+import { updateVaultEntityConfig } from '../db/vaultConfig'
 import { appendCrashLog } from '../lib/crashLog'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
@@ -84,7 +84,6 @@ export function useVault(flash: (message: string, path?: string) => void) {
 
   /** Show the vault just opened, from `page`. */
   const show = (page = startPage()) => {
-    findCustomNames()
     setRegistry(readRegistry())
     showDialog(null)
     session.current += 1

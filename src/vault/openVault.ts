@@ -7,7 +7,7 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import { seedDatabase } from '../db/seed'
 import { fromBase64 } from '../lib/base64'
 import { isDesktopApp } from '../lib/desktop'
-import { VaultUnreadableError, errorDetail } from '../lib/errors'
+import { VaultUnreadableError, VaultVersionError, errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
 import { listFiles, receiveFiles, rememberFiles } from './attachments'
 import {
@@ -24,7 +24,7 @@ import {
 import { currentVaultId, getDatabase, getOpenVault, setOpenVault } from './current'
 import { deleteDesktopVault, loadDesktopDbDump } from './desktopStore'
 import { saveWithCrypto } from './password'
-import { DEFAULT_VAULT_ID, browserVaultKeys, getActiveVaultId, removeBrowserVault } from './registry'
+import { DEFAULT_VAULT_ID, getActiveVaultId, vaultStorageKey } from './registry'
 import { flushPersist, keepOldVault, persistDatabase, saveVault } from './saveVault'
 import { createTables, upgradeVault } from './upgrade'
 
@@ -71,18 +71,10 @@ export async function openDatabase(vaultId = getActiveVaultId()): Promise<OpenDa
   return { firstLaunch, locked: isLocked }
 }
 
-/**
- * The saved vault, or null. On desktop it is a file; the browser storage is read
- * only when there is no file yet, for vaults of versions that kept them there.
- */
+/** The saved vault, or null. */
 async function loadVaultDump(vaultId: string): Promise<string | null> {
-  const file = isDesktopApp() ? await loadDesktopDbDump(vaultId) : null
-  if (file) return file
-  for (const key of browserVaultKeys(vaultId)) {
-    const saved = localStorage.getItem(key)
-    if (saved) return saved
-  }
-  return null
+  if (isDesktopApp()) return loadDesktopDbDump(vaultId)
+  return localStorage.getItem(vaultStorageKey(vaultId))
 }
 
 /** A saved vault in clear, or null when its password is needed. */
@@ -125,7 +117,7 @@ async function openDump(plain: string, onUpgrade?: () => void): Promise<Database
     return database
   } catch (err) {
     database?.close()
-    throw new VaultUnreadableError(errorDetail(err))
+    throw err instanceof VaultVersionError ? err : new VaultUnreadableError(errorDetail(err))
   }
 }
 
@@ -220,7 +212,7 @@ export async function wipeVault(vaultId: string): Promise<void> {
     throw new Error(tr('Cannot wipe the open vault; switch away first'))
   }
   await flushPersist()
-  removeBrowserVault(vaultId)
   setVaultCrypto(vaultId, null)
   if (isDesktopApp()) await deleteDesktopVault(vaultId)
+  else localStorage.removeItem(vaultStorageKey(vaultId))
 }

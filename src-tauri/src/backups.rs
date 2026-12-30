@@ -81,7 +81,7 @@ pub fn own_folder(app: &AppHandle, vault_id: &str) -> Result<PathBuf, String> {
 fn is_encrypted_backup(name: &str, prefix: &str) -> Option<bool> {
     if !name.starts_with(prefix) {
         None
-    } else if name.ends_with(".twiceenc.json") || name.ends_with(".mtcoenc.json") {
+    } else if name.ends_with(".twiceenc.json") {
         Some(true)
     } else if name.ends_with(".b64") {
         Some(false)
@@ -203,7 +203,7 @@ mod tests {
     #[test]
     fn backups_are_matched_by_vault_and_encryption() {
         let dir = empty_folder("copies");
-        for name in ["v-1.b64", "v-2.twiceenc.json", "v-3.mtcoenc.json", "other-1.b64", "v-note.txt"] {
+        for name in ["v-1.b64", "v-2.twiceenc.json", "other-1.b64", "v-note.txt"] {
             fs::write(dir.join(name), "x").unwrap();
         }
         let mut found = backups_in(&dir, "v-");
@@ -213,7 +213,6 @@ mod tests {
             [
                 (dir.join("v-1.b64"), false),
                 (dir.join("v-2.twiceenc.json"), true),
-                (dir.join("v-3.mtcoenc.json"), true),
             ]
         );
     }

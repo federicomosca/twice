@@ -34,7 +34,7 @@ test('a config of an older version keeps its choices', () => {
       priorities: [{ value: 1, label_en: 'Urgent' }],
     }),
   )
-  assert.equal(config.custom_stage, null)
+  assert.equal(config.custom_stage, '')
   assert.deepEqual(config.artifact_tags, ['API'])
   assert.deepEqual(config.priorities.map((p) => p.label_en), ['Low', 'Normal', 'Urgent'])
 })

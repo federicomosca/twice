@@ -64,7 +64,7 @@ export async function exportAllVaults(
 
 const BLOCK = 512
 
-/** Read an exported file; one of an older version is only the text of the vault. */
+/** Read an exported file; a backup, or one from a browser, is only the text of the vault. */
 export async function readVaultFile(file: Blob): Promise<VaultFile> {
   const attachments = new Map<string, Blob>()
   if ((await file.slice(257, 262).text()) !== 'ustar') return { text: await file.text(), attachments }

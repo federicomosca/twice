@@ -38,7 +38,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Documents | `document`; il suo contenuto è un `file` | `project_documents`, `note_documents`, `entity_documents`, `book_page_documents`, `loose_documents`; `files` |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
-Fino alla 3.2.0 molti nomi erano altri (`temi`, `sals`, `lessons`, `manual`, `workspace`…). Restano solo in `src/oldVersions`, dove servono a leggere i dati di allora. Sono rimasti anche la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`: spostarli avrebbe messo a rischio i file senza alcun vantaggio.
+Due nomi sono diversi: la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`. Cambiarli avrebbe messo a rischio i file senza alcun vantaggio.
 
 La gerarchia è Account → Project → Topic → Item. L’account può mancare.
 
@@ -55,7 +55,6 @@ La gerarchia è Account → Project → Topic → Item. L’account può mancare
 | `src/hooks/` | la logica di `lib` in forma utile ai componenti |
 | `src/styles/` | gli stili, un file per area |
 | `src/changelog.json` | le novità di ogni versione, in inglese e in italiano |
-| `src/oldVersions/` | la conversione dei dati salvati da versioni vecchie: non serve studiarla |
 | `src-tauri/src/` | la parte Rust, un modulo per area |
 | `src/test/`, `*.test.ts` | i test, accanto a ciò che provano |
 
@@ -97,7 +96,6 @@ Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il 
 
 ### Mai, se non per curiosità
 
-- `src/oldVersions`: gira una volta sola, su dati salvati da versioni vecchie.
 - `src/lib/i18n/it.ts` e `src/changelog.json`: solo testi.
 - `src/db/seed.ts`: i dati di esempio.
 
@@ -119,13 +117,13 @@ Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma
 
 ### Aggiungere una proprietà agli Item
 
-1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `src/vault/upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS` (`src/oldVersions/vaultSteps.ts`) solo se bisogna anche convertire dati già salvati.
+1. Aggiungi la colonna in `schema.ts` e aumenta di uno `VAULT_VERSION` in `src/vault/upgrade.ts`. I vault esistenti ricevono la colonna da soli. Serve un passo in `STEPS`, nello stesso file, solo se bisogna anche convertire dati già salvati.
 2. Aggiungila al tipo `Item` in `types.ts` e a `ItemPatch` in `items.ts`. Serve anche in `mapItem` solo se va convertita, come i sì e no, che nel vault sono 1 e 0.
 3. Mostrala in `ItemEditor.tsx` con un `PropRow`.
 
-Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`, come fa `src/oldVersions/names.ts`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
+Non cancellare colonne: i vault vecchi le hanno. Alcune, come `gitlab_url` dei progetti, l’app non le usa più. Per rinominarne una serve un passo che la rinomini prima di `alignTables`; altrimenti nasce una colonna nuova e vuota accanto alla vecchia.
 
-Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo.
+Un vault salvato da una versione più recente dell’app viene rifiutato, senza toccarlo. Lo stesso vale per uno più vecchio di `OLDEST_VERSION`.
 
 ### Aggiungere una tabella legata a progetti, Topic o Item
 
@@ -178,7 +176,7 @@ npm run tauri:dev   # l’app per Windows, in prova (serve Rust)
 
 Per i test di Rust: `cargo test --lib` dentro `src-tauri`, dopo un `npm run build`. Su GitHub gli stessi controlli partono a ogni pull request.
 
-I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `oldVaults.test.ts` (i vault vecchi si aprono ancora) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `schema.ts` o un file di `src/vault`, devono passare.
+I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `upgrade.test.ts` (un vault già salvato si apre ancora, con tutto dentro) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `schema.ts` o un file di `src/vault`, devono passare.
 
 Per una nuova versione:
 

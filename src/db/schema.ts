@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS items (
   crm_artifact TEXT,
   /** 1 = this item is a component to promote through stages (Pipeline). */
   to_release INTEGER NOT NULL DEFAULT 0,
-  /** 1 = top, 2 = default, 3 = lowest. Legacy top_priority true→1, false→2. */
+  /** 1 = top, 2 = default, 3 = lowest. */
   priority INTEGER NOT NULL DEFAULT 2,
   source_item_id TEXT,
   start_at TEXT,
@@ -404,7 +404,6 @@ CREATE TABLE IF NOT EXISTS vault_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   show_time_tracking INTEGER NOT NULL DEFAULT 1,
   accounts_enabled INTEGER NOT NULL DEFAULT 1,
-  default_project_template_id TEXT REFERENCES project_templates(id) ON DELETE SET NULL,
   nav_pipeline INTEGER NOT NULL DEFAULT 1,
   nav_time INTEGER NOT NULL DEFAULT 1,
   nav_learn INTEGER NOT NULL DEFAULT 1,
@@ -414,30 +413,4 @@ CREATE TABLE IF NOT EXISTS vault_settings (
 );
 
 INSERT OR IGNORE INTO vault_settings (id) VALUES (1);
-
-/** Steps already done by the versions before user_version (see upgrade.ts). */
-CREATE TABLE IF NOT EXISTS schema_flags (
-  key TEXT PRIMARY KEY,
-  value TEXT NOT NULL
-);
-
-/* Not used any more: read once, to upgrade the vaults of the first versions. */
-
-CREATE TABLE IF NOT EXISTS project_type_defs (
-  id TEXT PRIMARY KEY,
-  label_en TEXT NOT NULL,
-  label_it TEXT NOT NULL,
-  sort_order INTEGER NOT NULL DEFAULT 0,
-  builtin INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE TABLE IF NOT EXISTS project_templates (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  project_type TEXT NOT NULL,
-  builtin INTEGER NOT NULL DEFAULT 0,
-  config_json TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
 `

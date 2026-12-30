@@ -3,6 +3,12 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.3.0 — 2026-12-30
+
+Only the essential code.
+
+- **Improved** The code that only converted data from old versions is gone. A vault, a backup or an export saved before 4.0 no longer opens; its file is not changed.
+
 ## 4.2.2 — 2026-12-30
 
 Clearer titles on the Today page.

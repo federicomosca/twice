@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { disk, failing, launch, resetDesktop, storage } from '../test/fakeDesktop.ts'
+import { backups, disk, failing, launch, resetDesktop, storage } from '../test/fakeDesktop.ts'
 
 type Client = typeof import('../test/client.ts')
 
@@ -33,9 +33,6 @@ async function savedVault(): Promise<string> {
   await client.flushPersist()
   return disk.get('default')!
 }
-
-/** Where older versions kept a second copy of the vault. */
-const COPY = 'twice.vault.default.sqlite.v5'
 
 beforeEach(resetDesktop)
 
@@ -87,26 +84,20 @@ test('a saved vault opens again with its data', async () => {
   assert.ok(hasAccount(client, 'mine'))
 })
 
-for (const [label, internalCopy] of [
-  ['with an old internal copy', true],
-  ['without an internal copy', false],
-] as const) {
-  test(`a vault file that cannot be read is never replaced (${label})`, async () => {
-    const good = await savedVault()
-    if (internalCopy) storage.set(COPY, good)
-    failing.read = 'read db dump: file in use'
-    const client = await launch()
-    await assert.rejects(client.openDatabase(), /file in use/)
-    client.persistDatabase()
-    await client.flushPersist()
-    assert.equal(disk.get('default'), good)
+test('a vault file that cannot be read is never replaced', async () => {
+  const good = await savedVault()
+  failing.read = 'read db dump: file in use'
+  const client = await launch()
+  await assert.rejects(client.openDatabase(), /file in use/)
+  client.persistDatabase()
+  await client.flushPersist()
+  assert.equal(disk.get('default'), good)
 
-    failing.read = null
-    const again = await launch()
-    await again.openDatabase()
-    assert.ok(hasAccount(again, 'mine'))
-  })
-}
+  failing.read = null
+  const again = await launch()
+  await again.openDatabase()
+  assert.ok(hasAccount(again, 'mine'))
+})
 
 const DAMAGED: Record<string, (dump: string) => string> = {
   'cut in half': (dump) => dump.slice(0, Math.floor(dump.length / 8) * 4),
@@ -267,33 +258,27 @@ test('a vault id is never the folder above', async () => {
   assert.equal(vaultFolderName('3f2a-9c.1'), '3f2a-9c.1')
 })
 
-test('the vault is only in its file: older copies go after the save', async () => {
-  const good = await savedVault()
-  const copies = [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4']
-  for (const key of copies) storage.set(key, good)
+test('before an update the vault is set aside as it was, once', async () => {
+  const old = await savedVault()
   const client = await launch()
   await client.openDatabase()
-  failing.write = 'disk full'
+  client.keepOldVault('default', old)
+  failing.backup = 'disk full'
+  addAccount(client, 'later')
   await client.flushPersist()
-  assert.ok(copies.every((key) => storage.has(key)))
-  failing.write = null
-  await client.enableVaultEncryption('secret')
-  assert.deepEqual(copies.filter((key) => storage.has(key)), [])
-})
+  // Without the copy the vault is not written.
+  assert.equal(client.getPersistError(), 'disk full')
+  assert.equal(disk.get('default'), old)
 
-for (const key of [COPY, 'twice.sqlite.v5', 'twice.sqlite.v4']) {
-  test(`a vault still in ${key} moves to its file`, async () => {
-    const good = await savedVault()
-    disk.clear()
-    storage.set(key, good)
-    const client = await launch()
-    await client.openDatabase()
-    assert.ok(hasAccount(client, 'mine'))
-    await client.flushPersist()
-    assert.ok(disk.has('default'))
-    assert.ok(!storage.has(key))
-  })
-}
+  failing.backup = null
+  assert.equal(await client.saveVault(), null)
+  assert.equal(await client.saveVault(), null)
+  assert.deepEqual([...backups.values()], [old])
+  assert.match([...backups.keys()][0], /^before-update-\d{4}-\d\d-\d\d-\d{6}\.b64$/)
+  const again = await launch()
+  await again.openDatabase()
+  assert.ok(hasAccount(again, 'later'))
+})
 
 test('many changes share one save, a moment later', async () => {
   const good = await savedVault()

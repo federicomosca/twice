@@ -17,26 +17,17 @@ test('settings go to a file and come back; other files are refused', async () =>
   assert.deepEqual(config, q.getVaultEntityConfig())
   assert.equal(config.topic_priority, false)
 
-  // Written by 3.2.0 or before, with the names of then.
-  const older = parseSettingsBackup(
-    JSON.stringify({
-      format: 'twice-vault-settings',
-      format_version: 1,
-      settings: {
-        entity_config_json:
-          '{"stages":[{"id":"sviluppo","label_en":"Build","label_it":"Fare"}],"tema_priority":false}',
-      },
-    }),
-  )
-  assert.equal(older.config.stages[0].label_en, 'Build')
-  assert.equal(older.config.topic_priority, false)
-
   assert.throws(() => parseSettingsBackup('not json'))
   assert.throws(() => parseSettingsBackup('{"format":"other"}'))
   assert.throws(() =>
     parseSettingsBackup('{"format":"twice-vault-settings","format_version":99}'),
   )
-  assert.throws(() =>
-    parseSettingsBackup('{"format":"twice-vault-settings","format_version":1,"settings":{}}'),
+  assert.throws(
+    () => parseSettingsBackup('{"format":"twice-vault-settings","format_version":1,"settings":{}}'),
+    /no longer supported/,
+  )
+  assert.throws(
+    () => parseSettingsBackup('{"format":"twice-vault-settings","format_version":2,"settings":{}}'),
+    /Invalid settings file/,
   )
 })

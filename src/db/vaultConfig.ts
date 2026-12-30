@@ -75,7 +75,7 @@ export function optionsFor(property: Property, value: string | null): LabeledOpt
 
 /** Save the name of the custom one: the Topics and Items that have it follow. Empty turns it off. */
 export function renameCustom(property: Property, text: string): void {
-  const before = getVaultEntityConfig()[`custom_${property}`] ?? ''
+  const before = getVaultEntityConfig()[`custom_${property}`]
   const name = text.trim()
   if (name === before) return
   updateVaultEntityConfig({ [`custom_${property}`]: name })
@@ -83,23 +83,6 @@ export function renameCustom(property: Property, text: string): void {
   const [ofTopics, ofItems] = WRITTEN_IN[property]
   write(`UPDATE topics SET ${ofTopics} = :name WHERE ${ofTopics} = :before`, { name, before })
   write(`UPDATE items SET ${ofItems} = :name WHERE ${ofItems} = :before`, { name, before })
-}
-
-/** Up to 3.4.0 one wrote the name on each Topic and Item: the most used becomes the name. */
-export function findCustomNames(): void {
-  const config = getVaultEntityConfig()
-  for (const property of ['stage', 'type'] as const) {
-    if (config[`custom_${property}`] !== null) continue
-    const [ofTopics, ofItems] = WRITTEN_IN[property]
-    const written = allRows<{ name: string }>(
-      `SELECT name FROM (SELECT ${ofTopics} AS name FROM topics UNION ALL SELECT ${ofItems} FROM items)
-       WHERE name <> '' GROUP BY name ORDER BY count(*) DESC`,
-    ).map((row) => row.name)
-    // An older version wrote “mixed” on some Topics: it stands for no type.
-    const known = ['mixed', ...builtIn(config, property).map((option) => option.id)]
-    const name = written.find((n) => !known.includes(n))
-    if (name) updateVaultEntityConfig({ [`custom_${property}`]: name })
-  }
 }
 
 /* ---------- Artifact tags ---------- */

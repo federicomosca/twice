@@ -37,8 +37,8 @@ export function PropertiesEditorView() {
     item_types: config.item_types,
     statuses: config.statuses,
     priorities: config.priorities,
-    custom_stage: config.custom_stage ?? '',
-    custom_type: config.custom_type ?? '',
+    custom_stage: config.custom_stage,
+    custom_type: config.custom_type,
     tags: listArtifactTags().map((t): ArtifactTagEdit => ({ origin: t, label: t })),
   })
 

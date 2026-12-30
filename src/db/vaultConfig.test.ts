@@ -13,7 +13,7 @@ g.window = { dispatchEvent: () => true }
 
 const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
-const { findCustomNames, optionsFor, renameCustom } = await import('./vaultConfig.ts')
+const { optionsFor, renameCustom } = await import('./vaultConfig.ts')
 const { createVault } = await import('../vault/registry.ts')
 
 beforeEach(async () => {
@@ -33,23 +33,22 @@ test('the custom type is offered when it has a name; the one in use always', () 
   assert.deepEqual(types('Riunione'), [...builtIn, 'Riunione'])
 })
 
-test('it starts from the name most written by hand; a new name reaches Topics and Items', () => {
+test('a new name reaches the Topics and Items that had the one before', () => {
   const project = q.createProject({ account_id: null, name: 'P' })
   const topic = q.createTopic(project.id, 'T')
   q.updateTopic(topic.id, { topic_type: 'Riunione' })
   const [one, two] = ['1', '2'].map((title) => q.createItem({ project_id: project.id, title }))
   q.updateItem(one.id, { item_type: 'Riunione' })
   q.updateItem(two.id, { item_type: 'Altro' })
-  findCustomNames()
-  assert.deepEqual(types(null), [...builtIn, 'Riunione'])
+  renameCustom('type', 'Riunione')
+  assert.equal(q.getItem(two.id)?.item_type, 'Altro')
   renameCustom('type', ' Meeting ')
   assert.deepEqual(types(null), [...builtIn, 'Meeting'])
   assert.equal(q.getTopic(topic.id)?.topic_type, 'Meeting')
   assert.equal(q.getItem(one.id)?.item_type, 'Meeting')
   assert.equal(q.getItem(two.id)?.item_type, 'Altro')
-  // Without a name nothing is offered, also at the next start, and nothing is lost.
+  // Without a name nothing is offered, and nothing is lost.
   renameCustom('type', '')
-  findCustomNames()
   assert.deepEqual(types(null), builtIn)
   assert.equal(q.getItem(one.id)?.item_type, 'Meeting')
 })

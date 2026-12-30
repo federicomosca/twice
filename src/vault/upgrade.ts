@@ -3,15 +3,22 @@
  *
  * To change the tables: edit `schema.ts` and add one to `VAULT_VERSION`. Existing
  * vaults get new tables and columns by themselves. Only when the saved data must
- * change too, add a step to `oldVersions/vaultSteps.ts`.
+ * change too, add a step to `STEPS`.
  */
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js'
 import { SCHEMA_SQL } from '../db/schema'
+import { VaultVersionError } from '../lib/errors'
+import { nowIso } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
-import { STEPS, giveEveryPageABook, prepareOldVault } from '../oldVersions/vaultSteps'
 
 /** Saved in each vault as `PRAGMA user_version`. */
 const VAULT_VERSION = 4
+
+/** The oldest one that still opens. */
+const OLDEST_VERSION = 4
+
+/** What each version changes in the data already saved, on the tables of `schema.ts`. */
+const STEPS: Record<number, (database: Database) => void> = {}
 
 /** Create the tables, in a new vault. */
 export function createTables(database: Database): void {
@@ -22,25 +29,30 @@ export function createTables(database: Database): void {
 
 /**
  * Upgrade a saved vault; false when it is already up to date. All or nothing:
- * after an error the vault is as it was, and the error is thrown.
+ * after an error the vault is as it was, and the error is thrown. Only the tests
+ * give another `version`.
  */
-export function upgradeVault(sql: SqlJsStatic, database: Database): boolean {
+export function upgradeVault(
+  sql: SqlJsStatic,
+  database: Database,
+  version = VAULT_VERSION,
+): boolean {
   const saved = Number(values(database, 'PRAGMA user_version')[0][0])
-  if (saved > VAULT_VERSION) {
-    throw new Error(tr('it was saved by a newer version of TWICE. Update the app to open it'))
+  if (saved > version) {
+    throw new VaultVersionError(tr('it was saved by a newer version of TWICE. Update the app to open it'))
   }
-  const upgrade = saved < VAULT_VERSION
+  if (saved < OLDEST_VERSION) {
+    throw new VaultVersionError(tr('it was saved by a version of TWICE that is no longer supported'))
+  }
+  const upgrade = saved < version
   if (upgrade) {
     // On, DROP TABLE would delete the rows that refer to the table.
     database.run('PRAGMA foreign_keys = OFF')
     database.run('BEGIN')
     try {
-      prepareOldVault(database, saved)
       alignTables(sql, database)
-      for (let version = saved + 1; version <= VAULT_VERSION; version++) {
-        STEPS[version]?.(database)
-      }
-      database.run(`PRAGMA user_version = ${VAULT_VERSION}`)
+      for (let next = saved + 1; next <= version; next++) STEPS[next]?.(database)
+      database.run(`PRAGMA user_version = ${version}`)
       database.run('COMMIT')
     } catch (err) {
       database.run('ROLLBACK')
@@ -130,4 +142,33 @@ function rebuildTable(
   )
   database.run(`DROP TABLE "${table}"`)
   database.run(`ALTER TABLE "${next}" RENAME TO "${table}"`)
+}
+
+/**
+ * A page without a book would be nowhere to be seen: it goes in one of their own, an
+ * ordinary book. It runs each time a vault is opened, and does nothing when there
+ * are none.
+ */
+function giveEveryPageABook(database: Database): void {
+  const loose = 'book_id IS NULL OR book_id NOT IN (SELECT id FROM books)'
+  const pages = values(
+    database,
+    `SELECT id FROM book_pages WHERE ${loose} ORDER BY sort_order, created_at, rowid`,
+  )
+  if (pages.length === 0) return
+  const title = tr('Other pages')
+  const [saved] = database.exec('SELECT id FROM books WHERE title = ?', [title])
+  const book = saved?.values[0][0] ?? crypto.randomUUID()
+  if (!saved) {
+    const now = nowIso()
+    database.run('INSERT INTO books (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)', [book, title, now, now])
+  }
+  for (const [page] of pages) {
+    database.run(
+      `UPDATE book_pages SET book_id = :book, chapter_id = NULL, sort_order = (
+         SELECT COALESCE(MAX(sort_order) + 1, 0) FROM book_pages WHERE book_id = :book AND chapter_id IS NULL
+       ) WHERE id = :page`,
+      { ':book': book, ':page': page },
+    )
+  }
 }
