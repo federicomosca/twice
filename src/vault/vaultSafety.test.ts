@@ -353,23 +353,24 @@ test('encryption that cannot be saved stays off', async () => {
   assert.ok(!client.isVaultEncrypted())
 })
 
-test('unlocking a vault with an older, weaker key makes a stronger one', async () => {
+test('unlocking a vault whose key was made in another way makes the current one', async () => {
   await savedVault()
   const client = await launch()
   await client.openDatabase()
   const crypto = await import('./crypto.ts')
   await client.flushPersist()
-  const weak = await crypto.createCryptoFromPassword('secret', 1000)
+  const before = { kdf: 'pbkdf2-sha256', iterations: 600_000 } as const
+  const weak = await crypto.createCryptoFromPassword('secret', before)
   disk.set('default', await crypto.encryptPlainDump(client.exportDatabaseBase64(), weak))
 
-  const iterations = () => JSON.parse(disk.get('default')!).iterations
+  const kdf = () => JSON.parse(disk.get('default')!).kdf
   for (const write of ['disk full', null]) {
     const again = await launch()
     await again.openDatabase()
     failing.write = write
     await again.unlockVaultWithPassword('secret')
     assert.ok(hasAccount(again, 'mine'))
-    assert.equal(iterations(), write ? 1000 : crypto.PBKDF2_ITERATIONS)
+    assert.equal(kdf(), write ? 'pbkdf2-sha256' : 'argon2id')
     failing.write = null
     await again.flushPersist()
   }
@@ -380,9 +381,18 @@ test('unlocking a vault with an older, weaker key makes a stronger one', async (
 
 test('a file cannot ask for endless work to check its password', async () => {
   const crypto = await import('./crypto.ts')
-  const weak = await crypto.createCryptoFromPassword('secret', 1000)
-  const file = JSON.parse(await crypto.encryptPlainDump('', weak))
-  assert.throws(() => crypto.parseEncryptedVaultBlob(JSON.stringify({ ...file, iterations: 1e12 })))
+  const file = JSON.parse(await crypto.encryptPlainDump('', await crypto.createCryptoFromPassword('secret')))
+  const parse = (change: object) => crypto.parseEncryptedVaultBlob(JSON.stringify({ ...file, ...change }))
+  parse({})
+  for (const change of [
+    { iterations: 1e12 },
+    { memoryKiB: 1e9 },
+    { memoryKiB: undefined },
+    { kdf: 'pbkdf2-sha256', iterations: 1e12 },
+    { kdf: 'other' },
+  ]) {
+    assert.throws(() => parse(change), JSON.stringify(change))
+  }
 })
 
 test('opening a vault changes no account and no project', async () => {

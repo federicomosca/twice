@@ -212,6 +212,35 @@
   margin: 0 0 0.85rem;
 }
 
+.password-strength {
+  margin: -0.35rem 0 0.85rem;
+}
+
+.password-strength p {
+  margin: 0.35rem 0 0;
+}
+
+.password-strength-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.password-strength-bar span {
+  display: block;
+  height: 100%;
+  background: var(--danger);
+}
+
+.password-strength[data-level='fair'] .password-strength-bar span {
+  background: var(--muted);
+}
+
+.password-strength[data-level='strong'] .password-strength-bar span {
+  background: var(--accent);
+}
+
 .modal .error-text {
   margin: -0.35rem 0 0.75rem;
   color: var(--priority);

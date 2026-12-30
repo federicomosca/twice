@@ -61,6 +61,7 @@ export function VaultEncryptSection() {
         await enableVaultEncryption(password)
         setMessage(tr('Vault encrypted at rest. Exports will be ciphertext.'))
         refresh()
+        void copyNow()
         await lookForOldBackups(false)
       } else if (asking === 'change') {
         await changeVaultPassword(current, password)

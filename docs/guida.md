@@ -160,9 +160,10 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 - **Un vault che non si legge non è un vault vuoto.** Se il file c’è ma non si apre, l’app lo dice e non lo sovrascrive. Vale in `openVault.ts` e in `vault.rs`.
 - **I file si scrivono solo con `replace_file`** (Rust), che non lascia mai un file a metà.
 - **Un vault cifrato non si salva mai in chiaro.** Se la chiave manca, il salvataggio si ferma e l’app lo dice. Vale in `saveVault.ts`.
-- **La password non si salva mai.** La chiave resta in memoria finché il vault è aperto. Senza password i dati non si recuperano.
+- **La password non si salva mai.** La chiave, ricavata con Argon2id, resta in memoria finché il vault è aperto. Senza password i dati non si recuperano.
+- **I documenti aperti sono copie in chiaro**, nella cartella `opened-docs`: spariscono dopo 30 minuti senza modifiche, al blocco, all’uscita e all’avvio. Se ne occupa `documents.rs`.
 - **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
-- **Le note non caricano nulla da internet** e i file che possono avviare un programma non si aprono con un clic: si mostrano nella loro cartella.
+- **Le note non caricano nulla da internet** e i file che possono avviare un programma o uno script non si aprono con un clic: si mostrano nella loro cartella.
 - **Una cartella scelta dall’utente non si crea da sola:** se manca, di solito è un disco scollegato.
 
 ## Controllare e pubblicare

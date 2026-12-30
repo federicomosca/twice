@@ -1,7 +1,9 @@
 /**
- * Encryption of a vault: WebCrypto, PBKDF2-SHA256 and AES-GCM-256. Only the salt
- * and a verifier are stored, never the password; the key stays in memory.
+ * Encryption of a vault: Argon2id makes the key from the password, AES-GCM-256
+ * encrypts. Only the salt and a verifier are stored, never the password; the key
+ * stays in memory.
  */
+import { argon2id } from 'hash-wasm'
 import { fromBase64, toBase64 } from '../lib/base64'
 import { tr } from '../lib/i18n/tr'
 
@@ -11,16 +13,36 @@ export type Bytes = Uint8Array<ArrayBuffer>
 const VAULT_ENC_MAGIC = 'MTCOENC1'
 const VERIFIER_PLAINTEXT = 'mtco-vault-ok'
 
-/** OWASP's advice for SHA-256; vaults with fewer are upgraded when unlocked. */
-export const PBKDF2_ITERATIONS = 600_000
-/** A file asking for more would only freeze the app. */
-const MAX_ITERATIONS = 10_000_000
+/** How the key is made from the password: written in each file, to open it again. */
+type Kdf =
+  | { kdf: 'argon2id'; memoryKiB: number; iterations: number }
+  | { kdf: 'pbkdf2-sha256'; iterations: number }
+
+/** The memory and the passes of RFC 9106. A vault with another one gets it when unlocked. */
+const KDF: Kdf = { kdf: 'argon2id', memoryKiB: 64 * 1024, iterations: 3 }
+
+export const hasCurrentKdf = (meta: Kdf): boolean =>
+  JSON.stringify(kdfOf(meta)) === JSON.stringify(KDF)
+
+/** Only what says how the key is made; null when it is not valid. */
+function kdfOf(data: Partial<Kdf>): Kdf | null {
+  const within = (value: unknown, min: number, max: number): value is number =>
+    Number.isInteger(value) && Number(value) >= min && Number(value) <= max
+  // A file asking for more than the highest would only freeze the app.
+  if (data.kdf === 'argon2id') {
+    const { kdf, memoryKiB, iterations } = data
+    return within(memoryKiB, 8, 256 * 1024) && within(iterations, 1, 12) ? { kdf, memoryKiB, iterations } : null
+  }
+  if (data.kdf === 'pbkdf2-sha256') {
+    const { kdf, iterations } = data
+    return within(iterations, 1, 10_000_000) ? { kdf, iterations } : null
+  }
+  return null
+}
 
 /** What tells whether a password is right, kept on this computer for each vault. */
-type VaultCryptoMeta = {
+type VaultCryptoMeta = Kdf & {
   version: 1
-  kdf: 'pbkdf2-sha256'
-  iterations: number
   saltB64: string
   verifierIvB64: string
   verifierCtB64: string
@@ -29,11 +51,9 @@ type VaultCryptoMeta = {
 export type VaultCrypto = { meta: VaultCryptoMeta; key: CryptoKey }
 
 /** An encrypted vault file. */
-type EncryptedVaultBlob = {
+type EncryptedVaultBlob = Kdf & {
   magic: typeof VAULT_ENC_MAGIC
   version: 1
-  kdf: 'pbkdf2-sha256'
-  iterations: number
   salt: string
   verifierIv: string
   verifierCt: string
@@ -65,8 +85,7 @@ export function loadVaultCryptoMeta(vaultId: string): VaultCryptoMeta | null {
     const data = JSON.parse(localStorage.getItem(storageKey(vaultId)) ?? 'null') as VaultCryptoMeta | null
     const valid =
       data?.version === 1 &&
-      data.kdf === 'pbkdf2-sha256' &&
-      typeof data.iterations === 'number' &&
+      kdfOf(data) !== null &&
       [data.saltB64, data.verifierIvB64, data.verifierCtB64].every((x) => typeof x === 'string')
     return valid ? data : null
   } catch {
@@ -114,10 +133,7 @@ export function parseEncryptedVaultBlob(text: string): EncryptedVaultBlob {
   if (
     data.magic !== VAULT_ENC_MAGIC ||
     data.version !== 1 ||
-    data.kdf !== 'pbkdf2-sha256' ||
-    !Number.isInteger(data.iterations) ||
-    data.iterations < 1 ||
-    data.iterations > MAX_ITERATIONS ||
+    !kdfOf(data) ||
     [salt, verifierIv, verifierCt, iv, ciphertext].some((x) => typeof x !== 'string')
   ) {
     throw new Error(tr('Invalid encrypted vault file'))
@@ -126,9 +142,8 @@ export function parseEncryptedVaultBlob(text: string): EncryptedVaultBlob {
 }
 
 const metaOf = (blob: EncryptedVaultBlob): VaultCryptoMeta => ({
+  ...kdfOf(blob)!,
   version: 1,
-  kdf: 'pbkdf2-sha256',
-  iterations: blob.iterations,
   saltB64: blob.salt,
   verifierIvB64: blob.verifierIv,
   verifierCtB64: blob.verifierCt,
@@ -137,10 +152,9 @@ const metaOf = (blob: EncryptedVaultBlob): VaultCryptoMeta => ({
 export async function encryptPlainDump(plain: string, { key, meta }: VaultCrypto): Promise<string> {
   const { iv, ct } = await encrypt(key, plain)
   const blob: EncryptedVaultBlob = {
+    ...kdfOf(meta)!,
     magic: VAULT_ENC_MAGIC,
     version: 1,
-    kdf: 'pbkdf2-sha256',
-    iterations: meta.iterations,
     salt: meta.saltB64,
     verifierIv: meta.verifierIvB64,
     verifierCt: meta.verifierCtB64,
@@ -171,18 +185,17 @@ export async function decryptBlobWithPassword(
 /** The key and the rest for a new password. */
 export async function createCryptoFromPassword(
   password: string,
-  iterations = PBKDF2_ITERATIONS,
+  kdf = KDF,
 ): Promise<VaultCrypto> {
   if (!password) throw new Error(tr('Password is required'))
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  const key = await deriveKey(password, salt, iterations)
+  const key = await deriveKey(password, salt, kdf)
   const verifier = await encrypt(key, VERIFIER_PLAINTEXT)
   return {
     key,
     meta: {
+      ...kdf,
       version: 1,
-      kdf: 'pbkdf2-sha256',
-      iterations,
       saltB64: toBase64(salt),
       verifierIvB64: verifier.iv,
       verifierCtB64: verifier.ct,
@@ -197,7 +210,7 @@ export async function unlockWithPassword(
 ): Promise<CryptoKey | null> {
   if (!password) return null
   try {
-    const key = await deriveKey(password, fromBase64(meta.saltB64), meta.iterations)
+    const key = await deriveKey(password, fromBase64(meta.saltB64), meta)
     const text = await decrypt(key, meta.verifierIvB64, meta.verifierCtB64)
     return text === VERIFIER_PLAINTEXT ? key : null
   } catch {
@@ -205,11 +218,25 @@ export async function unlockWithPassword(
   }
 }
 
-async function deriveKey(password: string, salt: BufferSource, iterations: number): Promise<CryptoKey> {
+async function deriveKey(password: string, salt: Bytes, kdf: Kdf): Promise<CryptoKey> {
   const { subtle } = crypto
+  if (kdf.kdf === 'argon2id') {
+    const raw = await argon2id({
+      password,
+      salt,
+      memorySize: kdf.memoryKiB,
+      iterations: kdf.iterations,
+      parallelism: 1,
+      hashLength: 32,
+      outputType: 'binary',
+    })
+    const key = await subtle.importKey('raw', new Uint8Array(raw), 'AES-GCM', false, ['encrypt', 'decrypt'])
+    raw.fill(0)
+    return key
+  }
   const base = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
   return subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations: kdf.iterations, hash: 'SHA-256' },
     base,
     { name: 'AES-GCM', length: 256 },
     false,

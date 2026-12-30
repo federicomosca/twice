@@ -64,10 +64,22 @@ export async function exportAllVaults(
 
 const BLOCK = 512
 
+/** Far more than any vault: its documents are files of their own. It is read whole, in memory. */
+const MAX_VAULT_MB = 256
+
+function checkVaultSize(bytes: number): void {
+  if (bytes > MAX_VAULT_MB * 1024 * 1024) {
+    throw new Error(tr('the vault in this file is over {0} MB, too large to open', MAX_VAULT_MB))
+  }
+}
+
 /** Read an exported file; a backup, or one from a browser, is only the text of the vault. */
 export async function readVaultFile(file: Blob): Promise<VaultFile> {
   const attachments = new Map<string, Blob>()
-  if ((await file.slice(257, 262).text()) !== 'ustar') return { text: await file.text(), attachments }
+  if ((await file.slice(257, 262).text()) !== 'ustar') {
+    checkVaultSize(file.size)
+    return { text: await file.text(), attachments }
+  }
   let text = ''
   for (let at = 0; at + BLOCK <= file.size; ) {
     const header = await file.slice(at, at + BLOCK).text()
@@ -76,6 +88,7 @@ export async function readVaultFile(file: Blob): Promise<VaultFile> {
     // Two empty blocks end it.
     if (!name) break
     const size = parseInt(field(124, 12), 8)
+    if (name === 'vault') checkVaultSize(size)
     const content = file.slice(at + BLOCK, at + BLOCK + size)
     if (content.size !== size) throw new Error(tr('the file is cut short'))
     if (name === 'vault') text = await content.text()

@@ -102,5 +102,6 @@ fn start(app: &mut App) -> tauri::Result<()> {
     }
     // Left behind by a crash.
     documents::remove_opened(app);
+    documents::watch_opened(app.clone());
     Ok(())
 }

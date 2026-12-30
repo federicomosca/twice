@@ -28,6 +28,7 @@
     "@tiptap/markdown": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
+    "hash-wasm": "^4.13.0",
     "highlight.js": "^11.13.0",
     "jszip": "^3.10.2",
     "lowlight": "^3.3.0",

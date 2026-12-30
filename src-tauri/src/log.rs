@@ -8,6 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tauri::AppHandle;
 
+use crate::documents;
 use crate::files::{app_data_dir, text};
 
 const MAX_BYTES: usize = 2 * 1024 * 1024;
@@ -47,6 +48,8 @@ pub fn record_panics(app: AppHandle) {
         let place = info.location().map_or("unknown".into(), |l| l.to_string());
         let reason = info.payload_as_str().unwrap_or("no message");
         write(&app, "PANIC", &format!("PANIC at {place}: {reason}"));
+        // The app stops here: they would stay, readable, until the next launch.
+        documents::remove_opened(&app);
     }));
 }
 
