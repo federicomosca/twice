@@ -3,6 +3,14 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.2.1 — 2026-12-30
+
+Names of your own in the Properties Editor, and a shorter Progress history.
+
+- **Fixed** Properties Editor: a label stays as you type it. In Italian it could turn into another word, such as “Entrata”, and an emptied field filled itself again.
+- **Improved** Progress history: only the days when a note or a phase changed, also in the quick search. Past days without changes are deleted when you open the Progress of a new day, also those you already have. The days a text links to stay.
+- **Fixed** Moving a note to a Book also updates the links to it in the notes of Progress and in the templates of the Knowledge.
+
 ## 4.2.0 — 2026-12-30
 
 Books in a list, every page in a Book, and calmer pages.
