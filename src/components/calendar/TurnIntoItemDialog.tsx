@@ -84,7 +84,10 @@ export function TurnIntoItemDialog({ occurrence: { day, appointment }, draft, on
       {topicEarlier ? (
         <label className="check">
           <input type="checkbox" checked={moveTopic} onChange={(e) => setMoveTopic(e.target.checked)} />
-          <span>{tr('Move the due date of the Topic to {0}', formatDate(draft.day))}</span>
+          <span>
+            {tr('Move the due date of the Topic to {0}', formatDate(draft.day))}
+            <small className="topic-due-now">{tr('It is now {0}', formatDate(topicDue))}</small>
+          </span>
         </label>
       ) : null}
     </Dialog>

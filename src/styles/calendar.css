@@ -316,6 +316,14 @@
   margin-bottom: 0.85rem;
 }
 
+/* Under “Move the due date of the Topic”. */
+.topic-due-now {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* The link opens from beside the appointment, or beside its field. */
 .appointment-row,
 .appointment-url {
