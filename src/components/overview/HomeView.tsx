@@ -1,9 +1,11 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useApp } from '../../app/AppContext'
+import { listAppointments } from '../../db/appointments'
 import { getItem } from '../../db/items'
 import { lastWorkedItemId, trackedMs, type TimeSubject } from '../../db/time'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
 import { useTimerChanges } from '../../hooks/useTimer'
+import { listOccurrences, type Occurrence } from '../../lib/appointments'
 import { formatMinutes } from '../../lib/duration'
 import { formatLocalDay } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
@@ -16,6 +18,7 @@ import { trackedRows } from '../../lib/timeRows'
 import { currentTimer, pauseTimer, resumeTimer, sameSubject, startOn, withoutFreeTimer } from '../../lib/timer'
 import { daysAfter, listDue, longDay, nearDay } from '../../lib/today'
 import { treeProjects } from '../../lib/tree'
+import { AppointmentDialog } from '../calendar/AppointmentDialog'
 import { AddButton } from '../common/AddButton'
 import { IconPause, IconTopic, IconTracking } from '../common/KindIcons'
 import { ItemIcon } from '../common/StatusMark'
@@ -51,6 +54,7 @@ export function HomeView() {
           <LastItem />
           <HoursToday />
           <DueSoon />
+          <Appointments />
           <HotProjects />
         </div>
       )}
@@ -208,6 +212,43 @@ function DueSoon() {
           {tr('And {0} more: open the Calendar', due.length - DUE_ROWS)}
         </button>
       ) : null}
+    </Card>
+  )
+}
+
+/** The appointments of the next days; no card when there are none. */
+function Appointments() {
+  const { tick, open } = useApp()
+  const [opened, setOpened] = useState<Occurrence | null>(null)
+  const today = formatLocalDay()
+  const soon = useMemo(() => {
+    void tick
+    return listOccurrences(listAppointments(), today, daysAfter(today, DAYS))
+  }, [today, tick])
+  if (soon.length === 0) return null
+  return (
+    <Card title={tr('Appointments')}>
+      <ul className="home-rows lined">
+        {soon.slice(0, DUE_ROWS).map((occurrence) => {
+          const { day, appointment } = occurrence
+          return (
+            <li key={`${appointment.id} ${day}`}>
+              <button type="button" title={appointment.projectName ?? undefined} onClick={() => setOpened(occurrence)}>
+                <span className={`home-day${day === today ? ' today' : ''}`}>{nearDay(day, today)}</span>
+                <AccountDot color={appointment.accountColor ?? undefined} />
+                <span className="one-line">{appointment.title}</span>
+                <span className="home-end muted">{appointment.start_time}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {soon.length > DUE_ROWS ? (
+        <button type="button" className="linkish home-more" onClick={() => open({ kind: 'calendar' })}>
+          {tr('And {0} more appointments: open the Calendar', soon.length - DUE_ROWS)}
+        </button>
+      ) : null}
+      {opened ? <AppointmentDialog occurrence={opened} onClose={() => setOpened(null)} /> : null}
     </Card>
   )
 }

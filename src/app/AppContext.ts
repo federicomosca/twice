@@ -7,13 +7,11 @@ export type NewRecord =
   | { type: 'account' }
   | { type: 'note' }
   | { type: 'book' }
-  /** Without a `projectId` the dialog asks for it. */
-  | { type: 'topic'; projectId?: string; dueAt?: string }
+  | { type: 'topic'; projectId: string }
   | {
       type: 'item'
-      projectId?: string
+      projectId: string
       topicId?: string | null
-      dueAt?: string
       /** Offers to relate the new Item to this one. */
       relateToItemId?: string
     }

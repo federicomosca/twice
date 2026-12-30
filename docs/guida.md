@@ -30,6 +30,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Account, Project | `account`, `project` | `accounts`, `projects` |
 | Topic | `topic` | `topics` |
 | Item | `item` | `items` |
+| Appuntamento | `appointment`; un suo giorno è una `Occurrence` | `appointments`, una riga anche per una serie |
 | Quick Item | un `item` con `topic_id` nullo | `items` |
 | Books | `book`, `chapter`, `bookPage` | `books`, `book_chapters`, `book_pages`, `book_page_links`, `book_page_documents` |
 | Progress | `ProgressReport` (un giorno), `ProgressEntry` (un progetto in quel giorno) | `progress_reports`, `progress_entries` |

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../../app/AppContext'
+import { listAppointments } from '../../db/appointments'
 import { listOfficeDaysBetween } from '../../db/officeDays'
 import { getVaultEntityConfig } from '../../db/vaultConfig'
+import { listOccurrences } from '../../lib/appointments'
 import {
   dueEntries,
   entriesBetween,
@@ -12,6 +14,8 @@ import {
 } from '../../lib/calendarMonth'
 import { formatDate, formatLocalDay } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
+import { AppointmentDialog } from './AppointmentDialog'
+import { AppointmentList } from './AppointmentList'
 import { CalendarEntryList } from './CalendarEntryList'
 import { CalendarGrid } from './CalendarGrid'
 import { CalendarOffice } from './CalendarOffice'
@@ -19,17 +23,23 @@ import { PeriodNav } from '../time/PeriodNav'
 import { PageHeader } from '../common/PageHeader'
 import { AddButton } from '../common/AddButton'
 
-/** What is due and the office hours of a month. */
+/** What is due, the appointments and the office hours of a month. */
 export function CalendarView() {
-  const { tree, tick, create } = useApp()
+  const { tree, tick } = useApp()
   const today = formatLocalDay()
   const [month, setMonth] = useState(() => today.slice(0, 7))
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  /** The day of the appointment being added. */
+  const [addingOn, setAddingOn] = useState<string | null>(null)
 
   const topicDates = getVaultEntityConfig().topic_due_dates
   const entries = useMemo(() => dueEntries(tree, topicDates), [tree, topicDates])
   const byDay = useMemo(() => Map.groupBy(entries, ({ due }) => due), [entries])
   const days = useMemo(() => monthGrid(month), [month])
+  const appointments = useMemo(() => {
+    void tick
+    return Map.groupBy(listOccurrences(listAppointments(), days[0], days[41]), ({ day }) => day)
+  }, [days, tick])
   const office = useMemo(() => {
     void tick
     // From the day before too: its leave time can fall on the first day shown.
@@ -41,6 +51,7 @@ export function CalendarView() {
     setSelectedDay(null)
   }
 
+  const ofDay = (selectedDay && appointments.get(selectedDay)) || []
   const listed = entriesBetween(
     entries,
     selectedDay ?? `${month}-01`,
@@ -65,6 +76,7 @@ export function CalendarView() {
           />
         </div>
         <div className="cal-quick">
+          <AddButton onClick={() => setAddingOn(selectedDay ?? today)}>{tr('New appointment')}</AddButton>
           <button
             type="button"
             className="ghost small"
@@ -82,7 +94,9 @@ export function CalendarView() {
         today={today}
         selectedDay={selectedDay}
         entries={byDay}
+        appointments={appointments}
         office={office}
+        onAdd={setAddingOn}
         onSelect={(day) => setSelectedDay((prev) => (prev === day ? null : day))}
       />
 
@@ -91,14 +105,6 @@ export function CalendarView() {
           <strong>{selectedDay ? formatDate(selectedDay) : monthLabel(month)}</strong>
           {selectedDay ? (
             <div className="cal-day-head-actions">
-              {topicDates ? (
-                <AddButton onClick={() => create({ type: 'topic', dueAt: selectedDay })}>
-                  {tr('New Topic')}
-                </AddButton>
-              ) : null}
-              <AddButton onClick={() => create({ type: 'item', dueAt: selectedDay })}>
-                {tr('New Item')}
-              </AddButton>
               <button type="button" className="linkish" onClick={() => setSelectedDay(null)}>
                 {tr('Clear')}
               </button>
@@ -114,16 +120,29 @@ export function CalendarView() {
           />
         ) : null}
 
-        {listed.length === 0 ? (
+        {ofDay.length > 0 ? <AppointmentList occurrences={ofDay} /> : null}
+
+        {listed.length > 0 ? (
+          <CalendarEntryList entries={listed} />
+        ) : ofDay.length > 0 ? null : (
           <p className="empty-hint">
             {selectedDay
               ? tr('Nothing due or in progress on this day.')
               : tr('Nothing due or in progress in this month.')}
           </p>
-        ) : (
-          <CalendarEntryList entries={listed} />
         )}
       </section>
+
+      {addingOn ? (
+        <AppointmentDialog
+          occurrence={{ day: addingOn, appointment: null }}
+          onClose={() => setAddingOn(null)}
+          onSaved={(day) => {
+            showMonth(day)
+            setSelectedDay(day)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

@@ -149,6 +149,26 @@ export type OfficeDay = {
   leave_minutes: number | null
 }
 
+export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'biweekly' | 'monthly' | 'yearly'
+
+/** An appointment of the Calendar, or a series of them. */
+export type Appointment = {
+  id: string
+  project_id: string | null
+  title: string
+  notes: string
+  /** `YYYY-MM-DD`, the first one if it repeats. */
+  day: string
+  /** `HH:MM` */
+  start_time: string | null
+  end_time: string | null
+  /** null = once. */
+  repeat: Repeat | null
+  repeat_until: string | null
+  /** Days of the series without it, separated by a space. */
+  skipped_days: string
+}
+
 /** A goal of a project, reached through its Items. */
 export type Topic = {
   id: string

@@ -231,6 +231,27 @@ CREATE TABLE IF NOT EXISTS office_days (
   updated_at TEXT NOT NULL
 );
 
+/** Appointments of the Calendar: they have no status and no tracked time. */
+CREATE TABLE IF NOT EXISTS appointments (
+  id TEXT PRIMARY KEY,
+  project_id TEXT REFERENCES projects(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  /** The day, the first one if it repeats: YYYY-MM-DD. */
+  day TEXT NOT NULL,
+  /** HH:MM; NULL = no time. */
+  start_time TEXT,
+  end_time TEXT,
+  /** NULL = once. */
+  repeat TEXT CHECK (repeat IN ('daily', 'weekdays', 'weekly', 'biweekly', 'monthly', 'yearly')),
+  /** The last day it can fall on; NULL = it goes on. */
+  repeat_until TEXT,
+  /** Days of the series without it, separated by a space. */
+  skipped_days TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 /**
  * URLs and local filesystem paths on Project / Topic / Item.
  * Multiple rows per owner; UI keeps each entry separate (+ Add).

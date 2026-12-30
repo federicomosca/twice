@@ -26,19 +26,13 @@ export function listTopicsForProject(id: string): Topic[] {
   return sortTopics(allRows<Topic>(`SELECT * FROM topics WHERE project_id = :id`, { id }).map(mapTopic))
 }
 
-export function createTopic(
-  project_id: string,
-  title: string,
-  notes = '',
-  due_at: string | null = null,
-): Topic {
+export function createTopic(project_id: string, title: string, notes = ''): Topic {
   const now = nowIso()
   const id = insertRow('topics', {
     project_id,
     title: title.trim(),
     notes,
     stage: 'development',
-    due_at: normalizeCalendarDateTime(due_at),
     created_at: now,
     updated_at: now,
   })

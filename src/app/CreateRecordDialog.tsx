@@ -11,7 +11,6 @@ import { createTopic } from '../db/topics'
 import type { NavSelection } from '../db/types'
 import { errorDetail } from '../lib/errors'
 import { formatLocalDateTime } from '../lib/formatDate'
-import { treeProjects } from '../lib/tree'
 import { tr } from '../lib/i18n/tr'
 import { type NewRecord, useApp } from './AppContext'
 
@@ -31,22 +30,16 @@ export function CreateRecordDialog({
   record: NewRecord
   onClose: () => void
 }) {
-  const { tree, open, openCreated, refresh, flash } = useApp()
+  const { open, openCreated, refresh, flash } = useApp()
   // A note is named after the moment it is written, unless told otherwise.
   const [suggested] = useState(() => (record.type === 'note' ? formatLocalDateTime() : ''))
   const [typed, setTyped] = useState(suggested)
   const [color, setColor] = useState(BOOK_COLOR)
-  const inProject = record.type === 'topic' || record.type === 'item' ? record : null
-  const askWhere = inProject !== null && !inProject.projectId
-  const [projectId, setProjectId] = useState(inProject?.projectId ?? '')
-  const [topicId, setTopicId] = useState(record.type === 'item' ? (record.topicId ?? '') : '')
   const relateTo = record.type === 'item' && record.relateToItemId ? getItem(record.relateToItemId) : null
   const [related, setRelated] = useState(relateTo !== null)
 
   const name = typed.trim() || suggested
   const nameError = record.type === 'account' ? accountNameError(name) : null
-  const projects = askWhere ? treeProjects(tree).map(({ project }) => project) : []
-  const topics = projects.find((p) => p.id === projectId)?.topics ?? []
 
   const save = (): NavSelection => {
     switch (record.type) {
@@ -57,13 +50,12 @@ export function CreateRecordDialog({
       case 'book':
         return { kind: 'book', id: createBook(name, color).id }
       case 'topic':
-        return { kind: 'topic', id: createTopic(projectId, name, '', record.dueAt).id }
+        return { kind: 'topic', id: createTopic(record.projectId, name).id }
       case 'item': {
         const item = createItem({
-          project_id: projectId,
-          topic_id: topicId || null,
+          project_id: record.projectId,
+          topic_id: record.topicId,
           title: name,
-          due_at: record.dueAt,
         })
         if (relateTo && related) {
           try {
@@ -93,51 +85,9 @@ export function CreateRecordDialog({
       placeholder={record.type === 'item' ? tr('e.g. prepare customer demo') : undefined}
       value={typed}
       onChange={setTyped}
-      canConfirm={Boolean(name) && !nameError && (!askWhere || Boolean(projectId))}
+      canConfirm={Boolean(name) && !nameError}
       onConfirm={create}
       onCancel={onClose}
-      before={
-        askWhere ? (
-          <>
-            <label>
-              <span>{tr('Project')}</span>
-              <select
-                value={projectId}
-                aria-label={tr('Project')}
-                onChange={(e) => {
-                  setProjectId(e.target.value)
-                  setTopicId('')
-                }}
-              >
-                <option value="">{tr('— Select project —')}</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {record.type === 'item' ? (
-              <label>
-                <span>{tr('Topic')}</span>
-                <select
-                  value={topicId}
-                  aria-label={tr('Topic')}
-                  disabled={!projectId}
-                  onChange={(e) => setTopicId(e.target.value)}
-                >
-                  <option value="">{tr('— Quick Item —')}</option>
-                  {topics.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-          </>
-        ) : null
-      }
     >
       <ErrorText>{nameError}</ErrorText>
       {record.type === 'book' ? <ColorChoice value={color} onChange={setColor} /> : null}
