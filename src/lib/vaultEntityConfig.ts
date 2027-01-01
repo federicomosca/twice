@@ -4,8 +4,8 @@
  * JSON in `vault_settings.entity_config_json`; a project can override some
  * of them in `projects.config_json`.
  */
-import { tr } from './i18n/tr'
-import { languagePref } from './appPrefs'
+import { IT } from './i18n/it'
+import { languagePref, type AppLanguage } from './appPrefs'
 
 export type LabeledOption = {
   id: string
@@ -45,6 +45,10 @@ export type VaultEntityConfig = {
   project_documents: boolean
   /** Choose the phase on the project's Progress tile. */
   progress_phases: boolean
+  /** New Topics, and new Items without one, start off the team dashboard. */
+  dashboard_hide_new: boolean
+  /** The notes of new Items start on it. */
+  dashboard_show_notes: boolean
 }
 
 /** What a project decides for itself. */
@@ -84,6 +88,8 @@ const DEFAULTS: VaultEntityConfig = {
   project_local_paths: true,
   project_documents: true,
   progress_phases: true,
+  dashboard_hide_new: false,
+  dashboard_show_notes: false,
 }
 
 /** The names Twice gives: only these have a translation, not the user's own words. */
@@ -93,17 +99,18 @@ const BUILT_IN_NAMES = new Set(
   ),
 )
 
-/** The name to show, in the language of the app. */
+/** The name to show, in the language of the app or in another one. */
 export function optionLabel(
   opt: Pick<LabeledOption, 'label_en' | 'label_it'> | null | undefined,
   id?: string,
+  language: AppLanguage = languagePref.load(),
 ): string {
   if (!opt) return id ?? ''
   const { label_en: en, label_it: it } = opt
-  if (languagePref.load() !== 'it') return en || it || id || ''
+  if (language !== 'it') return en || it || id || ''
   // Several built-in options carry English in both fields: translate those.
   if (it && it !== en) return it
-  return (BUILT_IN_NAMES.has(en) ? tr(en) : en) || id || ''
+  return (BUILT_IN_NAMES.has(en) ? IT[en] : undefined) ?? (en || id || '')
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -180,6 +187,8 @@ export function parseVaultEntityConfig(text: string): VaultEntityConfig {
     project_local_paths: flag('project_local_paths'),
     project_documents: flag('project_documents'),
     progress_phases: flag('progress_phases'),
+    dashboard_hide_new: flag('dashboard_hide_new'),
+    dashboard_show_notes: flag('dashboard_show_notes'),
   }
 }
 

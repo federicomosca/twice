@@ -37,7 +37,7 @@ export type Project = {
   created_at: string
 }
 
-/** What links, documents, people… belong to. */
+/** What links, documents… belong to. */
 export type Owner = { kind: 'project' | 'topic' | 'item'; id: string }
 
 /** URL (open in browser) or local filesystem path (open in Explorer). */
@@ -225,19 +225,10 @@ export type Item = {
   due_at: string | null
   /** Kept off the team dashboard. */
   dashboard_hidden: boolean
+  /** Its notes are on the team dashboard too. */
+  dashboard_notes: boolean
   created_at: string
   updated_at: string
-}
-
-/** Team address book entry — a name to assign work to, not a user account. */
-export type Person = {
-  id: string
-  name: string
-  email: string
-  /** Free text shown next to the name, e.g. “Development”. */
-  role: string
-  /** The owner of this vault. */
-  is_me: boolean
 }
 
 export type Note = {

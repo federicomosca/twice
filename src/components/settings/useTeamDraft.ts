@@ -1,30 +1,27 @@
 import { refreshDashboard, stopDashboard } from '../../db/dashboard'
-import { listPeople, newPerson, savePeople } from '../../db/people'
-import type { Person } from '../../db/types'
+import { getMyName, saveMyName } from '../../db/people'
+import { getVaultEntityConfig, updateVaultEntityConfig } from '../../db/vaultConfig'
 import { dashboardPref, type Dashboard } from '../../lib/dashboardPref'
+import type { VaultEntityConfig } from '../../lib/vaultEntityConfig'
 import { useFolderDraft } from './useDraft'
 
-type Team = Pick<Dashboard, 'enabled' | 'folder' | 'language'> & { people: Person[] }
+type Team = Pick<Dashboard, 'enabled' | 'folder' | 'language'> &
+  Pick<VaultEntityConfig, 'dashboard_hide_new' | 'dashboard_show_notes'> & { name: string }
 
 function load(): Team {
-  const people = listPeople()
   const { enabled, folder, language } = dashboardPref.load()
-  return {
-    // The owner's row is always there to fill in.
-    people: people.some((p) => p.is_me) ? people : [newPerson(true), ...people],
-    enabled,
-    folder,
-    language,
-  }
+  const { dashboard_hide_new, dashboard_show_notes } = getVaultEntityConfig()
+  return { name: getMyName(), enabled, folder, language, dashboard_hide_new, dashboard_show_notes }
 }
 
-function persist({ people, ...dashboard }: Team): void {
+function persist({ name, dashboard_hide_new, dashboard_show_notes, ...dashboard }: Team): void {
   const wasEnabled = dashboardPref.load().enabled
-  savePeople(people)
+  saveMyName(name)
+  updateVaultEntityConfig({ dashboard_hide_new, dashboard_show_notes })
   dashboardPref.save(dashboard)
   if (dashboard.enabled) void refreshDashboard()
   else if (wasEnabled) void stopDashboard()
 }
 
-/** Draft of the people and the dashboard; the page's Save / Cancel drives it. */
+/** Draft of what the vault shares with the team; the page's Save / Cancel drives it. */
 export const useTeamDraft = () => useFolderDraft(load, persist, (team) => team.enabled)

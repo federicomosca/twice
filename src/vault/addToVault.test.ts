@@ -1,5 +1,6 @@
 /** Importing into a vault that has data: nothing of what was there may be lost. */
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import { attachments, backups, disk, exported, failing, launch, resetDesktop } from '../test/fakeDesktop.ts'
 import { listVaults } from './registry.ts'
@@ -96,6 +97,36 @@ test('a running timer, the owner and the settings are those of the open vault', 
   const saved = JSON.parse(String(column(client, 'SELECT entity_config_json FROM vault_settings')[0]))
   assert.deepEqual([saved.custom_stage, saved.custom_type, saved.project_urls], ['Review', 'Mine', true])
   assert.equal(JSON.parse(String(column(client, 'SELECT config_json FROM projects')[0])).project_urls, false)
+})
+
+test('what was hidden from the team dashboard stays hidden, and so do the notes', async () => {
+  const file = await fileWith((client) =>
+    sql(client, `${work('2')} ${work('3', 'Other')}
+      UPDATE topics SET dashboard_hidden = 1 WHERE id = 'top2';
+      UPDATE items SET dashboard_hidden = 1 WHERE id = 'itm2';
+      UPDATE items SET dashboard_notes = 1 WHERE id = 'itm3'`),
+  )
+  const client = await open()
+  // The choices of the open vault are for what is created in it.
+  sql(client, `UPDATE vault_settings SET entity_config_json = '{"dashboard_hide_new":true,"dashboard_show_notes":true}'`)
+  await client.addVaultFile(file)
+  const choices = (table: string, choice: string) => column(client, `SELECT ${choice} FROM ${table} ORDER BY id`)
+  assert.deepEqual(choices('topics', 'dashboard_hidden'), [1, 0])
+  assert.deepEqual(choices('items', 'dashboard_hidden'), [1, 0])
+  assert.deepEqual(choices('items', 'dashboard_notes'), [0, 1])
+})
+
+test('a file of version 5 is added to a vault of today, with its notes hidden', async () => {
+  const client = await open()
+  sql(client, work('1'))
+  const old = new (client.getDatabase().constructor as new () => ReturnType<typeof client.getDatabase>)()
+  old.exec(readFileSync(new URL('../test/samples/v5.sql', import.meta.url), 'utf8'))
+  const items = Number(old.exec('SELECT COUNT(*) FROM items')[0].values[0][0])
+  assert.ok(items > 0)
+  const { added } = await client.addVaultFile({ text: Buffer.from(old.export()).toString('base64') })
+  assert.equal(added.items, items)
+  assert.equal(client.countRows('items'), items + 1)
+  assert.equal(client.countRows('items WHERE dashboard_notes <> 0'), 0)
 })
 
 test('an error while adding leaves the open vault as it was', async () => {

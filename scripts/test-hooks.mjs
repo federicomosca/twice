@@ -1,8 +1,9 @@
 /**
  * Lets `node --test` load app modules written for Vite: imports without an
- * extension resolve to `.ts`, and `?url` assets resolve to their file path.
+ * extension resolve to `.ts`, `?url` assets to their file path and `?raw` ones to
+ * their text.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -11,6 +12,9 @@ registerHooks({
     if (specifier.endsWith('?url')) {
       const { url } = nextResolve(specifier.slice(0, -'?url'.length), context)
       return { url: `${url}?url`, format: 'module', shortCircuit: true }
+    }
+    if (specifier.endsWith('?raw')) {
+      return { url: new URL(specifier, context.parentURL).href, format: 'module', shortCircuit: true }
     }
     if (specifier.startsWith('.') && context.parentURL) {
       const candidate = new URL(`${specifier}.ts`, context.parentURL)
@@ -31,6 +35,10 @@ registerHooks({
         source: `export default ${JSON.stringify(path)}`,
         shortCircuit: true,
       }
+    }
+    if (url.endsWith('?raw')) {
+      const text = readFileSync(fileURLToPath(url.slice(0, -'?raw'.length)), 'utf8')
+      return { format: 'module', source: `export default ${JSON.stringify(text)}`, shortCircuit: true }
     }
     return nextLoad(url, context)
   },

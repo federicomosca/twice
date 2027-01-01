@@ -6,14 +6,15 @@ import { useMissingFolder } from '../../hooks/useMissingFolder'
 import type { AppLanguage } from '../../lib/appPrefs'
 import { isDesktopApp } from '../../lib/desktop'
 import { errorDetail } from '../../lib/errors'
+import { PAGE_NAME } from '../../lib/dashboard/page'
 import { formatDateTime } from '../../lib/formatDate'
 import { tr } from '../../lib/i18n/tr'
 import { ErrorText } from '../common/ErrorText'
 import { CreateFolderDialog } from '../dialogs/CreateFolderDialog'
-import { SettingBlock } from './SettingBlock'
+import { SettingBlock, SwitchRow } from './SettingBlock'
 import type { useTeamDraft } from './useTeamDraft'
 
-/** The read-only page for colleagues, kept in a shared folder. */
+/** What this vault shares on the page of the team. */
 export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraft> }) {
   const {
     flash,
@@ -46,10 +47,19 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
             disabled={busy}
             onChange={(e) => patch({ enabled: e.target.checked })}
           />
-          <span>{tr('Keep a read-only page for colleagues')}</span>
+          <span>{tr('Share my work on the team dashboard')}</span>
         </label>
-        <p className="muted small">{tr('Colleagues open the page in their browser from a folder synced by OneDrive, without TWICE. It lists every Item that is To do, In progress or Suspended, plus those finished in the last 7 days, unless you switch off its dashboard button: title, project, topic, people, status, type, stage, priority and dates. Notes, documents, links, accounts, emails and hours stay out. The page is not encrypted, even if this vault is.')}</p>
+        <p className="muted small">{tr('The page {0}, in a folder synced by OneDrive, has a section for each colleague who shares the same folder in TWICE. Anyone can open it in the browser, also without TWICE. Yours lists the Items To do, In progress or Suspended and those finished in the last 7 days, unless you hide them: title, project, Topic, status, type, stage, priority, dates, related Items and the web links in their URL section. Notes are there only for the Items where you show them. Accounts, documents, local paths, emails and hours stay out. The page and the data are not encrypted, even if this vault is.', PAGE_NAME)}</p>
         <div className="vault-backup-fields">
+          <label>
+            <span className="muted small">{tr('Your name')}</span>
+            <input
+              type="text"
+              value={draft.name}
+              disabled={busy || !draft.enabled}
+              onChange={(e) => patch({ name: e.target.value })}
+            />
+          </label>
           <label className="vault-backup-folder">
             <span className="muted small">{tr('Shared folder (must exist)')}</span>
             <input
@@ -72,6 +82,20 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
             </select>
           </label>
         </div>
+        <SwitchRow
+          label={tr('Share new Topics and Items')}
+          hint={tr('The Items of a Topic follow their Topic. Those you already have stay as they are.')}
+          value={!draft.dashboard_hide_new}
+          disabled={busy || !draft.enabled}
+          onChange={(on) => patch({ dashboard_hide_new: !on })}
+        />
+        <SwitchRow
+          label={tr('Show the notes of new Items')}
+          hint={tr('You can change it on each Item, with the button next to the dashboard one.')}
+          value={draft.dashboard_show_notes}
+          disabled={busy || !draft.enabled}
+          onChange={(dashboard_show_notes) => patch({ dashboard_show_notes })}
+        />
         {pref.enabled ? (
           <>
             <div className="vaults-io-actions">
@@ -81,13 +105,13 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
                 disabled={busy || dirty}
                 title={dirty ? tr('Save first') : undefined}
                 onClick={() => void update()}
-              >{tr('Update page now')}</button>
+              >{tr('Update now')}</button>
               {pref.lastPath ? (
                 <button
                   type="button"
                   className="ghost"
                   onClick={() => {
-                    revealInFolder(pref.lastPath!).catch((err) =>
+                    revealInFolder(pref.lastPath!.replace(/[^\\/]+$/, PAGE_NAME)).catch((err) =>
                       flash(errorDetail(err)),
                     )
                   }}
@@ -97,7 +121,7 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
             <p className="muted small">
               {pref.lastWriteAt
                 ? tr('Last update: {0}. ', formatDateTime(pref.lastWriteAt))
-                : tr('Not written yet. ')}{tr('It follows your changes within 30 seconds while TWICE is open.')}</p>
+                : tr('Not written yet. ')}{tr('It follows your changes within 10 seconds while TWICE is open. The open page reloads by itself every 30 seconds.')}</p>
           </>
         ) : null}
         <ErrorText>{team.folder.error ?? updateCheck.error}</ErrorText>

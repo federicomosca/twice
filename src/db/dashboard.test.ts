@@ -2,10 +2,9 @@
  * The team dashboard may only hold what was chosen for sharing, must follow
  * the vault, and must not outlive its settings. The Tauri side is in memory.
  */
-import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { beforeEach, mock, test } from 'node:test'
-import type { Person } from './types.ts'
+import type { DashboardData } from '../lib/dashboard/data.ts'
 
 type Args = Record<string, string>
 
@@ -13,6 +12,7 @@ const disk = new Map<string, string>()
 const shared = new Map<string, string>()
 const queued = new Map<string, Args>()
 let driveError: string | null = null
+let pagesWritten = 0
 
 async function invoke(cmd: string, args: Args = {}) {
   const id = args.vaultId!
@@ -27,6 +27,20 @@ async function invoke(cmd: string, args: Args = {}) {
     const path = `${page.folder}/${page.filename}`
     shared.set(path, page.content!)
     return path
+  }
+  if (cmd === 'read_dashboard_folder') {
+    if (driveError) throw driveError
+    // As the desktop side does: exact names only.
+    const names = [...shared.keys()].filter((p) => p.startsWith(`${args.folder}/`)).map((p) => p.slice(args.folder!.length + 1))
+    return {
+      files: names.filter((n) => /^twice-dashboard-[0-9a-f]{8}\.js$/.test(n)).sort(),
+      page: shared.get(`${args.folder}/${PAGE_NAME}`) ?? '',
+    }
+  }
+  if (cmd === 'write_dashboard_page') {
+    if (driveError) throw driveError
+    shared.set(`${args.folder}/${PAGE_NAME}`, args.content!)
+    pagesWritten++
   }
   if (cmd === 'remove_dashboard') {
     if (driveError) throw driveError
@@ -51,18 +65,17 @@ const people = await import('./people.ts')
 const dashboard = await import('./dashboard.ts')
 const { dashboardPref, isInsideFolder } = await import('../lib/dashboardPref.ts')
 const { autoBackupPref } = await import('../lib/autoBackupPref.ts')
-
-const person = (id: string, is_me = false): Person => ({
-  id,
-  name: id,
-  email: `${id}@private.example`,
-  role: '',
-  is_me,
-})
+const { PAGE_NAME } = await import('../lib/dashboard/page.ts')
 
 async function settle(): Promise<void> {
   await client.flushPersist()
   for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r))
+}
+
+/** For what ends on another thread, such as the hash of the page. */
+async function until(done: () => boolean): Promise<void> {
+  const end = performance.now() + 5_000
+  while (!done() && performance.now() < end) await new Promise((r) => setImmediate(r))
 }
 
 async function turnOn(folder = '/team'): Promise<void> {
@@ -70,7 +83,17 @@ async function turnOn(folder = '/team'): Promise<void> {
   await dashboard.refreshDashboard()
 }
 
-const page = () => [...shared.values()].join('')
+/** The data files in a folder, as they are. */
+const files = (folder = '/team') => [...shared.keys()].filter((p) => p.startsWith(`${folder}/`) && p.endsWith('.js'))
+const raw = () => files().map((path) => shared.get(path)).join('')
+const page = (folder = '/team') => shared.get(`${folder}/${PAGE_NAME}`) ?? ''
+
+/** What a browser gets from a data file. */
+function load(script: string): DashboardData {
+  let data: unknown
+  new Function('twiceDashboard', script)((value: unknown) => (data = value))
+  return data as DashboardData
+}
 
 function project() {
   const account = q.createAccount('Secret client')
@@ -83,6 +106,7 @@ beforeEach(async () => {
   mock.timers.reset()
   mock.timers.enable({ apis: ['setTimeout'] })
   driveError = null
+  pagesWritten = 0
   storage.clear()
   shared.clear()
   queued.clear()
@@ -90,73 +114,117 @@ beforeEach(async () => {
   const { createVault } = await import('../vault/registry.ts')
   const meta = createVault(`Vault ${vault}`)
   await client.openDatabase(meta.id)
-  people.savePeople([person('Ada', true), person('Bob'), person('Eve')])
+  people.saveMyName('Ada')
   await settle()
 })
 
-test('the page holds every item but hidden ones, without private fields', async () => {
+test('the data holds every Item but hidden ones, without private fields', async () => {
   const p = project()
   const t = q.createTopic(p.id, 'Orders', 'PRIVATE topic notes')
-  const yes = q.createItem({ project_id: p.id, topic_id: t.id, title: '<b>Fix</b> & ship', body: 'PRIVATE body', status: 'in_progress' })
-  const no = q.createItem({ project_id: p.id, title: 'HIDDEN title' })
-  q.addEntityLink({ kind: 'item', id: yes.id }, 'url', 'https://PRIVATE.example')
-  q.updateItem(no.id, { dashboard_hidden: true })
+  const yes = q.createItem({ project_id: p.id, topic_id: t.id, title: '</script><b>Fix</b>\u2028& ship', body: 'PRIVATE body', status: 'in_progress' })
+  const no = q.createItem({ project_id: p.id, title: 'HIDDEN title', body: 'HIDDEN body' })
+  q.addEntityLink({ kind: 'item', id: yes.id }, 'path', 'C:\\PRIVATE')
+  q.addEntityLink({ kind: 'topic', id: t.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'project', id: p.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'item', id: no.id }, 'url', 'https://HIDDEN.example')
+  q.addDocument({ kind: 'item', id: yes.id }, { name: 'PRIVATE.pdf', file_id: 'f', size_bytes: 1 })
+  q.addItemRelation(yes.id, no.id)
+  q.updateItem(no.id, { dashboard_hidden: true, dashboard_notes: true })
   await turnOn()
-  assert.match(page(), /&lt;b&gt;Fix&lt;\/b&gt; &amp; ship/)
-  assert.match(page(), /Portal › Orders/)
-  for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', 'private.example', 'http://', 'https://']) {
-    assert.ok(!page().includes(secret), secret)
+  const data = load(raw())
+  assert.equal(data.name, 'Ada')
+  assert.deepEqual(data.items.map((i) => i.title), ['</script><b>Fix</b>\u2028& ship'])
+  assert.equal(data.items[0]!.topic, 'Orders')
+  assert.deepEqual(data.items[0]!.related, [])
+  assert.ok(!('notes' in data.items[0]!))
+  // Nothing that could end a script, and nothing private in the page either.
+  assert.ok(!/[<\u2028]/.test(raw()))
+  for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', yes.id]) {
+    assert.ok(!(raw() + page()).includes(secret), secret)
   }
-  // The only script is the print button's, and the policy allows just that one.
-  const scripts = [...page().matchAll(/<script>(.*?)<\/script>/g)]
-  assert.equal(page().split('<script').length - 1, 1)
-  const hash = createHash('sha256').update(scripts[0]![1]!).digest('base64')
-  assert.ok(page().includes(`script-src 'sha256-${hash}'`))
+  assert.ok(!page().includes('Ada'))
 })
 
-test('credentials in a title are hidden', async () => {
-  q.createItem({ project_id: project().id, title: 'Login password: hunter2' })
+test('notes go out only for the Items that show them, without secrets, pictures or addresses in the app', async () => {
+  const body = [
+    '# Plan',
+    'See [Other](twice://item/abc) and [site](https://example.com) ![chart](https://PRIVATE.example/x.png)',
+    '**password**: hunter2',
+    '- [x] token = hunter3',
+  ].join('\n\n')
+  const p = project()
+  const i = q.createItem({ project_id: p.id, title: 'Login password: hunter1', body })
   await turnOn()
-  assert.ok(!page().includes('hunter2'))
+  assert.ok(!raw().includes('Plan'))
+  q.updateItem(i.id, { dashboard_notes: true })
+  await dashboard.refreshDashboard()
+  const [item] = load(raw()).items
+  assert.deepEqual(item!.notes!.map((n) => n.type), ['heading', 'paragraph', 'paragraph', 'taskList'])
+  assert.deepEqual(item!.notes![1]!.content!.map(({ text, href }) => [text, href]), [
+    ['See ', undefined], ['Other', undefined], [' and ', undefined], ['site', 'https://example.com'], [' ', undefined],
+  ])
+  assert.equal(item!.notes![3]!.content![0]!.checked, true)
+  for (const secret of ['hunter', 'twice://', 'PRIVATE']) assert.ok(!raw().includes(secret), secret)
 })
 
-test('people: item, then topic, then the owner', () => {
-  const p = project()
-  const t = q.createTopic(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
-  const names = () => dashboard.collectDashboard('en').items[0].people.map((x) => x.name)
-  assert.deepEqual(names(), ['Ada'])
-  people.setAssignees({ ...t, kind: 'topic' }, ['Bob'])
-  assert.deepEqual(names(), ['Bob'])
-  people.setAssignees({ ...i, kind: 'item' }, ['Eve', 'Ada'])
-  assert.deepEqual(names(), ['Ada', 'Eve'])
-  people.savePeople([person('Ada', true), person('Bob')])
-  assert.deepEqual(names(), ['Ada'])
+test('the web links of an Item go out cleaned, unless their section is off', () => {
+  const i = q.createItem({ project_id: project().id, title: 'I' })
+  const owner = { kind: 'item', id: i.id } as const
+  const links = () => dashboard.collectDashboard('en').items[0]!.urls
+  const first = q.addEntityLink(owner, 'url', 'https://ada:hunter2@example.com/a?id=7&access_token=hunter2#code=hunter2')
+  q.updateEntityLink(first.id, { title: ' Ticket password: hunter2 ' })
+  q.addEntityLink(owner, 'url', 'example.com/b')
+  for (const other of ['', 'javascript:alert(1)', 'file:///C:/x']) q.addEntityLink(owner, 'url', other)
+  assert.deepEqual(links(), [
+    { title: 'Ticket [REDACTED]', href: 'https://example.com/a?id=7&access_token=REDACTED#code=REDACTED' },
+    { title: '', href: 'https://example.com/b' },
+  ])
+  q.showSection(owner, 'url', false)
+  assert.deepEqual(links(), [])
 })
 
-test('an Item can drop its Topic’s person and take another', () => {
-  const p = project()
-  const t = q.createTopic(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
-  const names = () => dashboard.collectDashboard('en').items[0].people.map((x) => x.name)
-  people.setAssignees({ ...t, kind: 'topic' }, ['Bob'])
-
-  people.setAssignees({ ...i, kind: 'item' }, [])
-  assert.deepEqual(people.readAssignees()({ ...i, kind: 'item' }), [])
-  assert.deepEqual(names(), ['Ada'])
-
-  people.setAssignees({ ...i, kind: 'item' }, ['Eve'])
-  assert.deepEqual(names(), ['Eve'])
+test('the names Twice gives are in the language of the page', () => {
+  q.createItem({ project_id: project().id, title: 'I', priority: 1 })
+  const inItalian = dashboard.collectDashboard('it')
+  assert.deepEqual([inItalian.statuses.todo, inItalian.items[0]!.priority], ['Da fare', 'Alta'])
+  assert.equal(dashboard.collectDashboard('en').statuses.todo, 'To do')
 })
 
-test('deleting work leaves no assignments behind', () => {
+test('relations point to the other Item, seen from each side', () => {
+  const p = project()
+  const a = q.createItem({ project_id: p.id, title: 'a' })
+  const b = q.createItem({ project_id: p.id, title: 'b' })
+  q.addItemRelation(a.id, b.id, 'depends_on')
+  const { items } = dashboard.collectDashboard('en')
+  const seen = items.map((i) => [i.title, i.related.map((r) => [r.mode, items[r.item]!.title])])
+  assert.deepEqual(Object.fromEntries(seen), { a: [['depends_on', 'b']], b: [['blocks', 'a']] })
+})
+
+test('what was assigned to a colleague is still the owner’s, and their rows stay', () => {
+  const i = q.createItem({ project_id: project().id, title: 'I' })
+  q.insertRow('people', { id: 'bob', name: 'Bob', email: 'bob@example.com', sort_order: 1 })
+  q.write(`INSERT INTO assignments VALUES ('item', :id, 'bob')`, { id: i.id })
+  people.saveMyName(' Ada B. ')
+  people.saveMyName('')
+  const { name, items } = dashboard.collectDashboard('en')
+  assert.equal(name, 'Ada B.')
+  assert.equal(items.length, 1)
+  assert.deepEqual(q.allRows('SELECT name, is_me FROM people ORDER BY name'), [{ name: 'Ada B.', is_me: 1 }, { name: 'Bob', is_me: 0 }])
+  assert.equal(q.countRows('assignments'), 1)
+})
+
+test('the choices of the vault apply only to what is created later', () => {
   const p = project()
   const t = q.createTopic(p.id, 'T')
-  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'I' })
-  people.setAssignees({ ...t, kind: 'topic' }, ['Bob'])
-  people.setAssignees({ ...i, kind: 'item' }, ['Eve'])
-  q.deleteProject(p.id)
-  assert.equal(client.getDatabase().exec('SELECT * FROM assignments').length, 0)
+  const old = q.createItem({ project_id: p.id, title: 'old' })
+  assert.deepEqual([old.dashboard_hidden, old.dashboard_notes], [false, false])
+  q.updateVaultEntityConfig({ dashboard_hide_new: true, dashboard_show_notes: true })
+  assert.deepEqual(q.getItem(old.id), old)
+  const loose = q.createItem({ project_id: p.id, title: 'new' })
+  assert.deepEqual([loose.dashboard_hidden, loose.dashboard_notes], [true, true])
+  assert.equal(q.createTopic(p.id, 'N').dashboard_hidden, true)
+  // In a Topic it follows the Topic.
+  assert.equal(q.createItem({ project_id: p.id, topic_id: t.id, title: 'in' }).dashboard_hidden, false)
 })
 
 test('the Topic hide switch covers its items and the new ones', () => {
@@ -185,16 +253,19 @@ test('old finished work and archived projects are left out', () => {
   assert.deepEqual(titles(), [])
 })
 
-test('a change reaches the page after the wait', async () => {
+test('a change reaches the data after the wait, and the page is not written again', async () => {
   const i = q.createItem({ project_id: project().id, title: 'First' })
   await settle()
   await turnOn()
   q.updateItem(i.id, { title: 'Second' })
   await settle()
-  assert.match(page(), /First/)
-  mock.timers.tick(30_000)
+  assert.match(raw(), /First/)
+  mock.timers.tick(9_999)
+  assert.equal(queued.size, 1)
+  mock.timers.tick(1)
   await settle()
-  assert.match(page(), /Second/)
+  assert.match(raw(), /Second/)
+  assert.equal(pagesWritten, 1)
 })
 
 test('a failure is reported and retried', async () => {
@@ -203,44 +274,102 @@ test('a failure is reported and retried', async () => {
   assert.equal(dashboardPref.load().lastError, 'folder not found')
   driveError = null
   mock.timers.tick(60_000)
-  await settle()
+  await until(() => dashboardPref.load().lastError === null)
   assert.equal(dashboardPref.load().lastError, null)
-  assert.equal(shared.size, 1)
+  assert.equal(files().length, 1)
+  assert.ok(page())
 })
 
-test('moving or turning off removes the old page, also after a failure', async () => {
+test('two vaults share one page, and each one touches only its own data', async () => {
+  await turnOn()
+  const [ada] = files()
+  const before = shared.get(ada!)
+  const { createVault } = await import('../vault/registry.ts')
+  const other = createVault('Of Bob')
+  await client.openDatabase(other.id)
+  people.saveMyName('Bob')
+  // What OneDrive leaves after a conflict is nobody's.
+  shared.set('/team/twice-dashboard-1a2b3c4d-PC.js', 'copy')
+  await turnOn()
+  const bob = files().find((path) => path !== ada && !path.includes('PC'))!
+  assert.equal(load(shared.get(bob)!).name, 'Bob')
+  assert.equal(shared.get(ada!), before)
+  const loaded = [...page().matchAll(/<script src="([^"]+)"/g)].map((m) => `/team/${m[1]}`)
+  assert.deepEqual(loaded, [ada, bob].sort())
+  assert.equal(pagesWritten, 2)
+
+  await dashboard.stopDashboard()
+  assert.deepEqual(files().sort(), [ada, '/team/twice-dashboard-1a2b3c4d-PC.js'].sort())
+  assert.ok(page())
+})
+
+test('someone who left goes off the page at the next update', async () => {
+  shared.set('/team/twice-dashboard-00000000.js', 'x')
+  await turnOn()
+  assert.match(page(), /00000000/)
+  shared.delete('/team/twice-dashboard-00000000.js')
+  await dashboard.refreshDashboard()
+  assert.ok(!page().includes('00000000'))
+})
+
+test('an older or damaged page is replaced, a newer one never is', async () => {
+  const at = `/team/${PAGE_NAME}`
+  for (const old of ['<meta name="twice-dashboard" content="0">', '<html']) {
+    shared.set(at, old)
+    await turnOn()
+    assert.match(page(), /content="4"/)
+  }
+  const newer = '<meta name="twice-dashboard" content="99">'
+  shared.set(at, newer)
+  await turnOn()
+  assert.equal(page(), newer)
+  assert.equal(files().length, 1)
+})
+
+test('the page a vault had of its own, up to version 4.5, is removed', async () => {
+  const old = '/team/twice-dashboard-1a2b3c4d.html'
+  shared.set(old, 'old page')
+  dashboardPref.save({ filename: 'twice-dashboard-1a2b3c4d.html', lastPath: old })
+  await turnOn()
+  assert.deepEqual([...shared.keys()].sort(), ['/team/twice-dashboard-1a2b3c4d.js', `/team/${PAGE_NAME}`])
+  assert.deepEqual(dashboardPref.load().stalePaths, [])
+})
+
+test('moving or turning off removes the old data, also after a failure', async () => {
   await turnOn('/one')
   await turnOn('/two')
-  assert.deepEqual([...shared.keys()].map((k) => k.split('/')[1]), ['two'])
+  assert.equal(files('/one').length, 0)
+  assert.equal(files('/two').length, 1)
   driveError = 'offline'
   assert.equal(await dashboard.stopDashboard(), false)
-  assert.equal(shared.size, 1)
+  assert.equal(files('/two').length, 1)
   driveError = null
   await dashboard.refreshDashboard()
-  assert.equal(shared.size, 0)
+  assert.equal(files('/two').length, 0)
   assert.equal(dashboardPref.load().lastError, null)
 })
 
-test('no page without the owner name, or next to a backup', async () => {
+test('nothing is written without the owner name, or next to a backup', async () => {
   autoBackupPref.save({ enabled: true, folder: '/TEAM/backups/' })
   await turnOn()
   assert.match(dashboardPref.load().lastError!, /whole vault/)
   assert.equal(shared.size, 0)
   autoBackupPref.save({ folder: '/teammates' })
-  people.savePeople([])
+  client.getDatabase().run('DELETE FROM people')
   await dashboard.refreshDashboard()
-  assert.match(dashboardPref.load().lastError!, /your own name/)
+  assert.match(dashboardPref.load().lastError!, /your name/)
+  assert.equal(shared.size, 0)
   assert.ok(isInsideFolder('C:\\Team\\', 'c:/team'))
   assert.ok(!isInsideFolder('/teammates', '/team'))
 })
 
-test('what is kept off the page and the people survive a save and reopen', async () => {
+test('the choices of an Item and the name survive a save and reopen', async () => {
   const i = q.createItem({ project_id: project().id, title: 'kept' })
-  q.updateItem(i.id, { dashboard_hidden: true })
-  people.savePeople([person('Ada', true)])
+  q.updateItem(i.id, { dashboard_hidden: true, dashboard_notes: true })
   await client.importVault({ text: await client.vaultFileContent() })
-  assert.equal(q.getItem(i.id)!.dashboard_hidden, true)
-  assert.equal(people.listPeople()[0]!.name, 'Ada')
+  const { dashboard_hidden, dashboard_notes } = q.getItem(i.id)!
+  assert.deepEqual([dashboard_hidden, dashboard_notes], [true, true])
+  assert.equal(people.getMyName(), 'Ada')
 })
 
 test('a new item takes the Topic due date unless it is given one', () => {

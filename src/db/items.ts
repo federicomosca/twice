@@ -18,6 +18,7 @@ export const mapItem = (row: Item): Item => ({
   end_date: normalizeCalendarDateTime(row.end_date),
   due_at: normalizeCalendarDateTime(row.due_at),
   dashboard_hidden: Boolean(row.dashboard_hidden),
+  dashboard_notes: Boolean(row.dashboard_notes),
 })
 
 export function getItem(id: string): Item | null {
@@ -47,12 +48,13 @@ type NewItem = Pick<Item, 'project_id' | 'title'> &
 
 export function createItem(input: NewItem): Item {
   const topic = input.topic_id ? getTopic(input.topic_id) : null
+  const config = getVaultEntityConfig()
   // What is not said comes from the Topic.
   const {
     item_type = topic?.topic_type,
     stage = topic?.stage,
     due_at = topic?.due_at,
-    priority = getVaultEntityConfig().topic_priority ? topic?.priority : undefined,
+    priority = config.topic_priority ? topic?.priority : undefined,
   } = input
   const now = nowIso()
   const id = insertRow('items', {
@@ -63,7 +65,8 @@ export function createItem(input: NewItem): Item {
     stage,
     priority,
     due_at: clampDueToParent(due_at, topic?.due_at),
-    dashboard_hidden: topic?.dashboard_hidden,
+    dashboard_hidden: topic?.dashboard_hidden ?? config.dashboard_hide_new,
+    dashboard_notes: config.dashboard_show_notes,
     created_at: now,
     updated_at: now,
   })
@@ -84,6 +87,7 @@ export type ItemPatch = Partial<
     | 'topic_id'
     | 'due_at'
     | 'dashboard_hidden'
+    | 'dashboard_notes'
   >
 >
 

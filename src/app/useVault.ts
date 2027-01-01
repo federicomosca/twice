@@ -295,11 +295,11 @@ export function useVault(flash: (message: string, path?: string) => void) {
           await wipeVault(vault.id)
           setRegistry(readRegistry())
         }
-        // Its page would stay in the shared folder forever.
+        // Its data would stay in the shared folder forever.
         flash(
           (await stopDashboard(vault.id))
             ? tr('Deleted vault “{0}”', vault.name)
-            : tr('Deleted vault “{0}”, but its team dashboard page could not be removed from the shared folder', vault.name),
+            : tr('Deleted vault “{0}”, but its data for the team dashboard could not be removed from the shared folder', vault.name),
         )
       }),
 
