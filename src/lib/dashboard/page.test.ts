@@ -158,7 +158,6 @@ test('what is printed has every detail of every Item, and goes away after', () =
       item('Silent', { status: 'done' }),
     ])),
     dashboardDataFile(person('Damiano', [item('Test')])),
-    null,
   ])
   page.click('Ship')
   page.event('beforeprint')
@@ -176,6 +175,13 @@ test('what is printed has every detail of every Item, and goes away after', () =
   page.event('afterprint')
   assert.deepEqual(page.all('.report'), [])
   assert.ok(page.document.querySelector('dialog')!.open)
+})
+
+test('a report without the data of someone says so', () => {
+  const page = openPage([dashboardDataFile(person('Ada', [item('Ship')])), null])
+  page.event('beforeprint')
+  assert.deepEqual(page.all('.report > .notice'), ['Incomplete report: the data of at least one person could not be read.'])
+  assert.deepEqual(page.all('.report h2'), ['Ada'])
 })
 
 test('an Item opens in the panel: text stays text, links are only to the web', () => {

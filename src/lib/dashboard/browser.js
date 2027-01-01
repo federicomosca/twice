@@ -12,6 +12,7 @@
   const TEXTS = {
     it: {
       title: 'Su cosa stiamo lavorando', page: 'Dashboard del team', pdf: 'Esporta PDF', report: 'Report del',
+      incomplete: 'Report incompleto: i dati di almeno una persona non erano leggibili.',
       updated: 'Aggiornato', empty: 'Niente in corso', none: 'Niente da mostrare', lastDays: 'ultimi 7 giorni',
       newer: 'Questa parte arriva da una versione più recente di TWICE. Per vederla, aggiorna TWICE e riapri la pagina.',
       broken: 'I dati di qualcuno non si leggono ancora: forse si stanno sincronizzando. Ricarica la pagina tra poco.',
@@ -21,6 +22,7 @@
     },
     en: {
       title: 'What we are working on', page: 'Team dashboard', pdf: 'Export PDF', report: 'Report of',
+      incomplete: 'Incomplete report: the data of at least one person could not be read.',
       updated: 'Updated', empty: 'Nothing in progress', none: 'Nothing to show', lastDays: 'last 7 days',
       newer: 'This part comes from a newer version of TWICE. To see it, update TWICE and open the page again.',
       broken: 'The data of someone cannot be read yet: it may still be syncing. Reload the page in a while.',
@@ -265,10 +267,11 @@
   )
 
   /** What is printed instead of the page: every Item with all its details. */
-  function report(people, language, t) {
+  function report(people, language, t, broken) {
     const now = new Date().toLocaleString(language === 'it' ? 'it' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' })
     return el(
       'div', 'report', el('h1', '', t.title), el('p', 'path', `${t.report} ${now}`),
+      broken ? el('p', 'notice', t.incomplete) : null,
       ...people.map((person, i) => section(person, COLORS[i % COLORS.length], reportItem)),
     )
   }
@@ -322,7 +325,7 @@
     pdf.onclick = () => print()
     window.addEventListener('beforeprint', () => {
       printed?.remove()
-      printed = report(people, language, t)
+      printed = report(people, language, t, broken)
       document.body.append(printed)
     })
     window.addEventListener('afterprint', () => {

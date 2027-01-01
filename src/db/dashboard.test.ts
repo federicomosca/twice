@@ -317,7 +317,7 @@ test('an older or damaged page is replaced, a newer one never is', async () => {
   for (const old of ['<meta name="twice-dashboard" content="0">', '<html']) {
     shared.set(at, old)
     await turnOn()
-    assert.match(page(), /content="3"/)
+    assert.match(page(), /content="4"/)
   }
   const newer = '<meta name="twice-dashboard" content="99">'
   shared.set(at, newer)

@@ -97,6 +97,7 @@ dt { color: var(--muted); }
   body { background: #fff; font-size: 10.5pt; orphans: 3; widows: 3; }
   .wrap, dialog { display: none; }
   .report { display: block; }
+  .report .notice { margin: 4mm 0 0; }
   .person { box-shadow: none; border-radius: 0; padding: 0; margin: 9mm 0 0; }
   .person > header { border-bottom: 2px solid var(--ink); padding-bottom: 8px; break-inside: avoid; break-after: avoid; }
   .groups { display: block; }

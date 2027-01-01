@@ -9,7 +9,7 @@ import js from './browser.js?raw'
 export const PAGE_NAME = 'twice-dashboard.html'
 
 /** Raise it when `browser.js`, `browser.css` or the text below change. */
-const PAGE_VERSION = 3
+const PAGE_VERSION = 4
 
 const LOGO = `<svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17302a"/><stop offset="1" stop-color="#0a1512"/></linearGradient><linearGradient id="arc" x1="22" y1="22" x2="106" y2="106" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8fffd0"/><stop offset="1" stop-color="#14a06a"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#bg)"/><g transform="rotate(-45 64 64)"><g fill="none" stroke="url(#arc)" stroke-width="9" stroke-linecap="round"><path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7"/><path d="M81 47 A24 24 0 1 0 81 81"/></g><circle cx="64" cy="64" r="9" fill="#8fffd0"/></g></svg>`
 
