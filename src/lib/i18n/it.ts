@@ -1062,6 +1062,7 @@ export const IT: Record<string, string> = {
   'No vault dumps found to export.': 'Nessun vault da esportare.',
   'Office arrival': 'Arrivo in ufficio',
   'Not now': 'Non ora',
+  'Skip for today': 'Salta per oggi',
   'Shortcuts': 'Scorciatoie',
   'Time tracker': 'Time tracker',
   'Active': 'Attivo',

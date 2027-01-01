@@ -17,6 +17,8 @@ type Props = {
   title?: string
   onConfirm: (arrivedAt: string, leaveMinutes: number) => void
   onCancel: () => void
+  /** Adds “Skip for today”: only where the app asks on its own. */
+  onSkipToday?: () => void
 }
 
 /** First-open / Calendar prompt for office arrival time. */
@@ -27,6 +29,7 @@ export function OfficeArrivalDialog({
   title,
   onConfirm,
   onCancel,
+  onSkipToday,
 }: Props) {
   const [value, setValue] = useState(() =>
     normalizeOfficeArrivalInput(initialArrivedAt ?? defaultOfficeArrival()).slice(0, 16),
@@ -36,15 +39,23 @@ export function OfficeArrivalDialog({
   )
 
   const arrivedAt = normalizeOfficeArrivalInput(value)
+  const canConfirm = Boolean(arrivedAt) && minutes > 0
 
   return (
     <Dialog
       title={title ?? tr('Office arrival')}
       onClose={onCancel}
-      cancelLabel={tr('Not now')}
-      confirmLabel={confirmLabel ?? tr('Save')}
-      canConfirm={Boolean(arrivedAt) && minutes > 0}
+      canConfirm={canConfirm}
       onSubmit={() => onConfirm(arrivedAt, minutes)}
+      actions={
+        <>
+          {onSkipToday ? (
+            <button type="button" className="ghost modal-action-start" onClick={onSkipToday}>{tr('Skip for today')}</button>
+          ) : null}
+          <button type="button" className="ghost" onClick={onCancel}>{tr('Not now')}</button>
+          <button type="submit" disabled={!canConfirm}>{confirmLabel ?? tr('Save')}</button>
+        </>
+      }
     >
       <label>
         <span>{tr('Arrival')}</span>

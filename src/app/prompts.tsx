@@ -16,7 +16,12 @@ import {
 import { formatMinutes } from '../lib/duration'
 import { errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
-import { defaultOfficeArrival, isWeekdayLocal } from '../lib/officeArrival'
+import {
+  defaultOfficeArrival,
+  isOfficeArrivalSkippedToday,
+  isWeekdayLocal,
+  skipOfficeArrivalToday,
+} from '../lib/officeArrival'
 import {
   isHelpFarewellDue,
   markHelpFarewellShown,
@@ -60,13 +65,19 @@ export function CloseWindowPrompt() {
 export function OfficeArrivalPrompt() {
   const { refresh, flash } = useApp()
   const [wanted] = usePref(officeArrivalPref)
-  const [answered, setAnswered] = useState(() => !isWeekdayLocal() || getOfficeDay() !== null)
+  const [answered, setAnswered] = useState(
+    () => !isWeekdayLocal() || isOfficeArrivalSkippedToday() || getOfficeDay() !== null,
+  )
   if (!wanted || answered) return null
 
   return (
     <OfficeArrivalDialog
       initialArrivedAt={defaultOfficeArrival()}
       onCancel={() => setAnswered(true)}
+      onSkipToday={() => {
+        skipOfficeArrivalToday()
+        setAnswered(true)
+      }}
       onConfirm={(arrivedAt, leaveMinutes) => {
         saveOfficeArrival(arrivedAt, leaveMinutes)
         setAnswered(true)

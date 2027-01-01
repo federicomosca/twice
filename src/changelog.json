@@ -1,5 +1,18 @@
 [
   {
+    "version": "4.7.1",
+    "date": "2027-01-01",
+    "en": "The office arrival prompt can be skipped for the day.",
+    "it": "La richiesta dell’orario di arrivo si può saltare per oggi.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Office arrival prompt: Skip for today, and TWICE does not ask again until tomorrow, even if you restart it. Not now still asks at the next start.",
+        "it": "Richiesta orario di arrivo: con Salta per oggi TWICE non te lo chiede più fino a domani, anche se lo riavvii. Non ora te lo richiede al prossimo avvio."
+      }
+    ]
+  },
+  {
     "version": "4.7.0",
     "date": "2027-01-01",
     "en": "Topics on the team dashboard, and a report with only what you choose.",
