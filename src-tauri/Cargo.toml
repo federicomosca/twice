@@ -1,6 +1,6 @@
 [package]
 name = "twice"
-version = "4.6.0"
+version = "4.7.0"
 description = "Measure Twice — cut once"
 authors = ["TWICE"]
 license = "MIT"

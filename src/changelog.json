@@ -1,5 +1,48 @@
 [
   {
+    "version": "4.7.0",
+    "date": "2027-01-01",
+    "en": "Topics on the team dashboard, and a report with only what you choose.",
+    "it": "I Topic nella dashboard del team, e un report con solo ciò che scegli.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Team dashboard: each person’s section lists their Topics too. Click one to see its properties, Items and web links, and its notes if you show them with the new button on the Topic.",
+        "it": "Dashboard del team: la sezione di ogni persona elenca anche i suoi Topic. Cliccane uno per vederne proprietà, Item e link web, e le note se le mostri con il nuovo pulsante sul Topic."
+      },
+      {
+        "kind": "improvement",
+        "en": "If you already use the dashboard, the Topics you share appear there with their web links. Their notes start hidden.",
+        "it": "Se usi già la dashboard, ci compaiono i Topic che condividi, con i loro link web. Le loro note partono nascoste."
+      },
+      {
+        "kind": "feature",
+        "en": "Export PDF on the dashboard asks which people, Topics and Items go in the report. What you leave out is not named in it.",
+        "it": "Esporta PDF nella dashboard chiede quali persone, Topic e Item mettere nel report. Ciò che lasci fuori non viene nominato."
+      },
+      {
+        "kind": "fix",
+        "en": "Team dashboard: the links in the panel of an Item open when you click them.",
+        "it": "Dashboard del team: i link nel pannello di un Item si aprono quando li clicchi."
+      },
+      {
+        "kind": "feature",
+        "en": "Vault settings: when you change what new records start with, on the team dashboard or for URLs, Local paths and Documents, TWICE asks whether to update those you already have too.",
+        "it": "Impostazioni del vault: quando cambi come partono i nuovi record, per la dashboard del team o per URL, Percorsi locali e Documenti, TWICE chiede se aggiornare anche quelli che hai già."
+      },
+      {
+        "kind": "improvement",
+        "en": "On Topics and Items, the two dashboard buttons are in one frame.",
+        "it": "Su Topic e Item i due pulsanti della dashboard sono in un solo riquadro."
+      },
+      {
+        "kind": "improvement",
+        "en": "Once opened with this version, a vault no longer opens with an older one: update TWICE on every PC that uses it.",
+        "it": "Una volta aperto con questa versione, un vault non si apre più con una precedente: aggiorna TWICE su ogni PC che lo usa."
+      }
+    ]
+  },
+  {
     "version": "4.6.0",
     "date": "2027-01-01",
     "en": "One dashboard for the whole team, and an import that asks first.",
