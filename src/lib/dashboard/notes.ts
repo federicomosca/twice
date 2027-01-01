@@ -8,7 +8,7 @@ import { MarkdownManager } from '@tiptap/markdown'
 import { markdownExtensions } from '../editor/markdownExtensions'
 import { scrubSecrets } from '../scrubSecrets'
 
-/** `page.js` has the same names. */
+/** `browser.js` has the same names. */
 const BLOCKS = new Set([
   'paragraph', 'heading', 'blockquote', 'codeBlock', 'horizontalRule',
   'bulletList', 'orderedList', 'listItem', 'taskList', 'taskItem',

@@ -127,12 +127,12 @@ I dati dei colleghi si vedono solo nella pagina: non entrano mai nel vault.
 
 1. `src/db/dashboard.ts` sceglie che cosa esce (`collectDashboard`) e quando si scrive. `src/lib/dashboard/data.ts` è la forma dei dati.
 2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML.
-3. `src/lib/dashboard/page.ts` prepara la pagina; `page.js` e `page.css` girano nel browser di chi la apre, senza Twice.
+3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice.
 4. `src-tauri/src/dashboard.rs` scrive, elenca e rimuove i file, e accetta solo quei nomi.
 
 I dati sono uno script con una sola chiamata, `twiceDashboard({…})`, perché una pagina aperta dal disco non può leggere altri file in un altro modo.
 
-Se cambi la pagina, aumenta `PAGE_VERSION` in `page.ts`: la pagina viene riscritta solo quando cambia quel numero o l’elenco delle persone, e un Twice vecchio non sostituisce mai una pagina più nuova. Se cambi i dati in modo che una pagina già scritta non li capisca, aumenta `DATA_FORMAT` in `data.ts` e `FORMAT` in `page.js`.
+Se cambi la pagina, aumenta `PAGE_VERSION` in `page.ts`: la pagina viene riscritta solo quando cambia quel numero o l’elenco delle persone, e un Twice vecchio non sostituisce mai una pagina più nuova. Se cambi i dati in modo che una pagina già scritta non li capisca, aumenta `DATA_FORMAT` in `data.ts` e `FORMAT` in `browser.js`.
 
 ## Come si fa a…
 
