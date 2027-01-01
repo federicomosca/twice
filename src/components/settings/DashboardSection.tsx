@@ -121,7 +121,7 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
             <p className="muted small">
               {pref.lastWriteAt
                 ? tr('Last update: {0}. ', formatDateTime(pref.lastWriteAt))
-                : tr('Not written yet. ')}{tr('It follows your changes within 30 seconds while TWICE is open.')}</p>
+                : tr('Not written yet. ')}{tr('It follows your changes within 10 seconds while TWICE is open. The open page reloads by itself every 30 seconds.')}</p>
           </>
         ) : null}
         <ErrorText>{team.folder.error ?? updateCheck.error}</ErrorText>

@@ -1,7 +1,7 @@
 /** The page of the team, run as a browser would with files from several people. */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import { Window } from 'happy-dom'
 import { dashboardDataFile, type DashboardData, type DashboardItem } from './data.ts'
 import { noteTree } from './notes.ts'
@@ -31,10 +31,12 @@ function openPage(files: (string | null | undefined)[]) {
     return node
   })
   let current: unknown = null
+  let reloads = 0
+  let everyFewSeconds = () => {}
   Object.defineProperty(document, 'currentScript', { get: () => current })
   const run = (code: string) =>
-    new Function('window', 'document', 'navigator', 'print', 'twiceDashboard', code)(
-      window, document, window.navigator, () => {}, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
+    new Function('window', 'document', 'navigator', 'location', 'setInterval', 'print', 'twiceDashboard', code)(
+      window, document, window.navigator, { reload: () => reloads++ }, (run: () => void) => (everyFewSeconds = run), () => {}, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
     )
   run(script)
   files.forEach((file, i) => {
@@ -54,7 +56,8 @@ function openPage(files: (string | null | undefined)[]) {
   const all = (selector: string) => [...query(selector)].map((n) => n.textContent)
   const click = (text: string) =>
     ([...query('button.row')].find((b) => b.textContent!.includes(text)) as unknown as HTMLElement).click()
-  return { document, all, click }
+  const event = (name: string) => window.dispatchEvent(new window.Event(name))
+  return { window, document, all, click, event, reloads: () => reloads, tick: () => everyFewSeconds() }
 }
 
 test('the policy allows the script of the page and the files beside it, nothing else', () => {
@@ -64,6 +67,45 @@ test('the policy allows the script of the page and the files beside it, nothing 
   assert.ok(!html.includes('\r'))
   assert.equal(html.match(/<script/g)!.length, 2)
   assert.ok(!/innerHTML|insertAdjacentHTML|eval\(/.test(script))
+})
+
+test('the page reloads every 30 seconds, but not while it is in use', (t) => {
+  mock.timers.enable({ apis: ['Date'] })
+  t.after(() => mock.timers.reset())
+  const page = openPage([dashboardDataFile(person('Ada', [item('Ship')]))])
+  const { window, document, event } = page
+  let hidden = false
+  let selected = ''
+  Object.defineProperty(document, 'hidden', { get: () => hidden })
+  document.getSelection = (() => selected) as never
+  /** Whether it reloads in the next 5 seconds. */
+  const reloads = () => {
+    const before = page.reloads()
+    mock.timers.tick(5_000)
+    page.tick()
+    return page.reloads() > before
+  }
+
+  mock.timers.tick(20_000)
+  assert.ok(!reloads())
+  assert.ok(reloads())
+  page.click('Ship')
+  assert.ok(!reloads())
+  document.querySelector('dialog')!.close()
+  assert.ok(reloads())
+  event('beforeprint')
+  assert.ok(!reloads())
+  event('afterprint')
+  selected = 'Ship'
+  assert.ok(!reloads())
+  selected = ''
+  hidden = true
+  assert.ok(!reloads())
+  // Back to the tab: at once.
+  hidden = false
+  const before = page.reloads()
+  document.dispatchEvent(new window.Event('visibilitychange'))
+  assert.equal(page.reloads(), before + 1)
 })
 
 test('each person has a section, by name, with the Items by status', () => {
@@ -104,6 +146,36 @@ test('web links open in a new tab, by title or address; anything else is left ou
     ['<b>Ticket</b>', 'https://example.com/1', '_blank', 'noopener noreferrer'],
     ['http://example.com/2', 'http://example.com/2', '_blank', 'noopener noreferrer'],
   ])
+})
+
+test('what is printed has every detail of every Item, and goes away after', () => {
+  const page = openPage([
+    dashboardDataFile(person('Ada', [
+      item('Ship', {
+        due: '2027-02-03', type: 'Task', notes: noteTree('## Plan\n\nwrite it'), related: [{ mode: 'related', item: 1 }],
+        urls: [{ title: 'Ticket', href: 'https://example.com/1' }],
+      }),
+      item('Silent', { status: 'done' }),
+    ])),
+    dashboardDataFile(person('Damiano', [item('Test')])),
+    null,
+  ])
+  page.click('Ship')
+  page.event('beforeprint')
+  page.event('beforeprint')
+  assert.equal(page.all('.report').length, 1)
+  assert.match(page.all('.report > .path')[0]!, /^Report of \d/)
+  assert.deepEqual(page.all('.report h2'), ['Ada', 'Damiano'])
+  assert.deepEqual(page.all('.report .item > h4'), ['Ship', 'Silent', 'Test'])
+  const [ship, silent] = page.all('.report .item')
+  for (const part of ['Portal', 'To do', 'Task', '3 Feb', 'Related toSilent', 'Ticket', 'https://example.com/1', 'Plan', 'write it']) {
+    assert.ok(ship!.includes(part), part)
+  }
+  assert.ok(!silent!.includes('Notes'))
+  assert.deepEqual(page.all('.report button, .report .notice'), [])
+  page.event('afterprint')
+  assert.deepEqual(page.all('.report'), [])
+  assert.ok(page.document.querySelector('dialog')!.open)
 })
 
 test('an Item opens in the panel: text stays text, links are only to the web', () => {

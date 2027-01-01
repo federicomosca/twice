@@ -87,12 +87,29 @@ dt { color: var(--muted); }
   dialog { width: 100%; }
   .person > header span { margin-left: 44px; flex-basis: 100%; }
 }
-@page { margin: 12mm; }
+
+/* On paper the report takes the place of the page. */
+.report { display: none; }
+@page { size: A4; margin: 14mm; }
 @media print {
   :root { color-scheme: light; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { background: #fff; }
-  .pdf, dialog { display: none; }
-  .person { box-shadow: none; border: 1px solid #ccc; }
-  li { break-inside: avoid; }
+  body { background: #fff; font-size: 10.5pt; orphans: 3; widows: 3; }
+  .wrap, dialog { display: none; }
+  .report { display: block; }
+  .person { box-shadow: none; border-radius: 0; padding: 0; margin: 9mm 0 0; }
+  .person > header { border-bottom: 2px solid var(--ink); padding-bottom: 8px; break-inside: avoid; break-after: avoid; }
+  .groups { display: block; }
+  .group h3 { margin: 6mm 0 0; }
+  .item { border-top: 1px solid var(--line); padding: 4mm 0; }
+  .item > h4 { font-size: 13pt; line-height: 1.25; margin: 2px 0 8px; }
+  .item > h5 { font-size: 10pt; font-weight: 600; color: var(--muted); margin: 12px 0 3px; }
+  .item dl { gap: 2px 18px; }
+  h1, h2, h3, h4, h5, h6, .path { break-after: avoid; }
+  dl, tr, .item > ul > li { break-inside: avoid; }
+  .notes pre { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  /* What scrolls cannot continue on the next page. */
+  .scroll { overflow: visible; }
+  /* Short words stay whole, unless there are too many columns for the page. */
+  table:not(:has(:nth-child(7):is(th, td))) :is(th, td) { min-width: 7em; }
 }

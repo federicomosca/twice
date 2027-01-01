@@ -6,11 +6,12 @@
 (() => {
   /** The newest data this page can read: `DATA_FORMAT` in `data.ts`. */
   const FORMAT = 1
+  const REFRESH_MS = 30_000
   const STATUSES = ['in_progress', 'todo', 'suspended', 'done']
   const COLORS = ['#2a7d73', '#3d6ea8', '#8b5a9e', '#a8552a', '#b03a5b', '#5c6b7a']
   const TEXTS = {
     it: {
-      title: 'Su cosa stiamo lavorando', page: 'Dashboard del team', pdf: 'Esporta PDF',
+      title: 'Su cosa stiamo lavorando', page: 'Dashboard del team', pdf: 'Esporta PDF', report: 'Report del',
       updated: 'Aggiornato', empty: 'Niente in corso', none: 'Niente da mostrare', lastDays: 'ultimi 7 giorni',
       newer: 'Questa parte arriva da una versione più recente di TWICE. Per vederla, aggiorna TWICE e riapri la pagina.',
       broken: 'I dati di qualcuno non si leggono ancora: forse si stanno sincronizzando. Ricarica la pagina tra poco.',
@@ -19,7 +20,7 @@
       related: 'Collegato a', depends_on: 'Dipende da', blocks: 'Blocca',
     },
     en: {
-      title: 'What we are working on', page: 'Team dashboard', pdf: 'Export PDF',
+      title: 'What we are working on', page: 'Team dashboard', pdf: 'Export PDF', report: 'Report of',
       updated: 'Updated', empty: 'Nothing in progress', none: 'Nothing to show', lastDays: 'last 7 days',
       newer: 'This part comes from a newer version of TWICE. To see it, update TWICE and open the page again.',
       broken: 'The data of someone cannot be read yet: it may still be syncing. Reload the page in a while.',
@@ -114,7 +115,8 @@
     return el('li', '', button)
   }
 
-  function section(person, color) {
+  /** `show` makes the line of an Item, or all of it in the report. */
+  function section(person, color, show = row) {
     const { t, language, name, data } = person
     const avatar = el('i', 'avatar', [...name][0]?.toUpperCase() ?? '')
     avatar.style.background = color
@@ -137,7 +139,7 @@
         'div', 'group',
         el('h3', '', dot({ status }), text(data.statuses?.[status]) || status,
           el('span', '', status === 'done' ? t.lastDays : String(items.length))),
-        items.length > 0 ? el('ul', '', ...items.map((item) => row(person, item))) : el('p', 'empty', t.empty),
+        items.length > 0 ? el('ul', '', ...items.map((item) => show(person, item))) : el('p', 'empty', t.empty),
       ))
     }
     root.append(groups)
@@ -186,37 +188,27 @@
     return [node.type === 'table' ? el('div', 'scroll', block) : block]
   }
 
-  /* ---------- The panel of an Item ---------- */
+  /* ---------- An Item: in its panel, and in the report ---------- */
 
   const panel = document.querySelector('dialog')
   // Outside the panel there is only its backdrop.
   panel.onclick = (event) => event.target === panel && panel.close()
 
-  function openPanel(person, item) {
+  /** All there is about an Item, below its title. On paper links cannot be followed. */
+  function details(person, item, label, onPaper = false) {
     const { t, language, data } = person
-    const close = el('button', 'close', '×')
-    close.type = 'button'
-    close.title = t.close
-    close.setAttribute('aria-label', t.close)
-    close.onclick = () => panel.close()
-
-    const title = el('h2', '', text(item.title))
-    title.id = 'panel-title'
     const facts = [
       [t.status, text(data.statuses?.[item.status]) || item.status],
       [t.priority, text(item.priority)],
       [t.type, text(item.type)],
       [t.stage, text(item.stage)],
-      [t.owner, person.name],
+      [t.owner, onPaper ? '' : person.name],
       [t.start, when(language, item.start)],
       [t.due, when(language, item.due)],
       [t.end, when(language, item.end)],
       [t.changed, when(language, item.updated, true)],
     ].filter(([, value]) => value)
-    const body = el(
-      'div', 'panel', close, el('p', 'path', place(item)), title,
-      el('dl', '', ...facts.flatMap(([name, value]) => [el('dt', '', name), el('dd', '', value)])),
-    )
+    const parts = [el('dl', '', ...facts.flatMap(([name, value]) => [el('dt', '', name), el('dd', '', value)]))]
 
     for (const mode of ['related', 'depends_on', 'blocks']) {
       const others = list(item.related)
@@ -225,7 +217,8 @@
         .map((relation) => list(data.items)[relation.item])
         .filter((other) => person.items.includes(other))
       if (others.length === 0) continue
-      body.append(el('h3', '', t[mode]), el('ul', '', ...others.map((other) => {
+      parts.push(el(label, '', t[mode]), el('ul', '', ...others.map((other) => {
+        if (onPaper) return el('li', '', text(other.title))
         const button = el('button', 'row', dot(other), el('span', 'text', text(other.title)))
         button.type = 'button'
         button.onclick = () => openPanel(person, other)
@@ -235,19 +228,64 @@
 
     const urls = list(item.urls).filter((url) => /^https?:/i.test(text(url?.href)))
     if (urls.length > 0) {
-      body.append(el('h3', '', 'URL'), el('ul', 'urls', ...urls.map((url) =>
-        el('li', '', webLink(url.href, text(url.title) || url.href)))))
+      parts.push(el(label, '', 'URL'), el('ul', 'urls', ...urls.map((url) => {
+        const title = text(url.title)
+        return onPaper && title
+          ? el('li', '', title, el('br'), webLink(url.href, url.href))
+          : el('li', '', webLink(url.href, title || url.href))
+      })))
     }
 
     const notes = list(item.notes).flatMap(note)
-    if (notes.length > 0) body.append(el('h3', '', t.notes), el('div', 'notes', ...notes))
+    if (notes.length > 0) parts.push(el(label, '', t.notes), el('div', 'notes', ...notes))
+    return parts
+  }
+
+  function openPanel(person, item) {
+    const { t, language } = person
+    const close = el('button', 'close', '×')
+    close.type = 'button'
+    close.title = t.close
+    close.setAttribute('aria-label', t.close)
+    close.onclick = () => panel.close()
+    const title = el('h2', '', text(item.title))
+    title.id = 'panel-title'
 
     panel.lang = language
     panel.setAttribute('aria-labelledby', title.id)
-    panel.replaceChildren(body)
+    panel.replaceChildren(el(
+      'div', 'panel', close, el('p', 'path', place(item)), title, ...details(person, item, 'h3'),
+    ))
     if (!panel.open) panel.showModal()
     panel.scrollTop = 0
   }
+
+  const reportItem = (person, item) => el(
+    'li', 'item', el('p', 'path', place(item)), el('h4', '', text(item.title)), ...details(person, item, 'h5', true),
+  )
+
+  /** What is printed instead of the page: every Item with all its details. */
+  function report(people, language, t) {
+    const now = new Date().toLocaleString(language === 'it' ? 'it' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' })
+    return el(
+      'div', 'report', el('h1', '', t.title), el('p', 'path', `${t.report} ${now}`),
+      ...people.map((person, i) => section(person, COLORS[i % COLORS.length], reportItem)),
+    )
+  }
+
+  /* ---------- Keeping it up to date ---------- */
+
+  const opened = Date.now()
+  /** The report, while it is printed. */
+  let printed = null
+  /** Reload after a while, but never under the eyes of who is using the page. */
+  function refresh() {
+    if (Date.now() - opened < REFRESH_MS || document.hidden || printed) return
+    if (document.querySelector('dialog').open || String(document.getSelection())) return
+    location.reload()
+  }
+  setInterval(refresh, 5_000)
+  document.addEventListener('visibilitychange', refresh)
 
   /* ---------- All together, once every file has been read ---------- */
 
@@ -282,6 +320,15 @@
     const pdf = document.querySelector('.pdf')
     pdf.textContent = t.pdf
     pdf.onclick = () => print()
+    window.addEventListener('beforeprint', () => {
+      printed?.remove()
+      printed = report(people, language, t)
+      document.body.append(printed)
+    })
+    window.addEventListener('afterprint', () => {
+      printed?.remove()
+      printed = null
+    })
 
     if (broken) main.append(el('p', 'notice', t.broken))
     main.append(...people.map((person, i) => section(person, COLORS[i % COLORS.length])))

@@ -45,7 +45,7 @@ import { getActiveVaultId } from '../vault/registry'
 import { tr } from '../lib/i18n/tr'
 import type { AppLanguage } from '../lib/appPrefs'
 
-const WRITE_DELAY_MS = 30_000
+const WRITE_DELAY_MS = 10_000
 const RETRY_MS = 60_000
 const DONE_DAYS = 7
 

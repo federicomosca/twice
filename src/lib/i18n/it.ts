@@ -634,7 +634,7 @@ export const IT: Record<string, string> = {
   'Show page in folder': 'Mostra la pagina nella cartella',
   'Last update: {0}.': 'Ultimo aggiornamento: {0}.',
   'Not written yet.': 'Non ancora scritta.',
-  'It follows your changes within 30 seconds while TWICE is open.': 'Segue le tue modifiche entro 30 secondi mentre TWICE è aperto.',
+  'It follows your changes within 10 seconds while TWICE is open. The open page reloads by itself every 30 seconds.': 'Segue le tue modifiche entro 10 secondi mentre TWICE è aperto. La pagina aperta si ricarica da sola ogni 30 secondi.',
   'Create the folder?': 'Creare la cartella?',
   'This folder does not exist: {0}': 'Questa cartella non esiste: {0}',
   'Team dashboard:': 'Dashboard del team:',
