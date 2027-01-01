@@ -1,4 +1,4 @@
-/** The addresses of an Item for the team page, without what could open a door. */
+/** The addresses of a Topic or Item for the team page, without what could open a door. */
 import { linkHref } from '../linkHref'
 import { scrubSecrets } from '../scrubSecrets'
 

@@ -18,6 +18,7 @@
       broken: 'I dati di qualcuno non si leggono ancora: forse si stanno sincronizzando. Ricarica la pagina tra poco.',
       high: 'Priorità alta', status: 'Stato', priority: 'Priorità', type: 'Tipo', stage: 'Stage', owner: 'Di',
       start: 'Inizio', due: 'Scadenza', end: 'Fine', changed: 'Ultima modifica', notes: 'Note', close: 'Chiudi',
+      topics: 'Topic', toRelease: 'Da rilasciare', noItems: 'Senza Item', items: 'Item',
       related: 'Collegato a', depends_on: 'Dipende da', blocks: 'Blocca',
     },
     en: {
@@ -28,6 +29,7 @@
       broken: 'The data of someone cannot be read yet: it may still be syncing. Reload the page in a while.',
       high: 'High priority', status: 'Status', priority: 'Priority', type: 'Type', stage: 'Stage', owner: 'Owner',
       start: 'Start', due: 'Due', end: 'End', changed: 'Last change', notes: 'Notes', close: 'Close',
+      topics: 'Topics', toRelease: 'To release', noItems: 'No Items', items: 'Items',
       related: 'Related to', depends_on: 'Depends on', blocks: 'Blocks',
     },
   }
@@ -77,6 +79,20 @@
     return icon
   }
 
+  /** Without Items it is grey, as when it is done. */
+  function topicMark(topic) {
+    const icon = svg(
+      `dot topic ${topic.status === 'done' && topic.awaitingRelease === true ? 'awaiting' : topic.status ?? 'done'}`,
+      '0 0 24 24',
+      [
+        ['path', { d: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z' }],
+        ['path', { d: 'M7.5 8.8h9M7.5 12.4h5.5' }],
+      ],
+    )
+    icon.setAttribute('aria-hidden', 'true')
+    return icon
+  }
+
   function highMark(t) {
     const icon = svg('high', '0 0 48 48', [
       ['path', { fill: '#F44336', d: 'M21.2,44.8l-18-18c-1.6-1.6-1.6-4.1,0-5.7l18-18c1.6-1.6,4.1-1.6,5.7,0l18,18c1.6,1.6,1.6,4.1,0,5.7l-18,18C25.3,46.4,22.7,46.4,21.2,44.8z' }],
@@ -103,12 +119,22 @@
 
   const place = (item) => [text(item.project), text(item.topic)].filter(Boolean).join(' › ')
 
+  const mark = (person, work) => (person.topics.includes(work) ? topicMark(work) : dot(work))
+
+  /** The Topic of an Item, when it is shown too. */
+  const topicOf = (person, item) => {
+    // A position in the list as it was sent, before anything was left out.
+    const topic = list(person.data.topics)[item.inTopic]
+    return person.topics.includes(topic) ? topic : null
+  }
+
+  /** `item` can be a Topic too, as in what follows. */
   function row(person, item) {
     const { t, language } = person
     const day = item.status === 'done' ? when(language, item.end) : when(language, item.due)
     const details = [place(item), text(item.type), text(item.stage)].filter(Boolean).join(' · ')
     const button = el(
-      'button', 'row', dot(item),
+      'button', 'row', mark(person, item),
       el('span', 'text', text(item.title), item.highPriority === true ? highMark(t) : null, el('small', '', details)),
       day ? el('span', 'when', item.status === 'done' ? day : `${t.due} ${day}`) : null,
     )
@@ -117,7 +143,7 @@
     return el('li', '', button)
   }
 
-  /** `show` makes the line of an Item, or all of it in the report. */
+  /** `show` makes the line of an Item, or all of it in the report; of a Topic too. */
   function section(person, color, show = row) {
     const { t, language, name, data } = person
     const avatar = el('i', 'avatar', [...name][0]?.toUpperCase() ?? '')
@@ -135,6 +161,13 @@
     }
     const groups = el('div', 'groups')
     for (const status of STATUSES) {
+      if (status === 'todo' && person.topics.length > 0) {
+        groups.append(el(
+          'div', 'group topics',
+          el('h3', '', t.topics, el('span', '', String(person.topics.length))),
+          el('ul', '', ...person.topics.map((topic) => show(person, topic))),
+        ))
+      }
       const items = person.items.filter((item) => item.status === status)
       if (items.length === 0 && status !== 'in_progress') continue
       groups.append(el(
@@ -190,17 +223,28 @@
     return [node.type === 'table' ? el('div', 'scroll', block) : block]
   }
 
-  /* ---------- An Item: in its panel, and in the report ---------- */
+  /* ---------- A Topic or an Item: in its panel, and in the report ---------- */
 
   const panel = document.querySelector('dialog')
   // Outside the panel there is only its backdrop.
   panel.onclick = (event) => event.target === panel && panel.close()
 
-  /** All there is about an Item, below its title. On paper links cannot be followed. */
+  /** Other Topics or Items, to open. On paper they are only named. */
+  const others = (person, works, onPaper) => el('ul', '', ...works.map((work) => {
+    if (onPaper) return el('li', '', text(work.title))
+    const button = el('button', 'row', mark(person, work), el('span', 'text', text(work.title)))
+    button.type = 'button'
+    button.onclick = () => openPanel(person, work)
+    return el('li', '', button)
+  }))
+
+  /** All there is about a Topic or an Item, below its title. On paper links cannot be followed. */
   function details(person, item, label, onPaper = false) {
     const { t, language, data } = person
+    const isTopic = person.topics.includes(item)
+    const ofTopic = item.status === null ? t.noItems : item.awaitingRelease === true ? t.toRelease : ''
     const facts = [
-      [t.status, text(data.statuses?.[item.status]) || item.status],
+      [t.status, (isTopic && ofTopic) || text(data.statuses?.[item.status]) || item.status],
       [t.priority, text(item.priority)],
       [t.type, text(item.type)],
       [t.stage, text(item.stage)],
@@ -212,20 +256,16 @@
     ].filter(([, value]) => value)
     const parts = [el('dl', '', ...facts.flatMap(([name, value]) => [el('dt', '', name), el('dd', '', value)]))]
 
+    const inside = isTopic ? person.items.filter((other) => topicOf(person, other) === item) : []
+    if (inside.length > 0) parts.push(el(label, '', t.items), others(person, inside, onPaper))
+
     for (const mode of ['related', 'depends_on', 'blocks']) {
-      const others = list(item.related)
+      const works = list(item.related)
         .filter((relation) => relation?.mode === mode)
         // A position in the list as it was sent, before anything was left out.
         .map((relation) => list(data.items)[relation.item])
         .filter((other) => person.items.includes(other))
-      if (others.length === 0) continue
-      parts.push(el(label, '', t[mode]), el('ul', '', ...others.map((other) => {
-        if (onPaper) return el('li', '', text(other.title))
-        const button = el('button', 'row', dot(other), el('span', 'text', text(other.title)))
-        button.type = 'button'
-        button.onclick = () => openPanel(person, other)
-        return el('li', '', button)
-      })))
+      if (works.length > 0) parts.push(el(label, '', t[mode]), others(person, works, onPaper))
     }
 
     const urls = list(item.urls).filter((url) => /^https?:/i.test(text(url?.href)))
@@ -253,10 +293,19 @@
     const title = el('h2', '', text(item.title))
     title.id = 'panel-title'
 
+    const path = el('p', 'path', place(item))
+    const topic = topicOf(person, item)
+    if (topic) {
+      const link = el('button', 'topic-link', text(topic.title))
+      link.type = 'button'
+      link.onclick = () => openPanel(person, topic)
+      path.replaceChildren(...(text(item.project) ? [`${item.project} › `] : []), link)
+    }
+
     panel.lang = language
     panel.setAttribute('aria-labelledby', title.id)
     panel.replaceChildren(el(
-      'div', 'panel', close, el('p', 'path', place(item)), title, ...details(person, item, 'h3'),
+      'div', 'panel', close, path, title, ...details(person, item, 'h3'),
     ))
     if (!panel.open) panel.showModal()
     panel.scrollTop = 0
@@ -266,7 +315,7 @@
     'li', 'item', el('p', 'path', place(item)), el('h4', '', text(item.title)), ...details(person, item, 'h5', true),
   )
 
-  /** What is printed instead of the page: every Item with all its details. */
+  /** What is printed instead of the page: every Topic and Item with all its details. */
   function report(people, language, t, broken) {
     const now = new Date().toLocaleString(language === 'it' ? 'it' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' })
     return el(
@@ -300,6 +349,8 @@
       t: TEXTS[language],
       name: text(data.name) || '?',
       newer: !(Number(data.format) <= FORMAT),
+      // None from a Twice up to version 4.6.
+      topics: list(data.topics).filter((topic) => topic?.status === null || STATUSES.includes(topic?.status)),
       items: list(data.items).filter((item) => STATUSES.includes(item?.status)),
     }
   }

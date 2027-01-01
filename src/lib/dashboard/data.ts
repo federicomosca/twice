@@ -6,11 +6,10 @@ import type { NoteNode } from './notes'
 /** Raise it when a page already written could not read the new data. */
 export const DATA_FORMAT = 1
 
-export type DashboardItem = {
+/** What Topics and Items both have. */
+type Work = {
   title: string
   project: string
-  topic: string | null
-  status: ItemStatus
   /** Done, but not in production yet. */
   awaitingRelease: boolean
   /** Null when it does not count any more: done or suspended. */
@@ -24,13 +23,24 @@ export type DashboardItem = {
   end: string | null
   /** ISO time. */
   updated: string | null
-  /** `item` is a position in the same list. */
-  related: { mode: ItemRelationMode; item: number }[]
   /** Its web links; `title` can be empty. */
   urls: { title: string; href: string }[]
   /** Only when they are shown. */
   notes?: NoteNode[]
 }
+
+export type DashboardItem = Work & {
+  status: ItemStatus
+  /** The title of its Topic, also of one that is hidden. */
+  topic: string | null
+  /** Its position in `topics`; null when it is not there. */
+  inTopic: number | null
+  /** `item` is a position in the same list. */
+  related: { mode: ItemRelationMode; item: number }[]
+}
+
+/** Its status follows from all its Items; null without any. */
+export type DashboardTopic = Work & { status: ItemStatus | null }
 
 export type DashboardData = {
   format: number
@@ -39,6 +49,8 @@ export type DashboardData = {
   /** ISO time. */
   updated: string
   statuses: Record<ItemStatus, string>
+  /** Missing in what was written up to version 4.6. */
+  topics?: DashboardTopic[]
   items: DashboardItem[]
 }
 

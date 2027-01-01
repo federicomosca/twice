@@ -47,7 +47,7 @@ export type VaultEntityConfig = {
   progress_phases: boolean
   /** New Topics, and new Items without one, start off the team dashboard. */
   dashboard_hide_new: boolean
-  /** The notes of new Items start on it. */
+  /** The notes of new Topics and Items start on it. */
   dashboard_show_notes: boolean
 }
 

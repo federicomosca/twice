@@ -37,7 +37,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Knowledge | `knowledge` | `knowledge_pages`, `knowledge_page_topics`, `knowledge_fields`, `knowledge_templates` |
 | Pickup, Pipeline | `pickup`, `pipeline` | nessuna, leggono gli Item |
 | Documents | `document`; il suo contenuto è un `file` | `project_documents`, `note_documents`, `entity_documents`, `book_page_documents`, `loose_documents`; `files` |
-| Dashboard del team | `dashboard` | nessuna: legge gli Item. Il tuo nome è in `people`; i colleghi lì e `assignments` non si usano più |
+| Dashboard del team | `dashboard` | nessuna: legge i Topic e gli Item. Il tuo nome è in `people`; i colleghi lì e `assignments` non si usano più |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
 Due nomi sono diversi: la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`. Cambiarli avrebbe messo a rischio i file senza alcun vantaggio.
@@ -126,8 +126,8 @@ Un team senza un capo: ognuno condivide il proprio lavoro e legge quello degli a
 I dati dei colleghi si vedono solo nella pagina: non entrano mai nel vault.
 
 1. `src/db/dashboard.ts` sceglie che cosa esce (`collectDashboard`) e quando si scrive. `src/lib/dashboard/data.ts` è la forma dei dati.
-2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML. `urls.ts` ripulisce gli indirizzi degli Item da nomi utente, password e token.
-3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice. Aperta, si ricarica da sola ogni 30 secondi, ma non mentre leggi un Item, stampi o selezioni del testo. Al suo posto si stampa un report, con tutti i dettagli di ogni Item.
+2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML. `urls.ts` ripulisce gli indirizzi di Topic e Item da nomi utente, password e token.
+3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice. Aperta, si ricarica da sola ogni 30 secondi, ma non mentre leggi un Topic o un Item, stampi o selezioni del testo. Al suo posto si stampa un report, con tutti i dettagli di ogni Topic e Item.
 4. `src-tauri/src/dashboard.rs` scrive, elenca e rimuove i file, e accetta solo quei nomi.
 
 I dati sono uno script con una sola chiamata, `twiceDashboard({…})`, perché una pagina aperta dal disco non può leggere altri file in un altro modo.

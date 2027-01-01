@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS topics (
   due_at TEXT,
   /** 1 = kept off the team dashboard; new items inherit it. */
   dashboard_hidden INTEGER NOT NULL DEFAULT 0,
+  /** 1 = its notes are on the team dashboard too. */
+  dashboard_notes INTEGER NOT NULL DEFAULT 0,
   /** Sections shown on the page; NULL = no choice yet (documentsOn, linksOn). */
   documents_on INTEGER,
   urls_on INTEGER,

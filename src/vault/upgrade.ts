@@ -12,7 +12,7 @@ import { nowIso } from '../lib/formatDate'
 import { tr } from '../lib/i18n/tr'
 
 /** Saved in each vault as `PRAGMA user_version`. */
-const VAULT_VERSION = 6
+const VAULT_VERSION = 7
 
 /** The oldest one that still opens. */
 const OLDEST_VERSION = 4

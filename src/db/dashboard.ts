@@ -1,5 +1,5 @@
 /**
- * Team dashboard: after each save, the Items not hidden are written as a file of
+ * Team dashboard: after each save, the Topics and Items not hidden are written as a file of
  * data in a folder shared with colleagues, where one page shows what everyone's
  * Twice has written. Each vault writes its own file only. It is plain text even
  * when the vault is encrypted, so only the fields below ever reach it.
@@ -25,6 +25,7 @@ import {
   dashboardDataFile,
   type DashboardData,
   type DashboardItem,
+  type DashboardTopic,
 } from '../lib/dashboard/data'
 import { noteTree } from '../lib/dashboard/notes'
 import { shareableUrl } from '../lib/dashboard/urls'
@@ -34,8 +35,8 @@ import {
   dashboardPref,
 } from '../lib/dashboardPref'
 import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
-import { isOpenItemStatus, itemVisualStatus } from '../lib/itemStatus'
-import { compareItems } from '../lib/sort'
+import { isOpenItemStatus, itemVisualStatus, topicHasPriority, topicStatus } from '../lib/itemStatus'
+import { compareItems, sortTopicsInProject } from '../lib/sort'
 import { projectItems, treeProjects } from '../lib/tree'
 import { optionLabel, type LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
@@ -55,17 +56,18 @@ function label(options: LabeledOption[], id: string | null, language: AppLanguag
   return scrubSecrets(optionLabel(option, id, language))
 }
 
-/** The web links of the Items, by Item. Not where their section is turned off. */
-function readUrls(): Map<string, DashboardItem['urls']> {
+/** The web links of the Topics or Items, by owner. Not where their section is turned off. */
+function readUrls(kind: 'topic' | 'item'): Map<string, DashboardItem['urls']> {
   const links = allRows<{ owner_id: string; title: string; value: string }>(
-    `SELECT owner_id, title, value FROM entity_links WHERE owner_kind = 'item' AND link_kind = 'url'
+    `SELECT owner_id, title, value FROM entity_links WHERE owner_kind = :kind AND link_kind = 'url'
      ORDER BY sort_order, created_at`,
+    { kind },
   )
-  const byItem = Map.groupBy(links, (link) => link.owner_id)
+  const byOwner = Map.groupBy(links, (link) => link.owner_id)
   return new Map(
-    [...byItem].map(([id, own]) => [
+    [...byOwner].map(([id, own]) => [
       id,
-      !sectionOn({ kind: 'item', id }, 'url')
+      !sectionOn({ kind, id }, 'url')
         ? []
         : own.flatMap(({ title, value }) => {
             const href = shareableUrl(value)
@@ -89,24 +91,62 @@ export function collectDashboard(
   oldest.setDate(oldest.getDate() - DONE_DAYS)
   const firstDay = formatLocalDay(oldest)
 
-  const shown = treeProjects(readTree())
+  const isRecent = (end: string | null) => (day(end) ?? '') >= firstDay
+  const priorityOf = (value: number) => ({
+    priority: optionLabel(config.priorities.find((p) => p.value === value), '', language),
+    highPriority: value === 1,
+  })
+  const NO_PRIORITY = { priority: null, highPriority: false }
+
+  const projects = treeProjects(readTree())
+  const shownTopics = sortTopicsInProject(
+    projects
+      .flatMap(({ project }) => project.topics)
+      .filter((topic) => !topic.dashboard_hidden)
+      .filter(
+        ({ items }) => topicStatus(items) !== 'done' || items.some((item) => isRecent(item.end_date)),
+      ),
+  )
+  const projectName = new Map(projects.map(({ project }) => [project.id, scrubSecrets(project.name)]))
+  const topicUrls = readUrls('topic')
+  const topics = shownTopics.map((topic): DashboardTopic => {
+    const status = topicStatus(topic.items)
+    const isDone = status === 'done' || status === 'done_pending'
+    const hasDates = config.topic_due_dates
+    return {
+      title: scrubSecrets(topic.title),
+      project: projectName.get(topic.project_id)!,
+      status: isDone ? 'done' : (status ?? null),
+      awaitingRelease: status === 'done_pending',
+      ...(config.topic_priority && topicHasPriority(topic.items) ? priorityOf(topic.priority) : NO_PRIORITY),
+      type: label(config.item_types, topic.topic_type, language),
+      stage: label(config.stages, topic.stage, language),
+      start: hasDates ? day(topic.start_date) : null,
+      due: hasDates ? day(topic.due_at) : null,
+      end: hasDates && isDone ? day(topic.end_date) : null,
+      updated: parseStoredDate(topic.updated_at)?.toISOString() ?? null,
+      urls: topicUrls.get(topic.id) ?? [],
+      ...(topic.dashboard_notes ? { notes: noteTree(topic.notes) } : {}),
+    }
+  })
+  const topicPosition = new Map(shownTopics.map(({ id }, i) => [id, i]))
+
+  const shown = projects
     .flatMap(({ project }) => projectItems(project).map((place) => ({ ...place, project })))
     .filter(({ item }) => !item.dashboard_hidden)
-    .filter(({ item }) => item.status !== 'done' || (day(item.end_date) ?? '') >= firstDay)
+    .filter(({ item }) => item.status !== 'done' || isRecent(item.end_date))
     .sort((a, b) => compareItems(a.item, b.item))
 
-  const urls = readUrls()
+  const urls = readUrls('item')
   const items = shown.map(({ item, topic, project }): DashboardItem => {
-    const isOpen = isOpenItemStatus(item.status)
-    const priority = config.priorities.find((p) => p.value === item.priority)
     return {
       title: scrubSecrets(item.title),
       project: scrubSecrets(project.name),
       topic: topic ? scrubSecrets(topic.title) : null,
+      inTopic: (topic && topicPosition.get(topic.id)) ?? null,
       status: item.status,
       awaitingRelease: itemVisualStatus(item) === 'done_pending',
-      priority: isOpen ? optionLabel(priority, '', language) : null,
-      highPriority: isOpen && item.priority === 1,
+      ...(isOpenItemStatus(item.status) ? priorityOf(item.priority) : NO_PRIORITY),
       type: label(config.item_types, item.item_type, language),
       stage: label(config.stages, item.stage, language),
       start: day(item.start_date),
@@ -142,6 +182,7 @@ export function collectDashboard(
       suspended: status('suspended'),
       done: status('done'),
     },
+    topics,
     items,
   }
 }

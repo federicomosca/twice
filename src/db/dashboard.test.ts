@@ -124,7 +124,7 @@ test('the data holds every Item but hidden ones, without private fields', async 
   const yes = q.createItem({ project_id: p.id, topic_id: t.id, title: '</script><b>Fix</b>\u2028& ship', body: 'PRIVATE body', status: 'in_progress' })
   const no = q.createItem({ project_id: p.id, title: 'HIDDEN title', body: 'HIDDEN body' })
   q.addEntityLink({ kind: 'item', id: yes.id }, 'path', 'C:\\PRIVATE')
-  q.addEntityLink({ kind: 'topic', id: t.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'topic', id: t.id }, 'path', 'C:\\PRIVATE')
   q.addEntityLink({ kind: 'project', id: p.id }, 'url', 'https://PRIVATE.example')
   q.addEntityLink({ kind: 'item', id: no.id }, 'url', 'https://HIDDEN.example')
   q.addDocument({ kind: 'item', id: yes.id }, { name: 'PRIVATE.pdf', file_id: 'f', size_bytes: 1 })
@@ -137,6 +137,8 @@ test('the data holds every Item but hidden ones, without private fields', async 
   assert.equal(data.items[0]!.topic, 'Orders')
   assert.deepEqual(data.items[0]!.related, [])
   assert.ok(!('notes' in data.items[0]!))
+  assert.deepEqual(data.topics!.map((topic) => [topic.title, 'notes' in topic]), [['Orders', false]])
+  assert.equal(data.items[0]!.inTopic, 0)
   // Nothing that could end a script, and nothing private in the page either.
   assert.ok(!/[<\u2028]/.test(raw()))
   for (const secret of ['PRIVATE', 'HIDDEN', 'Secret client', yes.id]) {
@@ -183,6 +185,52 @@ test('the web links of an Item go out cleaned, unless their section is off', () 
   assert.deepEqual(links(), [])
 })
 
+test('a Topic goes out with its links and, when shown, its notes; hidden or long finished it does not', () => {
+  const p = project()
+  const t = q.createTopic(p.id, 'Orders', 'Plan, password: hunter2')
+  const owner = { kind: 'topic', id: t.id } as const
+  q.addEntityLink(owner, 'url', 'https://ada:hunter2@example.com/a')
+  const i = q.createItem({ project_id: p.id, topic_id: t.id, title: 'i' })
+  const empty = q.createTopic(p.id, 'Empty')
+  const read = () => {
+    const { topics, items } = dashboard.collectDashboard('en')
+    return { topics: topics!, items }
+  }
+  const [orders, none] = read().topics
+  assert.deepEqual([orders!.title, orders!.status, orders!.urls], ['Orders', 'todo', [{ title: '', href: 'https://example.com/a' }]])
+  assert.ok(!('notes' in orders!))
+  assert.deepEqual([none!.title, none!.status], ['Empty', null])
+
+  q.updateTopic(t.id, { dashboard_notes: true })
+  const notes = JSON.stringify(read().topics[0]!.notes)
+  assert.ok(notes.includes('Plan') && !notes.includes('hunter2'))
+  q.showSection(owner, 'url', false)
+  assert.deepEqual(read().topics[0]!.urls, [])
+
+  // Hidden, while its Item is shown: only its title stays, on the Item.
+  q.updateTopic(t.id, { dashboard_hidden: true })
+  q.updateItem(i.id, { dashboard_hidden: false })
+  assert.deepEqual(read().topics.map((topic) => topic.title), ['Empty'])
+  assert.deepEqual([read().items[0]!.topic, read().items[0]!.inTopic], ['Orders', null])
+
+  q.updateTopic(t.id, { dashboard_hidden: false })
+  q.updateTopic(empty.id, { dashboard_hidden: true })
+  q.updateItem(i.id, { status: 'done' })
+  assert.deepEqual(read().topics.map((topic) => topic.status), ['done'])
+  client.getDatabase().run(`UPDATE items SET end_date = '2020-01-01T10:00:00'`)
+  assert.deepEqual(read().topics, [])
+})
+
+test('the priority and the dates of a Topic go out only where Twice shows them', () => {
+  const t = q.createTopic(project().id, 'T')
+  q.updateTopic(t.id, { priority: 1, due_at: '2030-05-20' })
+  const seen = () => dashboard.collectDashboard('en').topics!.map((topic) => [topic.highPriority, topic.due])
+  q.updateVaultEntityConfig({ topic_priority: true, topic_due_dates: true })
+  assert.deepEqual(seen(), [[true, '2030-05-20']])
+  q.updateVaultEntityConfig({ topic_priority: false, topic_due_dates: false })
+  assert.deepEqual(seen(), [[false, null]])
+})
+
 test('the names Twice gives are in the language of the page', () => {
   q.createItem({ project_id: project().id, title: 'I', priority: 1 })
   const inItalian = dashboard.collectDashboard('it')
@@ -222,7 +270,8 @@ test('the choices of the vault apply only to what is created later', () => {
   assert.deepEqual(q.getItem(old.id), old)
   const loose = q.createItem({ project_id: p.id, title: 'new' })
   assert.deepEqual([loose.dashboard_hidden, loose.dashboard_notes], [true, true])
-  assert.equal(q.createTopic(p.id, 'N').dashboard_hidden, true)
+  const topic = q.createTopic(p.id, 'N')
+  assert.deepEqual([t.dashboard_notes, topic.dashboard_hidden, topic.dashboard_notes], [false, true, true])
   // In a Topic it follows the Topic.
   assert.equal(q.createItem({ project_id: p.id, topic_id: t.id, title: 'in' }).dashboard_hidden, false)
 })
@@ -317,7 +366,7 @@ test('an older or damaged page is replaced, a newer one never is', async () => {
   for (const old of ['<meta name="twice-dashboard" content="0">', '<html']) {
     shared.set(at, old)
     await turnOn()
-    assert.match(page(), /content="4"/)
+    assert.match(page(), /content="5"/)
   }
   const newer = '<meta name="twice-dashboard" content="99">'
   shared.set(at, newer)
