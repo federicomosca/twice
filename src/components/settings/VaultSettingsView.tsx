@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../../app/AppContext'
+import { applyToExisting, changesToExisting, type ExistingChange } from '../../db/existing'
 import { countBehindSwitch, type HidingSwitch } from '../../db/sections'
 import { getVaultEntityConfig, updateVaultEntityConfig } from '../../db/vaultConfig'
 import {
@@ -11,6 +12,7 @@ import { KnowledgeTemplatesSection } from '../knowledge/KnowledgeTemplatesSectio
 import { CreateFolderDialog } from '../dialogs/CreateFolderDialog'
 import { AutoBackupSection } from './AutoBackupSection'
 import { DashboardSection } from './DashboardSection'
+import { ExistingRecordsDialog } from './ExistingRecordsDialog'
 import { SettingBlock, SwitchRow } from './SettingBlock'
 import { useBackupDraft } from './useBackupDraft'
 import { SettingsFileSection } from './SettingsFileSection'
@@ -23,14 +25,11 @@ import { VaultsView } from './VaultsView'
 import { tr } from '../../lib/i18n/tr'
 import { PageHeader } from '../common/PageHeader'
 
-type VaultSwitch =
-  | HidingSwitch
-  | 'project_urls'
-  | 'project_local_paths'
-  | 'project_documents'
+type ProjectSwitch = 'project_urls' | 'project_local_paths' | 'project_documents'
+type VaultSwitch = HidingSwitch | ProjectSwitch
 type Switch<Key = VaultSwitch> = { key: Key; label: string; hint: string }
 
-const PROJECT_SWITCHES: Switch[] = [
+const PROJECT_SWITCHES: Switch<ProjectSwitch>[] = [
   { key: 'project_urls', label: 'URLs', hint: 'Web links on the project page.' },
   { key: 'project_local_paths', label: 'Local paths', hint: 'Folders on this PC.' },
   { key: 'project_documents', label: 'Documents', hint: 'Files attached to the project.' },
@@ -56,13 +55,28 @@ export function VaultSettingsView() {
   )
   const changed = (rows: Switch[]) => rows.some(({ key }) => switches.draft[key] !== entity[key])
 
-  const commitPage = () => {
-    if (switches.dirty) {
-      switches.save(updateVaultEntityConfig)
-      refresh()
-    }
+  const commitPage = (existing: ExistingChange[]) => {
+    // Before the settings: saving those of the team also writes the dashboard.
+    for (const { key, on } of existing) applyToExisting(key, on)
+    if (switches.dirty) switches.save(updateVaultEntityConfig)
     if (backup.dirty) backup.save()
     if (team.dirty) team.save()
+    refresh()
+  }
+  /** Settings for new records that could change those already there, waiting for an answer. */
+  const [existing, setExisting] = useState<ExistingChange[] | null>(null)
+  const askExisting = () => {
+    const changes = changesToExisting([
+      ...PROJECT_SWITCHES.filter(({ key }) => switches.draft[key] !== entity[key]).map(({ key }) => ({
+        key,
+        on: switches.draft[key],
+      })),
+      ...(['dashboard_hide_new', 'dashboard_show_notes'] as const)
+        .filter((key) => team.draft[key] !== entity[key])
+        .map((key) => ({ key, on: team.draft[key] })),
+    ])
+    if (changes.length) setExisting(changes)
+    else commitPage([])
   }
   /** Switches being turned off that would hide saved data, waiting for a yes. */
   const [hiding, setHiding] = useState<string | null>(null)
@@ -77,7 +91,7 @@ export function VaultSettingsView() {
     if (!(await backup.checkFolder()) || !(await team.checkFolder())) return
     const hidden = hiddenData()
     if (hidden) setHiding(hidden)
-    else commitPage()
+    else askExisting()
   }
   const cancelPage = () => {
     switches.cancel()
@@ -119,7 +133,7 @@ export function VaultSettingsView() {
             content: (
               <SettingBlock
                 title={tr('Project Settings')}
-                hint={tr('For new projects. Those you already have stay as they are: change them on their page.')}
+                hint={tr('For new projects. When you save, you can update those you already have too.')}
                 hideTitle
               >
                 {switchRows(PROJECT_SWITCHES)}
@@ -209,7 +223,17 @@ export function VaultSettingsView() {
           onCancel={() => setHiding(null)}
           onConfirm={() => {
             setHiding(null)
-            commitPage()
+            askExisting()
+          }}
+        />
+      ) : null}
+      {existing ? (
+        <ExistingRecordsDialog
+          changes={existing}
+          onCancel={() => setExisting(null)}
+          onSave={(chosen) => {
+            setExisting(null)
+            commitPage(chosen)
           }}
         />
       ) : null}

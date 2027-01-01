@@ -84,7 +84,7 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
         </div>
         <SwitchRow
           label={tr('Share new Topics and Items')}
-          hint={tr('The Items of a Topic follow their Topic. Those you already have stay as they are.')}
+          hint={tr('The Items of a Topic follow their Topic. When you save, you can update those you already have too.')}
           value={!draft.dashboard_hide_new}
           disabled={busy || !draft.enabled}
           onChange={(on) => patch({ dashboard_hide_new: !on })}
