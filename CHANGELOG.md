@@ -3,6 +3,21 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.6.0 — 2027-01-01
+
+One dashboard for the whole team, and an import that asks first.
+
+- **New** Team dashboard: one page for everyone, twice-dashboard.html, with a section for each person who shares the same folder. Everyone writes only their own data and reads that of the others.
+- **New** Click an Item on the dashboard to see its properties, related Items and web links. Its notes are there only if you show them, with the new button on the Item.
+- **Improved** If you already use the dashboard, the web links of your shared Items now appear there too. User names, passwords and the tokens TWICE recognises are removed from the addresses.
+- **New** Vault settings → Team: choose whether new Topics and Items start shared or hidden, and whether the notes of new Items are shown.
+- **Improved** Export PDF on the dashboard is now a full report, with the details of every Item and the notes you show.
+- **Improved** The dashboard follows your changes within 10 seconds instead of 30, and the open page reloads by itself every 30 seconds.
+- **Improved** The page each person had before is removed from the shared folder: send colleagues the new one.
+- **Improved** Topics and Items are no longer assigned to colleagues, and the address book is gone: everyone shares their own work.
+- **New** Import: if the open vault already has data, TWICE asks whether to import into a new vault, add to this one or replace it. In the last two cases it saves a backup first.
+- **Improved** Once opened with this version, a vault no longer opens with an older one: update TWICE on every PC that uses it.
+
 ## 4.5.0 — 2026-12-30
 
 Better protection for your data.
