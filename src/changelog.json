@@ -1,5 +1,63 @@
 [
   {
+    "version": "4.6.0",
+    "date": "2027-01-01",
+    "en": "One dashboard for the whole team, and an import that asks first.",
+    "it": "Una sola dashboard per tutto il team, e un’importazione che prima chiede.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Team dashboard: one page for everyone, twice-dashboard.html, with a section for each person who shares the same folder. Everyone writes only their own data and reads that of the others.",
+        "it": "Dashboard del team: una pagina sola per tutti, twice-dashboard.html, con una sezione per ogni persona che condivide la stessa cartella. Ognuno scrive solo i propri dati e legge quelli degli altri."
+      },
+      {
+        "kind": "feature",
+        "en": "Click an Item on the dashboard to see its properties, related Items and web links. Its notes are there only if you show them, with the new button on the Item.",
+        "it": "Clicca un Item nella dashboard per vederne proprietà, Item collegati e link web. Le note ci sono solo se le mostri, con il nuovo pulsante sull’Item."
+      },
+      {
+        "kind": "improvement",
+        "en": "If you already use the dashboard, the web links of your shared Items now appear there too. User names, passwords and the tokens TWICE recognises are removed from the addresses.",
+        "it": "Se usi già la dashboard, ora ci compaiono anche i link web dei tuoi Item condivisi. Dagli indirizzi vengono tolti nomi utente, password e i token che TWICE riconosce."
+      },
+      {
+        "kind": "feature",
+        "en": "Vault settings → Team: choose whether new Topics and Items start shared or hidden, and whether the notes of new Items are shown.",
+        "it": "Impostazioni del vault → Team: scegli se i nuovi Topic e Item nascono condivisi o nascosti, e se le note dei nuovi Item si vedono."
+      },
+      {
+        "kind": "improvement",
+        "en": "Export PDF on the dashboard is now a full report, with the details of every Item and the notes you show.",
+        "it": "Esporta PDF nella dashboard ora è un report completo, con i dettagli di ogni Item e le note che mostri."
+      },
+      {
+        "kind": "improvement",
+        "en": "The dashboard follows your changes within 10 seconds instead of 30, and the open page reloads by itself every 30 seconds.",
+        "it": "La dashboard segue le tue modifiche entro 10 secondi invece di 30, e la pagina aperta si ricarica da sola ogni 30 secondi."
+      },
+      {
+        "kind": "improvement",
+        "en": "The page each person had before is removed from the shared folder: send colleagues the new one.",
+        "it": "La pagina che ognuno aveva prima viene tolta dalla cartella condivisa: manda ai colleghi quella nuova."
+      },
+      {
+        "kind": "improvement",
+        "en": "Topics and Items are no longer assigned to colleagues, and the address book is gone: everyone shares their own work.",
+        "it": "Topic e Item non si assegnano più ai colleghi e la rubrica non c’è più: ognuno condivide il proprio lavoro."
+      },
+      {
+        "kind": "feature",
+        "en": "Import: if the open vault already has data, TWICE asks whether to import into a new vault, add to this one or replace it. In the last two cases it saves a backup first.",
+        "it": "Importa: se il vault aperto ha già dei dati, TWICE chiede se importare in un nuovo vault, aggiungere a questo o sostituirlo. Negli ultimi due casi salva prima un backup."
+      },
+      {
+        "kind": "improvement",
+        "en": "Once opened with this version, a vault no longer opens with an older one: update TWICE on every PC that uses it.",
+        "it": "Una volta aperto con questa versione, un vault non si apre più con una precedente: aggiorna TWICE su ogni PC che lo usa."
+      }
+    ]
+  },
+  {
     "version": "4.5.0",
     "date": "2026-12-30",
     "en": "Better protection for your data.",
