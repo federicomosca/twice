@@ -11,7 +11,6 @@ import { KnowledgeTemplatesSection } from '../knowledge/KnowledgeTemplatesSectio
 import { CreateFolderDialog } from '../dialogs/CreateFolderDialog'
 import { AutoBackupSection } from './AutoBackupSection'
 import { DashboardSection } from './DashboardSection'
-import { PeopleSection } from './PeopleSection'
 import { SettingBlock, SwitchRow } from './SettingBlock'
 import { useBackupDraft } from './useBackupDraft'
 import { SettingsFileSection } from './SettingsFileSection'
@@ -147,12 +146,7 @@ export function VaultSettingsView() {
             id: 'team',
             label: tr('Team'),
             dirty: team.dirty,
-            content: (
-              <>
-                <PeopleSection team={team} />
-                <DashboardSection team={team} />
-              </>
-            ),
+            content: <DashboardSection team={team} />,
           },
           {
             id: 'security',

@@ -24,7 +24,7 @@ import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
 import { RecordFoot } from '../fields/RecordFoot'
 import { StateStrip } from '../fields/StateStrip'
-import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
+import { DashboardNotesToggle, DashboardToggle } from '../fields/DashboardButtons'
 import { DueStrip, StartEndDates } from '../fields/WorkDates'
 import { TypeButton } from '../fields/TypeButton'
 import { TimeTracker } from '../time/TimeTracker'
@@ -78,11 +78,14 @@ export function ItemEditor({ item }: { item: Item }) {
         actions={
           <>
             <DashboardToggle
-              hidden={Boolean(item.dashboard_hidden)}
-              onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+              shown={!item.dashboard_hidden}
+              onShow={(shown) => onChange({ dashboard_hidden: !shown })}
+            />
+            <DashboardNotesToggle
+              shown={item.dashboard_notes}
+              onShow={(dashboard_notes) => onChange({ dashboard_notes })}
             />
             <KeepButton source={owner} title={item.title} notes={item.body} projectId={project.id} />
-            <TeamButton kind="item" owner={item} />
             <MoveItemButton item={item} />
             <DeleteButton
               onClick={() =>

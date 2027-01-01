@@ -6,7 +6,6 @@ import { resetDesktop } from '../test/fakeDesktop.ts'
 const client = await import('../test/client.ts')
 const q = await import('../test/queries.ts')
 const knowledge = await import('./knowledge.ts')
-const people = await import('./people.ts')
 const time = await import('./time.ts')
 const { createVault } = await import('../vault/registry.ts')
 
@@ -58,8 +57,6 @@ const file = { name: 'a.txt', file_id: 'f1', size_bytes: 5 }
 
 /** Two projects with one of everything, so that the second shows what must stay. */
 function fill() {
-  const me = { ...people.newPerson(true), name: 'Anna' }
-  people.savePeople([me])
   const filled = ['One', 'Two'].map((name) => {
     const account = q.createAccount(name)
     const project = q.createProject({ account_id: account.id, name })
@@ -85,8 +82,8 @@ function fill() {
     q.addDocument({ kind: 'note', id: note.id }, file)
     q.addDocument({ kind: 'topic', id: topic.id }, file)
     q.addDocument({ kind: 'item', id: inTopic.id }, file)
-    people.setAssignees({ ...topic, kind: 'topic' }, [me.id])
-    people.setAssignees({ ...inTopic, kind: 'item' }, [me.id])
+    // Not written any more, but old vaults have them.
+    q.write(`INSERT INTO assignments VALUES ('topic', :topic, 'me'), ('item', :item, 'me')`, { topic: topic.id, item: inTopic.id })
     const day = { started_at: '2026-03-02T09:00:00', ended_at: '2026-03-02T10:00:00' }
     time.createTimeEntry({ kind: 'item', id: inTopic.id }, day)
     time.createTimeEntry({ kind: 'topic', id: topic.id }, day)

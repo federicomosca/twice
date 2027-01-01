@@ -4,20 +4,20 @@ import { liveCopyPref } from './liveCopyPref'
 import { vaultPref } from './vaultPref'
 import { loadVaultRegistry } from '../vault/registry'
 
-/** Team dashboard of one vault: a read-only page in a shared folder. */
+/** What one vault shares on the team dashboard, and where. */
 export type Dashboard = {
   enabled: boolean
   /** Absolute folder, usually synced by OneDrive. */
   folder: string
   language: AppLanguage
-  /** Chosen when first turned on, so that colleagues keep the same link. */
+  /** Of its data. Chosen when first turned on; up to version 4.5 it ended in `.html`. */
   filename: string
-  /** ISO time of the last page written. */
+  /** ISO time of the last data written. */
   lastWriteAt: string | null
   lastPath: string | null
   /** Message of the last failed attempt; cleared on success. */
   lastError: string | null
-  /** Pages left in a folder no longer used, still to be removed. */
+  /** Files no longer used, still to be removed. */
   stalePaths: string[]
 }
 
@@ -36,7 +36,7 @@ export const dashboardPref = vaultPref<Dashboard>(
   (next) =>
     next.enabled && !next.filename
       ? // The random part keeps two PCs or vaults from overwriting each other.
-        { ...next, filename: `twice-dashboard-${crypto.randomUUID().slice(0, 8)}.html` }
+        { ...next, filename: `twice-dashboard-${crypto.randomUUID().slice(0, 8)}.js` }
       : next,
 )
 

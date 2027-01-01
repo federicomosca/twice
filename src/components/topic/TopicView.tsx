@@ -25,7 +25,7 @@ import { OptionRadios } from '../fields/OptionRadios'
 import { PriorityButton } from '../fields/PriorityButton'
 import { RecordFoot } from '../fields/RecordFoot'
 import { StateStrip } from '../fields/StateStrip'
-import { DashboardToggle, TeamButton } from '../fields/TeamButtons'
+import { DashboardToggle } from '../fields/DashboardButtons'
 import { TopicItems } from './TopicItems'
 import { DueStrip, StartEndDates } from '../fields/WorkDates'
 import { TypeButton } from '../fields/TypeButton'
@@ -82,11 +82,10 @@ export function TopicView({ topic }: { topic: Topic }) {
         actions={
           <>
             <DashboardToggle
-              hidden={Boolean(topic.dashboard_hidden)}
-              onHide={(dashboard_hidden) => onChange({ dashboard_hidden })}
+              shown={!topic.dashboard_hidden}
+              onShow={(shown) => onChange({ dashboard_hidden: !shown })}
             />
             <KeepButton source={owner} title={topic.title} notes={topic.notes} projectId={project.id} />
-            <TeamButton kind="topic" owner={topic} />
             <DeleteButton
               onClick={() =>
                 askDelete({

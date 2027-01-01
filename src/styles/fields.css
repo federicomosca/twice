@@ -412,54 +412,7 @@ button.due-time-toggle.on {
   color: var(--accent);
 }
 
-/* Who works on it: a tile for each person, lit when chosen. */
-.team-tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
-}
-
-.team-tiles button {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  width: 5.75rem;
-  padding: 0.6rem 0.35rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-2);
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.team-tiles .one-line {
-  max-width: 100%;
-}
-
-.team-initials {
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  font-weight: 600;
-}
-
-.team-tiles button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.team-tiles button[aria-pressed='true'] .team-initials {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* “Hide from dashboard”, among the page actions: lit while it is shown. */
+/* Shown on the dashboard or not, among the page actions: lit while it is. */
 .dashboard-toggle.on {
   color: var(--accent);
 }

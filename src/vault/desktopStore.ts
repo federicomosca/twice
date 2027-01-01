@@ -173,22 +173,32 @@ export function cancelLiveCopy(vaultId: string): Promise<void> {
   return run('cancel_live_copy', inFolder({ vaultId })).catch(() => {})
 }
 
-/** Hand over the team dashboard page; it is also written if the app quits. */
-export function queueDashboard(page: {
+/** Hand over this vault's data for the team; it is also written if the app quits. */
+export function queueDashboard(data: {
   vaultId: string
   folder: string
   filename: string
   content: string
 }): Promise<void> {
-  return invokeDesktop('queue_dashboard', inFolder(page))
+  return invokeDesktop('queue_dashboard', inFolder(data))
 }
 
-/** Write the queued page. Returns its path, or null when nothing is queued. */
+/** Write the queued data. Returns its path, or null when nothing is queued. */
 export function writeDashboard(vaultId: string): Promise<string | null> {
   return run<string | null>('write_dashboard', inFolder({ vaultId }))
 }
 
-/** Delete a page written earlier and drop the queued one. */
+/** What is in the shared folder: the names of the data files, and the page if there is one. */
+export function readDashboardFolder(folder: string): Promise<{ files: string[]; page: string }> {
+  return run('read_dashboard_folder', { folder })
+}
+
+/** Write the page of the whole team. */
+export function writeDashboardPage(folder: string, content: string): Promise<void> {
+  return run('write_dashboard_page', { folder, content })
+}
+
+/** Delete a file written earlier and drop the queued one. */
 export function removeDashboard(vaultId: string, path: string): Promise<void> {
   return invokeDesktop('remove_dashboard', inFolder({ vaultId, path }))
 }

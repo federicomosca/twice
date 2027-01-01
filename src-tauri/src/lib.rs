@@ -44,6 +44,8 @@ pub fn run() {
             backups::save_backup_file,
             backups::vault_backups,
             dashboard::queue_dashboard,
+            dashboard::read_dashboard_folder,
+            dashboard::write_dashboard_page,
             dashboard::write_dashboard,
             dashboard::remove_dashboard,
             documents::reveal_path,
