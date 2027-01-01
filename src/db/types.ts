@@ -191,6 +191,8 @@ export type Topic = {
   due_at: string | null
   /** Kept off the team dashboard; new items inherit it. */
   dashboard_hidden: boolean
+  /** Its notes are on the team dashboard too. */
+  dashboard_notes: boolean
   created_at: string
   updated_at: string
 }

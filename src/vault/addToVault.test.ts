@@ -103,6 +103,7 @@ test('what was hidden from the team dashboard stays hidden, and so do the notes'
   const file = await fileWith((client) =>
     sql(client, `${work('2')} ${work('3', 'Other')}
       UPDATE topics SET dashboard_hidden = 1 WHERE id = 'top2';
+      UPDATE topics SET dashboard_notes = 1 WHERE id = 'top3';
       UPDATE items SET dashboard_hidden = 1 WHERE id = 'itm2';
       UPDATE items SET dashboard_notes = 1 WHERE id = 'itm3'`),
   )
@@ -112,6 +113,7 @@ test('what was hidden from the team dashboard stays hidden, and so do the notes'
   await client.addVaultFile(file)
   const choices = (table: string, choice: string) => column(client, `SELECT ${choice} FROM ${table} ORDER BY id`)
   assert.deepEqual(choices('topics', 'dashboard_hidden'), [1, 0])
+  assert.deepEqual(choices('topics', 'dashboard_notes'), [0, 1])
   assert.deepEqual(choices('items', 'dashboard_hidden'), [1, 0])
   assert.deepEqual(choices('items', 'dashboard_notes'), [0, 1])
 })

@@ -16,6 +16,7 @@ export const mapTopic = (row: Topic): Topic => ({
   end_date: normalizeCalendarDateTime(row.end_date),
   due_at: normalizeCalendarDateTime(row.due_at),
   dashboard_hidden: Boolean(row.dashboard_hidden),
+  dashboard_notes: Boolean(row.dashboard_notes),
 })
 
 export function getTopic(id: string): Topic | null {
@@ -29,12 +30,14 @@ export function listTopicsForProject(id: string): Topic[] {
 
 export function createTopic(project_id: string, title: string, notes = ''): Topic {
   const now = nowIso()
+  const config = getVaultEntityConfig()
   const id = insertRow('topics', {
     project_id,
     title: title.trim(),
     notes,
     stage: 'development',
-    dashboard_hidden: getVaultEntityConfig().dashboard_hide_new,
+    dashboard_hidden: config.dashboard_hide_new,
+    dashboard_notes: config.dashboard_show_notes,
     created_at: now,
     updated_at: now,
   })
@@ -44,7 +47,14 @@ export function createTopic(project_id: string, title: string, notes = ''): Topi
 export type TopicPatch = Partial<
   Pick<
     Topic,
-    'title' | 'notes' | 'stage' | 'topic_type' | 'due_at' | 'priority' | 'dashboard_hidden'
+    | 'title'
+    | 'notes'
+    | 'stage'
+    | 'topic_type'
+    | 'due_at'
+    | 'priority'
+    | 'dashboard_hidden'
+    | 'dashboard_notes'
   >
 >
 

@@ -32,7 +32,7 @@ cd twice
 - User data stays **local only** (never synced to GitHub or cloud).
 - **Browser:** vault dumps in `localStorage` (vault registry + one key per vault).
 - **Windows desktop:** `%APPDATA%\it.dogs.twice\` (one folder per vault).
-- Optional **team dashboard** (Vault settings → Team, off by default): each colleague’s Twice writes the items they choose to a folder you share, and one read-only HTML page there shows a section per person, with the web links of each item and, where they choose, its notes. Nobody writes in the data of anyone else, and the work of colleagues never enters your vault. It is not encrypted.
+- Optional **team dashboard** (Vault settings → Team, off by default): each colleague’s Twice writes the topics and items they choose to a folder you share, and one read-only HTML page there shows a section per person, with their web links and, where they choose, their notes. Nobody writes in the data of anyone else, and the work of colleagues never enters your vault. It is not encrypted.
 - Optional **Encrypt data** in Vault settings → Security (password required for unlock / export / import; Argon2id and AES-GCM-256). It protects the vault and the backups made after it, not the PDF or HTML files you export; a document opened in another program is a readable copy, removed after 30 minutes, on lock and on quit.
 - Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync). If the open vault already has data, it asks: a new vault, add to it, or replace it (with a backup first).
 - The first launch asks where to start: an empty vault, the sample data or an import. The sample data in the repo is **fictitious / non-sensitive**.

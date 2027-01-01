@@ -412,7 +412,17 @@ button.due-time-toggle.on {
   color: var(--accent);
 }
 
-/* Shown on the dashboard or not, among the page actions: lit while it is. */
+/* What is on the dashboard, among the page actions: one frame, lit while it is. */
+.dashboard-buttons {
+  display: flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.dashboard-buttons button {
+  border: 0;
+}
+
 .dashboard-toggle.on {
   color: var(--accent);
 }

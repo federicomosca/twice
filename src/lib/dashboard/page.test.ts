@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mock, test } from 'node:test'
 import { Window } from 'happy-dom'
-import { dashboardDataFile, type DashboardData, type DashboardItem } from './data.ts'
+import { dashboardDataFile, type DashboardData, type DashboardItem, type DashboardTopic } from './data.ts'
 import { noteTree } from './notes.ts'
 import { renderDashboardPage } from './page.ts'
 
@@ -11,8 +11,13 @@ const html = await renderDashboardPage(['twice-dashboard-1a2b3c4d.js'])
 const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!
 
 const item = (title: string, more: Partial<DashboardItem> = {}): DashboardItem => ({
-  title, project: 'Portal', topic: null, status: 'todo', awaitingRelease: false, priority: 'Normal', highPriority: false,
+  title, project: 'Portal', topic: null, inTopic: null, status: 'todo', awaitingRelease: false, priority: 'Normal', highPriority: false,
   type: null, stage: null, start: null, due: null, end: null, updated: null, related: [], urls: [], ...more,
+})
+
+const topic = (title: string, more: Partial<DashboardTopic> = {}): DashboardTopic => ({
+  title, project: 'Portal', status: 'todo', awaitingRelease: false, priority: null, highPriority: false,
+  type: null, stage: null, start: null, due: null, end: null, updated: null, urls: [], ...more,
 })
 
 const person = (name: string, items: DashboardItem[], more: Partial<DashboardData> = {}): DashboardData => ({
@@ -175,6 +180,46 @@ test('what is printed has every detail of every Item, and goes away after', () =
   page.event('afterprint')
   assert.deepEqual(page.all('.report'), [])
   assert.ok(page.document.querySelector('dialog')!.open)
+})
+
+test('Topics are listed, open with their Items, links and notes, and are in the report', () => {
+  const ship = item('Ship', { topic: 'Orders', inTopic: 0 })
+  const topics = [
+    topic('Orders', { urls: [{ title: 'Spec', href: 'https://example.com/spec' }], notes: noteTree('the **plan**') }),
+    topic('Empty', { status: null }),
+    topic('Out', { status: 'done', awaitingRelease: true }),
+  ]
+  const page = openPage([dashboardDataFile(person('Ada', [ship, item('Loose', { topic: 'Hidden one' })], { topics }))])
+  assert.deepEqual(page.all('.topics .text'), ['OrdersPortal', 'EmptyPortal', 'OutPortal'])
+  const { document } = page
+
+  page.click('Loose')
+  assert.deepEqual(page.all('dialog .topic-link'), [])
+  page.click('Ship')
+  const link = document.querySelector('dialog .topic-link') as unknown as HTMLElement
+  assert.equal(link.textContent, 'Orders')
+  link.click()
+  assert.deepEqual(page.all('dialog h2'), ['Orders'])
+  assert.deepEqual(page.all('dialog .row'), ['Ship'])
+  assert.deepEqual(page.all('dialog .urls a'), ['Spec'])
+  assert.deepEqual(page.all('dialog .notes strong'), ['plan'])
+  page.click('Empty')
+  assert.match(page.all('dialog dl')[0]!, /StatusNo Items/)
+  page.click('Out')
+  assert.match(page.all('dialog dl')[0]!, /StatusTo release/)
+
+  page.event('beforeprint')
+  assert.deepEqual(page.all('.report .topics .item > h4'), ['Orders', 'Empty', 'Out'])
+  for (const part of ['ItemsShip', 'https://example.com/spec', 'the plan']) assert.ok(page.all('.report .item')[0]!.includes(part), part)
+})
+
+test('the data of a colleague without Topics, or with odd ones, shows its Items', () => {
+  for (const topics of [undefined, 'no', [null, 3, { status: 'x' }]]) {
+    const page = openPage([dashboardDataFile(person('Ada', [item('Ship', { topic: 'T', inTopic: 1 })], { topics: topics as never }))])
+    assert.deepEqual(page.all('.group .text'), ['ShipPortal › T'])
+    page.click('Ship')
+    assert.deepEqual(page.all('dialog .topic-link'), [])
+  }
 })
 
 test('a report without the data of someone says so', () => {

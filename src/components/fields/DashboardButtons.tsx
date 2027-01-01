@@ -4,17 +4,46 @@ import { useDashboardPref } from '../../hooks/useDashboardPref'
 import { tr } from '../../lib/i18n/tr'
 import { IconDashboard, IconPage } from '../common/KindIcons'
 
-type Props = { shown: boolean; onShow: (shown: boolean) => void }
+type Choices = { dashboard_hidden: boolean; dashboard_notes: boolean }
 
-/** Lit = on the dashboard; dim = hidden from it. */
-function Toggle({
-  shown,
-  onShow,
-  show,
-  hide,
-  Icon,
-}: Props & { show: string; hide: string; Icon: ComponentType<{ className?: string }> }) {
+/** It and its notes: lit = on the dashboard, dim = hidden from it. */
+export function DashboardButtons({
+  value,
+  onChange,
+}: {
+  value: Choices
+  onChange: (patch: Partial<Choices>) => void
+}) {
   if (!useDashboardPref().enabled) return null
+  return (
+    <div className="dashboard-buttons" role="group" aria-label={tr('Team dashboard')}>
+      <Toggle
+        shown={!value.dashboard_hidden}
+        onShow={(shown) => onChange({ dashboard_hidden: !shown })}
+        show={tr('Show on dashboard')}
+        hide={tr('Hide from dashboard')}
+        Icon={IconDashboard}
+      />
+      <Toggle
+        shown={value.dashboard_notes}
+        onShow={(dashboard_notes) => onChange({ dashboard_notes })}
+        show={tr('Show the notes on dashboard')}
+        hide={tr('Hide the notes from dashboard')}
+        Icon={IconPage}
+      />
+    </div>
+  )
+}
+
+type ToggleProps = {
+  shown: boolean
+  onShow: (shown: boolean) => void
+  show: string
+  hide: string
+  Icon: ComponentType<{ className?: string }>
+}
+
+function Toggle({ shown, onShow, show, hide, Icon }: ToggleProps) {
   return (
     <button
       type="button"
@@ -28,16 +57,3 @@ function Toggle({
     </button>
   )
 }
-
-export const DashboardToggle = (props: Props) => (
-  <Toggle {...props} show={tr('Show on dashboard')} hide={tr('Hide from dashboard')} Icon={IconDashboard} />
-)
-
-export const DashboardNotesToggle = (props: Props) => (
-  <Toggle
-    {...props}
-    show={tr('Show the notes on dashboard')}
-    hide={tr('Hide the notes from dashboard')}
-    Icon={IconPage}
-  />
-)

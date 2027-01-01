@@ -7,7 +7,7 @@ import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
 import { createTables, upgradeVault } from './upgrade.ts'
 
 const SQL = await initSqlJs()
-const NEXT_VERSION = 7
+const NEXT_VERSION = 8
 
 type Row = Record<string, unknown>
 
@@ -30,7 +30,7 @@ const everything = (db: Database) =>
   Object.fromEntries(tables(db).map((table) => [table, rows(db, `SELECT * FROM ${table} ORDER BY rowid`)]))
 
 /** A vault of a version, the last one by default, then changed with `sql`. */
-function saved(sql = '', version = 6): Database {
+function saved(sql = '', version = 7): Database {
   const db = new SQL.Database()
   db.run(readFileSync(new URL(`../test/samples/v${version}.sql`, import.meta.url), 'utf8'))
   db.run(sql)
@@ -46,10 +46,15 @@ async function openCurrent(): Promise<Database> {
   return client.getDatabase()
 }
 
-/** Up to version 5 the Items did not have it: it must be off in all of them. */
-const withoutNotesChoice = (all: Record<string, Row[]>) => ({
+/** Older vaults did not have it in these tables: it must be off in every row. */
+const withoutNotesChoice = (all: Record<string, Row[]>, without = ['items', 'topics']) => ({
   ...all,
-  items: all.items.map(({ dashboard_notes, ...item }) => (assert.equal(dashboard_notes, 0), item)),
+  ...Object.fromEntries(
+    without.map((table) => [
+      table,
+      all[table].map(({ dashboard_notes, ...row }) => (assert.equal(dashboard_notes, 0), row)),
+    ]),
+  ),
 })
 
 beforeEach(resetDesktop)
@@ -87,6 +92,14 @@ test('a vault of version 5 keeps people, assignments and what was hidden; no not
   assert.equal(backups.size, 1)
 })
 
+test('a vault of version 6 keeps the notes shown of the Items, and shows none of the Topics', async () => {
+  const before = everything(saved('', 6))
+  disk.set('default', toBase64(saved('', 6)))
+  assert.deepEqual(withoutNotesChoice(everything(await openCurrent()), ['topics']), before)
+  assert.ok(before.items.some((item) => item.dashboard_notes === 1))
+  assert.equal(backups.size, 1)
+})
+
 // When it fails, `schema.ts` changed and VAULT_VERSION did not: raise it, and save
 // here a vault of the new version too.
 test('a saved vault has all the tables and columns of a new one', () => {
@@ -103,7 +116,7 @@ for (const version of [0, 3, 999]) {
     const content = toBase64(saved(`PRAGMA user_version = ${version}`))
     disk.set('default', content)
     const client = await launch()
-    await assert.rejects(client.openDatabase(), version > 6 ? /newer version/ : /no longer supported/)
+    await assert.rejects(client.openDatabase(), version > 7 ? /newer version/ : /no longer supported/)
     client.persistDatabase()
     await client.flushPersist()
     assert.equal(disk.get('default'), content)
@@ -146,7 +159,7 @@ test('an upgrade that fails leaves the vault as it was', () => {
   const db = saved('ALTER TABLE items DROP COLUMN to_release; CREATE VIEW items__new AS SELECT 1')
   const before = everything(db)
   assert.throws(() => upgradeVault(SQL, db, NEXT_VERSION))
-  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 6)
+  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 7)
   assert.deepEqual(everything(db), before)
 })
 
