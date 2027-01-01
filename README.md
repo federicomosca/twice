@@ -34,7 +34,7 @@ cd twice
 - **Windows desktop:** `%APPDATA%\it.dogs.twice\` (one folder per vault).
 - Optional **team dashboard** (Vault settings → Team, off by default): a read-only HTML page with the items you choose, written to a folder you share. It is not encrypted.
 - Optional **Encrypt data** in Vault settings → Security (password required for unlock / export / import; Argon2id and AES-GCM-256). It protects the vault and the backups made after it, not the PDF or HTML files you export; a document opened in another program is a readable copy, removed after 30 minutes, on lock and on quit.
-- Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync).
+- Move between PCs with in-app **Export** + USB, then **Import** (no cloud sync). If the open vault already has data, it asks: a new vault, add to it, or replace it (with a backup first).
 - The first launch asks where to start: an empty vault, the sample data or an import. The sample data in the repo is **fictitious / non-sensitive**.
 
 ## Dev (browser)

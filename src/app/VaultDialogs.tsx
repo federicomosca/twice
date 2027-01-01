@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CreateVaultDialog } from '../components/dialogs/CreateVaultDialog'
 import { DeleteVaultDialog } from '../components/dialogs/DeleteVaultDialog'
 import { ImportExportDialog } from '../components/dialogs/ImportExportDialog'
+import { ImportWhereDialog } from '../components/dialogs/ImportWhereDialog'
 import { NameDialog } from '../components/dialogs/NameDialog'
 import { PasswordDialog } from '../components/dialogs/PasswordDialog'
 import { readVaultSettings } from '../db/vaultSettings'
@@ -61,13 +62,24 @@ export function VaultDialogs({ vault }: { vault: Vault }) {
           onClose={close}
         />
       )
+    case 'importWhere':
+      return (
+        <ImportWhereDialog
+          fileName={dialog.file.name}
+          vaultName={vault.active.name}
+          busy={busy}
+          error={error}
+          onPick={(where) => void vault.importTo(dialog.file, where)}
+          onCancel={close}
+        />
+      )
     case 'importPassword':
       return (
         <PasswordDialog
           mode="import"
           busy={busy}
           error={error}
-          onSubmit={(password) => void vault.importEncrypted(dialog.file, password)}
+          onSubmit={(password) => void vault.importTo(dialog.file, dialog.where, password)}
           onCancel={close}
         />
       )

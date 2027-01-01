@@ -21,7 +21,7 @@ export function ImportExportDialog({ onExport, onImport, onClose }: Props) {
         </button>
       }
     >
-      <p className="muted small import-export-lead">{tr('Export saves the whole vault in one file, documents included, to open it on another PC. It is encrypted only when the vault has a password. Import replaces the vault that is open with the one of a file.')}</p>
+      <p className="muted small import-export-lead">{tr('Export saves the whole vault in one file, documents included, to open it on another PC. It is encrypted only when the vault has a password. Import brings in the vault of a file: if the open one has data, you choose between a new vault, adding and replacing.')}</p>
       <div className="import-export-actions">
         <button
           type="button"

@@ -140,7 +140,7 @@ async function dropUnusedFiles(): Promise<void> {
 export async function receiveFiles(
   vaultId: string,
   imported: Database,
-  files: Map<string, Blob>,
+  files = new Map<string, Blob>(),
 ): Promise<void> {
   for (const [id, file] of files) {
     const bytes = new Uint8Array(await file.arrayBuffer())
@@ -151,6 +151,37 @@ export async function receiveFiles(
     const key = imported.exec('SELECT key FROM files WHERE id = ?', [id])[0]?.values[0][0]
     if (!key) continue
     imported.run('UPDATE files SET content = ? WHERE id = ?', [await decryptFile(bytes, String(key)), id])
+  }
+}
+
+/** Those that are not beside the open vault, nor in its backups. */
+export async function missingFiles(ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set()
+  if (!isDesktopApp()) {
+    const here = new Set(allRows<{ id: string }>('SELECT id FROM files WHERE content IS NOT NULL').map(({ id }) => id))
+    return new Set(ids.filter((id) => !here.has(id)))
+  }
+  return new Set(await missingAttachments({ ...places(currentVaultId()), ids }))
+}
+
+/** Take away files just received, when the import did not end well. */
+export async function removeFiles(ids: string[]): Promise<void> {
+  if (isDesktopApp() && ids.length > 0) await removeAttachments({ ...places(currentVaultId()), ids })
+}
+
+/** Give a new vault the files it names and did not `receive`, if the open one has them. */
+export async function copyFilesTo(
+  vaultId: string,
+  imported: Database,
+  received = new Map<string, Blob>(),
+): Promise<void> {
+  if (!isDesktopApp()) return
+  const named = imported.exec(`SELECT id FROM files WHERE content IS NULL AND id IN (${USED})`)[0]?.values ?? []
+  const ids = named.map(([id]) => String(id)).filter((id) => !received.has(id))
+  const missing = await missingFiles(ids)
+  const from = places(currentVaultId())
+  for (const fileId of ids.filter((id) => !missing.has(id))) {
+    await saveAttachment(vaultId, fileId, await loadAttachment({ ...from, fileId, damaged: false }))
   }
 }
 
