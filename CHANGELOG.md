@@ -3,6 +3,18 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.7.0 — 2027-01-01
+
+Topics on the team dashboard, and a report with only what you choose.
+
+- **New** Team dashboard: each person’s section lists their Topics too. Click one to see its properties, Items and web links, and its notes if you show them with the new button on the Topic.
+- **Improved** If you already use the dashboard, the Topics you share appear there with their web links. Their notes start hidden.
+- **New** Export PDF on the dashboard asks which people, Topics and Items go in the report. What you leave out is not named in it.
+- **Fixed** Team dashboard: the links in the panel of an Item open when you click them.
+- **New** Vault settings: when you change what new records start with, on the team dashboard or for URLs, Local paths and Documents, TWICE asks whether to update those you already have too.
+- **Improved** On Topics and Items, the two dashboard buttons are in one frame.
+- **Improved** Once opened with this version, a vault no longer opens with an older one: update TWICE on every PC that uses it.
+
 ## 4.6.0 — 2027-01-01
 
 One dashboard for the whole team, and an import that asks first.
