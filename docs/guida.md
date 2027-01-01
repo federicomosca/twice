@@ -37,6 +37,7 @@ Il codice e le tabelle usano i nomi che vedi nell’app con la lingua inglese. L
 | Knowledge | `knowledge` | `knowledge_pages`, `knowledge_page_topics`, `knowledge_fields`, `knowledge_templates` |
 | Pickup, Pipeline | `pickup`, `pipeline` | nessuna, leggono gli Item |
 | Documents | `document`; il suo contenuto è un `file` | `project_documents`, `note_documents`, `entity_documents`, `book_page_documents`, `loose_documents`; `files` |
+| Dashboard del team | `dashboard` | nessuna: legge gli Item. Il tuo nome è in `people`; i colleghi lì e `assignments` non si usano più |
 | Vault | `vault` | un file per vault; le sue scelte in `vault_settings` |
 
 Due nomi sono diversi: la cartella `workspaces` su disco e l’elenco dei vault in `twice.workspaces.v1`. Cambiarli avrebbe messo a rischio i file senza alcun vantaggio.
@@ -93,7 +94,8 @@ Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il 
 - **Le preferenze:** `src/lib/pref.ts` e l’elenco in `src/lib/appPrefs.ts`.
 - **I backup:** `autoBackup.ts` (copie datate) e `liveCopy.ts` (copia sempre aggiornata), in `src/vault`. I documenti vanno nella cartella `twice-attachments` accanto alle copie.
 - **Esporta e Importa:** `src/vault/vaultFile.ts`. Un file `.twice` è un tar: il vault, poi i documenti.
-- **Le esportazioni:** `timePdf.ts`, `knowledgeOdt.ts` e `dashboardHtml.ts`, in `src/lib`. Ognuna sta per conto suo.
+- **Le esportazioni:** `timePdf.ts` e `knowledgeOdt.ts`, in `src/lib`. Ognuna sta per conto suo.
+- **La dashboard del team:** `src/db/dashboard.ts`, poi `src/lib/dashboard`. Vedi sotto.
 
 ### Mai, se non per curiosità
 
@@ -113,6 +115,24 @@ Che cosa succede quando segni un Item come fatto:
 Da qui la regola principale: **dopo aver scritto nel vault, chiama `refresh()`**.
 
 Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma la rilettura aspetta una pausa di 300 ms, così la scrittura resta fluida anche con migliaia di Item. Se ne occupa `src/app/useRefresh.ts`: le pagine non devono saperlo.
+
+## La dashboard del team
+
+Un team senza un capo: ognuno condivide il proprio lavoro e legge quello degli altri. Nella cartella condivisa ci sono due tipi di file:
+
+- **un file di dati per vault**, `twice-dashboard-1a2b3c4d.js`: lo scrive solo il Twice di quel vault, così due persone non scrivono mai lo stesso file;
+- **una pagina sola**, `twice-dashboard.html`: carica i file di dati e mostra una sezione per persona.
+
+I dati dei colleghi si vedono solo nella pagina: non entrano mai nel vault.
+
+1. `src/db/dashboard.ts` sceglie che cosa esce (`collectDashboard`) e quando si scrive. `src/lib/dashboard/data.ts` è la forma dei dati.
+2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML.
+3. `src/lib/dashboard/page.ts` prepara la pagina; `page.js` e `page.css` girano nel browser di chi la apre, senza Twice.
+4. `src-tauri/src/dashboard.rs` scrive, elenca e rimuove i file, e accetta solo quei nomi.
+
+I dati sono uno script con una sola chiamata, `twiceDashboard({…})`, perché una pagina aperta dal disco non può leggere altri file in un altro modo.
+
+Se cambi la pagina, aumenta `PAGE_VERSION` in `page.ts`: la pagina viene riscritta solo quando cambia quel numero o l’elenco delle persone, e un Twice vecchio non sostituisce mai una pagina più nuova. Se cambi i dati in modo che una pagina già scritta non li capisca, aumenta `DATA_FORMAT` in `data.ts` e `FORMAT` in `page.js`.
 
 ## Come si fa a…
 
@@ -164,6 +184,7 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 - **I documenti aperti sono copie in chiaro**, nella cartella `opened-docs`: spariscono dopo 30 minuti senza modifiche, al blocco, all’uscita e all’avvio. Se ne occupa `documents.rs`.
 - **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
 - **Le note non caricano nulla da internet** e i file che possono avviare un programma o uno script non si aprono con un clic: si mostrano nella loro cartella.
+- **Alla dashboard del team arriva solo ciò che `collectDashboard` elenca.** I dati dei colleghi si mostrano come testo, mai come HTML.
 - **Una cartella scelta dall’utente non si crea da sola:** se manca, di solito è un disco scollegato.
 
 ## Controllare e pubblicare
