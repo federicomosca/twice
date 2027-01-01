@@ -26,6 +26,8 @@ export type DashboardItem = {
   updated: string | null
   /** `item` is a position in the same list. */
   related: { mode: ItemRelationMode; item: number }[]
+  /** Its web links; `title` can be empty. */
+  urls: { title: string; href: string }[]
   /** Only when they are shown. */
   notes?: NoteNode[]
 }

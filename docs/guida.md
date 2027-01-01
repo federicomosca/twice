@@ -126,7 +126,7 @@ Un team senza un capo: ognuno condivide il proprio lavoro e legge quello degli a
 I dati dei colleghi si vedono solo nella pagina: non entrano mai nel vault.
 
 1. `src/db/dashboard.ts` sceglie che cosa esce (`collectDashboard`) e quando si scrive. `src/lib/dashboard/data.ts` è la forma dei dati.
-2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML.
+2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML. `urls.ts` ripulisce gli indirizzi degli Item da nomi utente, password e token.
 3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice.
 4. `src-tauri/src/dashboard.rs` scrive, elenca e rimuove i file, e accetta solo quei nomi.
 

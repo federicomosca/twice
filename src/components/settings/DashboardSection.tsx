@@ -49,7 +49,7 @@ export function DashboardSection({ team }: { team: ReturnType<typeof useTeamDraf
           />
           <span>{tr('Share my work on the team dashboard')}</span>
         </label>
-        <p className="muted small">{tr('The page {0}, in a folder synced by OneDrive, has a section for each colleague who shares the same folder in TWICE. Anyone can open it in the browser, also without TWICE. Yours lists the Items To do, In progress or Suspended and those finished in the last 7 days, unless you hide them: title, project, Topic, status, type, stage, priority, dates and related Items. Notes are there only for the Items where you show them. Accounts, documents, web links, emails and hours stay out. The page and the data are not encrypted, even if this vault is.', PAGE_NAME)}</p>
+        <p className="muted small">{tr('The page {0}, in a folder synced by OneDrive, has a section for each colleague who shares the same folder in TWICE. Anyone can open it in the browser, also without TWICE. Yours lists the Items To do, In progress or Suspended and those finished in the last 7 days, unless you hide them: title, project, Topic, status, type, stage, priority, dates, related Items and the web links in their URL section. Notes are there only for the Items where you show them. Accounts, documents, local paths, emails and hours stay out. The page and the data are not encrypted, even if this vault is.', PAGE_NAME)}</p>
         <div className="vault-backup-fields">
           <label>
             <span className="muted small">{tr('Your name')}</span>

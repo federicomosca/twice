@@ -16,6 +16,7 @@ import {
 import { isDesktopApp } from '../lib/desktop'
 import { getMyName } from './people'
 import { allRows } from './rows'
+import { sectionOn } from './sections'
 import { readTree } from './tree'
 import { getVaultEntityConfig } from './vaultConfig'
 import { vaultQueue } from '../vault/vaultQueue'
@@ -26,6 +27,7 @@ import {
   type DashboardItem,
 } from '../lib/dashboard/data'
 import { noteTree } from '../lib/dashboard/notes'
+import { shareableUrl } from '../lib/dashboard/urls'
 import { isPageCurrent, renderDashboardPage } from '../lib/dashboard/page'
 import {
   hasBackupInside,
@@ -53,6 +55,26 @@ function label(options: LabeledOption[], id: string | null, language: AppLanguag
   return scrubSecrets(optionLabel(option, id, language))
 }
 
+/** The web links of the Items, by Item. Not where their section is turned off. */
+function readUrls(): Map<string, DashboardItem['urls']> {
+  const links = allRows<{ owner_id: string; title: string; value: string }>(
+    `SELECT owner_id, title, value FROM entity_links WHERE owner_kind = 'item' AND link_kind = 'url'
+     ORDER BY sort_order, created_at`,
+  )
+  const byItem = Map.groupBy(links, (link) => link.owner_id)
+  return new Map(
+    [...byItem].map(([id, own]) => [
+      id,
+      !sectionOn({ kind: 'item', id }, 'url')
+        ? []
+        : own.flatMap(({ title, value }) => {
+            const href = shareableUrl(value)
+            return href ? [{ title: scrubSecrets(title.trim()), href }] : []
+          }),
+    ]),
+  )
+}
+
 const day = (value: string | null | undefined) => value?.slice(0, 10) ?? null
 
 /** What colleagues see. Throws when the owner has no name yet. */
@@ -73,6 +95,7 @@ export function collectDashboard(
     .filter(({ item }) => item.status !== 'done' || (day(item.end_date) ?? '') >= firstDay)
     .sort((a, b) => compareItems(a.item, b.item))
 
+  const urls = readUrls()
   const items = shown.map(({ item, topic, project }): DashboardItem => {
     const isOpen = isOpenItemStatus(item.status)
     const priority = config.priorities.find((p) => p.value === item.priority)
@@ -91,6 +114,7 @@ export function collectDashboard(
       end: day(item.end_date),
       updated: parseStoredDate(item.updated_at)?.toISOString() ?? null,
       related: [],
+      urls: urls.get(item.id) ?? [],
       ...(item.dashboard_notes ? { notes: noteTree(item.body) } : {}),
     }
   })

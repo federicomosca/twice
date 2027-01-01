@@ -153,6 +153,14 @@
   }
   const MARKS = { bold: 'strong', italic: 'em', strike: 's', code: 'code' }
 
+  function webLink(href, shown) {
+    const link = el('a', '', shown)
+    link.href = href
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    return link
+  }
+
   function note(node) {
     if (node?.type === 'hardBreak') return [el('br')]
     if (node?.type === 'text') {
@@ -160,14 +168,7 @@
       for (const mark of list(node.marks)) {
         if (Object.hasOwn(MARKS, mark)) shown = el(MARKS[mark], '', shown)
       }
-      if (/^(https?|mailto):/i.test(text(node.href))) {
-        const link = el('a', '', shown)
-        link.href = node.href
-        link.target = '_blank'
-        link.rel = 'noopener noreferrer'
-        return [link]
-      }
-      return [shown]
+      return [/^(https?|mailto):/i.test(text(node.href)) ? webLink(node.href, shown) : shown]
     }
     const inside = list(node?.content).flatMap(note)
     if (node?.type === 'heading') {
@@ -230,6 +231,12 @@
         button.onclick = () => openPanel(person, other)
         return el('li', '', button)
       })))
+    }
+
+    const urls = list(item.urls).filter((url) => /^https?:/i.test(text(url?.href)))
+    if (urls.length > 0) {
+      body.append(el('h3', '', 'URL'), el('ul', 'urls', ...urls.map((url) =>
+        el('li', '', webLink(url.href, text(url.title) || url.href)))))
     }
 
     const notes = list(item.notes).flatMap(note)

@@ -123,7 +123,10 @@ test('the data holds every Item but hidden ones, without private fields', async 
   const t = q.createTopic(p.id, 'Orders', 'PRIVATE topic notes')
   const yes = q.createItem({ project_id: p.id, topic_id: t.id, title: '</script><b>Fix</b>\u2028& ship', body: 'PRIVATE body', status: 'in_progress' })
   const no = q.createItem({ project_id: p.id, title: 'HIDDEN title', body: 'HIDDEN body' })
-  q.addEntityLink({ kind: 'item', id: yes.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'item', id: yes.id }, 'path', 'C:\\PRIVATE')
+  q.addEntityLink({ kind: 'topic', id: t.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'project', id: p.id }, 'url', 'https://PRIVATE.example')
+  q.addEntityLink({ kind: 'item', id: no.id }, 'url', 'https://HIDDEN.example')
   q.addDocument({ kind: 'item', id: yes.id }, { name: 'PRIVATE.pdf', file_id: 'f', size_bytes: 1 })
   q.addItemRelation(yes.id, no.id)
   q.updateItem(no.id, { dashboard_hidden: true, dashboard_notes: true })
@@ -162,6 +165,22 @@ test('notes go out only for the Items that show them, without secrets, pictures 
   ])
   assert.equal(item!.notes![3]!.content![0]!.checked, true)
   for (const secret of ['hunter', 'twice://', 'PRIVATE']) assert.ok(!raw().includes(secret), secret)
+})
+
+test('the web links of an Item go out cleaned, unless their section is off', () => {
+  const i = q.createItem({ project_id: project().id, title: 'I' })
+  const owner = { kind: 'item', id: i.id } as const
+  const links = () => dashboard.collectDashboard('en').items[0]!.urls
+  const first = q.addEntityLink(owner, 'url', 'https://ada:hunter2@example.com/a?id=7&access_token=hunter2#code=hunter2')
+  q.updateEntityLink(first.id, { title: ' Ticket password: hunter2 ' })
+  q.addEntityLink(owner, 'url', 'example.com/b')
+  for (const other of ['', 'javascript:alert(1)', 'file:///C:/x']) q.addEntityLink(owner, 'url', other)
+  assert.deepEqual(links(), [
+    { title: 'Ticket [REDACTED]', href: 'https://example.com/a?id=7&access_token=REDACTED#code=REDACTED' },
+    { title: '', href: 'https://example.com/b' },
+  ])
+  q.showSection(owner, 'url', false)
+  assert.deepEqual(links(), [])
 })
 
 test('the names Twice gives are in the language of the page', () => {
@@ -296,7 +315,7 @@ test('an older or damaged page is replaced, a newer one never is', async () => {
   for (const old of ['<meta name="twice-dashboard" content="0">', '<html']) {
     shared.set(at, old)
     await turnOn()
-    assert.match(page(), /content="1"/)
+    assert.match(page(), /content="2"/)
   }
   const newer = '<meta name="twice-dashboard" content="99">'
   shared.set(at, newer)

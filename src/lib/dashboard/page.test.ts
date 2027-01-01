@@ -12,7 +12,7 @@ const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!
 
 const item = (title: string, more: Partial<DashboardItem> = {}): DashboardItem => ({
   title, project: 'Portal', topic: null, status: 'todo', awaitingRelease: false, priority: 'Normal', highPriority: false,
-  type: null, stage: null, start: null, due: null, end: null, updated: null, related: [], ...more,
+  type: null, stage: null, start: null, due: null, end: null, updated: null, related: [], urls: [], ...more,
 })
 
 const person = (name: string, items: DashboardItem[], more: Partial<DashboardData> = {}): DashboardData => ({
@@ -93,6 +93,17 @@ test('data of the wrong kind shows as little as it can', () => {
   assert.deepEqual(page.all('.person h2'), ['?'])
   page.click('')
   assert.deepEqual(page.all('dialog .notes'), [])
+})
+
+test('web links open in a new tab, by title or address; anything else is left out', () => {
+  const urls = [{ title: '<b>Ticket</b>', href: 'https://example.com/1' }, { title: '', href: 'http://example.com/2' }, { title: 'bad', href: 'javascript:alert(1)' }]
+  const page = openPage([dashboardDataFile(person('Ada', [item('Ship', { urls })]))])
+  page.click('Ship')
+  const links = [...page.document.querySelectorAll('dialog .urls a')]
+  assert.deepEqual(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]), [
+    ['<b>Ticket</b>', 'https://example.com/1', '_blank', 'noopener noreferrer'],
+    ['http://example.com/2', 'http://example.com/2', '_blank', 'noopener noreferrer'],
+  ])
 })
 
 test('an Item opens in the panel: text stays text, links are only to the web', () => {

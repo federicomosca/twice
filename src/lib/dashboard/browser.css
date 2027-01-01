@@ -76,7 +76,8 @@ dt { color: var(--muted); }
 .notes code { padding: 1px 5px; }
 .notes blockquote { border-left: 3px solid var(--line); padding-left: 12px; color: var(--muted); }
 .notes hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
-.notes a { color: var(--accent); }
+.notes a, .urls a { color: var(--accent); }
+.urls li { padding: 4px 0; }
 .scroll { overflow-x: auto; }
 .notes table { border-collapse: collapse; }
 .notes th, .notes td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
