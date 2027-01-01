@@ -1,5 +1,5 @@
 /** When the user got to the office and is expected to leave, on their clock. */
-import { officeMinutesPref } from './appPrefs'
+import { officeMinutesPref, officeSkippedDayPref } from './appPrefs'
 import { normalizeCalendarDateTime, parseLocalCalendarDateTime } from './calendarDates'
 import { formatLocalStamp } from './formatDate'
 
@@ -11,6 +11,15 @@ export function defaultOfficeArrival(): string {
 /** Monday to Friday: the days the app asks. */
 export function isWeekdayLocal(date = new Date()): boolean {
   return date.getDay() >= 1 && date.getDay() <= 5
+}
+
+/** “Skip for today”: no more questions until tomorrow. */
+export function skipOfficeArrivalToday(): void {
+  officeSkippedDayPref.save(formatLocalStamp(new Date()).slice(0, 10))
+}
+
+export function isOfficeArrivalSkippedToday(): boolean {
+  return officeSkippedDayPref.load() === formatLocalStamp(new Date()).slice(0, 10)
 }
 
 export function expectedLeaveAt(arrivedAt: string, minutes = officeMinutesPref.load()): string {

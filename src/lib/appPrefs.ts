@@ -82,6 +82,9 @@ export const idleFlashMinutesPref = choicePref(
 /** Ask for the arrival time on the first open of a weekday. */
 export const officeArrivalPref = boolPref('twice.officeArrivalPrompt.v1', false)
 
+/** The last day the user chose not to be asked; '' = never. */
+export const officeSkippedDayPref = pref('twice.officeSkippedDay.v1', (stored) => stored ?? '')
+
 /** Minutes from the arrival at the office to the expected end. */
 export const officeMinutesPref = pref('twice.officeMinutes.v1', (stored) => {
   const minutes = Number(stored)
