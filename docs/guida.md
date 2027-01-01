@@ -186,6 +186,7 @@ I colori sono in `src/styles/theme.css`, chiari e scuri. Il resto è nel file de
 - **I documenti aperti sono copie in chiaro**, nella cartella `opened-docs`: spariscono dopo 30 minuti senza modifiche, al blocco, all’uscita e all’avvio. Se ne occupa `documents.rs`.
 - **I valori entrano nelle query come parametri** (`:id`), mai incollati nel testo SQL.
 - **Le note non caricano nulla da internet** e i file che possono avviare un programma o uno script non si aprono con un clic: si mostrano nella loro cartella.
+- **Le impostazioni del vault valgono per i record nuovi.** Quelli esistenti cambiano solo se lo chiedi nella finestra che appare al salvataggio (`ExistingRecordsDialog.tsx`, `src/db/existing.ts`).
 - **Alla dashboard del team arriva solo ciò che `collectDashboard` elenca.** I dati dei colleghi si mostrano come testo, mai come HTML.
 - **Una cartella scelta dall’utente non si crea da sola:** se manca, di solito è un disco scollegato.
 

@@ -1,7 +1,8 @@
 /**
  * The sections a page can show or hide: URLs, Local paths, Documents. Each
  * choice is for what comes later: that of the vault for new projects, that of a
- * project for its new Topics and Items. Those already there stay as they are.
+ * project for its new Topics and Items. Those already there stay as they are,
+ * unless the settings of the vault are asked to change them too (`existing.ts`).
  */
 import { tr } from '../lib/i18n/tr'
 import { parseJsonObject } from '../lib/vaultEntityConfig'
@@ -13,7 +14,7 @@ import { getProjectConfig } from './vaultConfig'
 export type Section = 'url' | 'path' | 'documents'
 
 /** Where the choice is: of a project in its JSON, of a Topic or an Item in a column. */
-const CHOICE = {
+export const CHOICE = {
   url: { inProject: 'project_urls', column: 'urls_on' },
   path: { inProject: 'project_local_paths', column: 'paths_on' },
   documents: { inProject: 'project_documents', column: 'documents_on' },

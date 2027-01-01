@@ -39,7 +39,7 @@ export function ImportWhereDialog({ fileName, vaultName, busy, error, onPick, on
     <Dialog
       title={tr('Import into a vault with data')}
       message={tr('The vault “{0}” already has data. Where does the content of “{1}” go?', vaultName, fileName)}
-      className="import-where-dialog"
+      className="choice-dialog"
       confirmLabel={busy ? tr('Working…') : kind === 'replace' ? tr('Replace') : tr('Import')}
       danger={kind === 'replace'}
       canConfirm={kind !== 'new' || Boolean(name.trim())}
@@ -47,9 +47,9 @@ export function ImportWhereDialog({ fileName, vaultName, busy, error, onPick, on
       onSubmit={() => onPick(kind === 'new' ? { kind, name: name.trim() } : { kind })}
       onClose={onCancel}
     >
-      <div className="import-ways" role="radiogroup" aria-label={tr('Import')}>
+      <div className="choice-cards" role="radiogroup" aria-label={tr('Import')}>
         {ways.map(({ id, label, hint }) => (
-          <label key={id} className="import-way">
+          <label key={id} className="choice-card">
             <input
               type="radio"
               name="import-where"
