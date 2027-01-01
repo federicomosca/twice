@@ -454,3 +454,8 @@
   line-height: 1.4;
   color: var(--muted);
 }
+
+.choice-card small.error-text {
+  margin: 0;
+  color: var(--danger);
+}
