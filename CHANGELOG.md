@@ -3,6 +3,12 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.7.1 — 2027-01-01
+
+The office arrival prompt can be skipped for the day.
+
+- **New** Office arrival prompt: Skip for today, and TWICE does not ask again until tomorrow, even if you restart it. Not now still asks at the next start.
+
 ## 4.7.0 — 2027-01-01
 
 Topics on the team dashboard, and a report with only what you choose.

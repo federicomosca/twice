@@ -8,6 +8,11 @@ fieldset.duration-fields {
   border: 0;
 }
 
+/* Before the buttons of a dialog. */
+.modal fieldset.duration-fields {
+  margin-bottom: 1rem;
+}
+
 fieldset.duration-fields legend {
   padding: 0;
   margin-bottom: 0.35rem;
