@@ -184,6 +184,11 @@
   gap: 0.4rem;
 }
 
+/* A button apart from the others, on the left edge. */
+.modal-action-start {
+  margin-right: auto;
+}
+
 .import-export-modal {
   width: min(360px, 100%);
 }

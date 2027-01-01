@@ -50,7 +50,7 @@ export function OfficeArrivalDialog({
       actions={
         <>
           {onSkipToday ? (
-            <button type="button" className="ghost" onClick={onSkipToday}>{tr('Skip for today')}</button>
+            <button type="button" className="ghost modal-action-start" onClick={onSkipToday}>{tr('Skip for today')}</button>
           ) : null}
           <button type="button" className="ghost" onClick={onCancel}>{tr('Not now')}</button>
           <button type="submit" disabled={!canConfirm}>{confirmLabel ?? tr('Save')}</button>
