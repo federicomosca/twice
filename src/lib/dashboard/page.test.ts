@@ -38,10 +38,11 @@ function openPage(files: (string | null | undefined)[]) {
   let current: unknown = null
   let reloads = 0
   let everyFewSeconds = () => {}
+  let prints = 0
   Object.defineProperty(document, 'currentScript', { get: () => current })
   const run = (code: string) =>
     new Function('window', 'document', 'navigator', 'location', 'setInterval', 'print', 'twiceDashboard', code)(
-      window, document, window.navigator, { reload: () => reloads++ }, (run: () => void) => (everyFewSeconds = run), () => {}, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
+      window, document, window.navigator, { reload: () => reloads++ }, (run: () => void) => (everyFewSeconds = run), () => prints++, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
     )
   run(script)
   files.forEach((file, i) => {
@@ -62,7 +63,18 @@ function openPage(files: (string | null | undefined)[]) {
   const click = (text: string) =>
     ([...query('button.row')].find((b) => b.textContent!.includes(text)) as unknown as HTMLElement).click()
   const event = (name: string) => window.dispatchEvent(new window.Event(name))
-  return { window, document, all, click, event, reloads: () => reloads, tick: () => everyFewSeconds() }
+  /** Export PDF, then the boxes by what is written beside them. */
+  const choose = () => (query('.pdf')[0] as unknown as HTMLElement).click()
+  const boxes = () => Object.fromEntries([...query('dialog .pick')].map((label) => {
+    const input = label.querySelector('input')!
+    return [label.textContent, input.indeterminate ? '-' : input.checked]
+  }))
+  const pick = (text: string) => ([...query('dialog .pick')].find((l) => l.textContent === text)!.querySelector('input') as unknown as HTMLElement).click()
+  const print = () => {
+    ;(query('dialog .main')[0] as unknown as HTMLElement).click()
+    event('beforeprint')
+  }
+  return { window, document, all, click, choose, boxes, pick, print, prints: () => prints, event, reloads: () => reloads, tick: () => everyFewSeconds() }
 }
 
 test('the policy allows the script of the page and the files beside it, nothing else', () => {
@@ -151,6 +163,9 @@ test('web links open in a new tab, by title or address; anything else is left ou
     ['<b>Ticket</b>', 'https://example.com/1', '_blank', 'noopener noreferrer'],
     ['http://example.com/2', 'http://example.com/2', '_blank', 'noopener noreferrer'],
   ])
+  // A handler that returns false would stop them.
+  const click = { target: links[0] }
+  assert.notEqual((page.document.querySelector('dialog')!.onclick as unknown as (e: unknown) => unknown)(click), false)
 })
 
 test('what is printed has every detail of every Item, and goes away after', () => {
@@ -211,6 +226,75 @@ test('Topics are listed, open with their Items, links and notes, and are in the 
   page.event('beforeprint')
   assert.deepEqual(page.all('.report .topics .item > h4'), ['Orders', 'Empty', 'Out'])
   for (const part of ['ItemsShip', 'https://example.com/spec', 'the plan']) assert.ok(page.all('.report .item')[0]!.includes(part), part)
+})
+
+/** Ada has a Topic with two Items, and one without; Bob an Item. */
+const twoPeople = () => openPage([
+  dashboardDataFile(person('Ada', [
+    item('Ship', { topic: 'Orders', inTopic: 0, related: [{ mode: 'related', item: 1 }] }), item('Test', { topic: 'Orders', inTopic: 0 }), item('Loose'),
+  ], { topics: [topic('Orders', { notes: noteTree('the plan') })] })),
+  dashboardDataFile(person('Bob', [item('Call')])),
+])
+
+test('Export PDF asks what to put in the report: everything at first', () => {
+  const page = twoPeople()
+  page.choose()
+  assert.equal(page.prints(), 0)
+  assert.deepEqual(page.boxes(), {
+    Everything: true, Ada: true, OrdersPortal: true, Ship: true, Test: true, 'Other Items': true, LoosePortal: true, Bob: true, CallPortal: true,
+  })
+  page.print()
+  assert.equal(page.prints(), 1)
+  assert.ok(!page.document.querySelector('dialog')!.open)
+  assert.deepEqual(page.all('.report .item > h4'), ['Orders', 'Ship', 'Test', 'Loose', 'Call'])
+})
+
+test('a Topic takes its Items with it, and an Item can go without its Topic', () => {
+  const page = twoPeople()
+  page.choose()
+  const state = () => ['Everything', 'Ada', 'OrdersPortal', 'Ship', 'Test'].map((name) => page.boxes()[name])
+  page.pick('OrdersPortal')
+  assert.deepEqual(state(), ['-', '-', false, false, false])
+  page.pick('Ship')
+  assert.deepEqual(state(), ['-', '-', '-', true, false])
+  page.pick('OrdersPortal')
+  assert.deepEqual(state(), [true, true, true, true, true])
+  // Without one of its Items the Topic is still in.
+  page.pick('Test')
+  assert.deepEqual(state(), ['-', '-', true, true, false])
+  page.pick('OrdersPortal')
+  page.pick('Ship')
+  page.pick('Other Items')
+  page.pick('Bob')
+  page.print()
+  assert.deepEqual(page.all('.report h2'), ['Ada'])
+  assert.deepEqual(page.all('.report .item > h4'), ['Ship'])
+  // The name of its Topic stays, without its notes; nothing names what was left out.
+  const text = page.all('.report')[0]!
+  assert.ok(text.includes('Portal › Orders'))
+  for (const out of ['the plan', 'Test', 'Loose', 'Nothing in progress']) assert.ok(!text.includes(out), out)
+
+  // From the menu of the browser: everything.
+  page.event('afterprint')
+  page.event('beforeprint')
+  assert.equal(page.all('.report .item').length, 5)
+})
+
+test('with nothing chosen there is no report to make; what cannot be read is still named', () => {
+  const page = openPage([
+    dashboardDataFile(person('Ada', [item('Ship'), item('Test')])),
+    dashboardDataFile(person('Eve', [item('Unknown')], { format: 2 })),
+  ])
+  page.choose()
+  assert.deepEqual(Object.keys(page.boxes()), ['Ada', 'ShipPortal', 'TestPortal'])
+  const ok = page.document.querySelector('dialog .main') as unknown as HTMLButtonElement
+  page.pick('Ada')
+  assert.ok(ok.disabled)
+  page.pick('ShipPortal')
+  assert.ok(!ok.disabled)
+  page.print()
+  assert.deepEqual(page.all('.report h2'), ['Ada', 'Eve'])
+  assert.ok(!page.all('.report')[0]!.includes('Test'))
 })
 
 test('the data of a colleague without Topics, or with odd ones, shows its Items', () => {
