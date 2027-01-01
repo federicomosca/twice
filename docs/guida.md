@@ -92,7 +92,7 @@ Non serve leggere tutto. La prima tappa, circa 1.500 righe, basta per capire il 
 - **Il timer:** `src/lib/timer.ts`, tutto in un file.
 - **Le preferenze:** `src/lib/pref.ts` e l’elenco in `src/lib/appPrefs.ts`.
 - **I backup:** `autoBackup.ts` (copie datate) e `liveCopy.ts` (copia sempre aggiornata), in `src/vault`. I documenti vanno nella cartella `twice-attachments` accanto alle copie.
-- **Esporta e Importa:** `src/vault/vaultFile.ts`. Un file `.twice` è un tar: il vault, poi i documenti.
+- **Esporta e Importa:** `src/vault/vaultFile.ts`. Un file `.twice` è un tar: il vault, poi i documenti. Se il vault aperto ha già dei dati, `ImportWhereDialog` chiede dove metterli: in un nuovo vault, insieme a quelli che ci sono (`src/vault/addToVault.ts`) o al loro posto. Prima degli ultimi due si salva un backup `before-import-…`: restano i tre più recenti, con i loro documenti per 30 giorni.
 - **Le esportazioni:** `timePdf.ts`, `knowledgeOdt.ts` e `dashboardHtml.ts`, in `src/lib`. Ognuna sta per conto suo.
 
 ### Mai, se non per curiosità
@@ -129,6 +129,8 @@ Un vault salvato da una versione più recente dell’app viene rifiutato, senza 
 ### Aggiungere una tabella legata a progetti, Topic o Item
 
 Se la tabella dice a chi appartiene con `project_id`, `topic_id` o `item_id`, basta `ON DELETE CASCADE` in `schema.ts`. Se usa `owner_kind` e `owner_id`, aggiungila anche all’elenco in `src/db/deletions.ts`, l’unico posto che cancella ciò che è collegato.
+
+`src/vault/addToVault.ts`, che aggiunge un vault a un altro, la copia da solo. Se una colonna è unica (un nome, un giorno), stabilisci lì che cosa succede ai doppioni.
 
 ### Aggiungere una pagina
 
@@ -178,7 +180,7 @@ npm run tauri:dev   # l’app per Windows, in prova (serve Rust)
 
 Per i test di Rust: `cargo test --lib` dentro `src-tauri`, dopo un `npm run build`. Su GitHub gli stessi controlli partono a ogni pull request.
 
-I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `upgrade.test.ts` (un vault già salvato si apre ancora, con tutto dentro) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `schema.ts` o un file di `src/vault`, devono passare.
+I test più importanti sono `vaultSafety.test.ts` (il vault non si perde), `addToVault.test.ts` (importare non fa perdere ciò che c’è), `upgrade.test.ts` (un vault già salvato si apre ancora, con tutto dentro) e `deletions.test.ts` (che cosa sparisce insieme a un record). Se tocchi `schema.ts` o un file di `src/vault`, devono passare.
 
 Per una nuova versione:
 

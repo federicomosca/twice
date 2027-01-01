@@ -45,7 +45,7 @@ export function listOtherNotes(): Note[] {
 /* ---------- Daily Note ---------- */
 
 /** What makes a Daily Note is its title. In the first versions it was “Quick Note”. */
-const DAILY_TITLE = /^\d{4}-\d{2}-\d{2} (Daily|Quick) Note$/
+export const DAILY_TITLE = /^\d{4}-\d{2}-\d{2} (Daily|Quick) Note$/
 
 /** The note of today is written on the Notes page, not on one of its own. */
 export function isTodayNote({ title }: Note): boolean {

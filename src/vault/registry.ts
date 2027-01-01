@@ -118,12 +118,12 @@ export function setActiveVaultId(id: string): VaultRegistry {
 }
 
 /** Create a new vault entry and make it active. Caller opens the empty vault. */
-export function createVault(name: string): VaultMeta {
+export function createVault(name: string, id: string = crypto.randomUUID()): VaultMeta {
   const trimmed = name.trim()
   if (!trimmed) throw new Error(tr('Vault name is required'))
   const reg = loadVaultRegistry()
   const meta: VaultMeta = {
-    id: crypto.randomUUID(),
+    id,
     name: trimmed,
     createdAt: nowIso(),
   }
