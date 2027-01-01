@@ -72,6 +72,12 @@ async function settle(): Promise<void> {
   for (let i = 0; i < 8; i++) await new Promise((r) => setImmediate(r))
 }
 
+/** For what ends on another thread, such as the hash of the page. */
+async function until(done: () => boolean): Promise<void> {
+  const end = performance.now() + 5_000
+  while (!done() && performance.now() < end) await new Promise((r) => setImmediate(r))
+}
+
 async function turnOn(folder = '/team'): Promise<void> {
   dashboardPref.save({ enabled: true, folder })
   await dashboard.refreshDashboard()
@@ -158,6 +164,13 @@ test('notes go out only for the Items that show them, without secrets, pictures 
   for (const secret of ['hunter', 'twice://', 'PRIVATE']) assert.ok(!raw().includes(secret), secret)
 })
 
+test('the names Twice gives are in the language of the page', () => {
+  q.createItem({ project_id: project().id, title: 'I', priority: 1 })
+  const inItalian = dashboard.collectDashboard('it')
+  assert.deepEqual([inItalian.statuses.todo, inItalian.items[0]!.priority], ['Da fare', 'Alta'])
+  assert.equal(dashboard.collectDashboard('en').statuses.todo, 'To do')
+})
+
 test('relations point to the other Item, seen from each side', () => {
   const p = project()
   const a = q.createItem({ project_id: p.id, title: 'a' })
@@ -240,7 +253,7 @@ test('a failure is reported and retried', async () => {
   assert.equal(dashboardPref.load().lastError, 'folder not found')
   driveError = null
   mock.timers.tick(60_000)
-  await settle()
+  await until(() => dashboardPref.load().lastError === null)
   assert.equal(dashboardPref.load().lastError, null)
   assert.equal(files().length, 1)
   assert.ok(page())

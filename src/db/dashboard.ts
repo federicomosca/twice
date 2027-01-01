@@ -35,7 +35,7 @@ import { formatLocalDay, parseStoredDate } from '../lib/formatDate'
 import { isOpenItemStatus, itemVisualStatus } from '../lib/itemStatus'
 import { compareItems } from '../lib/sort'
 import { projectItems, treeProjects } from '../lib/tree'
-import type { LabeledOption } from '../lib/vaultEntityConfig'
+import { optionLabel, type LabeledOption } from '../lib/vaultEntityConfig'
 import { scrubSecrets } from '../lib/scrubSecrets'
 import { errorDetail } from '../lib/errors'
 import { signal } from '../lib/signal'
@@ -47,17 +47,10 @@ const WRITE_DELAY_MS = 30_000
 const RETRY_MS = 60_000
 const DONE_DAYS = 7
 
-type Labels = Pick<LabeledOption, 'label_en' | 'label_it'>
-
-const named = (option: Labels, language: AppLanguage) =>
-  scrubSecrets(
-    language === 'it' ? option.label_it || option.label_en : option.label_en || option.label_it,
-  )
-
 function label(options: LabeledOption[], id: string | null, language: AppLanguage): string | null {
   if (!id) return null
   const option = options.find((o) => o.id === id)
-  return option ? named(option, language) : scrubSecrets(id)
+  return scrubSecrets(optionLabel(option, id, language))
 }
 
 const day = (value: string | null | undefined) => value?.slice(0, 10) ?? null
@@ -89,7 +82,7 @@ export function collectDashboard(
       topic: topic ? scrubSecrets(topic.title) : null,
       status: item.status,
       awaitingRelease: itemVisualStatus(item) === 'done_pending',
-      priority: isOpen && priority ? named(priority, language) : null,
+      priority: isOpen ? optionLabel(priority, '', language) : null,
       highPriority: isOpen && item.priority === 1,
       type: label(config.item_types, item.item_type, language),
       stage: label(config.stages, item.stage, language),

@@ -4,8 +4,8 @@
  * JSON in `vault_settings.entity_config_json`; a project can override some
  * of them in `projects.config_json`.
  */
-import { tr } from './i18n/tr'
-import { languagePref } from './appPrefs'
+import { IT } from './i18n/it'
+import { languagePref, type AppLanguage } from './appPrefs'
 
 export type LabeledOption = {
   id: string
@@ -99,17 +99,18 @@ const BUILT_IN_NAMES = new Set(
   ),
 )
 
-/** The name to show, in the language of the app. */
+/** The name to show, in the language of the app or in another one. */
 export function optionLabel(
   opt: Pick<LabeledOption, 'label_en' | 'label_it'> | null | undefined,
   id?: string,
+  language: AppLanguage = languagePref.load(),
 ): string {
   if (!opt) return id ?? ''
   const { label_en: en, label_it: it } = opt
-  if (languagePref.load() !== 'it') return en || it || id || ''
+  if (language !== 'it') return en || it || id || ''
   // Several built-in options carry English in both fields: translate those.
   if (it && it !== en) return it
-  return (BUILT_IN_NAMES.has(en) ? tr(en) : en) || id || ''
+  return (BUILT_IN_NAMES.has(en) ? IT[en] : undefined) ?? (en || id || '')
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
