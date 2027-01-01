@@ -1,19 +1,19 @@
 {
-  "version": "4.7.0",
+  "version": "4.7.1",
   "notes": "Windows desktop release of TWICE.\n\n**Install:** prefer NSIS `-setup.exe` (per-user).\n**Data:** `%APPDATA%\\it.dogs.twice\\twice.sqlite.v5.b64`\n**Crash log:** `%APPDATA%\\it.dogs.twice\\twice.log`\n**Updates:** Settings → Check for updates (public signed releases; no GitHub token).\n**Uninstall:** Windows Settings → Apps → TWICE ([details](https://github.com/federicomosca/twice#uninstall)).\n**Code signing policy:** roles, signing status and privacy are in the [README](https://github.com/federicomosca/twice#code-signing-policy).",
-  "pub_date": "2027-01-01T16:52:35.219Z",
+  "pub_date": "2027-01-01T17:11:13.733Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGRJTXNwa21rRFRRd2E5M0xhN2JPVGk1b1cwSXRGSDlpTUVzUEgrN1NPd3QwQUNHMVVPa0plODExcTZrMGRqdWU4RlpnSEFyelZ4b2s3a01kVnEzV1FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIyMzQ1CWZpbGU6VFdJQ0VfNC43LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjQuNy4wCnpqVnpIdmd4ZlpjVVNhamY2NllKSFdSQ2R3ZDF5alEzZHZVSk0zOC9oS2VpQXJ6RjRuZjNZS2NKa2FpUVY4KzRTa0NyTE9jU0pHMy9uSkpmaDJ3Z0RnPT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.0/TWICE_4.7.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaFdScEFuZ3I3VWNIUU9GK2pGWllHS3pSOHAyVmdMZDlFWDQ4VGl4MDlJKzFvQjNEV1NiamljRDdka2FSa3hxck9KRGExWHQrY3laUzVid2RIUHQ4Q3c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIzNDY4CWZpbGU6VFdJQ0VfNC43LjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjQuNy4xClhsL1lVUUh5cFhhanVmWGhIeVpYcTJGcEJuZ3psVnZkTGhkUmgxbXdueGdxa1IrZXU5QWFYNnY0R2J1UjFmQWdjYjFBTXZlSlpvb1VEYnBldE1RK0NBPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.1/TWICE_4.7.1_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGRJTXNwa21rRFRRd2E5M0xhN2JPVGk1b1cwSXRGSDlpTUVzUEgrN1NPd3QwQUNHMVVPa0plODExcTZrMGRqdWU4RlpnSEFyelZ4b2s3a01kVnEzV1FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIyMzQ1CWZpbGU6VFdJQ0VfNC43LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjQuNy4wCnpqVnpIdmd4ZlpjVVNhamY2NllKSFdSQ2R3ZDF5alEzZHZVSk0zOC9oS2VpQXJ6RjRuZjNZS2NKa2FpUVY4KzRTa0NyTE9jU0pHMy9uSkpmaDJ3Z0RnPT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.0/TWICE_4.7.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaFdScEFuZ3I3VWNIUU9GK2pGWllHS3pSOHAyVmdMZDlFWDQ4VGl4MDlJKzFvQjNEV1NiamljRDdka2FSa3hxck9KRGExWHQrY3laUzVid2RIUHQ4Q3c4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIzNDY4CWZpbGU6VFdJQ0VfNC43LjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjQuNy4xClhsL1lVUUh5cFhhanVmWGhIeVpYcTJGcEJuZ3psVnZkTGhkUmgxbXdueGdxa1IrZXU5QWFYNnY0R2J1UjFmQWdjYjFBTXZlSlpvb1VEYnBldE1RK0NBPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.1/TWICE_4.7.1_x64-setup.exe"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaFZYZmZmSkpBS0NaNW1kSjR1TDd3RXdZMnZrYnIxYlYra1E1YjlaMm9kcTA2VVY1Vk1TelNZZ2FQSnE5bWZjMzlyR1hvWloxZHNKanZ5R2ZlU0pMUkFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIyMzQ1CWZpbGU6VFdJQ0VfNC43LjBfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjQuNy4wCnQ4R3JmRTkvSUNiZ2hSaGV2NzYra0s5SEZORVVmVnpPVzQ0WWx2RGd1UFkwQkc0Q0RoblRZMjhUOC9RUDNjOGJWUlVMbVFpSVphRmMxc2I5OHRMSkR3PT0K",
-      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.0/TWICE_4.7.0_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSWUdVWDRPR0pqaGRMZXpHbmIvL0VOWXFyNGZ1WWlySjBRcC9EN1I0MGhMTm9YeHNGUDAyWklwSnlJSU9iZW1JUWZkVU9qb2ZjOWJMK3oxdFU5NFBsMU1wemZWbU5zK2dZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4ODIzNDY4CWZpbGU6VFdJQ0VfNC43LjFfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjQuNy4xCmdEOVd0U05nbVVMRVNTTS84bjNUdXAyVm9JTDcvV2k2OHV0RzVwd29YbFc1dzkyOWxCc1laV2FwbUY2OFk3alp1ODU0d3BzV3ZnNE9lbWI4Mlp4SkNBPT0K",
+      "url": "https://github.com/federicomosca/twice/releases/download/v4.7.1/TWICE_4.7.1_x64_en-US.msi"
     }
   }
 }
