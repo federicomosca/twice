@@ -19,6 +19,7 @@
       high: 'Priorità alta', status: 'Stato', priority: 'Priorità', type: 'Tipo', stage: 'Stage', owner: 'Di',
       start: 'Inizio', due: 'Scadenza', end: 'Fine', changed: 'Ultima modifica', notes: 'Note', close: 'Chiudi',
       topics: 'Topic', toRelease: 'Da rilasciare', noItems: 'Senza Item', items: 'Item',
+      choose: 'Cosa inserire nel report', all: 'Tutto', otherItems: 'Altri Item', cancel: 'Annulla', print: 'Crea il PDF',
       related: 'Collegato a', depends_on: 'Dipende da', blocks: 'Blocca',
     },
     en: {
@@ -30,6 +31,7 @@
       high: 'High priority', status: 'Status', priority: 'Priority', type: 'Type', stage: 'Stage', owner: 'Owner',
       start: 'Start', due: 'Due', end: 'End', changed: 'Last change', notes: 'Notes', close: 'Close',
       topics: 'Topics', toRelease: 'To release', noItems: 'No Items', items: 'Items',
+      choose: 'What to put in the report', all: 'Everything', otherItems: 'Other Items', cancel: 'Cancel', print: 'Make the PDF',
       related: 'Related to', depends_on: 'Depends on', blocks: 'Blocks',
     },
   }
@@ -169,7 +171,8 @@
         ))
       }
       const items = person.items.filter((item) => item.status === status)
-      if (items.length === 0 && status !== 'in_progress') continue
+      // In a report of chosen parts, an empty status would say what is not true.
+      if (items.length === 0 && (status !== 'in_progress' || person.chosen)) continue
       groups.append(el(
         'div', 'group',
         el('h3', '', dot({ status }), text(data.statuses?.[status]) || status,
@@ -227,7 +230,10 @@
 
   const panel = document.querySelector('dialog')
   // Outside the panel there is only its backdrop.
-  panel.onclick = (event) => event.target === panel && panel.close()
+  panel.onclick = (event) => {
+    // Nothing is returned: `false` would stop the links and the boxes inside.
+    if (event.target === panel) panel.close()
+  }
 
   /** Other Topics or Items, to open. On paper they are only named. */
   const others = (person, works, onPaper) => el('ul', '', ...works.map((work) => {
@@ -302,6 +308,7 @@
       path.replaceChildren(...(text(item.project) ? [`${item.project} › `] : []), link)
     }
 
+    panel.className = ''
     panel.lang = language
     panel.setAttribute('aria-labelledby', title.id)
     panel.replaceChildren(el(
@@ -325,6 +332,99 @@
     )
   }
 
+  /* ---------- Choosing what goes in the report ---------- */
+
+  /** Topics and Items of the report; null for all of them. */
+  let chosen = null
+
+  /** Each person with the chosen parts only, without who has none. */
+  const onlyChosen = (people) => chosen === null ? people : people
+    .map((person) => ({
+      ...person,
+      chosen: true,
+      topics: person.topics.filter((topic) => chosen.has(topic)),
+      items: person.items.filter((item) => chosen.has(item)),
+    }))
+    // Who cannot be read stays: the report must say so.
+    .filter((person) => person.newer || person.topics.length + person.items.length > 0)
+
+  /**
+   * One box for everything, for each person, Topic and Item. That of a Topic says
+   * whether the Topic itself is in; a line in it, that only some of its Items are.
+   */
+  function openChoice(people, language, t) {
+    const picked = new Set(people.flatMap((person) => [...person.topics, ...person.items]))
+    const boxes = []
+    const ok = el('button', 'pdf', t.print)
+
+    function update() {
+      for (const { input, works, own } of boxes) {
+        input.checked = own ? picked.has(own) : works.every((work) => picked.has(work))
+        input.indeterminate = !input.checked && works.some((work) => picked.has(work))
+      }
+      ok.disabled = picked.size === 0
+    }
+
+    /** `works` is all that the box turns on and off; `own` the Topic or Item it stands for. */
+    function box(works, own, ...shown) {
+      const input = el('input')
+      input.type = 'checkbox'
+      boxes.push({ input, works, own })
+      input.onchange = () => {
+        const on = own ? !picked.has(own) : !works.every((work) => picked.has(work))
+        for (const work of works) {
+          if (on) picked.add(work)
+          else picked.delete(work)
+        }
+        update()
+      }
+      return el('label', 'pick', input, ...shown)
+    }
+
+    const workBox = (person, work, works, where) =>
+      box(works, work, mark(person, work), el('span', 'text', text(work.title), where ? el('small', '', where) : null))
+    const itemList = (person, items, where = () => '') =>
+      el('ul', '', ...items.map((item) => el('li', '', workBox(person, item, [item], where(item)))))
+
+    const lists = people.filter((person) => person.topics.length + person.items.length > 0).map((person) => {
+      const byTopic = Map.groupBy(person.items, (item) => topicOf(person, item))
+      const loose = byTopic.get(null) ?? []
+      const rows = person.topics.map((topic) => {
+        const items = byTopic.get(topic) ?? []
+        return el('li', '', workBox(person, topic, [topic, ...items], text(topic.project)), items.length > 0 ? itemList(person, items) : null)
+      })
+      if (loose.length > 0) {
+        const list = itemList(person, loose, place)
+        rows.push(rows.length > 0 ? el('li', '', box(loose, null, el('span', 'text', person.t.otherItems)), list) : el('li', '', list))
+      }
+      const root = el('section', '', el('h3', '', box([...person.topics, ...person.items], null, person.name)), el('ul', '', ...rows))
+      root.lang = person.language
+      return root
+    })
+
+    const cancel = el('button', 'pdf', t.cancel)
+    cancel.type = ok.type = 'button'
+    cancel.onclick = () => panel.close()
+    ok.classList.add('main')
+    ok.onclick = () => {
+      panel.close()
+      chosen = picked
+      print()
+    }
+    const title = el('h2', '', t.choose)
+    title.id = 'panel-title'
+    panel.className = 'choice'
+    panel.lang = language
+    panel.setAttribute('aria-labelledby', title.id)
+    panel.replaceChildren(el(
+      'div', 'panel', title,
+      el('div', 'picks', lists.length > 1 ? box([...picked], null, t.all) : null, ...lists),
+      el('footer', '', cancel, ok),
+    ))
+    update()
+    panel.showModal()
+  }
+
   /* ---------- Keeping it up to date ---------- */
 
   const opened = Date.now()
@@ -343,15 +443,18 @@
 
   function read(data) {
     const language = data.language === 'it' ? 'it' : 'en'
+    const newer = !(Number(data.format) <= FORMAT)
+    // What this page may not understand is not shown.
+    const works = (value) => (newer ? [] : list(value))
     return {
       data,
       language,
       t: TEXTS[language],
       name: text(data.name) || '?',
-      newer: !(Number(data.format) <= FORMAT),
+      newer,
       // None from a Twice up to version 4.6.
-      topics: list(data.topics).filter((topic) => topic?.status === null || STATUSES.includes(topic?.status)),
-      items: list(data.items).filter((item) => STATUSES.includes(item?.status)),
+      topics: works(data.topics).filter((topic) => topic?.status === null || STATUSES.includes(topic?.status)),
+      items: works(data.items).filter((item) => STATUSES.includes(item?.status)),
     }
   }
 
@@ -373,15 +476,18 @@
     document.querySelector('h1').textContent = t.title
     const pdf = document.querySelector('.pdf')
     pdf.textContent = t.pdf
-    pdf.onclick = () => print()
+    const isEmpty = people.every((person) => person.topics.length + person.items.length === 0)
+    pdf.onclick = () => (isEmpty ? print() : openChoice(people, language, t))
     window.addEventListener('beforeprint', () => {
       printed?.remove()
-      printed = report(people, language, t, broken)
+      printed = report(onlyChosen(people), language, t, broken)
       document.body.append(printed)
     })
     window.addEventListener('afterprint', () => {
       printed?.remove()
       printed = null
+      // From the menu of the browser everything is printed.
+      chosen = null
     })
 
     if (broken) main.append(el('p', 'notice', t.broken))

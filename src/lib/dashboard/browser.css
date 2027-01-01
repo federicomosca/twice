@@ -60,6 +60,22 @@ dialog::backdrop { background: #0006; }
 .close:hover { background: var(--paper); color: var(--ink); }
 .topic-link { padding: 0; border: 0; background: none; color: var(--accent); text-align: left; }
 .topic-link:hover { text-decoration: underline; }
+
+dialog.choice { inset: 0; margin: auto; width: min(620px, calc(100% - 24px)); height: fit-content; max-height: calc(100% - 24px); border-radius: 16px; overflow: hidden; }
+.choice[open] { display: flex; }
+.choice .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 20px 0 0; }
+.choice h2 { margin: 0; padding: 0 24px 12px; }
+.choice .panel h3 { font-size: 16px; color: inherit; margin: 10px 0 0; }
+.picks { overflow: auto; overscroll-behavior: contain; padding: 0 24px 16px; }
+.picks ul ul { padding-left: 26px; }
+.pick { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; cursor: pointer; }
+.pick input { width: 17px; height: 17px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.pick .dot { margin-top: 2px; }
+.pick:hover .text { color: var(--accent); }
+.choice footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--line); }
+.pdf.main { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.pdf:disabled { opacity: .5; cursor: default; }
+
 .path { color: var(--muted); font-size: 13px; }
 .panel h2 { font-size: 22px; line-height: 1.25; margin: 4px 0 16px; }
 .panel h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 22px 0 4px; }
