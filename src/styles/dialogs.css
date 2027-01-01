@@ -408,3 +408,49 @@
   gap: 0.5rem;
   margin: 0;
 }
+
+/* Import into a vault with data */
+.import-where-dialog {
+  width: min(460px, 100%);
+}
+
+.import-ways {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.modal label.import-way {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.import-way input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
+.modal label.import-way:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.modal label.import-way span {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.import-way small {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { bringFilesBack } from '../vault/attachments'
 import { isVaultEncrypted, verifyVaultPassword } from '../vault/password'
-import { importVault, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, type VaultFile, wipeVault } from '../vault/openVault'
+import { addVaultFile, importAsNewVault, importVault, openDatabase, type OpenDatabaseResult, startFirstVault, unlockVaultWithPassword, type VaultFile, wipeVault } from '../vault/openVault'
+import { vaultHasRecords } from '../vault/addToVault'
 import { exportVault, readVaultFile } from '../vault/vaultFile'
 import { stopDashboard } from '../db/dashboard'
 import type { NavSelection } from '../db/types'
 import { updateVaultEntityConfig } from '../db/vaultConfig'
+import { vaultModePref } from '../lib/appPrefs'
 import { appendCrashLog } from '../lib/crashLog'
 import { isDesktopApp } from '../lib/desktop'
 import { errorDetail } from '../lib/errors'
@@ -37,12 +39,19 @@ type VaultState =
   /** `session` changes at each opening: whatever is on screen starts again. */
   | { status: 'open'; session: number; page: NavSelection }
 
+type PickedFile = VaultFile & { name: string }
+
+/** Where an imported file goes. */
+export type ImportWhere = { kind: 'new'; name: string } | { kind: 'add' } | { kind: 'replace' }
+
 type VaultDialog =
   | { type: 'create' }
   | { type: 'rename'; vault: VaultMeta }
   | { type: 'delete'; vault: VaultMeta; encrypted: boolean }
   | { type: 'importExport' }
-  | { type: 'importPassword'; file: VaultFile }
+  /** The open vault has records: what to do with them? */
+  | { type: 'importWhere'; file: PickedFile }
+  | { type: 'importPassword'; file: PickedFile; where: ImportWhere }
 
 export type Vault = ReturnType<typeof useVault>
 
@@ -140,10 +149,44 @@ export function useVault(flash: (message: string, path?: string) => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** The password is asked for when the file needs one. */
-  const importFrom = async (file: VaultFile, name: string, password?: string) => {
-    const { encrypted } = await importVault(file, password)
+  const missingDocuments = async (): Promise<string[]> => {
     const missing = await bringFilesBack().catch(() => 0)
+    return missing
+      ? [tr('{0} document(s) are not here: choose the folder of its backups in Vault settings', missing)]
+      : []
+  }
+
+  /** What was added. The button of the message shows the backup made before. */
+  const addFrom = async (file: PickedFile, password?: string) => {
+    const { added, backup } = await addVaultFile(file, password)
+    const missing = await missingDocuments()
+    show({ kind: 'pickup' })
+    const nothing = Object.keys(added).length === 0
+    flash(
+      [
+        nothing
+          ? tr('Everything in {0} was already here', file.name)
+          : tr('Added {0} project(s), {1} Topic(s), {2} Item(s), {3} note(s)', added.projects ?? 0, added.topics ?? 0, added.items ?? 0, added.notes ?? 0),
+        ...(backup ? [tr('backup of before saved')] : []),
+        ...missing,
+      ].join(' · '),
+      backup ?? undefined,
+    )
+  }
+
+  /** The password is asked for when the file needs one. */
+  const importFrom = async (file: PickedFile, where: ImportWhere, password?: string) => {
+    if (password === undefined && looksLikeEncryptedVault(file.text)) {
+      return showDialog({ type: 'importPassword', file, where })
+    }
+    if (where.kind === 'add') return addFrom(file, password)
+    const { encrypted, backup } =
+      where.kind === 'new'
+        ? await importAsNewVault(file, where.name, password)
+        : await importVault(file, password)
+    // With a single vault there would be no way back to the other.
+    if (where.kind === 'new') vaultModePref.save('multi')
+    const missing = await missingDocuments()
     const target = importInto.current
     importInto.current = null
     if (target?.settings) updateVaultEntityConfig(target.settings)
@@ -151,13 +194,13 @@ export function useVault(flash: (message: string, path?: string) => void) {
     flash(
       [
         isDesktopApp()
-          ? tr('Imported {0} into AppData', name)
-          : tr('Imported {0} (this browser only)', name),
+          ? tr('Imported {0} into AppData', file.name)
+          : tr('Imported {0} (this browser only)', file.name),
         ...(encrypted ? [tr('encrypted')] : []),
-        ...(missing
-          ? [tr('{0} document(s) are not here: choose the folder of its backups in Vault settings', missing)]
-          : []),
+        ...(backup ? [tr('backup of before saved')] : []),
+        ...missing,
       ].join(' · '),
+      backup ?? undefined,
     )
   }
 
@@ -165,9 +208,9 @@ export function useVault(flash: (message: string, path?: string) => void) {
     pickFiles(
       ([file]) =>
         void run(async () => {
-          const vault = await readVaultFile(file)
-          if (looksLikeEncryptedVault(vault.text)) return showDialog({ type: 'importPassword', file: vault })
-          await importFrom(vault, file.name)
+          const picked = { ...(await readVaultFile(file)), name: file.name }
+          if (vaultHasRecords()) return showDialog({ type: 'importWhere', file: picked })
+          await importFrom(picked, { kind: 'replace' })
         }),
       { accept: '.twice,.b64,.json,text/plain,application/json' },
     )
@@ -271,8 +314,8 @@ export function useVault(flash: (message: string, path?: string) => void) {
       chooseImportFile()
     },
 
-    /** The password of the encrypted file being imported. */
-    importEncrypted: (file: VaultFile, password: string) =>
-      run(() => importFrom(file, tr('encrypted vault'), password), setDialogError),
+    /** From the dialogs: where the file goes, then its password if it is encrypted. */
+    importTo: (file: PickedFile, where: ImportWhere, password?: string) =>
+      run(() => importFrom(file, where, password), setDialogError),
   }
 }

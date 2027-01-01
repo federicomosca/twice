@@ -9,7 +9,9 @@ import { fromBase64 } from '../lib/base64'
 import { isDesktopApp } from '../lib/desktop'
 import { VaultUnreadableError, VaultVersionError, errorDetail } from '../lib/errors'
 import { tr } from '../lib/i18n/tr'
-import { listFiles, receiveFiles, rememberFiles } from './attachments'
+import { type Added, addToVault, vaultHasRecords } from './addToVault'
+import { copyFilesTo, listFiles, missingFiles, receiveFiles, rememberFiles, removeFiles } from './attachments'
+import { backUpBeforeImport } from './autoBackup'
 import {
   createCryptoFromPassword,
   decryptBlobWithPassword,
@@ -20,11 +22,12 @@ import {
   looksLikeEncryptedVault,
   rememberCryptoOf,
   setVaultCrypto,
+  type VaultCrypto,
 } from './crypto'
 import { currentVaultId, getDatabase, getOpenVault, setOpenVault } from './current'
 import { deleteDesktopVault, loadDesktopDbDump } from './desktopStore'
 import { saveWithCrypto } from './password'
-import { DEFAULT_VAULT_ID, getActiveVaultId, vaultStorageKey } from './registry'
+import { createVault, DEFAULT_VAULT_ID, getActiveVaultId, vaultStorageKey } from './registry'
 import { flushPersist, keepOldVault, persistDatabase, saveVault } from './saveVault'
 import { createTables, upgradeVault } from './upgrade'
 
@@ -153,30 +156,100 @@ export async function unlockVaultWithPassword(password: string): Promise<void> {
 /** `attachments`: by id, encrypted as they were. */
 export type VaultFile = { text: string; attachments?: Map<string, Blob> }
 
+/** The vault in a file, beside the open one. An encrypted file needs its password. */
+async function openVaultFile(
+  { text }: VaultFile,
+  password?: string,
+): Promise<{ database: Database; encryption: VaultCrypto | null }> {
+  if (!looksLikeEncryptedVault(text)) return { database: await openDump(text), encryption: null }
+  if (!password) throw new Error(tr('Password required for encrypted vault'))
+  const { plain, meta, key } = await decryptBlobWithPassword(text, password)
+  return { database: await openDump(plain), encryption: { meta, key } }
+}
+
+/** `backup`: the path of the open vault as it was, when it had records. */
+type Imported = { encrypted: boolean; backup: string | null }
+
 /**
  * Replace the content of the open vault with an exported file. An encrypted file
- * needs its password, and leaves the vault encrypted with it.
+ * leaves the vault encrypted with its password.
  */
-export async function importVault(
-  { text, attachments = new Map() }: VaultFile,
-  password?: string,
-): Promise<{ encrypted: boolean }> {
+export async function importVault(file: VaultFile, password?: string): Promise<Imported> {
   const vaultId = currentVaultId()
-  const encrypted = looksLikeEncryptedVault(text)
-  if (encrypted && !password) throw new Error(tr('Password required for encrypted vault'))
-  const file = encrypted ? await decryptBlobWithPassword(text, password!) : null
-  const database = await openDump(file?.plain ?? text)
-  // The open vault stays until every file is in its place.
-  await receiveFiles(vaultId, database, attachments).catch((err) => {
+  const { database, encryption } = await openVaultFile(file, password)
+  let backup: string | null
+  try {
+    backup = vaultHasRecords() ? await backUpBeforeImport() : null
+    // The open vault stays until every file is in its place.
+    await receiveFiles(vaultId, database, file.attachments)
+  } catch (err) {
     database.close()
     throw err
-  })
+  }
   const before = listFiles()
-  if (file) setVaultCrypto(vaultId, file)
+  if (encryption) setVaultCrypto(vaultId, encryption)
   setOpenVault({ id: vaultId, database, firstLaunch: false })
   rememberFiles(before)
   await saveVault()
-  return { encrypted }
+  return { encrypted: encryption !== null, backup }
+}
+
+/**
+ * Make a new vault with an exported file, and open it. The open vault does not
+ * change. After an error there is no new vault.
+ */
+export async function importAsNewVault(
+  file: VaultFile,
+  name: string,
+  password?: string,
+): Promise<Imported> {
+  const vaultId = crypto.randomUUID()
+  const { database, encryption } = await openVaultFile(file, password)
+  try {
+    await receiveFiles(vaultId, database, file.attachments)
+    // A backup of the open vault comes without its documents.
+    await copyFilesTo(vaultId, database, file.attachments)
+    const failure = await saveVault()
+    if (failure !== null) throw new Error(tr('The open vault is not saved yet: {0}', failure))
+    createVault(name, vaultId)
+  } catch (err) {
+    database.close()
+    await wipeVault(vaultId).catch(() => {})
+    throw err
+  }
+  if (encryption) setVaultCrypto(vaultId, encryption)
+  setOpenVault({ id: vaultId, database, firstLaunch: false })
+  await saveVault()
+  return { encrypted: encryption !== null, backup: null }
+}
+
+/** Add the records of an exported file to the open vault, which keeps its password. */
+export async function addVaultFile(
+  file: VaultFile,
+  password?: string,
+): Promise<{ added: Added; backup: string | null }> {
+  const vault = getOpenVault()
+  const { database } = await openVaultFile(file, password)
+  try {
+    const backup = await backUpBeforeImport()
+    // A file that is already here is not written again.
+    const missing = await missingFiles([...(file.attachments?.keys() ?? [])])
+    const files = [...(file.attachments ?? [])].filter(([id]) => missing.has(id))
+    await receiveFiles(currentVaultId(), database, new Map(files))
+    // Locked, or another one opened, while the files were written.
+    if (getOpenVault() !== vault) throw new Error(tr('The vault was closed during the import'))
+    let added: Added
+    try {
+      added = addToVault(database)
+    } catch (err) {
+      await removeFiles(files.map(([id]) => id)).catch(() => {})
+      throw err
+    }
+    await saveVault()
+    return { added, backup }
+  } finally {
+    database.close()
+  }
 }
 
 /**
