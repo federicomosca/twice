@@ -7,7 +7,7 @@ import { backups, disk, launch, resetDesktop } from '../test/fakeDesktop.ts'
 import { createTables, upgradeVault } from './upgrade.ts'
 
 const SQL = await initSqlJs()
-const NEXT_VERSION = 6
+const NEXT_VERSION = 7
 
 type Row = Record<string, unknown>
 
@@ -30,7 +30,7 @@ const everything = (db: Database) =>
   Object.fromEntries(tables(db).map((table) => [table, rows(db, `SELECT * FROM ${table} ORDER BY rowid`)]))
 
 /** A vault of a version, the last one by default, then changed with `sql`. */
-function saved(sql = '', version = 5): Database {
+function saved(sql = '', version = 6): Database {
   const db = new SQL.Database()
   db.run(readFileSync(new URL(`../test/samples/v${version}.sql`, import.meta.url), 'utf8'))
   db.run(sql)
@@ -45,6 +45,12 @@ async function openCurrent(): Promise<Database> {
   await client.flushPersist()
   return client.getDatabase()
 }
+
+/** Up to version 5 the Items did not have it: it must be off in all of them. */
+const withoutNotesChoice = (all: Record<string, Row[]>) => ({
+  ...all,
+  items: all.items.map(({ dashboard_notes, ...item }) => (assert.equal(dashboard_notes, 0), item)),
+})
 
 beforeEach(resetDesktop)
 
@@ -61,7 +67,23 @@ test('a vault of version 4 gets the appointments and keeps the rest, with a copy
   disk.set('default', toBase64(saved('', 4)))
   const { appointments, ...rest } = everything(await openCurrent())
   assert.deepEqual(appointments, [])
-  assert.deepEqual(rest, before)
+  assert.deepEqual(withoutNotesChoice(rest), before)
+  assert.equal(backups.size, 1)
+})
+
+test('a vault of version 5 keeps people, assignments and what was hidden; no note is shown', async () => {
+  const old = () =>
+    saved(
+      `INSERT INTO people (id, name, email, role, is_me, sort_order) VALUES ('u2', 'Bruno', 'b@example.com', 'PM', 0, 1);
+       INSERT INTO assignments (owner_kind, owner_id, person_id) VALUES ('item', 'i2', 'u2'), ('item', 'i3', '');
+       UPDATE items SET dashboard_hidden = 1 WHERE id = 'i2';
+       UPDATE topics SET dashboard_hidden = 1`,
+      5,
+    )
+  const before = everything(old())
+  disk.set('default', toBase64(old()))
+  assert.deepEqual(withoutNotesChoice(everything(await openCurrent())), before)
+  assert.equal(before.assignments.length, 4)
   assert.equal(backups.size, 1)
 })
 
@@ -81,7 +103,7 @@ for (const version of [0, 3, 999]) {
     const content = toBase64(saved(`PRAGMA user_version = ${version}`))
     disk.set('default', content)
     const client = await launch()
-    await assert.rejects(client.openDatabase(), version > 5 ? /newer version/ : /no longer supported/)
+    await assert.rejects(client.openDatabase(), version > 6 ? /newer version/ : /no longer supported/)
     client.persistDatabase()
     await client.flushPersist()
     assert.equal(disk.get('default'), content)
@@ -124,7 +146,7 @@ test('an upgrade that fails leaves the vault as it was', () => {
   const db = saved('ALTER TABLE items DROP COLUMN to_release; CREATE VIEW items__new AS SELECT 1')
   const before = everything(db)
   assert.throws(() => upgradeVault(SQL, db, NEXT_VERSION))
-  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 5)
+  assert.equal(rows(db, 'PRAGMA user_version')[0].user_version, 6)
   assert.deepEqual(everything(db), before)
 })
 

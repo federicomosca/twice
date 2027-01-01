@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS items (
   due_at TEXT,
   /** 1 = kept off the team dashboard. */
   dashboard_hidden INTEGER NOT NULL DEFAULT 0,
+  /** 1 = its notes are on the team dashboard too. */
+  dashboard_notes INTEGER NOT NULL DEFAULT 0,
   /** Sections shown on the page; NULL = no choice yet (documentsOn, linksOn). */
   documents_on INTEGER,
   urls_on INTEGER,
@@ -290,7 +292,7 @@ CREATE TABLE IF NOT EXISTS item_relations (
 CREATE INDEX IF NOT EXISTS idx_item_relations_a ON item_relations(item_a_id);
 CREATE INDEX IF NOT EXISTS idx_item_relations_b ON item_relations(item_b_id);
 
-/** Address book of the team: names to assign work to, not user accounts. */
+/** The owner of the vault (is_me). Colleagues, and the rest of the columns: not used any more. */
 CREATE TABLE IF NOT EXISTS people (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -301,7 +303,7 @@ CREATE TABLE IF NOT EXISTS people (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
-/** Who works on a Topic or Item. No rows = inherited (see db/people.ts). */
+/** Who worked on a Topic or Item: not used any more. */
 CREATE TABLE IF NOT EXISTS assignments (
   owner_kind TEXT NOT NULL CHECK (owner_kind IN ('topic', 'item')),
   owner_id TEXT NOT NULL,

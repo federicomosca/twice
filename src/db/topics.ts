@@ -3,6 +3,7 @@ import { clampDueToParent, normalizeCalendarDateTime } from '../lib/calendarDate
 import { sortTopics } from '../lib/sort'
 import { allRows, countRows, insertRow, nowIso, oneRow, updateRow, write } from './rows'
 import type { Item, Topic } from './types'
+import { getVaultEntityConfig } from './vaultConfig'
 
 /** Old vaults have `mixed`, for no type in particular. */
 export const mapType = (type: string | null) => (type === 'mixed' ? null : type || null)
@@ -33,6 +34,7 @@ export function createTopic(project_id: string, title: string, notes = ''): Topi
     title: title.trim(),
     notes,
     stage: 'development',
+    dashboard_hidden: getVaultEntityConfig().dashboard_hide_new,
     created_at: now,
     updated_at: now,
   })

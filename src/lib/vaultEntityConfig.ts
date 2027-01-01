@@ -45,6 +45,10 @@ export type VaultEntityConfig = {
   project_documents: boolean
   /** Choose the phase on the project's Progress tile. */
   progress_phases: boolean
+  /** New Topics, and new Items without one, start off the team dashboard. */
+  dashboard_hide_new: boolean
+  /** The notes of new Items start on it. */
+  dashboard_show_notes: boolean
 }
 
 /** What a project decides for itself. */
@@ -84,6 +88,8 @@ const DEFAULTS: VaultEntityConfig = {
   project_local_paths: true,
   project_documents: true,
   progress_phases: true,
+  dashboard_hide_new: false,
+  dashboard_show_notes: false,
 }
 
 /** The names Twice gives: only these have a translation, not the user's own words. */
@@ -180,6 +186,8 @@ export function parseVaultEntityConfig(text: string): VaultEntityConfig {
     project_local_paths: flag('project_local_paths'),
     project_documents: flag('project_documents'),
     progress_phases: flag('progress_phases'),
+    dashboard_hide_new: flag('dashboard_hide_new'),
+    dashboard_show_notes: flag('dashboard_show_notes'),
   }
 }
 
