@@ -5,7 +5,7 @@ import { ConfirmDialog } from '../components/dialogs/ConfirmDialog'
 import { OfficeArrivalDialog } from '../components/calendar/OfficeArrivalDialog'
 import { getOfficeDay, saveOfficeArrival } from '../db/officeDays'
 import { usePref } from '../hooks/usePref'
-import { closeBehaviorPref, officeArrivalPref } from '../lib/appPrefs'
+import { closeBehaviorPref, officeArrivalPref, officeAskDaysPref } from '../lib/appPrefs'
 import { installAppUpdate } from '../lib/appUpdater'
 import {
   clearDesktopCloseAsk,
@@ -19,8 +19,8 @@ import { tr } from '../lib/i18n/tr'
 import {
   defaultOfficeArrival,
   isOfficeArrivalSkippedToday,
-  isWeekdayLocal,
   skipOfficeArrivalToday,
+  weekdayIndex,
 } from '../lib/officeArrival'
 import {
   isHelpFarewellDue,
@@ -61,14 +61,17 @@ export function CloseWindowPrompt() {
   )
 }
 
-/** On a working day without an arrival time: when did you get to the office? */
+/** On one of the chosen days, without an arrival time: when did you get to the office? */
 export function OfficeArrivalPrompt() {
   const { refresh, flash } = useApp()
   const [wanted] = usePref(officeArrivalPref)
+  const [askDays] = usePref(officeAskDaysPref)
+  /** The day the app was opened: it does not ask at midnight. */
+  const [today] = useState(() => weekdayIndex())
   const [answered, setAnswered] = useState(
-    () => !isWeekdayLocal() || isOfficeArrivalSkippedToday() || getOfficeDay() !== null,
+    () => isOfficeArrivalSkippedToday() || getOfficeDay() !== null,
   )
-  if (!wanted || answered) return null
+  if (!wanted || !askDays.includes(today) || answered) return null
 
   return (
     <OfficeArrivalDialog
