@@ -8,6 +8,7 @@ import { noteTree } from './notes.ts'
 import { renderDashboardPage } from './page.ts'
 
 const html = await renderDashboardPage(['twice-dashboard-1a2b3c4d.js'])
+const body = /<body>([\s\S]*?)<script/.exec(html)![1]!
 const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]!
 
 const item = (title: string, more: Partial<DashboardItem> = {}): DashboardItem => ({
@@ -26,10 +27,10 @@ const person = (name: string, items: DashboardItem[], more: Partial<DashboardDat
 })
 
 /** `null`: a file that does not run. `undefined`: one that is not there. */
-function openPage(files: (string | null | undefined)[]) {
+function openPage(files: (string | null | undefined)[], hash = '') {
   const window = new Window()
   const { document } = window
-  document.body.innerHTML = '<h1></h1><button class="pdf"></button><main></main><dialog></dialog>'
+  document.body.innerHTML = body
   const nodes = files.map(() => {
     const node = document.createElement('script')
     node.setAttribute('src', 'x.js')
@@ -37,12 +38,13 @@ function openPage(files: (string | null | undefined)[]) {
   })
   let current: unknown = null
   let reloads = 0
+  const location = { hash, reload: () => reloads++, replace: (next: string) => (location.hash = next) }
   let everyFewSeconds = () => {}
   let prints = 0
   Object.defineProperty(document, 'currentScript', { get: () => current })
   const run = (code: string) =>
-    new Function('window', 'document', 'navigator', 'location', 'setInterval', 'print', 'twiceDashboard', code)(
-      window, document, window.navigator, { reload: () => reloads++ }, (run: () => void) => (everyFewSeconds = run), () => prints++, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
+    new Function('window', 'document', 'navigator', 'location', 'setInterval', 'print', 'scrollTo', 'twiceDashboard', code)(
+      window, document, window.navigator, location, (run: () => void) => (everyFewSeconds = run), () => prints++, () => {}, (data: unknown) => (window as never as { twiceDashboard: (d: unknown) => void }).twiceDashboard(data),
     )
   run(script)
   files.forEach((file, i) => {
@@ -62,6 +64,9 @@ function openPage(files: (string | null | undefined)[]) {
   const all = (selector: string) => [...query(selector)].map((n) => n.textContent)
   const click = (text: string) =>
     ([...query('button.row')].find((b) => b.textContent!.includes(text)) as unknown as HTMLElement).click()
+  /** A view of the menu, or a filter, by what is written on it. */
+  const press = (selector: string, text: string) =>
+    ([...query(selector)].find((b) => b.textContent!.includes(text)) as unknown as HTMLElement).click()
   const event = (name: string) => window.dispatchEvent(new window.Event(name))
   /** Export PDF, then the boxes by what is written beside them. */
   const choose = () => (query('.pdf')[0] as unknown as HTMLElement).click()
@@ -74,7 +79,7 @@ function openPage(files: (string | null | undefined)[]) {
     ;(query('dialog .main')[0] as unknown as HTMLElement).click()
     event('beforeprint')
   }
-  return { window, document, all, click, choose, boxes, pick, print, prints: () => prints, event, reloads: () => reloads, tick: () => everyFewSeconds() }
+  return { window, document, location, all, click, press, choose, boxes, pick, print, prints: () => prints, event, reloads: () => reloads, tick: () => everyFewSeconds() }
 }
 
 test('the policy allows the script of the page and the files beside it, nothing else', () => {
@@ -125,13 +130,14 @@ test('the page reloads every 30 seconds, but not while it is in use', (t) => {
   assert.equal(page.reloads(), before + 1)
 })
 
-test('each person has a section, by name, with the Items by status', () => {
+test('each person has a card, by name, with the Items by status', () => {
   const page = openPage([
     dashboardDataFile(person('Damiano', [item('Later', { status: 'suspended' }), item('Now', { status: 'in_progress' })])),
     dashboardDataFile(person('Ada', [item('Ship')])),
   ])
   assert.deepEqual(page.all('.person h2'), ['Ada', 'Damiano'])
   assert.deepEqual(page.all('.person:last-child .text'), ['NowPortal', 'LaterPortal'])
+  assert.deepEqual(page.all('.person:last-child .counts > span'), ['In progress 1', 'Suspended 1'])
   assert.deepEqual(page.all('.notice'), [])
 })
 
@@ -205,7 +211,11 @@ test('Topics are listed, open with their Items, links and notes, and are in the 
     topic('Out', { status: 'done', awaitingRelease: true }),
   ]
   const page = openPage([dashboardDataFile(person('Ada', [ship, item('Loose', { topic: 'Hidden one' })], { topics }))])
-  assert.deepEqual(page.all('.topics .text'), ['OrdersPortal', 'EmptyPortal', 'OutPortal'])
+  // Each with its Items below; then those without a Topic.
+  assert.deepEqual(page.all('main .row .title'), ['Orders', 'Ship', 'Empty', 'Out', 'Loose'])
+  assert.deepEqual(page.all('main .is-topic .title'), ['Orders', 'Empty', 'Out'])
+  assert.deepEqual(page.all('main .loose'), ['Quick Items'])
+  assert.deepEqual(page.all('main .loose-items .text'), ['LoosePortal › Hidden one'])
   const { document } = page
 
   page.click('Loose')
@@ -300,7 +310,7 @@ test('with nothing chosen there is no report to make; what cannot be read is sti
 test('the data of a colleague without Topics, or with odd ones, shows its Items', () => {
   for (const topics of [undefined, 'no', [null, 3, { status: 'x' }]]) {
     const page = openPage([dashboardDataFile(person('Ada', [item('Ship', { topic: 'T', inTopic: 1 })], { topics: topics as never }))])
-    assert.deepEqual(page.all('.group .text'), ['ShipPortal › T'])
+    assert.deepEqual(page.all('main .text'), ['ShipPortal › T'])
     page.click('Ship')
     assert.deepEqual(page.all('dialog .topic-link'), [])
   }
@@ -338,4 +348,86 @@ test('an Item opens in the panel: text stays text, links are only to the web', (
   assert.deepEqual(page.all('dialog h2'), ['Other'])
   assert.deepEqual(page.all('dialog .notes'), [])
   assert.ok(!page.all('dialog dl')[0]!.includes('Priority'))
+})
+
+const day = (fromToday: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + fromToday)
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+}
+
+test('Current status shows everyone or one person, also after the page reloads', () => {
+  const files = [
+    dashboardDataFile(person('Ada', [item('Ship')])), dashboardDataFile(person('Bob', [item('Call')])),
+    // Another vault of the same person.
+    dashboardDataFile(person('Bob', [item('Home')])),
+  ]
+  const page = openPage(files)
+  assert.deepEqual(page.all('.filter'), ['Everyone', 'AAda', 'BBob'])
+  page.press('.filter', 'Bob')
+  assert.deepEqual(page.all('main .title'), ['Call', 'Home'])
+  assert.deepEqual(page.all('.filter[aria-pressed="true"]'), ['BBob'])
+  assert.deepEqual(openPage(files, page.location.hash).all('main .title'), ['Call', 'Home'])
+  // Who left is no longer a choice: everyone is shown.
+  assert.deepEqual(openPage(files.slice(0, 1), page.location.hash).all('main .title'), ['Ship'])
+  assert.deepEqual(openPage(files.slice(0, 1)).all('.filter'), [])
+  page.press('.filter', 'Everyone')
+  assert.equal(page.all('main .title').length, 3)
+})
+
+test('HOT shows the work of the HOT projects, by project, and filters it by status', () => {
+  const files = [
+    dashboardDataFile(person('Ada', [
+      item('Ship', { hot: true, topic: 'Orders', inTopic: 0 }), item('Test', { hot: true, topic: 'Orders', inTopic: 0, status: 'done' }), item('Cold', { project: 'Other' }),
+    ], { topics: [topic('Orders', { hot: true }), topic('Empty', { hot: true, status: null })] })),
+    dashboardDataFile(person('Bob', [item('Call', { hot: true }), item('Move', { hot: true, project: 'Attic', status: 'suspended' })])),
+    // Written by an older Twice.
+    dashboardDataFile(person('Eve', [item('Old')])),
+  ]
+  const page = openPage(files)
+  page.press('.view', 'HOT')
+  assert.deepEqual(page.all('h1'), ['HOT'])
+  assert.deepEqual(page.all('.card h2'), ['Attic', 'Portal'])
+  assert.deepEqual(page.all('main .title'), ['Move', 'Orders', 'Ship', 'Test', 'Empty', 'Call'])
+  assert.deepEqual(page.all('.filter'), ['All4', 'In progress0', 'To do2', 'Suspended1', 'Done1'])
+  // The Topic stays, to say where the Item belongs.
+  page.press('.filter', 'Done')
+  assert.deepEqual(page.all('main .title'), ['Orders', 'Test'])
+  assert.deepEqual(openPage(files, page.location.hash).all('main .title'), ['Orders', 'Test'])
+  page.press('.filter', 'In progress')
+  assert.deepEqual(page.all('main .empty'), ['Nothing with this status'])
+  const cold = openPage(files.slice(2), '#view=hot')
+  assert.deepEqual(cold.all('main .empty'), ['No HOT project'])
+})
+
+test('Due dates lists what is not done by day; only what is open can be late', () => {
+  const page = openPage([
+    dashboardDataFile(person('Ada', [
+      item('Late', { due: day(-3) }), item('Paused', { due: day(-9), status: 'suspended' }), item('Done', { due: day(-3), status: 'done' }),
+      item('Undated'), item('Odd', { due: 'soon' }),
+      // With the date of their Topic: the open one is in its line.
+      item('Inside', { topic: 'Orders', inTopic: 0, due: day(5) }), item('Waiting', { topic: 'Orders', inTopic: 0, due: day(5), status: 'suspended' }),
+    ], { topics: [topic('Orders', { due: day(5) })] })),
+    dashboardDataFile(person('Bob', [item('Now', { due: day(0) }), item('Far', { due: day(8) }), item('Week', { due: day(7) })])),
+  ], '#view=due')
+  assert.deepEqual(page.all('h1'), ['Due dates'])
+  const seen = Object.fromEntries([...page.document.querySelectorAll('.card')].map((card) =>
+    [card.querySelector('h2')!.textContent, [...card.querySelectorAll('.title')].map((n) => n.textContent)]))
+  assert.deepEqual(seen, {
+    Late1: ['Late'], Today1: ['Now'], 'Next 7 days3': ['Orders', 'Waiting', 'Week'], Later1: ['Far'], 'Suspended, with a past date1': ['Paused'],
+  })
+  assert.match(page.all('.late .day')[0]!, /3 days late$/)
+  assert.match(page.all('.paused .day')[0]!, /9 days ago$/)
+  assert.ok(page.all('.week .is-topic')[0]!.includes('1 open Item'))
+  assert.deepEqual(page.all('main .late-mark'), ['!'])
+  assert.deepEqual(page.all('.badge'), ['1'])
+})
+
+test('a file that is newer or broken is named in every view', () => {
+  const files = [dashboardDataFile(person('Eve', [item('Unknown')], { format: 2 })), null]
+  for (const view of ['hot', 'due']) {
+    const notices = openPage(files, `#view=${view}`).all('.notice')
+    assert.equal(notices.length, 2)
+    assert.match(notices[1]!, /^Eve: .*newer version/)
+  }
 })

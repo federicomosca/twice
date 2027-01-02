@@ -11,7 +11,7 @@
   const COLORS = ['#2a7d73', '#3d6ea8', '#8b5a9e', '#a8552a', '#b03a5b', '#5c6b7a']
   const TEXTS = {
     it: {
-      title: 'Su cosa stiamo lavorando', page: 'Dashboard del team', pdf: 'Esporta PDF', report: 'Report del',
+      title: 'Situazione attuale', page: 'Dashboard del team', pdf: 'Esporta PDF', report: 'Report del',
       incomplete: 'Report incompleto: i dati di almeno una persona non erano leggibili.',
       updated: 'Aggiornato', empty: 'Niente in corso', none: 'Niente da mostrare', lastDays: 'ultimi 7 giorni',
       newer: 'Questa parte arriva da una versione più recente di TWICE. Per vederla, aggiorna TWICE e riapri la pagina.',
@@ -21,9 +21,16 @@
       topics: 'Topic', toRelease: 'Da rilasciare', noItems: 'Senza Item', items: 'Item',
       choose: 'Cosa inserire nel report', all: 'Tutto', otherItems: 'Altri Item', cancel: 'Annulla', print: 'Crea il PDF',
       related: 'Collegato a', depends_on: 'Dipende da', blocks: 'Blocca',
+      topic: 'Topic', item: 'Item', quickItems: 'Item sparsi', views: 'Viste', hot: 'In evidenza', due_dates: 'Scadenze',
+      everyone: 'Tutti', byPerson: 'Filtra per persona', everyStatus: 'Tutti', byStatus: 'Filtra per stato',
+      statuses: { in_progress: 'In corso', todo: 'Da fare', suspended: 'Sospeso', done: 'Fatto' },
+      noHot: 'Nessun progetto in evidenza', noStatus: 'Niente con questo stato', noDue: 'Nessuna scadenza',
+      late: 'In ritardo', today: 'Oggi', week: 'Prossimi 7 giorni', later: 'Più avanti', paused: 'Sospesi con data passata',
+      daysLate: (days) => (days === 1 ? '1 giorno di ritardo' : `${days} giorni di ritardo`),
+      openItems: (count) => (count === 1 ? '1 Item aperto' : `${count} Item aperti`),
     },
     en: {
-      title: 'What we are working on', page: 'Team dashboard', pdf: 'Export PDF', report: 'Report of',
+      title: 'Current status', page: 'Team dashboard', pdf: 'Export PDF', report: 'Report of',
       incomplete: 'Incomplete report: the data of at least one person could not be read.',
       updated: 'Updated', empty: 'Nothing in progress', none: 'Nothing to show', lastDays: 'last 7 days',
       newer: 'This part comes from a newer version of TWICE. To see it, update TWICE and open the page again.',
@@ -33,6 +40,13 @@
       topics: 'Topics', toRelease: 'To release', noItems: 'No Items', items: 'Items',
       choose: 'What to put in the report', all: 'Everything', otherItems: 'Other Items', cancel: 'Cancel', print: 'Make the PDF',
       related: 'Related to', depends_on: 'Depends on', blocks: 'Blocks',
+      topic: 'Topic', item: 'Item', quickItems: 'Quick Items', views: 'Views', hot: 'HOT', due_dates: 'Due dates',
+      everyone: 'Everyone', byPerson: 'Filter by person', everyStatus: 'All', byStatus: 'Filter by status',
+      statuses: { in_progress: 'In progress', todo: 'To do', suspended: 'Suspended', done: 'Done' },
+      noHot: 'No HOT project', noStatus: 'Nothing with this status', noDue: 'Nothing due',
+      late: 'Late', today: 'Today', week: 'Next 7 days', later: 'Later', paused: 'Suspended, with a past date',
+      daysLate: (days) => (days === 1 ? '1 day late' : `${days} days late`),
+      openItems: (count) => (count === 1 ? '1 open Item' : `${count} open Items`),
     },
   }
 
@@ -96,10 +110,9 @@
   }
 
   function highMark(t) {
-    const icon = svg('high', '0 0 48 48', [
-      ['path', { fill: '#F44336', d: 'M21.2,44.8l-18-18c-1.6-1.6-1.6-4.1,0-5.7l18-18c1.6-1.6,4.1-1.6,5.7,0l18,18c1.6,1.6,1.6,4.1,0,5.7l-18,18C25.3,46.4,22.7,46.4,21.2,44.8z' }],
-      ['path', { fill: '#fff', d: 'M21.7 13h4.6l-.5 15.1h-3.6zM24 30.3a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z' }],
-    ])
+    // Three lines, as `IconPriority` in Twice at the highest level.
+    const icon = svg('high', '0 0 18 18', [1, 2, 3].map((line) =>
+      ['rect', { x: 2, y: 18 - line * 5.2, width: 14, height: 3.4, rx: 1.5 }]))
     icon.setAttribute('role', 'img')
     icon.setAttribute('aria-label', t.high)
     return icon
@@ -121,7 +134,25 @@
 
   const place = (item) => [text(item.project), text(item.topic)].filter(Boolean).join(' › ')
 
-  const mark = (person, work) => (person.topics.includes(work) ? topicMark(work) : dot(work))
+  const isOpen = (work) => work.status === 'todo' || work.status === 'in_progress'
+
+  /** From today to a day `YYYY-MM-DD`; NaN when it is not one. */
+  function daysTo(day) {
+    const today = new Date()
+    return Math.round((Date.parse(text(day)) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000)
+  }
+
+  const isLate = (work) => isOpen(work) && daysTo(work.due) < 0
+
+  /** The icon of a Topic or an Item, with a “!” when it is late. */
+  function mark(person, work) {
+    const late = isLate(work) ? el('b', 'late-mark', '!') : null
+    if (late) late.title = person.t.late
+    return el('span', 'mark', person.topics.includes(work) ? topicMark(work) : dot(work), late)
+  }
+
+  const kind = (person, work) =>
+    person.topics.includes(work) ? el('b', 'kind of-topic', person.t.topic) : el('b', 'kind', person.t.item)
 
   /** The Topic of an Item, when it is shown too. */
   const topicOf = (person, item) => {
@@ -130,58 +161,245 @@
     return person.topics.includes(topic) ? topic : null
   }
 
-  /** `item` can be a Topic too, as in what follows. */
-  function row(person, item) {
-    const { t, language } = person
-    const day = item.status === 'done' ? when(language, item.end) : when(language, item.due)
-    const details = [place(item), text(item.type), text(item.stage)].filter(Boolean).join(' · ')
-    const button = el(
-      'button', 'row', mark(person, item),
-      el('span', 'text', text(item.title), item.highPriority === true ? highMark(t) : null, el('small', '', details)),
-      day ? el('span', 'when', item.status === 'done' ? day : `${t.due} ${day}`) : null,
-    )
+  /** A Topic or an Item in a list, to open. */
+  function line(person, work, ...parts) {
+    const button = el('button', person.topics.includes(work) ? 'row is-topic' : 'row', ...parts)
     button.type = 'button'
-    button.onclick = () => openPanel(person, item)
-    return el('li', '', button)
+    button.onclick = () => openPanel(person, work)
+    return button
   }
 
-  /** `show` makes the line of an Item, or all of it in the report; of a Topic too. */
-  function section(person, color, show = row) {
+  /** `details` are written below the title, those there are. */
+  const titled = (person, work, details) => {
+    const shown = details.map(text).filter(Boolean).join(' · ')
+    return el(
+      'span', 'text', person.topics.includes(work) ? kind(person, work) : null, el('span', 'title', text(work.title)),
+      work.highPriority === true ? highMark(person.t) : null, shown ? el('small', '', shown) : null,
+    )
+  }
+
+  function avatar(person) {
+    const icon = el('i', 'avatar', [...person.name][0].toUpperCase())
+    icon.style.background = person.color
+    icon.setAttribute('aria-hidden', 'true')
+    return icon
+  }
+
+  /** The card of a person, still without their work. */
+  function card(person) {
     const { t, language, name, data } = person
-    const avatar = el('i', 'avatar', [...name][0]?.toUpperCase() ?? '')
-    avatar.style.background = color
-    avatar.setAttribute('aria-hidden', 'true')
     const updated = when(language, data.updated, true)
     const root = el(
-      'section', 'person',
-      el('header', '', avatar, el('h2', '', name), updated ? el('span', '', `${t.updated} ${updated}`) : null),
+      'section', 'card person',
+      el('header', '', avatar(person), el('h2', '', name), updated ? el('span', '', `${t.updated} ${updated}`) : null),
+      person.newer ? el('p', 'empty', t.newer) : null,
     )
     root.lang = language
-    if (person.newer) {
-      root.append(el('p', 'empty', t.newer))
-      return root
+    return root
+  }
+
+  /* ---------- The views ---------- */
+
+  /** What is looked at. It is kept in the address, as the page reloads by itself. */
+  const chosenView = new URLSearchParams(location.hash.slice(1))
+
+  const order = (work) => STATUSES.indexOf(work.status ?? 'done')
+
+  /** The Topics that `fits`, each with its Items, and every other Item by itself. */
+  function groupsOf(person, fits = () => true) {
+    const items = person.items.filter(fits)
+    return [
+      ...person.topics.filter(fits).map((topic) => ({ person, topic, items: items.filter((item) => topicOf(person, item) === topic) })),
+      ...items.filter((item) => !topicOf(person, item)).map((item) => ({ person, topic: null, items: [item] })),
+    ]
+  }
+
+  /**
+   * Each Topic with its Items below, then the Items without one. `details` gives
+   * what is written below a title, `end` what closes its line.
+   */
+  function tree(groups, details, end = () => null) {
+    const byStatus = (a, b) => order(a) - order(b)
+    const entry = (person, work, where, inside = []) => {
+      const { t, language } = person
+      const day = when(language, work.status === 'done' ? work.end : work.due)
+      const shown = day && work.status !== 'done' ? `${t.due} ${day}` : day
+      return el(
+        'li', '',
+        line(person, work, mark(person, work), titled(person, work, details(work, where)), el('span', 'when', shown), end(person)),
+        inside.length > 0 ? el('ul', '', ...inside.toSorted(byStatus).map((item) => entry(person, item, 'topic'))) : null,
+      )
     }
-    const groups = el('div', 'groups')
-    for (const status of STATUSES) {
-      if (status === 'todo' && person.topics.length > 0) {
-        groups.append(el(
-          'div', 'group topics',
-          el('h3', '', t.topics, el('span', '', String(person.topics.length))),
-          el('ul', '', ...person.topics.map((topic) => show(person, topic))),
-        ))
+    const topics = groups.filter(({ topic }) => topic).sort((a, b) => byStatus(a.topic, b.topic))
+    const loose = groups.filter(({ topic }) => !topic).sort((a, b) => byStatus(a.items[0], b.items[0]))
+    return [
+      topics.length > 0 ? el('ul', 'tree', ...topics.map(({ person, topic, items }) => entry(person, topic, 'top', items))) : null,
+      topics.length > 0 && loose.length > 0 ? el('h3', 'loose', page.t.quickItems) : null,
+      loose.length > 0 ? el('ul', 'tree loose-items', ...loose.map(({ person, items }) => entry(person, items[0], 'top'))) : null,
+    ]
+  }
+
+  /** The small menu inside a view. `options` are `[value, ...what is shown]`; the value of all is ''. */
+  function filters(name, label, options) {
+    const now = chosenView.get(name) ?? ''
+    const group = el('div', 'filters', ...options.map(([value, ...shown]) => {
+      const button = el('button', 'filter', ...shown)
+      button.type = 'button'
+      button.setAttribute('aria-pressed', String(value === now))
+      button.onclick = () => {
+        show({ [name]: value })
+        document.querySelector('.filter[aria-pressed="true"]')?.focus()
       }
-      const items = person.items.filter((item) => item.status === status)
-      // In a report of chosen parts, an empty status would say what is not true.
-      if (items.length === 0 && (status !== 'in_progress' || person.chosen)) continue
-      groups.append(el(
-        'div', 'group',
-        el('h3', '', dot({ status }), text(data.statuses?.[status]) || status,
-          el('span', '', status === 'done' ? t.lastDays : String(items.length))),
-        items.length > 0 ? el('ul', '', ...items.map((item) => show(person, item))) : el('p', 'empty', t.empty),
+      return button
+    }))
+    group.setAttribute('role', 'group')
+    group.setAttribute('aria-label', label)
+    return group
+  }
+
+  /** A choice kept in the address, if it is still there to choose. */
+  function choice(name, values) {
+    if (!values.includes(chosenView.get(name))) chosenView.delete(name)
+    return chosenView.get(name)
+  }
+
+  /** Current status: a card for each person. */
+  function statusView({ people, t }) {
+    const names = [...new Set(people.map(({ name }) => name))]
+    const only = choice('person', names)
+    const cards = people.filter(({ name }) => !only || name === only).map((person) => {
+      const root = card(person)
+      if (person.newer) return root
+      const counts = STATUSES.map((status) => [status, person.items.filter((item) => item.status === status).length])
+      if (person.items.length > 0) {
+        root.append(el('p', 'counts', ...counts.filter(([, count]) => count > 0).map(([status, count]) =>
+          el('span', '', dot({ status }), `${text(person.data.statuses?.[status]) || status} ${count}`,
+            status === 'done' ? ` · ${person.t.lastDays}` : ''))))
+      }
+      const empty = person.topics.length + person.items.length === 0
+      root.append(...tree(groupsOf(person), (work, where) => [where === 'top' ? place(work) : '', work.type, work.stage]).filter(Boolean))
+      if (empty) root.append(el('p', 'empty', person.t.none))
+      return root
+    })
+    const options = names.map((name) => [name, avatar(people.find((person) => person.name === name)), name])
+    return [names.length > 1 ? filters('person', t.byPerson, [['', t.everyone], ...options]) : null, ...cards]
+  }
+
+  const who = (person) => el('span', 'who', avatar(person), person.name)
+
+  /** HOT: a card for each project, with the work of everyone who marked it. */
+  function hotView({ people, t }) {
+    const status = choice('status', STATUSES)
+    const groups = people.flatMap((person) => groupsOf(person, (work) => work.hot === true))
+    if (groups.length === 0) return [el('p', 'empty', t.noHot)]
+    // Only the Items are counted: a Topic is there to say where they belong.
+    const items = groups.flatMap((group) => group.items)
+    const count = (wanted) => el('span', '', String(items.filter((item) => !wanted || item.status === wanted).length))
+    const fits = (work) => !status || work.status === status
+    const shown = groups
+      .filter(({ topic, items }) => items.some(fits) || (topic && items.length === 0 && fits(topic)))
+      .map((group) => ({ ...group, items: group.items.filter(fits) }))
+    const projects = [...Map.groupBy(shown, ({ topic, items }) => text((topic ?? items[0]).project))]
+    return [
+      filters('status', t.byStatus, [['', t.everyStatus, count()], ...STATUSES.map((id) => [id, dot({ status: id }), t.statuses[id], count(id)])]),
+      ...projects.sort(([a], [b]) => a.localeCompare(b)).map(([name, groups]) =>
+        el('section', 'card shared', el('h2', '', name), ...tree(groups, (work) => [work.type, work.stage], who))),
+      shown.length === 0 ? el('p', 'empty', t.noStatus) : null,
+    ]
+  }
+
+  /** What has a due date and is not done, by day. */
+  function listDue(people) {
+    const hasDue = (work) => (isOpen(work) || work.status === 'suspended') && !Number.isNaN(daysTo(work.due))
+    return people.flatMap((person) => {
+      const topics = person.topics.filter(hasDue)
+      const items = person.items.filter(hasDue)
+      // An open Item that ends with its Topic is only counted in the line of the Topic.
+      const isInside = (item, topic) => isOpen(item) && topicOf(person, item) === topic && item.due === topic.due
+      return [
+        ...topics.map((work) => ({ person, work, inside: items.filter((item) => isInside(item, work)).length })),
+        ...items.filter((item) => !topics.some((topic) => isInside(item, topic))).map((work) => ({ person, work, inside: 0 })),
+      ]
+    }).sort((a, b) => a.work.due.localeCompare(b.work.due) || text(a.work.title).localeCompare(text(b.work.title)))
+  }
+
+  /** Due dates: one list for the whole team. */
+  function dueView({ people, language, t }) {
+    const far = new Intl.RelativeTimeFormat(language, { numeric: 'auto' })
+    const entry = ({ person, work, inside }) => {
+      const days = daysTo(work.due)
+      const weekday = new Date(`${work.due}T00:00`).toLocaleDateString(language, { weekday: 'short' })
+      return el('li', '', line(
+        person, work,
+        el('span', 'day', `${weekday} ${when(language, work.due)}`,
+          days === 0 ? null : el('small', '', isLate(work) ? t.daysLate(-days) : far.format(days, 'day'))),
+        mark(person, work), titled(person, work, [place(work), inside > 0 ? t.openItems(inside) : '']), who(person),
       ))
     }
-    root.append(groups)
-    return root
+    const all = Map.groupBy(listDue(people), ({ work }) => {
+      const days = daysTo(work.due)
+      // As in Twice, what is suspended is never late.
+      if (days < 0) return isOpen(work) ? 'late' : 'paused'
+      return days === 0 ? 'today' : days <= 7 ? 'week' : 'later'
+    })
+    if (all.size === 0) return [el('p', 'empty', t.noDue)]
+    return ['late', 'today', 'week', 'later', 'paused'].filter((id) => all.has(id)).map((id) => el(
+      'section', `card shared dates ${id}`, el('h2', '', t[id], el('span', '', String(all.get(id).length))),
+      el('ul', '', ...all.get(id).map(entry)),
+    ))
+  }
+
+  /** Each view: its name in `TEXTS`, its icon and what it shows. */
+  const VIEWS = {
+    status: ['title', 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11', statusView],
+    hot: ['hot', 'm12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z', hotView],
+    due: ['due_dates', 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3v4M16 3v4', dueView],
+  }
+
+  /** What every view needs: `people`, `language`, `t`, and `broken` when someone cannot be read. */
+  let page = null
+
+  /** Show the page again after a change of view or filter. */
+  function show(change = {}) {
+    for (const [name, value] of Object.entries(change)) {
+      if (value) chosenView.set(name, value)
+      else chosenView.delete(name)
+    }
+    const view = choice('view', Object.keys(VIEWS)) ?? 'status'
+    const { people, t, broken } = page
+    const [name, , draw] = VIEWS[view]
+    document.querySelector('h1').textContent = t[name]
+    document.querySelector('main').replaceChildren(...[
+      broken ? el('p', 'notice', t.broken) : null,
+      // Their card says it already.
+      ...(view === 'status' ? [] : people.filter(({ newer }) => newer).map((person) => el('p', 'notice', `${person.name}: ${t.newer}`))),
+      ...(people.length > 0 ? draw(page) : [broken ? null : el('p', 'empty', t.none)]),
+    ].filter(Boolean))
+    for (const button of document.querySelectorAll('.view')) {
+      if (button.dataset.view === view) button.setAttribute('aria-current', 'page')
+      else button.removeAttribute('aria-current')
+    }
+    // Without a step back in the browser for every click.
+    if (Object.keys(change).length > 0) location.replace(`#${chosenView}`)
+  }
+
+  function menu() {
+    const { people, t } = page
+    const late = listDue(people).filter(({ work }) => isLate(work)).length
+    const nav = document.querySelector('nav')
+    nav.setAttribute('aria-label', t.views)
+    nav.append(...Object.entries(VIEWS).map(([view, [name, icon]]) => {
+      const badge = view === 'due' && late > 0 ? el('span', 'badge', String(late)) : null
+      if (badge) badge.title = t.late
+      const button = el('button', 'view', svg('', '0 0 24 24', [['path', { d: icon }]]), el('span', '', t[name]), badge)
+      button.type = 'button'
+      button.dataset.view = view
+      button.onclick = () => {
+        show({ view })
+        scrollTo(0, 0)
+      }
+      return button
+    }))
   }
 
   /* ---------- Notes: only the parts named here (see `notes.ts`) ---------- */
@@ -312,7 +530,7 @@
     panel.lang = language
     panel.setAttribute('aria-labelledby', title.id)
     panel.replaceChildren(el(
-      'div', 'panel', close, path, title, ...details(person, item, 'h3'),
+      'div', 'panel', close, kind(person, item), path, title, ...details(person, item, 'h3'),
     ))
     if (!panel.open) panel.showModal()
     panel.scrollTop = 0
@@ -322,13 +540,35 @@
     'li', 'item', el('p', 'path', place(item)), el('h4', '', text(item.title)), ...details(person, item, 'h5', true),
   )
 
+  /** A person in the report: the Items by status, and the Topics. */
+  function reportPerson(person) {
+    const { t, data } = person
+    const root = card(person)
+    if (person.newer) return root
+    const group = (className, title, works, empty) => el(
+      'div', className, el('h3', '', ...title),
+      works.length > 0 ? el('ul', '', ...works.map((work) => reportItem(person, work))) : el('p', 'empty', empty),
+    )
+    for (const status of STATUSES) {
+      if (status === 'todo' && person.topics.length > 0) {
+        root.append(group('group topics', [t.topics, el('span', '', String(person.topics.length))], person.topics))
+      }
+      const items = person.items.filter((item) => item.status === status)
+      // In a report of chosen parts, an empty status would say what is not true.
+      if (items.length === 0 && (status !== 'in_progress' || person.chosen)) continue
+      const count = el('span', '', status === 'done' ? t.lastDays : String(items.length))
+      root.append(group('group', [dot({ status }), text(data.statuses?.[status]) || status, count], items, t.empty))
+    }
+    return root
+  }
+
   /** What is printed instead of the page: every Topic and Item with all its details. */
   function report(people, language, t, broken) {
     const now = new Date().toLocaleString(language === 'it' ? 'it' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' })
     return el(
       'div', 'report', el('h1', '', t.title), el('p', 'path', `${t.report} ${now}`),
       broken ? el('p', 'notice', t.incomplete) : null,
-      ...people.map((person, i) => section(person, COLORS[i % COLORS.length], reportItem)),
+      ...people.map(reportPerson),
     )
   }
 
@@ -459,7 +699,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const main = document.querySelector('main')
     const scripts = [...document.querySelectorAll('script[src]')]
     let broken = scripts.some((script) => !said.has(script) && !missing.has(script))
     const people = []
@@ -473,7 +712,7 @@
     const t = TEXTS[language]
     document.documentElement.lang = language
     document.title = t.page
-    document.querySelector('h1').textContent = t.title
+    document.querySelector('.brand span').textContent = t.page
     const pdf = document.querySelector('.pdf')
     pdf.textContent = t.pdf
     const isEmpty = people.every((person) => person.topics.length + person.items.length === 0)
@@ -490,8 +729,11 @@
       chosen = null
     })
 
-    if (broken) main.append(el('p', 'notice', t.broken))
-    main.append(...people.map((person, i) => section(person, COLORS[i % COLORS.length])))
-    if (people.length === 0 && !broken) main.append(el('p', 'empty', t.none))
+    // The vaults of one person have the same colour.
+    const names = [...new Set(people.map(({ name }) => name))]
+    for (const person of people) person.color = COLORS[names.indexOf(person.name) % COLORS.length]
+    page = { people, language, t, broken }
+    menu()
+    show()
   })
 })()

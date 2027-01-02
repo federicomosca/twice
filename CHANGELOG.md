@@ -3,6 +3,17 @@
 All notable changes to TWICE, newest first. Made from `src/changelog.json` with
 `npm run changelog`: change them there.
 
+## 4.8.0 — 2027-01-02
+
+A clearer team dashboard, with due dates and HOT projects.
+
+- **New** Team dashboard: a menu on the left switches between Current status, HOT and Due dates. View and filters stay when the page reloads.
+- **New** HOT shows the work of the HOT projects of the whole team, project by project, and you can filter it by status. Colleagues see which of the projects you share work from are HOT. Those with an older TWICE do not appear there until they update.
+- **New** Due dates lists what is late, due today, in the next 7 days and later, with the name of each person. Suspended work is there too, and is never late.
+- **Improved** Current status shows each Item below its Topic, and you can choose to see everyone or one person.
+- **Improved** The dashboard has the same colours, priority mark and “!” for what is late as TWICE.
+- **New** Office arrival prompt: in Settings you choose the days it asks, Monday to Friday at first.
+
 ## 4.7.1 — 2027-01-01
 
 The office arrival prompt can be skipped for the day.
