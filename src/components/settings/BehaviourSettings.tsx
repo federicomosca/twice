@@ -4,6 +4,7 @@ import { tr } from '../../lib/i18n/tr'
 import { DurationFields } from '../time/DurationFields'
 import type { SectionProps } from './prefsDraft'
 import { ChoiceBlock } from './SettingBlock'
+import { WeekdayFields } from './WeekdayFields'
 
 export function BehaviourSettings({ draft, patch }: SectionProps) {
   return (
@@ -34,15 +35,21 @@ export function BehaviourSettings({ draft, patch }: SectionProps) {
       </ChoiceBlock>
       <ChoiceBlock
         title={tr('Office arrival prompt')}
-        hint={tr('Ask for the arrival time on the first open of a weekday.')}
+        hint={tr('Ask for the arrival time on the first open of the day.')}
         value={draft.officeArrival}
         onChange={(officeArrival) => patch({ officeArrival })}
       >
         {draft.officeArrival ? (
-          <DurationFields
-            minutes={draft.officeMinutes}
-            onChange={(officeMinutes) => patch({ officeMinutes })}
-          />
+          <>
+            <WeekdayFields
+              days={draft.officeAskDays}
+              onChange={(officeAskDays) => patch({ officeAskDays })}
+            />
+            <DurationFields
+              minutes={draft.officeMinutes}
+              onChange={(officeMinutes) => patch({ officeMinutes })}
+            />
+          </>
         ) : null}
       </ChoiceBlock>
       <ChoiceBlock

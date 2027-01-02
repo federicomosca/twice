@@ -8,9 +8,9 @@ export function defaultOfficeArrival(): string {
   return formatLocalStamp(new Date(Date.now() - 5 * 60 * 1000))
 }
 
-/** Monday to Friday: the days the app asks. */
-export function isWeekdayLocal(date = new Date()): boolean {
-  return date.getDay() >= 1 && date.getDay() <= 5
+/** The day of the week, 0 = Monday, as in `officeAskDaysPref`. */
+export function weekdayIndex(date = new Date()): number {
+  return (date.getDay() + 6) % 7
 }
 
 /** “Skip for today”: no more questions until tomorrow. */

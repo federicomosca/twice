@@ -79,8 +79,13 @@ export const idleFlashMinutesPref = choicePref(
   30,
 )
 
-/** Ask for the arrival time on the first open of a weekday. */
+/** Ask for the arrival time on the first open of the day. */
 export const officeArrivalPref = boolPref('twice.officeArrivalPrompt.v1', false)
+
+/** The days it asks, 0 = Monday: Monday to Friday until the user chooses, none = never. */
+export const officeAskDaysPref = pref('twice.officeAskDays.v1', (stored) =>
+  [0, 1, 2, 3, 4, 5, 6].filter((day) => (stored ?? '0,1,2,3,4').includes(String(day))),
+)
 
 /** The last day the user chose not to be asked; '' = never. */
 export const officeSkippedDayPref = pref('twice.officeSkippedDay.v1', (stored) => stored ?? '')
