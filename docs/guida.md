@@ -121,13 +121,13 @@ Mentre scrivi in una nota o in un titolo ogni tasto finisce subito nel vault, ma
 Un team senza un capo: ognuno condivide il proprio lavoro e legge quello degli altri. Nella cartella condivisa ci sono due tipi di file:
 
 - **un file di dati per vault**, `twice-dashboard-1a2b3c4d.js`: lo scrive solo il Twice di quel vault, così due persone non scrivono mai lo stesso file;
-- **una pagina sola**, `twice-dashboard.html`: carica i file di dati e mostra una sezione per persona.
+- **una pagina sola**, `twice-dashboard.html`: carica i file di dati e ha tre viste: Situazione attuale, persona per persona; In evidenza, per progetto; Scadenze, per giorno.
 
 I dati dei colleghi si vedono solo nella pagina: non entrano mai nel vault.
 
 1. `src/db/dashboard.ts` sceglie che cosa esce (`collectDashboard`) e quando si scrive. `src/lib/dashboard/data.ts` è la forma dei dati.
 2. `src/lib/dashboard/notes.ts` trasforma le note in un albero di poche parti conosciute, senza immagini né HTML. `urls.ts` ripulisce gli indirizzi di Topic e Item da nomi utente, password e token.
-3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice. Aperta, si ricarica da sola ogni 30 secondi, ma non mentre leggi un Topic o un Item, stampi o selezioni del testo. Al suo posto si stampa un report, con tutti i dettagli di ogni Topic e Item, o solo di quelli scelti nella finestra di Esporta PDF.
+3. `src/lib/dashboard/page.ts` prepara la pagina; `browser.js` e `browser.css` girano nel browser di chi la apre, senza Twice. Le viste sono in `VIEWS`. I colori sono una copia di quelli di `src/styles/theme.css`: se cambi quelli, cambia anche questi. Aperta, la pagina si ricarica da sola ogni 30 secondi, ma non mentre leggi un Topic o un Item, stampi o selezioni del testo; vista e filtri stanno nell’indirizzo, dopo il `#`, e così restano. Al suo posto si stampa un report, con tutti i dettagli di ogni Topic e Item, o solo di quelli scelti nella finestra di Esporta PDF.
 4. `src-tauri/src/dashboard.rs` scrive, elenca e rimuove i file, e accetta solo quei nomi.
 
 I dati sono uno script con una sola chiamata, `twiceDashboard({…})`, perché una pagina aperta dal disco non può leggere altri file in un altro modo.

@@ -10,6 +10,8 @@ export const DATA_FORMAT = 1
 type Work = {
   title: string
   project: string
+  /** Its project is HOT. Missing in what was written up to version 4.7. */
+  hot?: boolean
   /** Done, but not in production yet. */
   awaitingRelease: boolean
   /** Null when it does not count any more: done or suspended. */

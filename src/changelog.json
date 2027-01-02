@@ -1,5 +1,43 @@
 [
   {
+    "version": "4.8.0",
+    "date": "2027-01-02",
+    "en": "A clearer team dashboard, with due dates and HOT projects.",
+    "it": "Una dashboard del team più chiara, con le scadenze e i progetti in evidenza.",
+    "items": [
+      {
+        "kind": "feature",
+        "en": "Team dashboard: a menu on the left switches between Current status, HOT and Due dates. View and filters stay when the page reloads.",
+        "it": "Dashboard del team: un menu a sinistra passa tra Situazione attuale, In evidenza e Scadenze. Vista e filtri restano quando la pagina si ricarica."
+      },
+      {
+        "kind": "feature",
+        "en": "HOT shows the work of the HOT projects of the whole team, project by project, and you can filter it by status. Colleagues see which of the projects you share work from are HOT. Those with an older TWICE do not appear there until they update.",
+        "it": "In evidenza mostra il lavoro dei progetti in evidenza di tutto il team, progetto per progetto, e si filtra per stato. I colleghi vedono quali tra i progetti di cui condividi il lavoro sono in evidenza. Chi ha un TWICE precedente lì non compare finché non aggiorna."
+      },
+      {
+        "kind": "feature",
+        "en": "Due dates lists what is late, due today, in the next 7 days and later, with the name of each person. Suspended work is there too, and is never late.",
+        "it": "Scadenze elenca ciò che è in ritardo, scade oggi, nei prossimi 7 giorni o più avanti, con il nome di ogni persona. Ci sono anche i sospesi, che non risultano mai in ritardo."
+      },
+      {
+        "kind": "improvement",
+        "en": "Current status shows each Item below its Topic, and you can choose to see everyone or one person.",
+        "it": "Situazione attuale mostra ogni Item sotto il suo Topic, e puoi scegliere se vedere tutti o una sola persona."
+      },
+      {
+        "kind": "improvement",
+        "en": "The dashboard has the same colours, priority mark and “!” for what is late as TWICE.",
+        "it": "La dashboard ha gli stessi colori di TWICE, lo stesso simbolo della priorità e lo stesso “!” per i ritardi."
+      },
+      {
+        "kind": "feature",
+        "en": "Office arrival prompt: in Settings you choose the days it asks, Monday to Friday at first.",
+        "it": "Richiesta orario di arrivo: nelle Impostazioni scegli in quali giorni farla, all’inizio dal lunedì al venerdì."
+      }
+    ]
+  },
+  {
     "version": "4.7.1",
     "date": "2027-01-01",
     "en": "The office arrival prompt can be skipped for the day.",

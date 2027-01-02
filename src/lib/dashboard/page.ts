@@ -9,7 +9,7 @@ import js from './browser.js?raw'
 export const PAGE_NAME = 'twice-dashboard.html'
 
 /** Raise it when `browser.js`, `browser.css` or the text below change. */
-const PAGE_VERSION = 6
+const PAGE_VERSION = 7
 
 const LOGO = `<svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17302a"/><stop offset="1" stop-color="#0a1512"/></linearGradient><linearGradient id="arc" x1="22" y1="22" x2="106" y2="106" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8fffd0"/><stop offset="1" stop-color="#14a06a"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(#bg)"/><g transform="rotate(-45 64 64)"><g fill="none" stroke="url(#arc)" stroke-width="9" stroke-linecap="round"><path d="M93.7 34.3 A42 42 0 1 0 93.7 93.7"/><path d="M81 47 A24 24 0 1 0 81 81"/></g><circle cx="64" cy="64" r="9" fill="#8fffd0"/></g></svg>`
 
@@ -33,7 +33,8 @@ export async function renderDashboardPage(files: string[]): Promise<string> {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-${hash}'; base-uri 'none'; form-action 'none'">
 <meta name="twice-dashboard" content="${PAGE_VERSION}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${text(css)}</style></head><body>
-<div class="wrap"><header class="top">${LOGO}<h1></h1><button type="button" class="pdf"></button></header><main></main></div>
+<div class="shell"><div class="side"><div class="brand">${LOGO}<span></span></div><nav></nav><button type="button" class="pdf"></button></div>
+<div class="wrap"><h1></h1><main></main></div></div>
 <dialog></dialog>
 <script>${script}</script>
 ${files.map((file) => `<script src="${file}" charset="utf-8"></script>`).join('\n')}

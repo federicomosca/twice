@@ -231,6 +231,18 @@ test('the priority and the dates of a Topic go out only where Twice shows them',
   assert.deepEqual(seen(), [[false, null]])
 })
 
+test('the work of a HOT project says so', () => {
+  const p = project()
+  const other = q.createProject({ account_id: null, name: 'Attic' })
+  const t = q.createTopic(p.id, 'Orders')
+  q.createItem({ project_id: p.id, topic_id: t.id, title: 'Ship' })
+  q.createItem({ project_id: other.id, title: 'Move' })
+  q.setProjectHot(p.id, true)
+  const data = dashboard.collectDashboard('en')
+  assert.deepEqual(data.topics!.map(({ title, hot }) => [title, hot]), [['Orders', true]])
+  assert.deepEqual(Object.fromEntries(data.items.map(({ title, hot }) => [title, hot])), { Ship: true, Move: false })
+})
+
 test('the names Twice gives are in the language of the page', () => {
   q.createItem({ project_id: project().id, title: 'I', priority: 1 })
   const inItalian = dashboard.collectDashboard('it')
@@ -366,7 +378,7 @@ test('an older or damaged page is replaced, a newer one never is', async () => {
   for (const old of ['<meta name="twice-dashboard" content="0">', '<html']) {
     shared.set(at, old)
     await turnOn()
-    assert.match(page(), /content="6"/)
+    assert.match(page(), /content="7"/)
   }
   const newer = '<meta name="twice-dashboard" content="99">'
   shared.set(at, newer)

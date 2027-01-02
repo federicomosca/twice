@@ -108,6 +108,7 @@ export function collectDashboard(
       ),
   )
   const projectName = new Map(projects.map(({ project }) => [project.id, scrubSecrets(project.name)]))
+  const hot = new Set(projects.flatMap(({ project }) => (project.hot ? [project.id] : [])))
   const topicUrls = readUrls('topic')
   const topics = shownTopics.map((topic): DashboardTopic => {
     const status = topicStatus(topic.items)
@@ -116,6 +117,7 @@ export function collectDashboard(
     return {
       title: scrubSecrets(topic.title),
       project: projectName.get(topic.project_id)!,
+      hot: hot.has(topic.project_id),
       status: isDone ? 'done' : (status ?? null),
       awaitingRelease: status === 'done_pending',
       ...(config.topic_priority && topicHasPriority(topic.items) ? priorityOf(topic.priority) : NO_PRIORITY),
@@ -141,7 +143,8 @@ export function collectDashboard(
   const items = shown.map(({ item, topic, project }): DashboardItem => {
     return {
       title: scrubSecrets(item.title),
-      project: scrubSecrets(project.name),
+      project: projectName.get(project.id)!,
+      hot: project.hot,
       topic: topic ? scrubSecrets(topic.title) : null,
       inTopic: (topic && topicPosition.get(topic.id)) ?? null,
       status: item.status,
